@@ -4,13 +4,23 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
-## v0.11.68 — 2026-11-28
+## v0.11.68 — 2026-11-30
 
 Server `v0.4.29`; Typecase `1e73748` (note 244).
 - **A file storage's card has the column Collection**, as every card: the
   column Folder is gone with the folders as collections (task 304).
 - The mockup's copy is Typecase `1e73748`: 590 frames, `s-profile-12` and
   `-34` removed.
+- **An attachment's place wraps on paper** (`print-5`): «sftpgo · vps /
+  Documents / carrel» is a cell of the print row, «in the note» stays a
+  word of the column.
+- **A field's line on a Files sheet is small and dusty** (`s-profile-20`),
+  as on the collections' sheets.
+- **The import's folder picker indents two levels at 36** (`s-io-4`,
+  `bind.TreeWords.Folders`).
+- **The guard holds a frame that is wrong** (`frameTodo`, as `FRAME_TODO` of
+  `check.py`): its differences are printed, not red, and a hold whose frame
+  matches again is red. One today: `s-io-4`'s order (Typecase's task 306).
 
 ## v0.11.67 — 2026-11-28
 

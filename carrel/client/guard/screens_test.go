@@ -538,7 +538,47 @@ func none(t *testing.T, what string, found []string) {
 // --- The real screens. ---
 
 func TestScreensMatchTheirFrames(t *testing.T) {
-	none(t, "frame", frameFindings(load(t), screens.All))
+	held := map[string]bool{}
+	none(t, "frame", heldBack(t, frameFindings(load(t), screens.All), held))
+	// A hold whose frame now matches goes: closed, it is a line nobody
+	// reads that would let the next difference pass (check.py 9b).
+	for fixture := range frameTodo {
+		if !held[fixture] {
+			t.Errorf("frameTodo holds %q, and its screen matches its frame: take the line out", fixture)
+		}
+	}
+}
+
+// frameTodo are fixtures whose frame is wrong, not the screen: each is a
+// task of Carrel's to Typecase, as FRAME_TODO of check.py. Their
+// differences are printed, not red, until the frame is drawn again.
+var frameTodo = map[string]string{
+	"app-note-import/normal": "Typecase's task 306: s-io-4 puts sftpgo's storage before nextcloud's and «notes» before «carrel»; " +
+		"the server orders storages as the catalog and folders by name, as the tree of Move does",
+}
+
+// heldBack takes out of found the differences of the fixtures frameTodo
+// holds, printing them, and marks in held which holds had one.
+func heldBack(t *testing.T, found []string, held map[string]bool) []string {
+	t.Helper()
+	var out []string
+	for _, f := range found {
+		hold := ""
+		for fixture := range frameTodo {
+			if strings.Contains(f, " on "+fixture+" (") || strings.Contains(f, " on "+fixture+".json (") {
+				hold = fixture
+			}
+		}
+		if hold == "" {
+			out = append(out, f)
+			continue
+		}
+		if held != nil {
+			held[hold] = true
+		}
+		t.Logf("waits for Typecase (%s): %s", frameTodo[hold], f)
+	}
+	return out
 }
 
 func TestScreensAreKinOfTheirDrafts(t *testing.T) {

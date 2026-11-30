@@ -226,7 +226,7 @@
       ]
     },
     "folder": {
-      "chosen": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=notes\u0026into=zapisi\u0026path=Documents\u0026to=a-nc-home",
+      "chosen": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fnotes\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
       "field": "",
       "name": null,
       "new": null,
@@ -243,37 +243,38 @@
         {
           "children": [
             {
-              "children": [],
-              "expanded": false,
-              "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=carrel\u0026into=zapisi\u0026path=Documents\u0026to=a-nc-home",
-              "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=carrel\u0026into=zapisi\u0026path=Documents\u0026to=a-nc-home",
-              "label": "carrel",
-              "readOnly": false,
-              "stamp": ""
-            },
-            {
-              "children": [],
+              "children": [
+                {
+                  "children": [],
+                  "expanded": false,
+                  "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fcarrel\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+                  "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fcarrel\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+                  "label": "carrel",
+                  "readOnly": false,
+                  "stamp": ""
+                },
+                {
+                  "children": [],
+                  "expanded": true,
+                  "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fnotes\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+                  "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fnotes\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+                  "label": "notes",
+                  "readOnly": false,
+                  "stamp": ""
+                }
+              ],
               "expanded": true,
-              "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=notes\u0026into=zapisi\u0026path=Documents\u0026to=a-nc-home",
-              "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=notes\u0026into=zapisi\u0026path=Documents\u0026to=a-nc-home",
-              "label": "notes",
+              "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+              "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+              "label": "Documents",
               "readOnly": false,
               "stamp": ""
             }
           ],
           "expanded": true,
-          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=Documents\u0026to=a-nc-home",
-          "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=Documents\u0026to=a-nc-home",
-          "label": "Documents",
-          "readOnly": false,
-          "stamp": "sftpgo · vps"
-        },
-        {
-          "children": [],
-          "expanded": false,
-          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=Public\u0026to=a-nc-home",
-          "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=Public\u0026to=a-nc-home",
-          "label": "Public",
+          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+          "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+          "label": "Files",
           "readOnly": false,
           "stamp": "sftpgo · vps"
         }
@@ -335,7 +336,7 @@
     "preview": {
       "csrf": "csrf",
       "enabled": true,
-      "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=notes\u0026into=zapisi\u0026op=folder\u0026path=Documents\u0026to=a-nc-home",
+      "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fnotes\u0026into=zapisi\u0026op=folder\u0026path=sftpgo\u0026to=a-nc-home",
       "id": "import.folder",
       "label": "Preview folder",
       "method": "POST",

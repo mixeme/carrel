@@ -86,7 +86,17 @@ func Screen(p *view.FileOpSheet) w.Overlay {
 	}
 	if f := p.Form; f != nil && !tree {
 		for _, r := range bind.Rows(*f) {
-			s.Body = append(s.Body, bind.Field(r, w.FieldW100))
+			// The line under a field says what the value means, small and
+			// dusty, as on the collections' sheets (s-profile-20: «A
+			// folder's name is its address…»); an error keeps its tone.
+			field := bind.Field(r, w.FieldW100)
+			for i, part := range field.Parts {
+				if h, ok := part.(w.FieldHint); ok && h.Variant == w.HintPlain {
+					h.Variant = w.HintSmall
+					field.Parts[i] = h
+				}
+			}
+			s.Body = append(s.Body, field)
 		}
 		if p.Failure != nil {
 			s.Body = append(s.Body, bind.Msg(*p.Failure, w.MsgFlush))

@@ -218,16 +218,7 @@
     "total": 0
   },
   "count": "",
-  "crumbs": [
-    {
-      "href": "/app/files/a-sftp-vps/sftpgo/",
-      "label": "Files"
-    },
-    {
-      "href": "",
-      "label": "Documents"
-    }
-  ],
+  "crumbs": [],
   "details": null,
   "empty": null,
   "look": {
@@ -262,7 +253,7 @@
   ],
   "print": {
     "foot": "Carrel · files · 0 items · captured 2026-08-10 17:06",
-    "heading": "Files · Files / Documents",
+    "heading": "Files · ",
     "range": "sftpgo · vps · Files · 0 items",
     "sources": "sftpgo · vps · Files",
     "taken": "10 August 2026, 17:06",

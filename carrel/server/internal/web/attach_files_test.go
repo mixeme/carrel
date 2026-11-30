@@ -211,7 +211,8 @@ func TestUploadTreeShowsNoFiles(t *testing.T) {
 	f.srv.SeedFile(filesDocs+"report.pdf", "0123456789")
 	f.srv.SeedFolder(filesDocs + "inbox/")
 	sheet := decode[view.FilePickerSheet](t, f.h.do(get("/app/files/picker?for=upload&to="+url.QueryEscape(f.at("")), f.sess)))
-	if len(sheet.Tree.Nodes) == 0 || len(sheet.Tree.Nodes[0].Children) != 1 || sheet.Tree.Nodes[0].Children[0].File {
+	// The storage's folders are the tree (s-notes-11): «inbox», no file.
+	if len(sheet.Tree.Nodes) != 1 || sheet.Tree.Nodes[0].File || sheet.Tree.Nodes[0].Label != "inbox" {
 		t.Errorf("upload tree = %+v", sheet.Tree.Nodes)
 	}
 }

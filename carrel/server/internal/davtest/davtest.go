@@ -414,6 +414,14 @@ func (s *Server) RemoveFile(p string) {
 	}
 }
 
+// RemoveFolder deletes a folder under FileRoot with everything in it, as
+// another client would have.
+func (s *Server) RemoveFolder(p string) {
+	if err := os.RemoveAll(s.localPath(p)); err != nil {
+		panic(err)
+	}
+}
+
 // SeedFolder creates an empty folder under FileRoot.
 func (s *Server) SeedFolder(p string) {
 	if err := os.MkdirAll(s.localPath(p), 0o755); err != nil {
@@ -735,7 +743,13 @@ func (s *Server) withFolderCounts(out []byte, nc, cc, pm bool) []byte {
 		if pm {
 			const ocPerms = `<permissions xmlns="http://owncloud.org/ns">`
 			inner = strings.ReplaceAll(inner, ocPerms+`</permissions>`, "")
-			if v, ok := s.Permissions[href]; ok {
+			// go-webdav writes a folder's href without its last «/»; the
+			// map names folders with it.
+			v, ok := s.Permissions[href]
+			if !ok {
+				v, ok = s.Permissions[strings.TrimSuffix(href, "/")+"/"]
+			}
+			if ok {
 				inner = strings.Replace(inner, `<prop xmlns="DAV:">`, `<prop xmlns="DAV:">`+ocPerms+v+`</permissions>`, 1)
 			}
 		}

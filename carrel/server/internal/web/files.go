@@ -733,6 +733,12 @@ func (s *Server) folderPage(r *http.Request, c *fileCtx, segs []string, entries 
 		page.Crumbs = append(page.Crumbs, view.Crumb{Label: text(seg), Href: s.route(c.href("", segs[:i+1], true))})
 	}
 	page.Crumbs[len(page.Crumbs)-1].Href = ""
+	// A folder at the storage's root has no way to show: its line names the
+	// storage (states-33, -34: «Documents», «sftpgo · vps»); the way starts
+	// a level below, «Files / Documents / carrel» (s-files-1).
+	if len(segs) == 1 {
+		page.Crumbs = nil
+	}
 
 	if q.Get("view") == string(view.FileTiles) {
 		page.View = view.FileTiles

@@ -23,7 +23,7 @@ var (
 		More:  w.Button{Icon: "chev", Title: "More to create"},
 	}
 	rail = bind.RailWords{Toggle: "toggle", None: "—", ReadOnly: "ro", Tags: "Tags", Davloom: "davloom"}
-	tree = bind.TreeWords{Folder: "file", File: "file", ReadOnly: "ro"}
+	tree = bind.TreeWords{Folder: "file", File: "file", ReadOnly: "ro", Folders: true}
 )
 
 const (

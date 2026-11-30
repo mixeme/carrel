@@ -29,12 +29,15 @@ func Paper(p *view.NotePage) w.Page {
 			w.PrintCell{Name: paperName}, w.PrintNum{Text: paperSize}, w.PrintNum{Text: paperWhere},
 		}})
 		for _, a := range p.Meta.Attach {
-			where := string(a.Place)
+			// A place is a way through a storage, «sftpgo · vps / Documents /
+			// carrel», and wraps on paper as a name does; «in the note» is a
+			// word of the column (print-5, Typecase's note 244).
+			var where w.PrintRowPart = w.PrintCell{Name: string(a.Place)}
 			if a.Inline {
-				where = paperInNote
+				where = w.PrintNum{Text: paperInNote}
 			}
 			rows = append(rows, w.PrintRow{Columns: true, Items: []w.PrintRowPart{
-				w.PrintCell{Name: string(a.Name)}, w.PrintNum{Text: string(a.Size)}, w.PrintNum{Text: where},
+				w.PrintCell{Name: string(a.Name)}, w.PrintNum{Text: string(a.Size)}, where,
 			}})
 		}
 	}

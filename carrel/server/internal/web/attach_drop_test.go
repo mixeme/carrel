@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"net/url"
 	"reflect"
 	"testing"
 
@@ -29,13 +30,17 @@ func TestARecordPageSaysWhatADropDoes(t *testing.T) {
 	titles := map[string]string{"event": "Синк-ап по релизу", "task": "Slides", "note": "Plan"}
 
 	with := attachFixture(t, 0, []string{"carrel"}, seed...)
+	// The place names the storage by its connection — here one without a
+	// label, so its host —, then the folders (Typecase's note 244).
+	u, _ := url.Parse(with.srv.URL)
+	place := view.Text(u.Host + " / carrel")
 	for kind, d := range pages(with) {
 		if d == nil {
 			t.Fatalf("the %s's page names no drop", kind)
 		}
 		same(t, kind+": lead", d.Lead, view.Text("Drop to attach"))
 		sameRuns(t, kind+": line", d.Line, view.Runs{{Text: "to "}, {Text: view.Text(titles[kind]), Mark: view.RunStrong}})
-		sameRuns(t, kind+": note", d.Note, view.Runs{{Text: "Over 2 MB it goes to "}, {Text: "Docs / carrel", Mark: view.RunMono}, {Text: view.Text(" and the " + kind + " keeps a link")}})
+		sameRuns(t, kind+": note", d.Note, view.Runs{{Text: "Over 2 MB it goes to "}, {Text: place, Mark: view.RunMono}, {Text: view.Text(" and the " + kind + " keeps a link")}})
 	}
 
 	// The record's own limit, when its collection takes less (S-20).

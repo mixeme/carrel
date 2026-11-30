@@ -127,7 +127,7 @@ check("6b. названные правила введены заголовком
 # 7. Фикстуры разбираются и лежат по правилам имён
 states = {"closed","saved","mailboxes-off","source","trash","folder-cut","book-empty","panel-one","whole","whole-empty","tasks","notebook","pdf","text-large","subfolder","folder-empty","normal","task","nowhere","pick","empty","filtered","readonly","source-error","partial","long","conflict","narrow","loss","loss-days","unavailable","outcome","refused",
           "sent","options","no-mail","wipe-sent","asked","password","link","no-photo","new",
-          "tiles","copy","elsewhere","rename","delete","delete-folder","root-new","root-rename","root-delete","attach","single","in-part","merged",
+          "tiles","copy","elsewhere","rename","delete","delete-folder","root-new","root-rename","attach","single","in-part","merged",
           "email-confirmed","email-sent","email-unsent","email-unconfirmed",
           "escrow-deposited","escrow-off","no-copy","forced","edit","edit-links","add","label-taken","feed",
           "issued","mismatch","folder","preview","report","silent",
@@ -496,10 +496,11 @@ STATE_FRAME = {
     "app-files-op/delete": "s-files-22",
     "app-files-op/delete-folder": "s-files-27",
     "app-files-op/new": "s-files-23",
-    # Записка Typecase 244: папка в корне хранилища — листы Files.
+    # Записка Typecase 244: папка в корне хранилища — листы Files. Удаление
+    # (s-profile-19) ждёт задачу Typecase 306: кадр рисует задание
+    # копирования, архив и набор имени, а задание копирует хранилище целиком.
     "app-files-op/root-new": "s-profile-20",
     "app-files-op/root-rename": "s-profile-18",
-    "app-files-op/root-delete": "s-profile-19",
     "app-files/empty": "states-35",
     # Список без почты — страница целиком (записка 83 п. 15); s-publish-17 — фрагмент строк.
     "app-files-published/no-mail": "s-publish-20",

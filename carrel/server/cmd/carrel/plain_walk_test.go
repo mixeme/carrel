@@ -103,7 +103,16 @@ func TestTheAppWorksWithoutScripts(t *testing.T) {
 	b.press("Connect", url.Values{"label": {"store"}, "server": {stand.URL + davtest.FileRoot}, "login": {"alice"}, "password": {"secret"}}, nil)
 	b.follow("Back to app")
 	b.follow("Files")
-	b.follow("files")
+	// The storage is one collection «Files» (S-6), the address the
+	// connection was made with: its row, not the section's link of the
+	// same name.
+	storage := b.page.find(func(n *html.Node) bool {
+		return n.Data == "a" && strings.Contains(attr(n, "href"), url.PathEscape(davtest.FileRoot))
+	})
+	if storage == nil {
+		t.Fatalf("/app/files: no storage; links: %s", b.page.links())
+	}
+	b.go_(attr(storage, "href"))
 	b.press("Send", nil, map[string][2]string{"file": {"hello.txt", "hello without scripts"}})
 	b.says("hello.txt")
 	b.follow("hello.txt")

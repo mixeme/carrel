@@ -6,29 +6,31 @@
         "arrow": [
           {
             "csrf": "csrf",
-            "enabled": true,
+            "enabled": false,
             "file": "file",
             "href": "/app/files/a-sftp-vps/sftpgo/upload/Public/",
             "icon": "i-doc",
             "id": "file.upload",
             "label": "Files",
             "method": "POST",
+            "reason": "Public is read-only.",
             "target": "queue"
           },
           {
             "csrf": "csrf",
-            "enabled": true,
+            "enabled": false,
             "file": "file",
             "href": "/app/files/a-sftp-vps/sftpgo/upload/Public/",
             "icon": "i-file",
             "id": "file.upload.folder",
             "label": "Folder",
             "method": "POST",
+            "reason": "Public is read-only.",
             "target": "queue"
           }
         ],
         "csrf": "csrf",
-        "enabled": true,
+        "enabled": false,
         "file": "file",
         "href": "/app/files/a-sftp-vps/sftpgo/upload/Public/",
         "icon": "i-upload",
@@ -36,16 +38,18 @@
         "label": "Upload",
         "method": "POST",
         "primary": true,
+        "reason": "Public is read-only.",
         "target": "queue"
       },
       {
         "csrf": "csrf",
-        "enabled": true,
+        "enabled": false,
         "href": "/app/files/a-sftp-vps/sftpgo/mkcol/Public/",
         "icon": "i-plus",
         "id": "folder.new",
         "label": "New folder",
         "method": "POST",
+        "reason": "Public is read-only.",
         "target": "sheet"
       },
       {
@@ -60,23 +64,25 @@
       },
       {
         "csrf": "csrf",
-        "enabled": true,
+        "enabled": false,
         "href": "/app/files/a-sftp-vps/sftpgo/op/Public/?op=rename",
         "icon": "i-pencil",
         "id": "file.rename",
         "label": "Rename",
         "method": "POST",
+        "reason": "Public is read-only.",
         "submits": true,
         "target": "sheet"
       },
       {
         "csrf": "csrf",
-        "enabled": true,
+        "enabled": false,
         "href": "/app/files/a-sftp-vps/sftpgo/op/Public/?op=move",
         "icon": "i-move",
         "id": "file.move",
         "label": "Move",
         "method": "POST",
+        "reason": "Public is read-only.",
         "submits": true,
         "target": "sheet"
       },
@@ -94,12 +100,13 @@
       {
         "csrf": "csrf",
         "danger": true,
-        "enabled": true,
+        "enabled": false,
         "href": "/app/files/a-sftp-vps/sftpgo/op/Public/?op=delete",
         "icon": "i-trash",
         "id": "file.delete",
         "label": "Delete",
         "method": "POST",
+        "reason": "Public is read-only.",
         "submits": true,
         "target": "sheet"
       },
@@ -274,16 +281,7 @@
     "total": 2
   },
   "count": "2 items",
-  "crumbs": [
-    {
-      "href": "/app/files/a-sftp-vps/sftpgo/",
-      "label": "Files"
-    },
-    {
-      "href": "",
-      "label": "Public"
-    }
-  ],
+  "crumbs": [],
   "details": null,
   "empty": null,
   "look": {
@@ -296,7 +294,7 @@
   "notices": [],
   "print": {
     "foot": "Carrel · files · 2 items · 5.3 MB · captured 2026-08-10 17:06",
-    "heading": "Files · Files / Public",
+    "heading": "Files · ",
     "range": "sftpgo · vps · Files · 2 items",
     "sources": "sftpgo · vps · Files",
     "taken": "10 August 2026, 17:06",
@@ -316,13 +314,12 @@
     "foot": [
       {
         "csrf": "csrf",
-        "enabled": true,
-        "href": "/app/files/a-sftp-vps/sftpgo/mkcol/Public/",
+        "enabled": false,
         "icon": "i-plus",
         "id": "rail.folder.new",
         "label": "New folder",
         "method": "POST",
-        "target": "sheet"
+        "reason": "Public is read-only."
       },
       {
         "enabled": true,
@@ -525,7 +522,7 @@
       "target": "rail"
     }
   },
-  "readOnly": false,
+  "readOnly": true,
   "rows": [
     {
       "href": "/app/files/a-sftp-vps/sftpgo/download/Public/%D0%BF%D1%80%D0%B0%D0%B9%D1%81-2026.pdf",
@@ -550,22 +547,24 @@
         },
         {
           "csrf": "csrf",
-          "enabled": true,
+          "enabled": false,
           "href": "/app/files/a-sftp-vps/sftpgo/op/Public/?item=%D0%BF%D1%80%D0%B0%D0%B9%D1%81-2026.pdf\u0026op=rename",
           "icon": "i-pencil",
           "id": "file.rename",
           "label": "Rename",
           "method": "POST",
+          "reason": "Public is read-only.",
           "target": "sheet"
         },
         {
           "csrf": "csrf",
-          "enabled": true,
+          "enabled": false,
           "href": "/app/files/a-sftp-vps/sftpgo/op/Public/?item=%D0%BF%D1%80%D0%B0%D0%B9%D1%81-2026.pdf\u0026op=move",
           "icon": "i-move",
           "id": "file.move",
           "label": "Move",
           "method": "POST",
+          "reason": "Public is read-only.",
           "target": "sheet"
         },
         {
@@ -590,12 +589,13 @@
         {
           "csrf": "csrf",
           "danger": true,
-          "enabled": true,
+          "enabled": false,
           "href": "/app/files/a-sftp-vps/sftpgo/op/Public/?item=%D0%BF%D1%80%D0%B0%D0%B9%D1%81-2026.pdf\u0026op=delete",
           "icon": "i-trash",
           "id": "file.delete",
           "label": "Delete",
           "method": "POST",
+          "reason": "Public is read-only.",
           "separator": true,
           "target": "sheet"
         }
@@ -631,22 +631,24 @@
         },
         {
           "csrf": "csrf",
-          "enabled": true,
+          "enabled": false,
           "href": "/app/files/a-sftp-vps/sftpgo/op/Public/?item=%D1%81%D1%85%D0%B5%D0%BC%D0%B0-%D0%BF%D1%80%D0%BE%D0%B5%D0%B7%D0%B4%D0%B0.png\u0026op=rename",
           "icon": "i-pencil",
           "id": "file.rename",
           "label": "Rename",
           "method": "POST",
+          "reason": "Public is read-only.",
           "target": "sheet"
         },
         {
           "csrf": "csrf",
-          "enabled": true,
+          "enabled": false,
           "href": "/app/files/a-sftp-vps/sftpgo/op/Public/?item=%D1%81%D1%85%D0%B5%D0%BC%D0%B0-%D0%BF%D1%80%D0%BE%D0%B5%D0%B7%D0%B4%D0%B0.png\u0026op=move",
           "icon": "i-move",
           "id": "file.move",
           "label": "Move",
           "method": "POST",
+          "reason": "Public is read-only.",
           "target": "sheet"
         },
         {
@@ -671,12 +673,13 @@
         {
           "csrf": "csrf",
           "danger": true,
-          "enabled": true,
+          "enabled": false,
           "href": "/app/files/a-sftp-vps/sftpgo/op/Public/?item=%D1%81%D1%85%D0%B5%D0%BC%D0%B0-%D0%BF%D1%80%D0%BE%D0%B5%D0%B7%D0%B4%D0%B0.png\u0026op=delete",
           "icon": "i-trash",
           "id": "file.delete",
           "label": "Delete",
           "method": "POST",
+          "reason": "Public is read-only.",
           "separator": true,
           "target": "sheet"
         }

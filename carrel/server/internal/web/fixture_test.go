@@ -3458,13 +3458,12 @@ func TestFixtureFilesFolderAndSheets(t *testing.T) {
 	app.compare(t, "app-files-op/new.json", app.h.do(postForm(app.filesAt(t, "Documents", "mkcol", "carrel", "attachments"), app.sess, url.Values{"name": {"2026-07"}})))
 
 	// At the storage's root (Typecase's note 244): New folder of the head
-	// (s-profile-20), and «Documents» renamed (-18) and deleted (-19) — the
-	// attachment folder is in it.
+	// (s-profile-20) and «Documents» renamed (-18). Its delete (-19) waits
+	// for Typecase's task 306; TestRootFolderDeleteSheetIsTheFrame holds
+	// what of the frame stands.
 	app.compare(t, "app-files-op/root-new.json", app.h.do(postForm(app.filesAt(t, "files", "mkcol"), app.sess, url.Values{})))
-	for state, op := range map[string]string{"root-rename": "rename", "root-delete": "delete"} {
-		app.compare(t, "app-files-op/"+state+".json", app.h.do(postForm(app.filesAt(t, "files", "op")+"?"+
-			url.Values{"op": {op}, "item": {"Documents"}}.Encode(), app.sess, url.Values{})))
-	}
+	app.compare(t, "app-files-op/root-rename.json", app.h.do(postForm(app.filesAt(t, "files", "op")+"?"+
+		url.Values{"op": {"rename"}, "item": {"Documents"}}.Encode(), app.sess, url.Values{})))
 
 	from := "/app/files/picker?" + url.Values{"for": {"attach"}, "k": {"tasks"}, "a": {app.realAccount(t, "dela")}, "c": {app.realPath(t, "dela")},
 		"uid": {"aa11-2d09-5f84"}, "to": {august}}.Encode()
@@ -3817,12 +3816,16 @@ func TestFixtureMergeLetterAndReset(t *testing.T) {
 		}
 		app.compare(t, "app-mail-attach/calendar.json", app.h.do(get("/app/mail/attach?"+url.Values{"what": {"calendar"},
 			"a": {app.realAccount(t, "lichnyj")}, "c": {app.realPath(t, "lichnyj")}, "span": {"dates"}, "from": {"2026-08-10"}, "to": {"2026-08-31"}}.Encode(), app.sess)))
-		// The storage of s-mail-6, -13: a sibling folder of Documents, the
-		// estimate's folder with its three files, the attachments' six
-		// files under their month.
+		// The storage of s-mail-6, -13: a folder of Documents beside
+		// «carrel», the estimate's folder with its three files, the
+		// attachments' six files under their month.
 		docs := url.Values{"a": {app.realAccount(t, "Documents")}, "c": {app.realPath(t, "Documents")}}
 		sftp, root := app.servers["sftpgo · vps"], inDocuments(t, app)
-		sftp.SeedFolder(app.realPath(t, "Documents") + "Личное/")
+		sftp.SeedFolder(root + "Личное/")
+		// s-mail-6 and -13 draw the storage with Documents alone: «Public»
+		// was a collection of its own when they were drawn (Typecase's task
+		// 306 asks whether it stands there now).
+		sftp.RemoveFolder(app.realPath(t, "Documents") + "Public/")
 		// The frames' ceiling of an attachment, 2 MB: the estimate goes as a
 		// link (s-mail-6).
 		if err := app.h.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
@@ -4479,26 +4482,38 @@ func TestFixtureImport(t *testing.T) {
 		// The notebooks were read, as s-io-4 counts their notes.
 		openList(t, app, "/app/notes")
 		notes := app.listPath(t, "notes", "zapisi")
-		// The folder chosen in the tree, a level down, as s-io-4 draws it:
-		// Documents opened, «notes» chosen.
-		node := func(nodes []view.FileTreeNode, label string) string {
+		// The folder chosen in the tree, as s-io-4 draws it: the file
+		// server's storage «Files» opened, then Documents, «notes» chosen.
+		// Both storages are «Files»: the stamp says whose.
+		var node func(nodes []view.FileTreeNode, label, stamp string) string
+		node = func(nodes []view.FileTreeNode, label, stamp string) string {
 			for _, n := range nodes {
-				if n.Label == label {
+				if n.Label == label && (stamp == "" || string(n.Stamp) == stamp) {
 					return n.Href
 				}
-				for _, c := range n.Children {
-					if c.Label == label {
-						return c.Href
-					}
+				if h := node(n.Children, label, stamp); h != "" {
+					return h
 				}
 			}
-			t.Fatalf("no folder %q in %+v", label, nodes)
 			return ""
 		}
+		open := func(nodes []view.FileTreeNode, label, stamp string) view.ImportPage {
+			t.Helper()
+			h := node(nodes, label, stamp)
+			if h == "" {
+				t.Fatalf("no folder %q in %+v", label, nodes)
+			}
+			return decode[view.ImportPage](t, app.h.do(get(h, app.sess)))
+		}
 		app.servers["sftpgo · vps"].SeedFolder(inDocuments(t, app) + "notes/")
+		// s-io-4 draws the storage with Documents alone: «Public» was a
+		// collection of its own, unticked, when it was drawn (Typecase's
+		// task 306 asks whether it stands there now).
+		app.servers["sftpgo · vps"].RemoveFolder(app.realPath(t, "Documents") + "Public/")
 		first := decode[view.ImportPage](t, app.h.do(get(notes+"/import", app.sess)))
-		opened := decode[view.ImportPage](t, app.h.do(get(node(first.Source.Folder.Nodes, "Documents"), app.sess)))
-		app.compare(t, "app-note-import/normal.json", app.h.do(get(node(opened.Source.Folder.Nodes, "notes"), app.sess)))
+		storage := open(first.Source.Folder.Nodes, "Files", "sftpgo · vps")
+		opened := open(storage.Source.Folder.Nodes, "Documents", "")
+		app.compare(t, "app-note-import/normal.json", app.h.do(get(node(opened.Source.Folder.Nodes, "notes", ""), app.sess)))
 		// A zip of notes, as s-io-8 draws it: front matter, a heading in a
 		// folder, a note already here by its UID, a file that is no
 		// Markdown, an empty one; the files' times as the frame dates them.

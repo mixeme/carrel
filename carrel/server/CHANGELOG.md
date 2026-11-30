@@ -17,11 +17,38 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
-## v0.4.29 — 2026-11-28
+## v0.4.29 — 2026-11-30
 
-Client `v0.11.68`; Typecase `1e73748` (note 244).
+Client `v0.11.68`; Typecase `1e73748` (note 244). Fixes the four findings of
+the code review of 30.11.2026 ([report](../../docs/plan/review-2026-11-30.md)).
 
 ### For consumers
+
+- **A backup whose source panics fails; the process goes on** (review item
+  1): the archive's writer recovers its own panic, closes the stream with
+  the error, and the run is «failed» on the screen; nothing is rotated.
+- **A duplicates setting that was not written says so** (item 2): the
+  threshold, the weights and Reset to defaults answer 500 when the state
+  could not be saved, as a decision on a group does — not the redirect of a
+  saved change.
+- **A download that breaks off is cut** (item 3): a notebook's .zip, an
+  export, a published file and a folder's .zip whose writing failed — the
+  zip's directory included — end the connection, so the browser counts the
+  download failed instead of keeping a broken file; the failure is logged
+  unless the browser went away.
+- **davloom passes MKCALENDAR on** (item 4), as MKCOL, and advertises it in
+  Allow; a read-only device gets 403 need-privileges for it before anything
+  is sent, as promised. The methods are one table: a write cannot be left
+  out of what is passed on.
+- **The search rail names a storage with its connection** when two rows
+  share a name: «nextcloud · Files», «sftpgo · vps · Files» (s-find-1).
+- **A tree of a server with one storage is its folders** (s-files-4, -16,
+  s-notes-11): no node «Files» above «Documents» and «Public»; a folder its
+  server names without C and K is off with «read-only». The tree of a file
+  for a letter keeps the server above them (s-mail-6).
+- **A folder at the storage's root has no crumbs** (states-33, -34): its
+  line names the storage; crumbs «Files / Documents / …» start a level
+  below (s-files-1).
 
 - **A file storage is one collection** (the owner's decision of 27.11.2026,
   S-6): discovery of a file server offers one collection «Files» — the

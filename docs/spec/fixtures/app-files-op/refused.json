@@ -161,68 +161,57 @@
           {
             "children": [
               {
+                "attachments": true,
                 "children": [
                   {
-                    "attachments": true,
-                    "children": [
-                      {
-                        "children": [],
-                        "expanded": false,
-                        "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F2026-07%2F",
-                        "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/",
-                        "label": "2026-07",
-                        "readOnly": false,
-                        "stamp": ""
-                      },
-                      {
-                        "children": [],
-                        "expanded": false,
-                        "here": true,
-                        "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F2026-08%2F",
-                        "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-08/",
-                        "label": "2026-08",
-                        "readOnly": false,
-                        "stamp": ""
-                      }
-                    ],
-                    "expanded": true,
-                    "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F",
-                    "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/",
-                    "label": "attachments",
+                    "children": [],
+                    "expanded": false,
+                    "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F2026-07%2F",
+                    "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/",
+                    "label": "2026-07",
+                    "readOnly": false,
+                    "stamp": ""
+                  },
+                  {
+                    "children": [],
+                    "expanded": false,
+                    "here": true,
+                    "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F2026-08%2F",
+                    "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-08/",
+                    "label": "2026-08",
                     "readOnly": false,
                     "stamp": ""
                   }
                 ],
                 "expanded": true,
-                "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2F",
-                "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/",
-                "label": "carrel",
+                "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F",
+                "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/",
+                "label": "attachments",
                 "readOnly": false,
                 "stamp": ""
               }
             ],
             "expanded": true,
-            "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2F",
-            "id": "/app/files/a-sftp-vps/sftpgo/Documents/",
-            "label": "Documents",
-            "readOnly": false,
-            "stamp": ""
-          },
-          {
-            "children": [],
-            "expanded": false,
-            "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FPublic%2F",
-            "id": "/app/files/a-sftp-vps/sftpgo/Public/",
-            "label": "Public",
+            "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2F",
+            "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/",
+            "label": "carrel",
             "readOnly": false,
             "stamp": ""
           }
         ],
         "expanded": true,
-        "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2F",
-        "id": "/app/files/a-sftp-vps/sftpgo/",
-        "label": "Files",
+        "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2F",
+        "id": "/app/files/a-sftp-vps/sftpgo/Documents/",
+        "label": "Documents",
         "readOnly": false,
+        "stamp": ""
+      },
+      {
+        "children": [],
+        "expanded": false,
+        "id": "/app/files/a-sftp-vps/sftpgo/Public/",
+        "label": "Public",
+        "readOnly": true,
         "stamp": ""
       }
     ]

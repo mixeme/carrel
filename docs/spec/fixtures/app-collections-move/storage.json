@@ -3,7 +3,7 @@
     {
       "csrf": "csrf",
       "enabled": true,
-      "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F\u0026to=a-sftp-vps",
+      "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files\u0026to=a-sftp-vps",
       "id": "collection.move.confirm",
       "label": "Move",
       "method": "POST",
@@ -21,7 +21,7 @@
   ],
   "copy": false,
   "form": {
-    "action": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F",
+    "action": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files",
     "actions": [],
     "errors": [],
     "method": "POST",
@@ -52,13 +52,13 @@
   "stays": "Shared and mounted folders stay there too.",
   "subject": "nextcloud · Files",
   "target": {
-    "chosen": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F\u0026to=a-sftp-vps",
+    "chosen": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files\u0026to=a-sftp-vps",
     "field": "to",
     "new": null,
     "options": [
       {
         "colour": "",
-        "id": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F\u0026to=a-nc-home",
+        "id": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files\u0026to=a-nc-home",
         "label": "nextcloud",
         "last": false,
         "readOnly": true,
@@ -68,8 +68,8 @@
       },
       {
         "colour": "",
-        "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F\u0026to=a-sftp-vps",
-        "id": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F\u0026to=a-sftp-vps",
+        "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files\u0026to=a-sftp-vps",
+        "id": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files\u0026to=a-sftp-vps",
         "label": "sftpgo · vps",
         "last": false,
         "readOnly": false,
@@ -79,7 +79,7 @@
       },
       {
         "colour": "",
-        "id": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F\u0026to=a-rad-vps",
+        "id": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files\u0026to=a-rad-vps",
         "label": "radicale · vps",
         "last": false,
         "readOnly": true,
@@ -89,7 +89,7 @@
       },
       {
         "colour": "",
-        "id": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F\u0026to=a-baikal",
+        "id": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files\u0026to=a-baikal",
         "label": "baikal",
         "last": false,
         "readOnly": true,
@@ -886,7 +886,7 @@
                 },
                 {
                   "enabled": true,
-                  "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F",
+                  "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files",
                   "icon": "i-move",
                   "id": "collection.move",
                   "label": "Move to another server",
@@ -895,7 +895,7 @@
                 },
                 {
                   "enabled": true,
-                  "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F\u0026copy=1",
+                  "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files\u0026copy=1",
                   "icon": "i-dup",
                   "id": "collection.copy",
                   "label": "Copy to another server",
@@ -904,7 +904,7 @@
                 },
                 {
                   "enabled": true,
-                  "href": "/app/publish?a=a-nc-home\u0026c=sftpgoFiles%2F\u0026dir=1\u0026f=\u0026k=files",
+                  "href": "/app/publish?a=a-nc-home\u0026c=Files\u0026dir=1\u0026f=\u0026k=files",
                   "icon": "i-link",
                   "id": "publish",
                   "label": "Publish a link",

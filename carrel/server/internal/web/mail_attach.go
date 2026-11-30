@@ -502,7 +502,18 @@ func (s *Server) attachTree(ctx context.Context, blob sealed.Blob, open *fileCtx
 		}
 		t := s.tree(ctx, blob, chosen, "", false, 0, conn.ID)
 		// Each node chooses by a link: the storage's root and the folders
-		// under it, by their way from it.
+		// under it, by their way from it. A server's one storage is the
+		// server (s-mail-6: «sftpgo · vps», then «Documents»): the server's
+		// node is the storage's root, the nodes under it its folders.
+		if only := s.onlyStorage(blob, conn.ID); only != "" {
+			s.linkAttachNodes(&server, k, conn.ID, only, nil)
+			server.Children = t.Nodes
+			for i := range server.Children {
+				s.linkAttachNodes(&server.Children[i], k, conn.ID, only, []string{server.Children[i].Label})
+			}
+			out.Nodes = append(out.Nodes, server)
+			continue
+		}
 		for i := range t.Nodes {
 			c, _ := blob.Collection(conn.ID, collectionOfNode(blob, conn.ID, t.Nodes[i].Label))
 			s.linkAttachNodes(&t.Nodes[i], k, conn.ID, c.Path, nil)
@@ -512,6 +523,23 @@ func (s *Server) attachTree(ctx context.Context, blob sealed.Blob, open *fileCtx
 	}
 	out.Chosen = s.route(open.href("", open.segs, true))
 	return out
+}
+
+// onlyStorage is the path of a server's storage when it is its one storage
+// in a tree a file is chosen from (tree: its folders are the roots); "" when
+// it has none or several.
+func (s *Server) onlyStorage(blob sealed.Blob, account string) string {
+	only := ""
+	for _, col := range blob.CollectionsOf(account) {
+		if !treeCollection(blob, col, true) || col.Feed {
+			continue
+		}
+		if only != "" {
+			return ""
+		}
+		only = col.Path
+	}
+	return only
 }
 
 // collectionOfNode is the path of the storage of a server a root of the

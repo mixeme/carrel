@@ -278,18 +278,9 @@
         {
           "children": [],
           "expanded": false,
-          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=Documents\u0026to=a-nc-home",
-          "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=Documents\u0026to=a-nc-home",
-          "label": "Documents",
-          "readOnly": false,
-          "stamp": "sftpgo · vps"
-        },
-        {
-          "children": [],
-          "expanded": false,
-          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=Public\u0026to=a-nc-home",
-          "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=Public\u0026to=a-nc-home",
-          "label": "Public",
+          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+          "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+          "label": "Files",
           "readOnly": false,
           "stamp": "sftpgo · vps"
         }

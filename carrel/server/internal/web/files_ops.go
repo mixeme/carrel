@@ -1384,11 +1384,34 @@ func (s *Server) sourceTree(ctx context.Context, blob sealed.Blob, at *fileCtx, 
 // chooses (s-files-4) — as roots, which therefore do not name it.
 func (s *Server) tree(ctx context.Context, blob sealed.Blob, chosen *fileCtx, name string, files bool, limit int64, server string) *view.FileTree {
 	tree := &view.FileTree{}
+	var cols []sealed.Collection
 	for _, col := range blob.Collections {
-		conn, _ := blob.Connection(col.AccountID)
-		if !treeCollection(blob, col, files) || conn.ID != server {
-			continue
+		if treeCollection(blob, col, files) && col.AccountID == server {
+			cols = append(cols, col)
 		}
+	}
+	// A server's one storage is the server (S-6, Typecase's note 244): the
+	// tree is its folders, «Documents», «Public» (s-files-4, -16), not a
+	// node «Files» above them.
+	if len(cols) == 1 {
+		col := cols[0]
+		conn, _ := blob.Connection(col.AccountID)
+		at := chosen
+		if at == nil || at.conn.ID != conn.ID || at.col.Path != col.Path {
+			at = nil
+			if p, err := s.fileProvider(conn); err == nil {
+				at = &fileCtx{blob: blob, conn: conn, col: col, files: p, dir: true, root: fileRoot(conn, col)}
+			}
+		}
+		if at != nil {
+			tree.Nodes = s.treeLevel(ctx, at, nil, files, limit)
+		}
+	}
+	for _, col := range cols {
+		if len(cols) == 1 {
+			break
+		}
+		conn, _ := blob.Connection(col.AccountID)
 		node := view.FileTreeNode{
 			ID:       s.route(fileHref(conn.ID, col.Path, "", nil, true)),
 			Label:    collectionLabel(col),
@@ -1448,10 +1471,12 @@ func (s *Server) treeLevel(ctx context.Context, dest *fileCtx, at []string, file
 	}
 	var dirs, names []string
 	sizes := map[string]int64{}
+	closed := map[string]bool{} // folders whose server names no right to create in them
 	for _, e := range entries {
 		switch {
 		case e.Dir:
 			dirs = append(dirs, e.Name)
+			closed[e.Name] = !e.CanCreate()
 		case files:
 			names = append(names, e.Name)
 			sizes[e.Name] = e.Size
@@ -1469,7 +1494,9 @@ func (s *Server) treeLevel(ctx context.Context, dest *fileCtx, at []string, file
 	var out []view.FileTreeNode
 	for _, name := range dirs {
 		segs := append(slices.Clone(at), name)
-		node := view.FileTreeNode{ID: s.route(dest.href("", segs, true)), Label: name, ReadOnly: dest.col.ReadOnly && !files}
+		// A folder is read-only by its own rights too (S-6): «Public»
+		// (s-files-4: off, «read-only»).
+		node := view.FileTreeNode{ID: s.route(dest.href("", segs, true)), Label: name, ReadOnly: (dest.col.ReadOnly || closed[name]) && !files}
 		if len(dest.segs) > len(at) && dest.segs[len(at)] == name {
 			node.Expanded, node.Children = true, s.treeLevel(ctx, dest, segs, files, limit)
 		}

@@ -89,17 +89,7 @@
       "method": "GET",
       "target": "sheet"
     },
-    "nodes": [
-      {
-        "children": [],
-        "expanded": true,
-        "href": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-08/?item=2026-08-10-sync-board.png\u0026item=release-checklist.md\u0026item=2026-08-04-whiteboard.jpg\u0026op=move\u0026to=%2Fapp%2Ffiles%2Fa-nc-home%2FFiles%2F",
-        "id": "/app/files/a-nc-home/Files/",
-        "label": "Files",
-        "readOnly": false,
-        "stamp": ""
-      }
-    ]
+    "nodes": []
   },
   "title": "Move 3 items",
   "warning": [

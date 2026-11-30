@@ -79,12 +79,13 @@ func TestTreeNodesHaveAddresses(t *testing.T) {
 	f.srv.SeedFolder(filesDocs + "sub/")
 	page := decode[view.FilesPage](t, f.h.do(get(f.at(""), f.sess)))
 	move := opSheet(t, f, rowMenu(t, fileRow(t, page, "a.txt"), "file.move"), url.Values{})
-	root := move.Target.Nodes[0]
-	if !root.Expanded || len(root.Children) != 1 {
+	// The server's one storage is the server: the tree is its folders
+	// (s-files-4, Typecase's note 244).
+	if len(move.Target.Nodes) != 1 || move.Target.Nodes[0].Label != "sub" {
 		t.Fatalf("tree = %+v", move.Target)
 	}
-	sub := root.Children[0]
-	if sub.Href == "" || root.Href == "" {
+	sub := move.Target.Nodes[0]
+	if sub.Href == "" {
 		t.Fatalf("nodes without an address: %+v", move.Target)
 	}
 	u, _ := url.Parse(sub.Href)
@@ -158,7 +159,7 @@ func TestOpenTheFolderWithoutScripts(t *testing.T) {
 	if open == nil || !open.Submits || !open.Enabled || open.Method != "POST" {
 		t.Fatalf("Open the folder = %+v", open)
 	}
-	sub := move.Target.Nodes[0].Children[0]
+	sub := move.Target.Nodes[0]
 	form := formFields(*move.Form)
 	form.Set("to", sub.ID)
 	form.Set("open", "1")
