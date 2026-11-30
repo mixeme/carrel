@@ -18,7 +18,7 @@ func TestAReadOnlyDeviceWritesNothing(t *testing.T) {
 	}
 	event := "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//t//EN\r\nBEGIN:VEVENT\r\nUID:e1\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20261001T100000Z\r\nSUMMARY:Refused\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
 	puts := f.far.CountRequests("PUT", work)
-	for _, m := range []string{"PUT", "DELETE", "PROPPATCH", "MKCOL", "MOVE", "COPY", "LOCK"} {
+	for _, m := range []string{"PUT", "DELETE", "PROPPATCH", "MKCOL", "MKCALENDAR", "MOVE", "COPY", "LOCK"} {
 		resp, body := f.do(m, f.col(work)+"e1.ics", event, map[string]string{"Destination": f.srv.URL + f.col(work) + "e2.ics"})
 		if resp.StatusCode != 403 || !strings.Contains(body, "need-privileges") {
 			t.Errorf("%s: %d %s", m, resp.StatusCode, body)

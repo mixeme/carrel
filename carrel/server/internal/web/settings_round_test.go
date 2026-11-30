@@ -234,92 +234,6 @@ func fileStorage(t *testing.T, f davFixture, label string, folders ...string) (*
 	return srv, id
 }
 
-// s-profile-12: a folder of a file storage has Rename, Move and Copy to
-// another server, Publish a link and under a line Delete on the server…, and
-// each does what S-12.1 says of a folder: renaming is MOVE, deleting is
-// DELETE, and another server gets the folder as a tree, the way files go.
-// The whole storage — the address the connection was made with — has no
-// name of its own to change and is not deleted from here.
-func TestFolderMenuIsTheFrame(t *testing.T) {
-	f := calendarFixture(t, nil)
-	a, aID := fileStorage(t, f, "vps", "Docs", "Pics")
-	b, bID := fileStorage(t, f, "nas", "Archive")
-	docs, pics := davtest.FileRoot+"Docs/", davtest.FileRoot+"Pics/"
-	tickRail(t, f.h, f.sess, "files", "/app/files/"+aID+"/"+url.PathEscape(docs)+"/")
-	editBlob(t, f.h, f.sess, func(blob *sealed.Blob) {
-		blob.Attachments = &sealed.AttachmentFolder{AccountID: aID, Path: docs, Folder: []string{"carrel"}}
-		blob.Collections = append(blob.Collections, sealed.Collection{AccountID: bID, Path: "/", Name: "/", Kinds: []view.Kind{view.KindFile}})
-	})
-	page := decode[view.ConnectionsPage](t, f.h.do(get("/app/settings/connections", f.sess)))
-	row := connectionRow(t, page, aID, docs)
-	sameMenu(t, "folder", row.Menu, "s-profile-12")
-	for _, m := range connectionRow(t, page, bID, "/").Menu {
-		if (m.ID == "collection.rename" || m.ID == "collection.delete") && (m.Enabled || m.Reason == "") {
-			t.Errorf("the whole storage: %s = %+v", m.ID, m.Action)
-		}
-	}
-	if sheet := decode[view.PublishSheet](t, f.h.do(get(menuHref(t, row.Menu, "publish"), f.sess))); len(sheet.Actions) == 0 {
-		t.Errorf("Publish a link opens %+v", sheet)
-	}
-
-	// Rename: MOVE beside it; the tick and the attachment folder follow.
-	rename := menuHref(t, row.Menu, "collection.rename")
-	if rec := f.h.do(postForm(rename, f.sess, url.Values{"name": {"Papers"}})); rec.Code != http.StatusSeeOther {
-		t.Fatalf("rename: %d %s", rec.Code, rec.Body)
-	}
-	papers := davtest.FileRoot + "Papers/"
-	if got, ok := a.File(papers + "readme.txt"); !ok || got != "in Docs" || a.Names(docs) != nil {
-		t.Errorf("after rename the server holds Papers %v, Docs %v", ok, a.Names(docs))
-	}
-	blob := catalogOf(t, f)
-	if _, ok := blob.Collection(aID, papers); !ok || blob.Attachments == nil || blob.Attachments.Path != papers ||
-		!strings.Contains(strings.Join(selected(t, f.h, f.sess, view.KindFile), " "), papers) {
-		t.Errorf("after rename: catalog %+v, attachments %+v, ticks %v", blob.CollectionsOf(aID), blob.Attachments, selected(t, f.h, f.sess, view.KindFile))
-	}
-
-	// Copy to another server: the tree arrives, the original stays; the
-	// sheet says nothing its name does not (Р-77).
-	cp := decode[view.CollectionMoveSheet](t, f.h.do(get("/app/collections/move?"+url.Values{"a": {aID}, "c": {pics}, "to": {bID}, "copy": {"1"}}.Encode(), f.sess)))
-	if len(cp.Actions) != 2 || !cp.Actions[0].Enabled || len(cp.Warning) != 0 {
-		t.Fatalf("copy sheet = %+v", cp)
-	}
-	if rec := f.h.do(postForm(cp.Actions[0].Href, f.sess, url.Values{})); rec.Code != http.StatusSeeOther {
-		t.Fatalf("copy: %d %s", rec.Code, rec.Body)
-	}
-	if got, ok := b.File(pics + "readme.txt"); !ok || got != "in Pics" || a.Names(pics) == nil {
-		t.Errorf("after copy: on nas %q %v, on vps %v", got, ok, a.Names(pics))
-	}
-
-	// Move to another server: the copy is whole, then the original goes.
-	mv := decode[view.CollectionMoveSheet](t, f.h.do(get("/app/collections/move?"+url.Values{"a": {aID}, "c": {papers}, "to": {bID}}.Encode(), f.sess)))
-	if rec := f.h.do(postForm(mv.Actions[0].Href, f.sess, url.Values{})); rec.Code != http.StatusSeeOther {
-		t.Fatalf("move: %d %s", rec.Code, rec.Body)
-	}
-	if got, ok := b.File(papers + "readme.txt"); !ok || got != "in Docs" || a.Names(papers) != nil {
-		t.Errorf("after move: on nas %q %v, on vps %v", got, ok, a.Names(papers))
-	}
-	blob = catalogOf(t, f)
-	if _, ok := blob.Collection(aID, papers); ok || blob.Attachments == nil || blob.Attachments.AccountID != bID {
-		t.Errorf("after move: vps still lists Papers %v, attachments %+v", ok, blob.Attachments)
-	}
-
-	// Delete on the server: the typed name, then DELETE of the folder.
-	del := "/app/collections/delete?" + url.Values{"a": {bID}, "c": {davtest.FileRoot + "Archive/"}}.Encode()
-	sheet := decode[view.CollectionDeleteSheet](t, f.h.do(get(del, f.sess)))
-	if sheet.Export == nil || sheet.Export.Label != "Open in Files" {
-		t.Errorf("a folder's delete sheet offers %+v", sheet.Export)
-	}
-	if rec := f.h.do(postForm(del, f.sess, url.Values{"name": {"Archive"}})); rec.Code != http.StatusSeeOther {
-		t.Fatalf("delete: %d %s", rec.Code, rec.Body)
-	}
-	if b.Names(davtest.FileRoot+"Archive/") != nil {
-		t.Error("Archive is still on nas")
-	}
-	if _, ok := catalogOf(t, f).Collection(bID, davtest.FileRoot+"Archive/"); ok {
-		t.Error("Archive is still in the catalog")
-	}
-}
-
 var (
 	frameAttachFolder = regexp.MustCompile(`(?s)<div class="tc-rubric">Folder</div>(.*?)<div class="tc-fset">`)
 	frameFieldPart    = regexp.MustCompile(`(?s)<div class="tc-field[^"]*">(.*?)<span class="tc-field__hint">(.*?)</span></div>`)
@@ -461,63 +375,22 @@ func want2(fset, label string) string {
 
 var frameCardActs = regexp.MustCompile(`(?s)<div class="tc-card">\s*<div class="tc-rubric">([^<]+)<span class="tc-line tc-line--normal">(.*?)</span>\s*</div>`)
 
-// s-profile-1: the card of a plain file storage carries «New folder» first in
-// its head, where a DAV server's carries «New collection». It opens the same
-// sheet as New collection, for a folder: the server, the name; the folder is
-// made beside the storage's folders and joins the catalog (S-12.1).
-func TestFileStorageCardHasNewFolder(t *testing.T) {
-	var want string
-	for _, m := range frameCardActs.FindAllStringSubmatch(mockupFrame(t, "s-profile-1"), -1) {
-		first := frameButton.FindStringSubmatch(m[2])
-		if first == nil {
-			continue
-		}
-		if label := frameText(first[1]); strings.HasPrefix(label, "New folder") {
-			icon := frameIcon.FindStringSubmatch(first[1])
-			want = label + " [" + icon[1] + "]"
-		}
-	}
-	if want == "" {
-		t.Fatal("s-profile-1 draws no New folder in a card head: read it again")
+// A file storage is one collection (the owner's decision of 27.11.2026;
+// Typecase's note 244): its card has no New folder — folders are made in
+// Files, at the storage's root too (s-profile-1, -20).
+func TestFileStorageCardHasNoNewFolder(t *testing.T) {
+	if strings.Contains(mockupFrame(t, "s-profile-1"), ">New folder<") {
+		t.Fatal("s-profile-1 draws New folder: read it again")
 	}
 	f := calendarFixture(t, nil)
-	srv, id := fileStorage(t, f, "vps", "Docs")
+	fileStorage(t, f, "vps", "Docs")
 	page := decode[view.ConnectionsPage](t, f.h.do(get("/app/settings/connections", f.sess)))
-	var nf *view.Action
 	for _, card := range page.Accounts {
-		for i, a := range card.Actions {
+		for _, a := range card.Actions {
 			if a.Label == "New folder" {
-				if card.AccountID != id {
-					t.Errorf("New folder on %s, a DAV server", card.Title)
-					continue
-				}
-				nf = &card.Actions[i]
+				t.Errorf("New folder on %s", card.Title)
 			}
 		}
-	}
-	if nf == nil || string(nf.Label)+" ["+nf.Icon+"]" != want || !nf.Enabled || nf.Method != "GET" {
-		t.Fatalf("New folder = %+v, the frame %q", nf, want)
-	}
-	sheet := decode[view.CollectionNewSheet](t, f.h.do(get(nf.Href, f.sess)))
-	if sheet.Kind != view.KindFile || rowNamed(t, sheet.Form, "account").Value != view.Text(id) {
-		t.Fatalf("sheet = %+v", sheet)
-	}
-	form := formFields(sheet.Form)
-	form.Set("name", "Scans")
-	rec := f.h.do(postForm(sheet.Form.Action, f.sess, form))
-	if rec.Code != http.StatusSeeOther {
-		t.Fatalf("create: %d %s", rec.Code, rec.Body)
-	}
-	scans := davtest.FileRoot + "Scans/"
-	if srv.Names(scans) == nil {
-		t.Error("no Scans on the storage")
-	}
-	if col, ok := catalogOf(t, f).Collection(id, scans); !ok || !col.Has(view.KindFile) || col.Name != "Scans" {
-		t.Errorf("catalog = %+v", catalogOf(t, f).CollectionsOf(id))
-	}
-	form.Set("name", "Docs")
-	if again := decode[view.CollectionNewSheet](t, f.h.do(postForm(sheet.Form.Action, f.sess, form))); rowNamed(t, again.Form, "name").Error == "" {
-		t.Error("a folder that is there already was taken")
 	}
 }
 

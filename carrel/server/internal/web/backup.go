@@ -125,7 +125,9 @@ func (s *Server) backupSources(ctx context.Context, blob sealed.Blob, job sealed
 				// in the archive whole (Entry.Error), never left out
 				// without a word.
 				raw, lacks := c.unreadKept(ctx, bad)
-				writeCalendar(w, objs, raw)
+				if err := writeCalendar(w, objs, raw); err != nil {
+					return 0, err
+				}
 				return len(objs) + len(raw), lacks
 			}})
 		}

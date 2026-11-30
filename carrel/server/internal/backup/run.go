@@ -61,16 +61,36 @@ var ErrNotVerified = errors.New("backup: the archive read back does not match wh
 // archives beyond keep (S-24.3: rotation after the check, never before).
 func Run(ctx context.Context, dest Destination, name, job string, keep int, m Manifest, sources []Source, password string) (Result, error) {
 	pr, pw := io.Pipe()
-	done := make(chan Result, 1)
+	type streamed struct {
+		res Result
+		err error
+	}
+	done := make(chan streamed, 1)
+	// The writer parses every record of every source. A panic there is this
+	// goroutine's: recovered here, it closes the pipe with the error and the
+	// run fails (S-24.3); a recover of the caller's goroutine would not see
+	// it, and the process would end (review 30.11.2026, item 1).
 	go func() {
-		res, err := Stream(pw, m, sources, password)
-		pw.CloseWithError(err)
-		done <- res
+		var out streamed
+		defer func() {
+			if r := recover(); r != nil {
+				out.err = fmt.Errorf("backup: %v", r)
+			}
+			pw.CloseWithError(out.err)
+			done <- out
+		}()
+		out.res, out.err = Stream(pw, m, sources, password)
 	}()
 	err := dest.Create(ctx, name, pr)
 	pr.CloseWithError(err) // unblock the writer if the destination gave up
-	res := <-done
+	got := <-done
+	res := got.res
 	res.File = name
+	if err == nil && got.err != nil {
+		// A destination that took the stream to its end without reading
+		// the writer's error still holds a broken archive.
+		err = got.err
+	}
 	if err != nil {
 		return res, fmt.Errorf("backup: writing %s: %w", name, err)
 	}

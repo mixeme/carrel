@@ -18,7 +18,7 @@ import (
 // page with nothing to delete.
 func TestNotePageIsTheFrame(t *testing.T) {
 	frame := mockupFrame(t, "s-notes-2")
-	for _, want := range []string{`<span class="tc-badge">Documents / carrel</span>`, `<span class="tc-badge">in the note</span>`, `<div class="tc-rubric">Source</div>`} {
+	for _, want := range []string{`<span class="tc-badge">sftpgo · vps / Documents / carrel</span>`, `<span class="tc-badge">in the note</span>`, `<div class="tc-rubric">Source</div>`} {
 		if !strings.Contains(frame, want) {
 			t.Fatalf("s-notes-2 draws no %s: read the frame again", want)
 		}
@@ -54,7 +54,7 @@ func TestNotePageIsTheFrame(t *testing.T) {
 	checkAttach := func(rows []view.AttachRow) {
 		t.Helper()
 		if len(rows) != 2 || !rows[0].Inline || rows[0].Size != "412 KB" || rows[0].Place != "" ||
-			rows[1].Inline || rows[1].Size != "24 MB" || rows[1].Place != "Documents / carrel" || rows[1].Href == "" {
+			rows[1].Inline || rows[1].Size != "24 MB" || rows[1].Place != "sftpgo · vps / Documents / carrel" || rows[1].Href == "" {
 			t.Errorf("attach = %+v", rows)
 		}
 	}

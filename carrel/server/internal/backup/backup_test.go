@@ -204,3 +204,20 @@ func TestFileNameAndSlug(t *testing.T) {
 		t.Errorf("empty name = %q", got)
 	}
 }
+
+// A source that panics fails the run and deletes nothing; the process goes
+// on (review 30.11.2026, item 1: the writer's goroutine had no recover, and
+// the caller's could not catch it).
+func TestRunTurnsAPanicOfASourceIntoAnError(t *testing.T) {
+	old := "carrel-work-2026-08-13T031000Z.zip"
+	d := seeded(old)
+	broken := append(sources(false), Source{Entry: Entry{Name: "Сломанный", Kind: view.KindEvent, AccountID: "a1", Path: "/broken/"},
+		Write: func(func(string) (io.Writer, error)) (int, error) { panic("a record nobody could read") }})
+	res, err := Run(context.Background(), d, FileName("work", taken, false), "work", 1, Manifest{Taken: taken}, broken, "")
+	if err == nil || !strings.Contains(err.Error(), "a record nobody could read") {
+		t.Fatalf("run = %+v, %v; want the panic as an error", res, err)
+	}
+	if _, ok := d.files[old]; !ok || len(res.Deleted) != 0 || res.Verified {
+		t.Errorf("after a panic: %+v, files %v", res, d.files)
+	}
+}

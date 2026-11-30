@@ -100,39 +100,56 @@ var (
 	frameOpenIn = regexp.MustCompile(`(?s)<div class="tc-line tc-line--normal">\s*<(?:button|a) class="tc-btn"[^>]*>(.*?)</(?:button|a)>\s*<span[^>]*>(.*?)</span>`)
 )
 
-// storageFolder is a plain file storage «vps» with a folder Docs of one file.
-func storageFolder(t *testing.T) (davFixture, string, string) {
+// storageRoot is a plain file storage «vps» as one collection, its address
+// (the owner's decision of 27.11.2026: a storage is one collection), with a
+// folder Docs of one file at its root.
+func storageRoot(t *testing.T) (davFixture, string) {
 	t.Helper()
 	f := calendarFixture(t, nil)
-	_, id := fileStorage(t, f, "vps", "Docs")
-	return f, id, davtest.FileRoot + "Docs/"
+	srv := davtest.New(t)
+	srv.Login, srv.Password = "carol", "secret"
+	srv.SeedFile(davtest.FileRoot+"Docs/readme.txt", "in Docs")
+	key, _ := f.sess.DataKey()
+	id, err := f.h.users.AddConnection(f.sess.AccountID(), key, sealed.Connection{
+		Label: "vps", Server: srv.URL, Login: srv.Login, Password: srv.Password, FileRoot: srv.URL,
+	}, []sealed.Collection{{Path: davtest.FileRoot, Name: "Files", Kinds: []view.Kind{view.KindFile}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return f, id
 }
 
-// s-profile-18: renaming a folder of a storage is the one field Name, the
-// frame's line under it, and «Rename»; the head names the storage and the
-// folder. A folder's address is its name, so no address is shown.
-func TestFolderRenameSheetIsTheFrame(t *testing.T) {
+// rootSheet asks Files for the sheet of op over the folder Docs at the root
+// of the storage of storageRoot.
+func rootSheet(t *testing.T, f davFixture, id, op string) view.FileOpSheet {
+	t.Helper()
+	at := "/app/files/" + id + "/" + url.PathEscape(davtest.FileRoot) + "/op/?" + url.Values{"op": {op}, "item": {"Docs"}}.Encode()
+	return decode[view.FileOpSheet](t, f.h.do(postForm(at, f.sess, url.Values{})))
+}
+
+// s-profile-18 (Typecase's note 244): a folder at the storage's root is
+// renamed in Files as any folder; the head names the storage, the one field
+// is Name, and the line under it says that links, devices and backups lose
+// the old address.
+func TestRootFolderRenameSheetIsTheFrame(t *testing.T) {
 	frame := mockupFrame(t, "s-profile-18")
-	subject := frameOne(t, frameSheetSub, frame, "subject")[1]
-	msg := frameOne(t, frameSheetMsg, frame, "message")[1]
+	subject := frameText(frameOne(t, frameSheetSub, frame, "subject")[1])
+	msg := frameText(frameOne(t, frameSheetMsg, frame, "message")[1])
 	button := frameOne(t, frameSheetButton, frame, "main button")[1]
 	var fields []string
 	for _, m := range frameSheetInput.FindAllStringSubmatch(frame, -1) {
 		fields = append(fields, m[1])
 	}
-	if !strings.HasSuffix(subject, " · Documents") || len(fields) != 1 {
+	if subject != "sftpgo · vps" || len(fields) != 1 {
 		t.Fatalf("s-profile-18 subject %q, fields %q: read it again", subject, fields)
 	}
-	f, id, docs := storageFolder(t)
-	page := decode[view.ConnectionsPage](t, f.h.do(get("/app/settings/connections", f.sess)))
-	sheet := decode[view.CollectionRenameSheet](t, f.h.do(get(menuHref(t, connectionRow(t, page, id, docs).Menu, "collection.rename"), f.sess)))
-	sameCaret(t, "s-profile-18", "folder rename", sheet.Form)
-	sameActionMarks(t, "s-profile-18", "folder rename", sheet.Actions, nil)
-	if sheet.Stamp != "vps · Docs" {
-		t.Errorf("head = %q, the frame %q (the storage · the folder)", sheet.Stamp, subject)
+	f, id := storageRoot(t)
+	sheet := rootSheet(t, f, id, "rename")
+	if sheet.Subject != "vps" {
+		t.Errorf("head = %q, the frame %q (the storage)", sheet.Subject, subject)
 	}
-	if string(sheet.Note) != msg || sheet.Address != "" {
-		t.Errorf("note %q, address %q; the frame %q and no address", sheet.Note, sheet.Address, msg)
+	if plainText(sheet.Warning) != msg {
+		t.Errorf("line = %q, the frame %q", plainText(sheet.Warning), msg)
 	}
 	var got []string
 	for _, r := range sheet.Form.Sets[0].Rows {
@@ -140,69 +157,66 @@ func TestFolderRenameSheetIsTheFrame(t *testing.T) {
 			got = append(got, string(r.Label))
 		}
 	}
-	if !equalStrings(got, fields) || len(sheet.Actions) != 2 || sheet.Actions[1].ID != "collection.cancel" || string(sheet.Actions[0].Label) != button {
+	if !equalStrings(got, fields) || actionByID(sheet.Actions, "file.rename.confirm") == nil || string(actionByID(sheet.Actions, "file.rename.confirm").Label) != button {
 		t.Errorf("fields %q, actions %+v; the frame %q and %q", got, sheet.Actions, fields, button)
 	}
 }
 
-// s-profile-19: deleting a folder is the collection's sheet — what goes,
-// what points at it, the typed name — with «Open in Files» and its line in
-// place of the download; the head names the storage and the folder, the
-// field shows the name as its sample, and the attachment folder in it is
-// named among what points at it.
-func TestFolderDeleteSheetIsTheFrame(t *testing.T) {
+// s-profile-19 (Typecase's note 244): a folder at the storage's root is
+// deleted in Files; the head names the storage, what goes is said, and the
+// attachment folder in it is named among what points at it. The typed name,
+// the backup job and its archive of the frame are Typecase's task 306: a
+// backup job copies a collection — the whole storage —, not a folder in it.
+func TestRootFolderDeleteSheetIsTheFrame(t *testing.T) {
 	frame := mockupFrame(t, "s-profile-19")
-	subject := frameOne(t, frameSheetSub, frame, "subject")[1]
-	warning := frameOne(t, frameSheetMsg, frame, "message")[1]
-	button := frameOne(t, frameSheetButton, frame, "main button")[1]
-	open := frameOne(t, frameOpenIn, frame, "Open in Files")
-	field := frameSheetInput.FindStringSubmatch(frame)
+	subject := frameText(frameOne(t, frameSheetSub, frame, "subject")[1])
 	var refs []string
 	for _, m := range frameRefItem.FindAllStringSubmatch(frame, -1) {
 		refs = append(refs, frameText(m[1]))
 	}
-	if field == nil || len(refs) != 2 || !strings.HasPrefix(refs[0], "Attachments — ") {
-		t.Fatalf("s-profile-19 field %q, warning %q, references %q: read it again", field, warning, refs)
+	if subject != "sftpgo · vps" || len(refs) == 0 || !strings.HasPrefix(refs[0], "Attachments — ") {
+		t.Fatalf("s-profile-19 subject %q, references %q: read it again", subject, refs)
 	}
-	job := regexp.MustCompile(`«([^»]+)»`).FindStringSubmatch(refs[1])
-	// The archive line is the collection's (from-typecase note 20): the job
-	// that copies the folder has made an archive of it.
-	_, archive := pointers(t, "s-profile-19")
-	day := frameArchiveDay.FindStringSubmatch(archive)
-	if day == nil {
-		t.Fatalf("s-profile-19 archive %q: read it again", archive)
-	}
-	f, id, docs := storageFolder(t)
+	f, id := storageRoot(t)
 	editBlob(t, f.h, f.sess, func(b *sealed.Blob) {
-		b.Attachments = &sealed.AttachmentFolder{AccountID: id, Path: docs, Folder: []string{"carrel"}}
-		b.BackupJobs = append(b.BackupJobs, sealed.BackupJob{ID: "j-1", Name: job[1],
-			Sources: []sealed.Selection{{Kind: view.KindFile, AccountID: id, Path: docs}}})
+		b.Attachments = &sealed.AttachmentFolder{AccountID: id, Path: davtest.FileRoot, Folder: []string{"Docs", "carrel"}}
 	})
-	lastArchived(t, f, "j-1", day[1])
-	page := decode[view.ConnectionsPage](t, f.h.do(get("/app/settings/connections", f.sess)))
-	sheet := decode[view.CollectionDeleteSheet](t, f.h.do(get(menuHref(t, connectionRow(t, page, id, docs).Menu, "collection.delete"), f.sess)))
-	sameCaret(t, "s-profile-19", "folder delete", sheet.Form)
-	if sheet.Subject != "vps · Docs" {
-		t.Errorf("head = %q, the frame %q (the storage · the folder)", sheet.Subject, subject)
+	sheet := rootSheet(t, f, id, "delete")
+	if sheet.Title != "Delete folder" || sheet.Subject != "vps" {
+		t.Errorf("head = %q %q, the frame «Delete folder» %q (the storage)", sheet.Title, sheet.Subject, subject)
 	}
-	if plainText(sheet.Warning) != warning {
-		t.Errorf("warning = %q\nthe frame %q", sheet.Warning, warning)
+	if len(sheet.References) == 0 || sheet.References[0].What != "Attachments" {
+		t.Errorf("references = %+v, the frame names the attachment folder first", sheet.References)
 	}
-	if !equalStrings(refLines(sheet.References), refs) {
-		t.Errorf("references = %q, the frame %q", sheet.References, refs)
+}
+
+// s-profile-20 (Typecase's note 244): New folder at the storage's root is the
+// sheet of Files, «in» the storage, the one field Name and the line under it
+// that the name is the address.
+func TestRootNewFolderSheetIsTheFrame(t *testing.T) {
+	frame := mockupFrame(t, "s-profile-20")
+	hint := frameSheetInput.FindStringSubmatch(frame)
+	subject := frameText(frameOne(t, frameSheetSub, frame, "subject")[1])
+	if hint == nil || hint[1] != "Name" || hint[3] == "" || subject != "in sftpgo · vps" || strings.Contains(frame, "<label>On which server</label>") {
+		t.Fatalf("s-profile-20 subject %q, Name %q: read it again", subject, hint)
 	}
-	if plainText(sheet.Archive) != archive {
-		t.Errorf("archive = %q,\nthe frame %q", sheet.Archive, archive)
+	f, id := storageRoot(t)
+	at := "/app/files/" + id + "/" + url.PathEscape(davtest.FileRoot) + "/mkcol/"
+	sheet := decode[view.FileOpSheet](t, f.h.do(postForm(at, f.sess, url.Values{})))
+	if sheet.Subject != "in vps" {
+		t.Errorf("head = %q, the frame %q", sheet.Subject, subject)
 	}
-	if sheet.Export == nil || string(sheet.Export.Label) != open[1] || string(sheet.ExportNote) != open[2] {
-		t.Errorf("export %+v %q, the frame %q %q", sheet.Export, sheet.ExportNote, open[1], open[2])
+	var got []string
+	for _, r := range sheet.Form.Sets[0].Rows {
+		if r.Kind != view.InputHidden {
+			got = append(got, string(r.Label))
+		}
 	}
-	name := rowNamed(t, sheet.Form, "name")
-	if string(name.Label) != field[1] || name.Placeholder != "Docs" || name.Hint != "" {
-		t.Errorf("name = %+v, the frame %q with the name as its sample", name, field[1])
+	if !equalStrings(got, []string{"Name"}) {
+		t.Errorf("fields = %q", got)
 	}
-	if len(sheet.Actions) != 2 || sheet.Actions[1].ID != "collection.cancel" || string(sheet.Actions[0].Label) != button {
-		t.Errorf("actions = %+v, the frame %q", sheet.Actions, button)
+	if h := string(rowNamed(t, *sheet.Form, "name").Hint); h != frameText(hint[3]) {
+		t.Errorf("Name hint = %q, the frame %q", h, frameText(hint[3]))
 	}
 }
 
@@ -222,32 +236,6 @@ func refLines(v []view.Reference) []string {
 		out = append(out, string(r.What)+" — "+string(r.Then))
 	}
 	return out
-}
-
-// s-profile-20: New folder asks the server and the name, with the frame's
-// line under the name, and nothing else.
-func TestNewFolderSheetIsTheFrame(t *testing.T) {
-	frame := mockupFrame(t, "s-profile-20")
-	hint := frameSheetInput.FindStringSubmatch(frame)
-	if hint == nil || hint[1] != "Name" || hint[3] == "" || !strings.Contains(frame, "<label>On which server</label>") {
-		t.Fatalf("s-profile-20 Name = %q: read it again", hint)
-	}
-	f, id, _ := storageFolder(t)
-	sheet := decode[view.CollectionNewSheet](t, f.h.do(get("/app/collections/new?"+url.Values{"a": {id}, "kind": {"file"}}.Encode(), f.sess)))
-	var got []string
-	for _, r := range sheet.Form.Sets[0].Rows {
-		if r.Kind != view.InputHidden {
-			got = append(got, string(r.Label))
-		}
-	}
-	sameCaret(t, "s-profile-20", "new folder", sheet.Form)
-	sameActionMarks(t, "s-profile-20", "new folder", sheet.Actions, nil)
-	if !equalStrings(got, []string{"On which server", "Name"}) {
-		t.Errorf("fields = %q", got)
-	}
-	if h := string(rowNamed(t, sheet.Form, "name").Hint); h != frameText(hint[3]) {
-		t.Errorf("Name hint = %q, the frame %q", h, frameText(hint[3]))
-	}
 }
 
 // s-profile-21: when no server of the kind answers, there is nothing to

@@ -324,32 +324,16 @@
           "colour": "#a05a2c",
           "copy": {
             "enabled": true,
-            "href": "https://files.example.org/dav/alice/files/Documents/",
+            "href": "https://files.example.org/dav/alice/files/",
             "id": "device.copy",
             "label": "Copy",
             "method": "GET"
           },
           "included": true,
           "kind": "file",
-          "label": "Documents",
+          "label": "Files",
           "type": "WebDAV",
-          "url": "https://files.example.org/dav/alice/files/Documents/"
-        },
-        {
-          "colour": "#a05a2c",
-          "copy": {
-            "enabled": true,
-            "href": "https://files.example.org/dav/alice/files/Public/",
-            "id": "device.copy",
-            "label": "Copy",
-            "method": "GET"
-          },
-          "included": true,
-          "kind": "file",
-          "label": "Public",
-          "readOnly": true,
-          "type": "WebDAV",
-          "url": "https://files.example.org/dav/alice/files/Public/"
+          "url": "https://files.example.org/dav/alice/files/"
         }
       ],
       "title": "sftpgo · vps · alice",

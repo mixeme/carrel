@@ -44,7 +44,7 @@ func TestFixturePublicPages(t *testing.T) {
 		return give(name, q)
 	}
 	file := func(name, rel string, dir bool) string {
-		q := url.Values{"k": {"files"}, "a": {app.realAccount(t, "Documents")}, "c": {app.realPath(t, "Documents")}, "f": {rel}}
+		q := url.Values{"k": {"files"}, "a": {app.realAccount(t, "Documents")}, "c": {app.realPath(t, "Documents")}, "f": {"Documents/" + rel}}
 		if dir {
 			q.Set("dir", "1")
 		}
@@ -53,7 +53,7 @@ func TestFixturePublicPages(t *testing.T) {
 	// A file of the set's storage made for one frame: a text larger than
 	// the page shows (s-publish-34), a folder with nothing in it (-36), a
 	// file deleted after its link was made (-38).
-	docs := app.realPath(t, "Documents")
+	docs := inDocuments(t, app)
 	sftp := app.servers["sftpgo · vps"]
 	sftp.SeedFile(docs+"carrel/server-log-august.txt", "2026-08-11 00:00:01 started\n")
 	sftp.Grow(docs+"carrel/server-log-august.txt", 14600<<10)

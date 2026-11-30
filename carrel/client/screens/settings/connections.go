@@ -15,7 +15,6 @@ const (
 	rubricServers   = "DAV servers"
 	rubricFeeds     = "Subscriptions · external, read-only"
 	colCollection   = "Collection"
-	colFolder       = "Folder"
 	colWhatsIn      = "What is in it"
 	colObjects      = "Objects"
 	colChanged      = "Changed on the server"
@@ -316,11 +315,9 @@ func serverCard(c view.ConnectionCard, narrow bool) w.Card {
 // changed on the server — what a row's card keeps on a phone (TableCol.Main,
 // Typecase's note 155, Р-66) —, and its «⋯»; one not polled faded.
 func collectionsTable(rows []view.CollectionRow, narrow bool) w.Table {
-	name := colCollection
-	if allFiles(rows) {
-		name = colFolder
-	}
-	t := w.Table{Cols: []w.TableCol{{Width: w.ColTickSmall}, {Label: name}, {Label: colWhatsIn, Rank: w.Rank3},
+	// A storage is one collection, «Files», as every server's (Typecase's
+	// note 244): the column is «Collection» on every card.
+	t := w.Table{Cols: []w.TableCol{{Width: w.ColTickSmall}, {Label: colCollection}, {Label: colWhatsIn, Rank: w.Rank3},
 		{Label: colObjects, Width: w.ColNum, Rank: w.Rank4, Secondary: narrow}, {Label: colChanged, Width: w.ColChanged, Main: true}, {Width: w.ColMenu}}}
 	for _, r := range rows {
 		tick := bind.Ticked(r.Tick)
@@ -375,17 +372,6 @@ func collectionsTable(rows []view.CollectionRow, narrow bool) w.Table {
 		t.Rows = append(t.Rows, row)
 	}
 	return t
-}
-
-// allFiles reports whether a server holds only file collections: its rows
-// are folders (s-profile-1, sftpgo).
-func allFiles(rows []view.CollectionRow) bool {
-	for _, r := range rows {
-		if len(r.Kinds) != 1 || r.Kinds[0] != view.KindFile {
-			return false
-		}
-	}
-	return len(rows) > 0
 }
 
 // feedCard is a subscription: its name, the badge «feed» and its buttons;

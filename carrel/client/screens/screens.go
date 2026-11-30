@@ -185,7 +185,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.CollectionRenameSheet) },
-		Frames: []string{"s-profile-7", "s-profile-18", "s-profile-30", "s-profile-33"},
+		Frames: []string{"s-profile-7", "s-profile-30", "s-profile-33"},
 		Draw: func(model any) Root {
 			p := model.(*view.CollectionRenameSheet)
 			return over(p.Under, collection.Rename(p))
@@ -195,7 +195,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.CollectionDeleteSheet) },
-		Frames: []string{"s-profile-9", "s-profile-19"},
+		Frames: []string{"s-profile-9"},
 		Draw: func(model any) Root {
 			p := model.(*view.CollectionDeleteSheet)
 			return over(p.Under, collection.Delete(p))
@@ -225,7 +225,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.CollectionMoveSheet) },
-		Frames: []string{"s-profile-8", "s-profile-34", "s-profile-35"},
+		Frames: []string{"s-profile-8", "s-profile-35"},
 		Draw: func(model any) Root {
 			p := model.(*view.CollectionMoveSheet)
 			return over(p.Under, collection.Move(p))
@@ -235,7 +235,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.CollectionNewSheet) },
-		Frames: []string{"s-profile-5", "s-profile-6", "s-profile-20", "s-profile-21", "s-profile-28", "s-profile-29", "s-profile-38"},
+		Frames: []string{"s-profile-5", "s-profile-6", "s-profile-21", "s-profile-28", "s-profile-29", "s-profile-38"},
 		Draw: func(model any) Root {
 			p := model.(*view.CollectionNewSheet)
 			return over(p.Under, collection.New(p))
@@ -871,7 +871,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.FileOpSheet) },
-		Frames: []string{"s-files-4", "s-files-11", "s-files-12", "s-files-13", "s-files-21", "s-files-22", "s-files-23", "s-files-27"},
+		Frames: []string{"s-files-4", "s-files-11", "s-files-12", "s-files-13", "s-files-21", "s-files-22", "s-files-23", "s-files-27", "s-profile-18", "s-profile-19", "s-profile-20"},
 		Draw:   func(model any) Root { return fileop.Screen(model.(*view.FileOpSheet)) },
 		Title:  func(model any) string { return string(model.(*view.FileOpSheet).Title) },
 		Forms:  func(model any) []widget.PostForm { return fileop.Forms(model.(*view.FileOpSheet)) },

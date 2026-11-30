@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "danger": true,
+      "enabled": true,
+      "href": "/app/files/a-sftp-vps/sftpgo/op/?etag=\u0026go=1\u0026item=Documents\u0026op=delete",
+      "id": "file.delete.confirm",
+      "label": "Delete",
+      "method": "POST",
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/files/a-sftp-vps/sftpgo/",
+      "id": "file.op.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "alert": [
+    {
+      "text": "Everything in it goes too. Carrel keeps no copy: this cannot be undone."
+    }
+  ],
+  "failure": null,
+  "form": null,
+  "items": [
+    "Documents"
+  ],
+  "op": "delete",
+  "references": [
+    {
+      "then": "the attachment folder is in it; the next attachment too large to go inside its record creates it again, empty, at the same path",
+      "what": "Attachments"
+    },
+    {
+      "then": "answers “not found” from that moment",
+      "what": "1 published link"
+    }
+  ],
+  "servers": [],
+  "subject": "sftpgo · vps",
+  "target": null,
+  "title": "Delete folder",
+  "warning": [
+    {
+      "text": "Notes or events may hold files from it as attachments: Carrel does not look through the records."
+    }
+  ]
+}

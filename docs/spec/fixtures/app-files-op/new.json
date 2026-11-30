@@ -3,7 +3,7 @@
     {
       "csrf": "csrf",
       "enabled": true,
-      "href": "/app/files/a-sftp-vps/Documents/mkcol/carrel/attachments/",
+      "href": "/app/files/a-sftp-vps/sftpgo/mkcol/Documents/carrel/attachments/",
       "id": "folder.new.create",
       "label": "Create",
       "method": "POST",
@@ -13,7 +13,7 @@
     },
     {
       "enabled": true,
-      "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/",
+      "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/",
       "id": "folder.new.cancel",
       "label": "Cancel",
       "method": "GET"
@@ -28,7 +28,7 @@
     "title": ""
   },
   "form": {
-    "action": "/app/files/a-sftp-vps/Documents/mkcol/carrel/attachments/",
+    "action": "/app/files/a-sftp-vps/sftpgo/mkcol/Documents/carrel/attachments/",
     "actions": [],
     "errors": [],
     "method": "POST",

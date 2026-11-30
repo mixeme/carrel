@@ -64,6 +64,41 @@ type fileCtx struct {
 	// subscribed folder the path of the address it was subscribed by —
 	// {col} of a subscription is "feed", not a place on any server.
 	root string
+	// perms are the rights the server named for the folder open (S-6:
+	// rights are a folder's); empty — it named none.
+	perms string
+}
+
+// folderWhere is a folder of a storage as Files names it: its folders from
+// the storage's root, «Documents / carrel»; the root itself is the storage,
+// «sftpgo · vps» (a storage is one collection, S-6; Typecase's note 244).
+func folderWhere(conn sealed.Connection, segs []string) string {
+	if len(segs) == 0 {
+		return connLabel(conn)
+	}
+	return strings.Join(segs, " / ")
+}
+
+// storageWhere is a folder named with its storage, where it is said outside
+// Files — an attachment's place: «sftpgo · vps / Documents / carrel»
+// (s-notes-2).
+func storageWhere(conn sealed.Connection, segs []string) string {
+	return strings.Join(append([]string{connLabel(conn)}, segs...), " / ")
+}
+
+// readOnly says whether nothing may be made in the folder open: the storage
+// is read-only, or its server named the folder's rights without C and K.
+func (c *fileCtx) readOnly() bool {
+	return c.col.ReadOnly || !(file.Entry{Perms: c.perms}).CanCreate()
+}
+
+// roReason is why the folder open takes nothing: the storage's reason, or
+// the folder's by its name (states-34: «Public is read-only.»).
+func (c *fileCtx) roReason() string {
+	if c.col.ReadOnly || len(c.segs) == 0 {
+		return readOnlyReason
+	}
+	return c.segs[len(c.segs)-1] + " is read-only."
 }
 
 // parseFileAddress reads /app/files/{account}/{col}/[{marker}/]{path…} from an
@@ -232,25 +267,34 @@ func listKey(folder string) string { return "files\x00" + folder }
 func (s *Server) readFolder(ctx context.Context, c *fileCtx, folder string, fromCache bool) ([]file.Entry, error) {
 	if fromCache {
 		if data, ok := c.sess.Cache().GetETagMap(c.conn.ID, listKey(folder)); ok {
-			var entries []file.Entry
-			if json.Unmarshal(data, &entries) == nil {
-				return entries, nil
+			var kept keptListing
+			if json.Unmarshal(data, &kept) == nil {
+				c.perms = kept.Self.Perms
+				return kept.Entries, nil
 			}
 		}
 	}
-	entries, err := c.files.List(ctx, folder)
+	entries, self, err := c.files.ListSelf(ctx, folder)
 	if err != nil {
 		return nil, err
 	}
+	c.perms = self.Perms
 	// When the folder was read is what its refresh says, and the root's —
 	// the newest of its storages (S-22: kept from reads that happen anyway).
 	at := s.now()
 	c.sess.NoteReading(c.conn.ID, folder, session.Reading{At: at})
 	c.sess.NoteReading(c.conn.ID, c.col.Path, session.Reading{At: at})
-	if data, err := json.Marshal(entries); err == nil {
+	if data, err := json.Marshal(keptListing{Self: self, Entries: entries}); err == nil {
 		c.sess.Cache().PutETagMap(c.conn.ID, listKey(folder), data)
 	}
 	return entries, nil
+}
+
+// keptListing is a folder's listing as the session keeps it: the folder as
+// its server named it — its rights — and what it holds.
+type keptListing struct {
+	Self    file.Entry
+	Entries []file.Entry
 }
 
 // forgetFolder drops the listing of a folder something was written into.
@@ -471,8 +515,8 @@ func (s *Server) filesRail(sess *session.Session, blob sealed.Blob, open *fileCt
 	switch {
 	case open == nil:
 		folder.Reason = "Open a folder to make one in it."
-	case open.col.ReadOnly:
-		folder.Reason = readOnlyReason
+	case open.readOnly():
+		folder.Reason = text(open.roReason())
 	default:
 		folder.Enabled, folder.Href = true, s.route(open.href("mkcol", open.segs, true))
 	}
@@ -676,7 +720,7 @@ func (s *Server) folderPage(r *http.Request, c *fileCtx, segs []string, entries 
 	// After it the folder counts what it holds (s-files-1), and a read-only
 	// storage says so last (states-34).
 	page.Subtitle, page.Count = text(connLabel(c.conn)), text(plural(len(entries), "item"))
-	if c.col.ReadOnly {
+	if c.readOnly() {
 		page.ReadOnly = true // its badge after the count (states-34)
 	}
 	// «attachment folder» by the line (s-files-1): this folder is the one
@@ -799,7 +843,7 @@ func (s *Server) folderPage(r *http.Request, c *fileCtx, segs []string, entries 
 	// (states-32); a read-only one has nothing to offer.
 	if len(entries) == 0 {
 		page.Empty = &view.Notice{Role: view.NoticeInfo, Title: "This folder is empty."}
-		if !c.col.ReadOnly {
+		if !c.readOnly() {
 			page.Empty.Body = "Upload files into it, or drop them onto the window."
 			// Without a script there is no drop (states-32; Typecase's
 			// note 223).
@@ -905,9 +949,9 @@ func (s *Server) folderItems(c *fileCtx, segs []string, e file.Entry) view.Text 
 		return ""
 	}
 	if data, ok := c.sess.Cache().PeekETagMap(c.conn.ID, listKey(folder)); ok {
-		var members []json.RawMessage
-		if json.Unmarshal(data, &members) == nil {
-			return text(plural(len(members), "item"))
+		var kept keptListing
+		if json.Unmarshal(data, &kept) == nil {
+			return text(plural(len(kept.Entries), "item"))
 		}
 	}
 	return ""
@@ -1062,8 +1106,8 @@ const uploadField = "file"
 // storage too, and disabled there with the reason (U-6.5: visible and not
 // available).
 func writeAction(c *fileCtx, a view.Action) view.Action {
-	if c.col.ReadOnly {
-		a.Enabled, a.Reason = false, readOnlyReason
+	if c.readOnly() {
+		a.Enabled, a.Reason = false, text(c.roReason())
 	}
 	return a
 }
@@ -1385,9 +1429,10 @@ func (s *Server) sendFile(w http.ResponseWriter, r *http.Request, c *fileCtx, p,
 // names relative to the folder (S-17.5). The folder is read first, and an
 // error is the server's refusal to list it, before anything was written to
 // w. At most CARREL_FILES_MAX_ENTRIES entries go in, like a folder's page; a
-// break in the middle — the ceiling, a file that does not open — leaves a
-// zip without its directory: a reader sees a broken archive, never one that
-// silently lacks files. A private folder and a published one share it.
+// break in the middle — the ceiling, a file that does not open, a write of
+// the zip's directory that failed — cuts the answer (cutStream): the
+// browser counts the download failed, never keeps an archive that silently
+// lacks files. A private folder and a published one share it.
 func (s *Server) sendZip(w http.ResponseWriter, r *http.Request, c *fileCtx, p, name string) error {
 	top, err := c.files.List(r.Context(), p)
 	if err != nil {
@@ -1440,10 +1485,15 @@ func (s *Server) zipOf(w http.ResponseWriter, r *http.Request, c *fileCtx, top [
 		}
 		return true
 	}
-	if walk(top, "") {
-		_ = zw.Close()
+	if !walk(top, "") {
+		cutStream(r, "zip", errBrokeOff)
 	}
+	cutStream(r, "zip", zw.Close())
 }
+
+// errBrokeOff is a zip that stopped part way: a folder or a file of it the
+// server would not give, or a write to the browser that failed.
+var errBrokeOff = errors.New("the zip stopped part way: a folder or a file of it could not be read or written")
 
 // requestRange is one byte range the browser asked for, passed on to the
 // server. Several ranges or a suffix range are not passed: the whole file is a

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"mime"
 	"net/http"
 	"net/url"
@@ -292,39 +293,45 @@ func (s *Server) getKindExport(w http.ResponseWriter, r *http.Request, kind stri
 	h.Set("Cache-Control", "private, no-store")
 	w.WriteHeader(http.StatusOK)
 	if whole {
-		writeCalendar(w, objs, raw)
+		cutStream(r, "export", writeCalendar(w, objs, raw))
 		return
 	}
-	writeExport(w, c, objs, raw)
+	cutStream(r, "export", writeExport(w, c, objs, raw))
 }
 
 // writeExport streams the records. A write that breaks off — the browser went
-// away — ends the answer: there is nothing to say on a body already begun.
-// raw are the documents of records Carrel could not read, for a calendar
-// file, and the cards of them for a .vcf (exportUnread).
-func writeExport(w io.Writer, c *collectionCtx, objs []*model.Object, raw [][]byte) {
+// away — is its error: the caller cuts the answer (cutStream), as there is
+// nothing to say on a body already begun. raw are the documents of records
+// Carrel could not read, for a calendar file, and the cards of them for a
+// .vcf (exportUnread).
+func writeExport(w io.Writer, c *collectionCtx, objs []*model.Object, raw [][]byte) error {
 	switch {
 	case c.card != nil:
 		for _, obj := range objs {
-			if card.Encode(w, obj) != nil {
-				return
+			if err := card.Encode(w, obj); err != nil {
+				return err
 			}
 		}
 		for _, b := range raw {
 			if _, err := w.Write(b); err != nil {
-				return
+				return err
 			}
 		}
+		return nil
 	case c.spec.kind == view.KindNote:
-		writeNotebook(w, c, objs)
+		return writeNotebook(w, c, objs)
 	default:
-		writeCalendar(w, objs, raw)
+		return writeCalendar(w, objs, raw)
 	}
 }
 
 // writeNotebook is the notebook as a .zip: each note a .md named after it,
 // a name taken twice numbered («Idea.md», «Idea (2).md»).
-func writeNotebook(w io.Writer, c *collectionCtx, objs []*model.Object) {
+//
+// Close writes the zip's directory: an archive whose directory did not go
+// out is broken, and that is an error like any write (review 30.11.2026,
+// item 3).
+func writeNotebook(w io.Writer, c *collectionCtx, objs []*model.Object) error {
 	z := zip.NewWriter(w)
 	taken := map[string]bool{}
 	for _, obj := range objs {
@@ -335,23 +342,26 @@ func writeNotebook(w io.Writer, c *collectionCtx, objs []*model.Object) {
 		}
 		taken[strings.ToLower(name)] = true
 		f, err := z.Create(name)
-		if err != nil || cal.NoteMarkdown(f, obj) != nil {
-			return
+		if err != nil {
+			return err
+		}
+		if err := cal.NoteMarkdown(f, obj); err != nil {
+			return err
 		}
 	}
-	_ = z.Close()
+	return z.Close()
 }
 
 // writeCalendar puts every record under one envelope, copying the components
 // as the server sent them. A time zone several records name is written once:
 // a calendar defines each of its zones once (RFC 5545 §3.6.5).
 // raw are documents nobody decoded, copied the same way after the records.
-func writeCalendar(w io.Writer, objs []*model.Object, raw [][]byte) {
+func writeCalendar(w io.Writer, objs []*model.Object, raw [][]byte) error {
 	head := strings.Join([]string{
 		"BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:" + cal.ProdID, "CALSCALE:GREGORIAN", "",
 	}, "\r\n")
 	if _, err := io.WriteString(w, head); err != nil {
-		return
+		return err
 	}
 	docs := make([][]byte, 0, len(objs)+len(raw))
 	for _, obj := range objs {
@@ -367,11 +377,27 @@ func writeCalendar(w io.Writer, objs []*model.Object, raw [][]byte) {
 				zones[part.TZID] = true
 			}
 			if _, err := w.Write(part.Body); err != nil {
-				return
+				return err
 			}
 		}
 	}
-	_, _ = io.WriteString(w, "END:VCALENDAR\r\n")
+	_, err := io.WriteString(w, "END:VCALENDAR\r\n")
+	return err
+}
+
+// cutStream ends an answer whose body is begun but could not be written
+// whole (review 30.11.2026, item 3). The status 200 is gone with the first
+// bytes, so no other answer fits: the connection is cut, and the browser
+// counts the download failed instead of keeping a broken file as complete.
+// A browser that went away is not logged: it is the usual cause.
+func cutStream(r *http.Request, what string, err error) {
+	if err == nil {
+		return
+	}
+	if r.Context().Err() == nil {
+		slog.Warn("web: a download broke off", "what", what, "error", err)
+	}
+	panic(http.ErrAbortHandler)
 }
 
 // exportFileName is the name the file arrives under: the collection's, as an
@@ -431,8 +457,8 @@ func (s *Server) exportRecord(w http.ResponseWriter, r *http.Request, c *collect
 	h.Set("Cache-Control", "private, no-store")
 	w.WriteHeader(http.StatusOK)
 	if whole {
-		writeCalendar(w, []*model.Object{obj}, nil)
+		cutStream(r, "export", writeCalendar(w, []*model.Object{obj}, nil))
 		return
 	}
-	writeExport(w, c, []*model.Object{obj}, nil)
+	cutStream(r, "export", writeExport(w, c, []*model.Object{obj}, nil))
 }

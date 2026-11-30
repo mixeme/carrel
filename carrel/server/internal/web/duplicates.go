@@ -935,26 +935,33 @@ func (s *Server) postDuplicatesDecide(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
-		_ = s.users.EditDuplicates(sess.AccountID(), key, "duplicates.threshold", strconv.Itoa(n), func(d *sealed.Duplicates) error {
+		err = s.users.EditDuplicates(sess.AccountID(), key, "duplicates.threshold", strconv.Itoa(n), func(d *sealed.Duplicates) error {
 			d.Threshold = n
 			return nil
 		})
+		if s.duplicatesNotSaved(w, r, err) {
+			return
+		}
 		s.redirect(w, r, duplicatesBack(r))
 		return
 	}
 	if do == "defaults" {
-		_ = s.users.EditDuplicates(sess.AccountID(), key, "duplicates.weights", "", func(d *sealed.Duplicates) error {
+		err := s.users.EditDuplicates(sess.AccountID(), key, "duplicates.weights", "", func(d *sealed.Duplicates) error {
 			d.Weights = nil
 			return nil
 		})
+		if s.duplicatesNotSaved(w, r, err) {
+			return
+		}
 		s.redirect(w, r, duplicatesBack(r))
 		return
 	}
 	if do == "weights" {
 		var refused []string
 		sentN := 0
+		var saveErr error
 		if readForm(r) == nil {
-			_ = s.users.EditDuplicates(sess.AccountID(), key, "duplicates.weights", "", func(d *sealed.Duplicates) error {
+			saveErr = s.users.EditDuplicates(sess.AccountID(), key, "duplicates.weights", "", func(d *sealed.Duplicates) error {
 				for _, sig := range dupes.Signals {
 					vals, sent := r.Form[weightField(sig)]
 					if !sent || len(vals) == 0 {
@@ -978,6 +985,10 @@ func (s *Server) postDuplicatesDecide(w http.ResponseWriter, r *http.Request) {
 				}
 				return nil
 			})
+		}
+		// Nothing written: no weight was saved, whatever the form held.
+		if s.duplicatesNotSaved(w, r, saveErr) {
+			return
 		}
 		if len(refused) > 0 {
 			// As a delete in Files (the owner's words of 03.11.2026): how
@@ -1358,3 +1369,19 @@ func (s *Server) duplicatesRefresh(sess *session.Session, only view.Kind) view.R
 const dupNotLoadedNote = "Duplicates are found only among records already read in this session. Open a list or a combined view, then come back."
 
 const dupLinkingNote = "Linking changes nothing on any server: the records are shown as one. Merging on the server is a separate, destructive step you confirm."
+
+// duplicatesNotSaved answers a change of the duplicates' settings the store
+// did not write — as a decision on a group does: the threshold and the
+// weights stay what they were, and the answer must not be the redirect of
+// a saved change (review 30.11.2026, item 2).
+func (s *Server) duplicatesNotSaved(w http.ResponseWriter, r *http.Request, err error) bool {
+	switch {
+	case err == nil:
+		return false
+	case errors.Is(err, user.ErrNotFound):
+		s.notFound(w, r)
+	default:
+		http.Error(w, "could not save the settings", http.StatusInternalServerError)
+	}
+	return true
+}

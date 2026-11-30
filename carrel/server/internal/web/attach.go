@@ -269,13 +269,12 @@ func attachPlace(blob sealed.Blob, folder *fileCtx, uri string) view.Text {
 	}
 	if folder != nil && folder.col.Path == col.Path && folder.conn.ID == col.AccountID &&
 		len(segs) > len(folder.segs) && slices.Equal(segs[:len(folder.segs)], folder.segs) {
-		place := []string{collectionLabel(folder.col)}
-		if len(folder.segs) > 1 {
-			place = append(place, folder.segs[:len(folder.segs)-1]...)
-		}
-		return text(strings.Join(place, " / "))
+		// Where the attachment folder lies: «sftpgo · vps / Documents /
+		// carrel» of …/carrel/attachments (s-notes-2).
+		return text(storageWhere(folder.conn, folder.segs[:max(len(folder.segs)-1, 0)]))
 	}
-	return text(strings.Join(append([]string{collectionLabel(col)}, segs[:len(segs)-1]...), " / "))
+	conn, _ := blob.Connection(col.AccountID)
+	return text(storageWhere(conn, segs[:len(segs)-1]))
 }
 
 // attachLinkAt is the file collection of the catalog a link points into —
@@ -387,7 +386,7 @@ func (s *Server) attachDrop(c *collectionCtx, obj *model.Object, attach *view.Ac
 	case fc.col.ReadOnly:
 		d.Note = join(over + " it is not attached: the folder for attachments is read-only")
 	default:
-		where := strings.Join(append([]string{collectionLabel(fc.col)}, fc.segs...), " / ")
+		where := storageWhere(fc.conn, fc.segs)
 		d.Note = join(over+" it goes to ", monoRun(where), " and the "+recordNouns[c.spec.kind]+" keeps a link")
 	}
 	return d
@@ -460,7 +459,7 @@ func takeBack(ctx context.Context, placed []*placedFile) []leftFile {
 type leftFile struct{ say, detail string }
 
 func (p *placedFile) left(err error) leftFile {
-	where := strings.Join(append([]string{collectionLabel(p.files.col)}, p.files.segs...), " / ")
+	where := storageWhere(p.files.conn, p.files.segs)
 	return leftFile{
 		say:    p.name + " stays in " + where + ": " + inLine(fileReason(err)) + ".",
 		detail: "DELETE " + connLabel(p.files.conn) + p.path + " · " + err.Error(),

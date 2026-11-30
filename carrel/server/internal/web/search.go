@@ -918,13 +918,21 @@ func (s *Server) searchRail(sess *session.Session, blob sealed.Blob, snap *fanou
 		}
 		return place(a) - place(b)
 	})
+	// The rail of search has no rubric of connections: a name two rows share
+	// — «Files» of every storage — is said with its connection, «sftpgo ·
+	// vps · Files» (s-find-1, Typecase's note 244).
+	names := map[string]int{}
+	var owners []string
 	for _, pick := range picks {
 		id := pick.AccountID + ":" + pick.Path
 		col, ok := blob.Collection(pick.AccountID, pick.Path)
-		if _, conn := blob.Connection(pick.AccountID); !ok || !conn || !col.Has(pick.Kind) || seen[id] {
+		conn, isConn := blob.Connection(pick.AccountID)
+		if !ok || !isConn || !col.Has(pick.Kind) || seen[id] {
 			continue // what tickedCollections would not ask either
 		}
 		seen[id] = true
+		names[collectionLabel(col)]++
+		owners = append(owners, connLabel(conn))
 		// A feed is said as one (s-find-1: «Праздники РФ», is-ext; Пк3).
 		row := view.SourceRow{
 			Label: text(collectionLabel(col)), Colour: catalogColour(col),
@@ -947,6 +955,11 @@ func (s *Server) searchRail(sess *session.Session, blob sealed.Blob, snap *fanou
 	}
 	if len(sec.Rows) == 0 {
 		return rail
+	}
+	for i := range sec.Rows {
+		if names[string(sec.Rows[i].Label)] > 1 {
+			sec.Rows[i].Label = text(owners[i] + " · " + string(sec.Rows[i].Label))
+		}
 	}
 	// The count apart, monospaced (s-find-1; Пк2).
 	sec.Account, sec.Tally = "Sources", text(fmt.Sprintf("%d / %d", asked, len(sec.Rows)))

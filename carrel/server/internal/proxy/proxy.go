@@ -166,7 +166,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 
 func davHeaders(w http.ResponseWriter) {
 	w.Header().Set("DAV", "1, 2, 3, calendar-access, addressbook")
-	w.Header().Set("Allow", "OPTIONS, GET, HEAD, PUT, DELETE, PROPFIND, PROPPATCH, REPORT, MKCOL, MOVE, COPY, LOCK, UNLOCK")
+	w.Header().Set("Allow", allowedMethods)
 }
 
 // about is the root page (S-27.4): what this is, whose instance, where the

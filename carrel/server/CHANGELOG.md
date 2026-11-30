@@ -17,6 +17,25 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.29 — 2026-11-28
+
+Client `v0.11.68`; Typecase `1e73748` (note 244).
+
+### For consumers
+
+- **A file storage is one collection** (the owner's decision of 27.11.2026,
+  S-6): discovery of a file server offers one collection «Files» — the
+  connection's address — and folders at its root are folders. Its card in
+  Connections is one row with no New folder; Files makes, renames and
+  deletes folders at the root as anywhere (`s-profile-18`…`-20`). Nothing
+  to migrate: there is no deployed data.
+- **A folder's rights are the server's** (`oc:permissions`): a folder whose
+  server gives no C and no K takes no upload and no new folder, and says
+  «<folder> is read-only.»; where the server names no rights (SFTPGo), its
+  answer to the action decides.
+- **An attachment's place names the storage**: «sftpgo · vps / Documents /
+  carrel» on notes, imports and print.
+
 ## v0.4.28 — 2026-11-28
 
 Client `v0.11.67`; Typecase `5fc7447` (note 243).

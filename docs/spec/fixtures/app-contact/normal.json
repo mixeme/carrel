@@ -341,9 +341,9 @@
     {
       "colour": "#a05a2c",
       "from": null,
-      "href": "/app/files/a-sftp-vps/Documents/%D0%BA%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0-%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0-v2.pdf",
+      "href": "/app/files/a-sftp-vps/sftpgo/Documents/%D0%BA%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0-%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0-v2.pdf",
       "kind": "file",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "ковалёва-обложка-v2.pdf",
       "when": "6 Aug",
       "why": "in the file name"

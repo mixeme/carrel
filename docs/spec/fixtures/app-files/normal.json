@@ -12,12 +12,12 @@
     },
     {
       "colour": "#a05a2c",
-      "href": "/app/files/a-sftp-vps/Documents/",
-      "label": "Documents",
+      "href": "/app/files/a-sftp-vps/sftpgo/",
+      "label": "Files",
       "purpose": "attachments",
       "readOnly": false,
       "server": "sftpgo · vps",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "state": "ok"
     }
   ],
@@ -136,7 +136,7 @@
       }
     ],
     "neighbours": [],
-    "note": "2 of 3 storages ticked",
+    "note": "2 of 2 storages ticked",
     "sections": [
       {
         "account": "",
@@ -149,11 +149,11 @@
             "feed": false,
             "href": "/app/files",
             "label": "Selected collections",
-            "meta": "2 of 3",
+            "meta": "2 of 2",
             "on": true,
             "readOnly": false,
             "state": "ok",
-            "tick": "part"
+            "tick": "on"
           }
         ],
         "state": "ok"
@@ -186,24 +186,12 @@
             "count": null,
             "detail": "",
             "feed": false,
-            "href": "/app/files/a-sftp-vps/Documents/",
-            "label": "Documents",
+            "href": "/app/files/a-sftp-vps/sftpgo/",
+            "label": "Files",
             "on": false,
             "readOnly": false,
             "state": "ok",
             "tick": "on"
-          },
-          {
-            "colour": "#a05a2c",
-            "count": null,
-            "detail": "",
-            "feed": false,
-            "href": "/app/files/a-sftp-vps/Public/",
-            "label": "Public",
-            "on": false,
-            "readOnly": true,
-            "state": "read-only",
-            "tick": "off"
           }
         ],
         "state": "ok"
@@ -213,12 +201,12 @@
       {
         "count": null,
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/",
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/",
         "icon": "i-file",
         "id": "files.attachments",
         "label": "Attachments",
         "method": "GET",
-        "place": "Documents / carrel"
+        "place": "Files / Documents / carrel"
       },
       {
         "count": 2,
@@ -274,7 +262,7 @@
       "target": "rail"
     }
   },
-  "subtitle": "2 of 3 storages on 2 servers",
+  "subtitle": "2 of 2 storages on 2 servers",
   "title": "Files",
   "top": {
     "lock": null,

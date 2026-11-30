@@ -8,7 +8,7 @@
             "csrf": "csrf",
             "enabled": true,
             "file": "file",
-            "href": "/app/files/a-sftp-vps/Documents/upload/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+            "href": "/app/files/a-sftp-vps/sftpgo/upload/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
             "icon": "i-doc",
             "id": "file.upload",
             "label": "Files",
@@ -19,7 +19,7 @@
             "csrf": "csrf",
             "enabled": true,
             "file": "file",
-            "href": "/app/files/a-sftp-vps/Documents/upload/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+            "href": "/app/files/a-sftp-vps/sftpgo/upload/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
             "icon": "i-file",
             "id": "file.upload.folder",
             "label": "Folder",
@@ -30,7 +30,7 @@
         "csrf": "csrf",
         "enabled": true,
         "file": "file",
-        "href": "/app/files/a-sftp-vps/Documents/upload/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+        "href": "/app/files/a-sftp-vps/sftpgo/upload/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
         "icon": "i-upload",
         "id": "file.upload",
         "label": "Upload",
@@ -41,7 +41,7 @@
       {
         "csrf": "csrf",
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/mkcol/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+        "href": "/app/files/a-sftp-vps/sftpgo/mkcol/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
         "icon": "i-plus",
         "id": "folder.new",
         "label": "New folder",
@@ -58,7 +58,7 @@
       },
       {
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?print=1",
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?print=1",
         "icon": "i-print",
         "id": "list.print",
         "label": "Print",
@@ -67,12 +67,12 @@
     ],
     "columns": {
       "form": {
-        "action": "/app/files/a-sftp-vps/Documents/columns/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+        "action": "/app/files/a-sftp-vps/sftpgo/columns/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
         "actions": [
           {
             "csrf": "csrf",
             "enabled": true,
-            "href": "/app/files/a-sftp-vps/Documents/columns/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+            "href": "/app/files/a-sftp-vps/sftpgo/columns/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
             "id": "columns.apply",
             "label": "Apply",
             "method": "POST",
@@ -81,7 +81,7 @@
           {
             "csrf": "csrf",
             "enabled": true,
-            "href": "/app/files/a-sftp-vps/Documents/columns/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+            "href": "/app/files/a-sftp-vps/sftpgo/columns/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
             "id": "columns.default",
             "label": "Reset to defaults",
             "method": "POST"
@@ -145,7 +145,7 @@
     "drop": null,
     "filter": "",
     "filterForm": {
-      "action": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+      "action": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
       "actions": [],
       "errors": [],
       "method": "GET",
@@ -176,7 +176,7 @@
     "segments": [
       {
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?view=list",
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?view=list",
         "icon": "i-menu",
         "id": "files.view.list",
         "label": "List",
@@ -185,7 +185,7 @@
       },
       {
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?view=tiles",
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?view=tiles",
         "icon": "i-grid",
         "id": "files.view.tiles",
         "label": "Tiles",
@@ -193,7 +193,7 @@
       },
       {
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?sort=name",
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?sort=name",
         "id": "files.sort.name",
         "label": "Name",
         "method": "GET",
@@ -201,14 +201,14 @@
       },
       {
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?sort=size",
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?sort=size",
         "id": "files.sort.size",
         "label": "Size",
         "method": "GET"
       },
       {
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?sort=changed",
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/?sort=changed",
         "id": "files.sort.changed",
         "label": "Changed",
         "method": "GET"
@@ -220,19 +220,23 @@
   "count": "0 items",
   "crumbs": [
     {
-      "href": "/app/files/a-sftp-vps/Documents/",
+      "href": "/app/files/a-sftp-vps/sftpgo/",
+      "label": "Files"
+    },
+    {
+      "href": "/app/files/a-sftp-vps/sftpgo/Documents/",
       "label": "Documents"
     },
     {
-      "href": "/app/files/a-sftp-vps/Documents/carrel/",
+      "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/",
       "label": "carrel"
     },
     {
-      "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/",
+      "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/",
       "label": "attachments"
     },
     {
-      "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/",
+      "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/",
       "label": "2026-07"
     },
     {
@@ -247,7 +251,7 @@
         "csrf": "csrf",
         "enabled": true,
         "file": "file",
-        "href": "/app/files/a-sftp-vps/Documents/upload/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+        "href": "/app/files/a-sftp-vps/sftpgo/upload/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
         "icon": "i-upload",
         "id": "file.upload",
         "label": "Upload",
@@ -258,7 +262,7 @@
       {
         "csrf": "csrf",
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/mkcol/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+        "href": "/app/files/a-sftp-vps/sftpgo/mkcol/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
         "icon": "i-plus",
         "id": "folder.new",
         "label": "New folder",
@@ -282,9 +286,9 @@
   "notices": [],
   "print": {
     "foot": "Carrel · files · 0 items · captured 2026-08-10 17:06",
-    "heading": "Files · Documents / carrel / attachments / 2026-07 / черновики",
-    "range": "sftpgo · vps · Documents · 0 items",
-    "sources": "sftpgo · vps · Documents",
+    "heading": "Files · Files / Documents / carrel / attachments / 2026-07 / черновики",
+    "range": "sftpgo · vps · Files · 0 items",
+    "sources": "sftpgo · vps · Files",
     "taken": "10 August 2026, 17:06",
     "title": "черновики"
   },
@@ -303,7 +307,7 @@
       {
         "csrf": "csrf",
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/mkcol/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+        "href": "/app/files/a-sftp-vps/sftpgo/mkcol/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
         "icon": "i-plus",
         "id": "rail.folder.new",
         "label": "New folder",
@@ -385,7 +389,7 @@
       }
     ],
     "neighbours": [],
-    "note": "2 of 3 storages ticked",
+    "note": "2 of 2 storages ticked",
     "sections": [
       {
         "account": "",
@@ -398,11 +402,11 @@
             "feed": false,
             "href": "/app/files",
             "label": "Selected collections",
-            "meta": "2 of 3",
+            "meta": "2 of 2",
             "on": false,
             "readOnly": false,
             "state": "ok",
-            "tick": "part"
+            "tick": "on"
           }
         ],
         "state": "ok"
@@ -435,24 +439,12 @@
             "count": null,
             "detail": "",
             "feed": false,
-            "href": "/app/files/a-sftp-vps/Documents/",
-            "label": "Documents",
+            "href": "/app/files/a-sftp-vps/sftpgo/",
+            "label": "Files",
             "on": true,
             "readOnly": false,
             "state": "ok",
             "tick": "on"
-          },
-          {
-            "colour": "#a05a2c",
-            "count": null,
-            "detail": "",
-            "feed": false,
-            "href": "/app/files/a-sftp-vps/Public/",
-            "label": "Public",
-            "on": false,
-            "readOnly": true,
-            "state": "read-only",
-            "tick": "off"
           }
         ],
         "state": "ok"
@@ -462,12 +454,12 @@
       {
         "count": null,
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/",
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/",
         "icon": "i-file",
         "id": "files.attachments",
         "label": "Attachments",
         "method": "GET",
-        "place": "Documents / carrel"
+        "place": "Files / Documents / carrel"
       },
       {
         "count": 2,
@@ -514,7 +506,7 @@
               "options": [],
               "readOnly": false,
               "required": false,
-              "value": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/"
+              "value": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/"
             }
           ],
           "unfold": null
@@ -526,7 +518,7 @@
   "readOnly": false,
   "rows": [],
   "select": {
-    "action": "/app/files/a-sftp-vps/Documents/op/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+    "action": "/app/files/a-sftp-vps/sftpgo/op/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
     "actions": [],
     "errors": [],
     "method": "POST",
@@ -620,7 +612,7 @@
     "refresh": {
       "action": {
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
         "icon": "i-refresh",
         "id": "folder.refresh",
         "label": "Refresh",

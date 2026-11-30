@@ -2,6 +2,7 @@ package proxy_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -26,5 +27,23 @@ func TestOnlyAdvertisedMethodsAreForwarded(t *testing.T) {
 	// What is advertised still goes through.
 	if resp, _ := f.do("PROPFIND", f.col(work), "", map[string]string{"Depth": "0"}); resp.StatusCode != http.StatusMultiStatus {
 		t.Errorf("PROPFIND: %d", resp.StatusCode)
+	}
+}
+
+// Review 30.11.2026, item 4: MKCALENDAR is passed on, as MKCOL is, and
+// advertised in Allow; the far server answers it, whatever it answers.
+func TestMkcalendarIsPassedOn(t *testing.T) {
+	f := newFixture(t)
+	before := f.far.CountRequests("MKCALENDAR", "")
+	resp, body := f.do("MKCALENDAR", f.col(work)+"inner/", "", nil)
+	if resp.StatusCode == http.StatusMethodNotAllowed && f.far.CountRequests("MKCALENDAR", "") == before {
+		t.Fatalf("MKCALENDAR stopped here: %d %s", resp.StatusCode, body)
+	}
+	if f.far.CountRequests("MKCALENDAR", "") == before {
+		t.Errorf("MKCALENDAR did not reach the far server: %d %s", resp.StatusCode, body)
+	}
+	opts, _ := f.do("OPTIONS", f.col(work), "", nil)
+	if !strings.Contains(opts.Header.Get("Allow"), "MKCALENDAR") {
+		t.Errorf("Allow = %q", opts.Header.Get("Allow"))
 	}
 }

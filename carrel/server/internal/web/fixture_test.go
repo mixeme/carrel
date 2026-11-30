@@ -187,10 +187,13 @@ var mockupFeedSet = []mockupFeed{
 	{file: "feeds/league-season.ics", url: "https://league.example/season.ics", name: "Расписание лиги", id: "f-league", colour: "#6B4E7A", refused: true},
 }
 
-// mockupFileCols are the file collections of the set, as the frames of the
-// files draw them (s-files-1…6): «Documents» and «Public» on a file server of
-// their own, «Files» beside nextcloud's calendars. «Public» is read-only and
-// unticked — «2 of 3».
+// mockupFileCols are the files of the set, as the frames of the files draw
+// them (s-files-1…6; Typecase's note 244): the storage of a file server of
+// its own, «sftpgo · vps · Files», holding the folders «Documents» and
+// «Public», and «Files» beside nextcloud's calendars — two collections,
+// «2 of 2» (the owner's decision of 27.11.2026: a file storage is one
+// collection). «Public» is a folder its server names read-only
+// (oc:permissions without C and K, states-34).
 var mockupFileCols = []struct {
 	account, slug, name, local string
 	readOnly, unticked         bool
@@ -223,20 +226,28 @@ func mockupFiles(t *testing.T, h *harness, sess *session.Session, root string, s
 		srv := servers[fc.account]
 		path := davtest.FileRoot + fc.slug + "/"
 		paths[fc.slug] = path
+		if fc.readOnly {
+			if srv.Permissions == nil {
+				srv.Permissions = map[string]string{}
+			}
+			srv.Permissions[path] = "RG"
+		}
 		// The set's files are stubs of a few bytes; SeedSet gives the ones
 		// the frames draw their sizes and times (s-files-1, -2, -5,
 		// states-34), as it gives them on the acceptance stand.
 		if err := srv.SeedSet(path, filepath.Join(root, filepath.FromSlash(fc.local)), fc.slug, mockupNow(t)); err != nil {
 			t.Fatal(err)
 		}
-		col := sealed.Collection{Path: path, Name: fc.name, Kinds: []view.Kind{view.KindFile}, ReadOnly: fc.readOnly}
+		col := sealed.Collection{Path: path, Name: fc.name, Kinds: []view.Kind{view.KindFile}}
 		if fc.account == "sftpgo · vps" {
-			sftpCols = append(sftpCols, col)
-			continue
+			continue // a folder of the storage below
 		}
 		col.AccountID = ids[fc.account]
 		blob.Collections = append(blob.Collections, col)
 	}
+	// The file server's storage: one collection, its address (S-6).
+	sftpCols = append(sftpCols, sealed.Collection{Path: davtest.FileRoot, Name: "Files", Kinds: []view.Kind{view.KindFile}})
+	paths["sftpgo"] = davtest.FileRoot
 	sealedBlob, err := sealed.Seal(key, blob, sess.Login())
 	if err != nil {
 		t.Fatal(err)
@@ -255,9 +266,9 @@ func mockupFiles(t *testing.T, h *harness, sess *session.Session, root string, s
 	}
 	ids["sftpgo · vps"] = sftpID
 
-	var picks []sealed.Selection
+	picks := []sealed.Selection{{Kind: view.KindFile, AccountID: sftpID, Path: davtest.FileRoot}}
 	for _, fc := range mockupFileCols {
-		if !fc.unticked {
+		if fc.account != "sftpgo · vps" {
 			picks = append(picks, sealed.Selection{Kind: view.KindFile, AccountID: ids[fc.account], Path: paths[fc.slug]})
 		}
 	}
@@ -265,7 +276,7 @@ func mockupFiles(t *testing.T, h *harness, sess *session.Session, root string, s
 		t.Fatal(err)
 	}
 	if err := h.users.SetAttachmentFolder(sess.AccountID(), key, sealed.AttachmentFolder{
-		AccountID: sftpID, Path: paths["Documents"], Folder: []string{"carrel", "attachments"},
+		AccountID: sftpID, Path: davtest.FileRoot, Folder: []string{"Documents", "carrel", "attachments"},
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -311,8 +322,8 @@ func mockupPublished(t *testing.T, h *harness, sess *session.Session, ids, paths
 	}
 	at("2026-08-10 11:05")
 	file := give(url.Values{
-		"k": {"files"}, "a": {ids["sftpgo · vps"]}, "c": {paths["Documents"]},
-		"f": {"carrel/attachments/2026-08/смета-подрядчик.pdf"}, "lives": {"never"},
+		"k": {"files"}, "a": {ids["sftpgo · vps"]}, "c": {paths["sftpgo"]},
+		"f": {"Documents/carrel/attachments/2026-08/смета-подрядчик.pdf"}, "lives": {"never"},
 	})
 	h.srv.SetClock(mockupNow(t))
 	h.users.SetClock(mockupNow(t))
@@ -401,8 +412,17 @@ func (a *mockupApp) listPath(t *testing.T, segment, slug string) string {
 // realAccount and realPath are what Carrel issued for a collection of the
 // set: a sheet is addressed by query, not by path, and the normaliser turns
 // the answer back into the names the fixtures use.
+// inStorage are the folders of the set that live in the file server's
+// storage, «sftpgo · vps · Files», and are no collections of their own (the
+// owner's decision of 27.11.2026): a helper given one of them names the
+// storage, and the folder is the first segment under it.
+var inStorage = map[string]bool{"Documents": true, "Public": true}
+
 func (a *mockupApp) realAccount(t *testing.T, slug string) string {
 	t.Helper()
+	if inStorage[slug] {
+		slug = "files"
+	}
 	key, _ := a.sess.DataKey()
 	blob, _ := a.h.users.Catalog(a.sess.AccountID(), key)
 	for _, c := range blob.Collections {
@@ -416,6 +436,9 @@ func (a *mockupApp) realAccount(t *testing.T, slug string) string {
 
 func (a *mockupApp) realPath(t *testing.T, slug string) string {
 	t.Helper()
+	if inStorage[slug] {
+		slug = "files"
+	}
 	key, _ := a.sess.DataKey()
 	blob, _ := a.h.users.Catalog(a.sess.AccountID(), key)
 	for _, c := range blob.Collections {
@@ -804,7 +827,17 @@ func (a *mockupApp) normalise(t *testing.T, body []byte) map[string]any {
 	for id, name := range a.byAccount {
 		s = strings.ReplaceAll(s, id, name)
 	}
-	for path, slug := range a.byPath {
+	// The longest path first: the file server's storage is the start of
+	// the paths of nextcloud's «Files» (/alice/files/ and /alice/files/Files/),
+	// and in the map's order the shorter one would take part of the longer
+	// one now and then.
+	paths := make([]string, 0, len(a.byPath))
+	for path := range a.byPath {
+		paths = append(paths, path)
+	}
+	slices.SortFunc(paths, func(x, y string) int { return len(y) - len(x) })
+	for _, path := range paths {
+		slug := a.byPath[path]
 		// A folder's address as a query value (New folder of a tree: to=)
 		// carries the escaped path escaped once more.
 		s = strings.ReplaceAll(s, url.QueryEscape(path), slug)
@@ -1902,7 +1935,7 @@ func TestFixtureSettings(t *testing.T) {
 	// Typecase's note 93: the folder of the attachments refused by its
 	// server (attachments-6), and none chosen yet (attachments-5).
 	sftp := app.servers["sftpgo · vps"]
-	sftp.RefuseAt("PROPFIND", app.realPath(t, "Documents")+"carrel/attachments/", http.StatusUnauthorized, "")
+	sftp.RefuseAt("PROPFIND", inDocuments(t, app)+"carrel/attachments/", http.StatusUnauthorized, "")
 	app.compare(t, "app-settings-attachments/unavailable.json", app.h.do(get("/app/settings/attachments", app.sess)))
 	editBlob(t, app.h, app.sess, func(b *sealed.Blob) { b.Attachments = nil })
 	app.compare(t, "app-settings-attachments/unset.json", app.h.do(get("/app/settings/attachments", app.sess)))
@@ -2637,10 +2670,9 @@ func TestFixtureMoreOfTheShell(t *testing.T) {
 		app.compare(t, "app-collections-new/normal.json", app.h.do(postForm("/app/collections/new?kind=event&op=back", app.sess, url.Values{
 			"account": {app.realAccount(t, "lichnyj")}, "name": {"Поездки"}, "colour": {"#6b4e7a"}, "components": {"VEVENT", "VTODO"},
 		})))
-		// Кл7: a new folder on the storage (s-profile-20) — its name is
-		// its address, nothing else to ask —, and the server refusing to
-		// make a calendar (s-profile-6): the sheet stays, the form as left.
-		app.compare(t, "app-collections-new/folder.json", app.h.do(get("/app/collections/new?kind=file&a="+app.realAccount(t, "Documents"), app.sess)))
+		// Кл7: the server refusing to make a calendar (s-profile-6): the
+		// sheet stays, the form as left. A folder at the storage's root is
+		// made in Files (s-profile-20, app-files-op/root-new).
 		app.servers["nextcloud"].Refuse("MKCALENDAR", http.StatusForbidden, "<D:error xmlns:D=\"DAV:\"><D:need-privileges/></D:error>")
 		app.compare(t, "app-collections-new/refused.json", app.h.do(postForm("/app/collections/new?kind=event", app.sess, url.Values{
 			"account": {app.realAccount(t, "lichnyj")}, "name": {"Поездки"}, "colour": {"#6b4e7a"}, "components": {"VEVENT", "VTODO"},
@@ -2936,11 +2968,6 @@ func TestFixtureSearchAndSheets(t *testing.T) {
 			app.compare(t, "app-collections-"+sheet+"/normal.json", app.h.do(get("/app/collections/"+sheet+"?"+q.Encode(), app.sess)))
 		})
 	}
-	// A folder of the storage renamed (s-profile-18) — Кл10.
-	t.Run("app-collections-rename-folder", func(t *testing.T) {
-		q := url.Values{"a": {app.realAccount(t, "Documents")}, "c": {app.realPath(t, "Documents")}}
-		app.compare(t, "app-collections-rename/folder.json", app.h.do(get("/app/collections/rename?"+q.Encode(), app.sess)))
-	})
 	// Nobody that holds calendars answers (s-profile-21, Кл7): the sheet
 	// says so, and Create is off with the same words.
 	t.Run("app-collections-new-silent", func(t *testing.T) {
@@ -2960,14 +2987,15 @@ func TestFixtureSearchAndSheets(t *testing.T) {
 		combined(t, app.h, app.sess, "/app/notes", func(p view.NotesPage) *view.PollBar { return p.Poll })
 		app.compare(t, "app-collections-new/silent.json", app.h.do(get("/app/collections/new?kind=event", app.sess)))
 	})
-	// Deleting «Личный» and the folder «Documents» (s-profile-9, -19; Кл20):
-	// what points at them — the backup job «Личное на домашний диск», which
-	// archived them on 14 August, and the three devices of davloom —, last,
-	// as the jobs and devices change every rail after them.
+	// Deleting «Личный» (s-profile-9; Кл20): what points at it — the backup
+	// job «Личное на домашний диск», which archived it on 14 August, and the
+	// three devices of davloom —, last, as the jobs and devices change every
+	// rail after them. A folder at the storage's root is deleted in Files
+	// (s-profile-19, app-files-op/root-delete).
 	mockupBackups(t, app)
 	mockupDevices(t, app)
 	app.h.users.SetClock(mockupNow(t))
-	for state, slug := range map[string]string{"normal": "lichnyj", "folder": "Documents"} {
+	for state, slug := range map[string]string{"normal": "lichnyj"} {
 		t.Run("app-collections-delete/"+state, func(t *testing.T) {
 			q := url.Values{"a": {app.realAccount(t, slug)}, "c": {app.realPath(t, slug)}, "back": {"/app/settings/connections"}}
 			app.compare(t, "app-collections-delete/"+state+".json", app.h.do(get("/app/collections/delete?"+q.Encode(), app.sess)))
@@ -3040,10 +3068,6 @@ func TestFixtureCollectionSheets(t *testing.T) {
 				blob.Connections[i].FileRoot = app.servers["nextcloud"].URL + app.realPath(t, "Files")
 			}
 		}
-	})
-	t.Run("app-collections-move/folder", func(t *testing.T) {
-		q := sheet("Documents", url.Values{"to": {nc}})
-		app.compare(t, "app-collections-move/folder.json", app.h.do(get("/app/collections/move?"+q.Encode(), app.sess)))
 	})
 	t.Run("app-collections-move/storage", func(t *testing.T) {
 		q := sheet("Files", url.Values{"to": {app.realAccount(t, "Documents")}})
@@ -3302,7 +3326,7 @@ func TestFixtureFilesAndInvite(t *testing.T) {
 			t.Fatalf("upload: %d %s", rec.Code, rec.Body)
 		}
 		for _, name := range []string{"отчёт-июль.pdf", "плакат.png"} {
-			srv.SetModified(app.realPath(t, "Documents")+"carrel/attachments/2026-08/"+name, mockupNow(t))
+			srv.SetModified(inDocuments(t, app)+"carrel/attachments/2026-08/"+name, mockupNow(t))
 		}
 		// Over the three chosen of s-files-2, the frame of the queue under a
 		// selection (its refused row is the fragment s-files-24).
@@ -3381,6 +3405,9 @@ func (a *mockupApp) filesAt(t *testing.T, slug, marker string, segs ...string) s
 	if marker != "" {
 		h += marker + "/"
 	}
+	if inStorage[slug] {
+		segs = append([]string{slug}, segs...)
+	}
 	for _, s := range segs {
 		h += url.PathEscape(s) + "/"
 	}
@@ -3411,11 +3438,8 @@ func TestFixtureFilesFolderAndSheets(t *testing.T) {
 	}
 
 	app.compare(t, "app-files-folder/normal.json", app.h.do(get(august+"?select="+url.QueryEscape(three[0]), app.sess)))
-	// states-34 draws «Public» ticked with the other two, «3 of 3»: ticked
-	// for this one answer — the other frames draw it unticked.
-	app.tickFiles(t, "Documents", "Public", "Files")
+	// states-34: «Public», a folder its server names read-only.
 	app.compare(t, "app-files-folder/readonly.json", app.h.do(get(app.filesAt(t, "Public", ""), app.sess)))
-	app.tickFiles(t, "Documents", "Files")
 
 	july := app.filesAt(t, "Documents", "", "carrel", "attachments", "2026-07")
 	sheet("normal", url.Values{"op": {"move"}, "item": three, "to": {july}})
@@ -3432,6 +3456,15 @@ func TestFixtureFilesFolderAndSheets(t *testing.T) {
 
 	// New folder of the head with a name taken (s-files-23).
 	app.compare(t, "app-files-op/new.json", app.h.do(postForm(app.filesAt(t, "Documents", "mkcol", "carrel", "attachments"), app.sess, url.Values{"name": {"2026-07"}})))
+
+	// At the storage's root (Typecase's note 244): New folder of the head
+	// (s-profile-20), and «Documents» renamed (-18) and deleted (-19) — the
+	// attachment folder is in it.
+	app.compare(t, "app-files-op/root-new.json", app.h.do(postForm(app.filesAt(t, "files", "mkcol"), app.sess, url.Values{})))
+	for state, op := range map[string]string{"root-rename": "rename", "root-delete": "delete"} {
+		app.compare(t, "app-files-op/"+state+".json", app.h.do(postForm(app.filesAt(t, "files", "op")+"?"+
+			url.Values{"op": {op}, "item": {"Documents"}}.Encode(), app.sess, url.Values{})))
+	}
 
 	from := "/app/files/picker?" + url.Values{"for": {"attach"}, "k": {"tasks"}, "a": {app.realAccount(t, "dela")}, "c": {app.realPath(t, "dela")},
 		"uid": {"aa11-2d09-5f84"}, "to": {august}}.Encode()
@@ -3454,7 +3487,7 @@ func TestFixtureFilesFolderAndSheets(t *testing.T) {
 	}
 	// The stand stamps what arrives with the wall clock; the set's day stands.
 	for _, name := range []string{"отчёт-июль.pdf", "плакат.png"} {
-		app.servers["sftpgo · vps"].SetModified(app.realPath(t, "Documents")+"carrel/attachments/2026-08/"+name, mockupNow(t))
+		app.servers["sftpgo · vps"].SetModified(inDocuments(t, app)+"carrel/attachments/2026-08/"+name, mockupNow(t))
 	}
 	app.compare(t, "app-files-folder/long.json", app.h.do(get(august+"?"+url.Values{"select": three}.Encode(), app.sess)))
 
@@ -3466,7 +3499,7 @@ func TestFixtureFilesFolderAndSheets(t *testing.T) {
 		openSections(t, app)
 		readFolders(t, app)
 		app.h.srv.SetClock(mockupNow(t).Add(mockupSince))
-		app.servers["sftpgo · vps"].SeedFolder(app.realPath(t, "Documents") + "carrel/attachments/2026-07/черновики/")
+		app.servers["sftpgo · vps"].SeedFolder(inDocuments(t, app) + "carrel/attachments/2026-07/черновики/")
 		app.compare(t, "app-files-folder/empty.json", app.h.do(get(app.filesAt(t, "Documents", "", "carrel", "attachments", "2026-07", "черновики"), app.sess)))
 	})
 
@@ -3481,20 +3514,6 @@ func TestFixtureFilesFolderAndSheets(t *testing.T) {
 		t.Fatalf("untick every storage: %d", rec.Code)
 	}
 	app.compare(t, "app-files/empty.json", app.h.do(get("/app/files", app.sess)))
-}
-
-// tickFiles ticks the file collections named and no other, as the rail's
-// form does.
-func (a *mockupApp) tickFiles(t *testing.T, slugs ...string) {
-	t.Helper()
-	var picks []sealed.Selection
-	for _, slug := range slugs {
-		picks = append(picks, sealed.Selection{Kind: view.KindFile, AccountID: a.realAccount(t, slug), Path: a.realPath(t, slug)})
-	}
-	key, _ := a.sess.DataKey()
-	if err := a.h.users.SetSelection(a.sess.AccountID(), key, view.KindFile, picks); err != nil {
-		t.Fatal(err)
-	}
 }
 
 // C-14.2: a folder of pictures as tiles (s-files-5) — «2026-07» of the
@@ -3728,15 +3747,15 @@ func TestFixtureMergeLetterAndReset(t *testing.T) {
 		u, _ := url.Parse(events.Rows[0].Href)
 		attach(u.Query())
 		docs := url.Values{"a": {app.realAccount(t, "Documents")}, "c": {app.realPath(t, "Documents")}}
-		attach(url.Values{"what": {"file"}, "a": docs["a"], "c": docs["c"], "dir": {"carrel/attachments/2026-08"}, "path": {"carrel/attachments/2026-08/смета-подрядчик.pdf"}})
-		attach(url.Values{"what": {"folder"}, "a": docs["a"], "c": docs["c"], "dir": {"carrel"}})
+		attach(url.Values{"what": {"file"}, "a": docs["a"], "c": docs["c"], "dir": {"Documents/carrel/attachments/2026-08"}, "path": {"Documents/carrel/attachments/2026-08/смета-подрядчик.pdf"}})
+		attach(url.Values{"what": {"folder"}, "a": docs["a"], "c": docs["c"], "dir": {"Documents/carrel"}})
 		app.compare(t, "app-mail-compose/normal.json", app.h.do(get("/app/mail/compose", app.sess)))
 
 		typed := url.Values{"to": recipients(), "subject": {"Договор подряда и смета"}, "text": {"Пётр, ниже — договор и смета, которые мы обсуждали."}}
 		// The letter as the recipients get it (s-mail-14): its links one
 		// to a line, so a second folder for the while; and Cancel of a
 		// letter with text (s-mail-15).
-		attach(url.Values{"what": {"folder"}, "a": docs["a"], "c": docs["c"], "dir": {"carrel/attachments"}})
+		attach(url.Values{"what": {"folder"}, "a": docs["a"], "c": docs["c"], "dir": {"Documents/carrel/attachments"}})
 		app.compare(t, "app-mail-preview/normal.json", app.h.do(postForm("/app/mail/send?op=preview", app.sess, typed)))
 		if rec := app.h.do(postForm("/app/mail/send?op=remove&i=4", app.sess, typed)); rec.Code != 200 {
 			t.Fatalf("remove the second folder: %d %s", rec.Code, rec.Body.String())
@@ -3798,21 +3817,12 @@ func TestFixtureMergeLetterAndReset(t *testing.T) {
 		}
 		app.compare(t, "app-mail-attach/calendar.json", app.h.do(get("/app/mail/attach?"+url.Values{"what": {"calendar"},
 			"a": {app.realAccount(t, "lichnyj")}, "c": {app.realPath(t, "lichnyj")}, "span": {"dates"}, "from": {"2026-08-10"}, "to": {"2026-08-31"}}.Encode(), app.sess)))
-		// The storage of s-mail-6, -13 on this stand alone: one storage on
-		// the server, a sibling folder of the one open, the estimate's
-		// folder with its three files, the attachments' six files under
-		// their month.
+		// The storage of s-mail-6, -13: a sibling folder of Documents, the
+		// estimate's folder with its three files, the attachments' six
+		// files under their month.
 		docs := url.Values{"a": {app.realAccount(t, "Documents")}, "c": {app.realPath(t, "Documents")}}
-		editBlob(t, app.h, app.sess, func(b *sealed.Blob) {
-			for i, c := range b.Collections {
-				if c.Path == app.realPath(t, "Public") {
-					b.Collections = append(b.Collections[:i], b.Collections[i+1:]...)
-					break
-				}
-			}
-		})
-		sftp, root := app.servers["sftpgo · vps"], app.realPath(t, "Documents")
-		sftp.SeedFolder(root + "Личное/")
+		sftp, root := app.servers["sftpgo · vps"], inDocuments(t, app)
+		sftp.SeedFolder(app.realPath(t, "Documents") + "Личное/")
 		// The frames' ceiling of an attachment, 2 MB: the estimate goes as a
 		// link (s-mail-6).
 		if err := app.h.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
@@ -3827,7 +3837,7 @@ func TestFixtureMergeLetterAndReset(t *testing.T) {
 			sftp.SetModified(root+name, mockupNow(t))
 		}
 		app.compare(t, "app-mail-attach/file.json", app.h.do(get("/app/mail/attach?"+url.Values{"what": {"file"}, "a": docs["a"], "c": docs["c"],
-			"dir": {"carrel/Подряд"}, "path": {"carrel/Подряд/акт-смета-подрядчика.pdf"}}.Encode(), app.sess)))
+			"dir": {"Documents/carrel/Подряд"}, "path": {"Documents/carrel/Подряд/акт-смета-подрядчика.pdf"}}.Encode(), app.sess)))
 		// A folder of a folder of Documents with a folder and six files in
 		// it, the first of its folder, as s-mail-13 draws «Договор подряда»:
 		// the attachments' folders are by month since note 180, a level
@@ -3841,7 +3851,7 @@ func TestFixtureMergeLetterAndReset(t *testing.T) {
 			sftp.SetModified(deal+name, mockupNow(t))
 		}
 		app.compare(t, "app-mail-attach/folder.json", app.h.do(get("/app/mail/attach?"+url.Values{"what": {"folder"}, "a": docs["a"], "c": docs["c"],
-			"dir": {"carrel/agreement"}}.Encode(), app.sess)))
+			"dir": {"Documents/carrel/agreement"}}.Encode(), app.sess)))
 	})
 }
 
@@ -4485,7 +4495,7 @@ func TestFixtureImport(t *testing.T) {
 			t.Fatalf("no folder %q in %+v", label, nodes)
 			return ""
 		}
-		app.servers["sftpgo · vps"].SeedFolder(app.realPath(t, "Documents") + "notes/")
+		app.servers["sftpgo · vps"].SeedFolder(inDocuments(t, app) + "notes/")
 		first := decode[view.ImportPage](t, app.h.do(get(notes+"/import", app.sess)))
 		opened := decode[view.ImportPage](t, app.h.do(get(node(first.Source.Folder.Nodes, "Documents"), app.sess)))
 		app.compare(t, "app-note-import/normal.json", app.h.do(get(node(opened.Source.Folder.Nodes, "notes"), app.sess)))

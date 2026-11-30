@@ -182,12 +182,13 @@ func TestAStorageAtAPathIsNotItsOwnFolder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// One collection, the address: Documents and Public are folders in it
+	// (the owner's decision of 27.11.2026).
 	var got []string
 	for _, c := range res.Collections {
 		got = append(got, strings.TrimSuffix(c.Path, "/"))
 	}
-	slices.Sort(got)
-	want := []string{davtest.FileRoot + "Documents", davtest.FileRoot + "Public"}
+	want := []string{strings.TrimSuffix(davtest.FileRoot, "/")}
 	if !res.FileOnly || !slices.Equal(got, want) {
 		t.Errorf("fileOnly %v, collections %q, want %q", res.FileOnly, got, want)
 	}

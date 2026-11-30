@@ -92,7 +92,8 @@ func (s *Server) recordDeleteSheet(ctx context.Context, c *collectionCtx, uid st
 			sheet.Attachments = append(sheet.Attachments, view.Reference{What: text(name), Then: "a link outside Carrel, nothing there changes"})
 			continue
 		}
-		place := strings.Join(append([]string{collectionLabel(col)}, segs[:len(segs)-1]...), " / ")
+		conn, _ := blob.Connection(col.AccountID)
+		place := storageWhere(conn, segs[:len(segs)-1])
 		sheet.Attachments = append(sheet.Attachments, view.Reference{What: text(name), Then: text("a link to " + place + ", the file stays")})
 		if inFolder(folder, col, segs) {
 			files.Options = append(files.Options, view.Option{Value: strconv.Itoa(a.Index), Label: text("Delete " + name + " too")})

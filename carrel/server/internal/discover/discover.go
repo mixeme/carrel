@@ -578,36 +578,22 @@ func filesHome(ctx context.Context, client *dav.Client, home string) (Collection
 	return Collection{Path: home, DisplayName: "Files", Kinds: []view.Kind{view.KindFile}}, true
 }
 
-// fileCollections are the folders at the entered address. A PROPFIND of
-// depth 1 answers the address itself too; that answer is the storage, not a
-// folder in it — at the server's root and at an address with a path alike
-// (SFTPGo under /dav/, Nextcloud under /remote.php/dav/files/<login>/). With
-// no folder in it, the address itself is the one collection.
+// fileCollections is the storage at the entered address: one collection,
+// the address itself, named «Files» as nextcloud's is (the owner's decision
+// of 27.11.2026, S-6: a file storage is one collection; its folders, at the
+// root too, are folders). The folder is read once — a storage that does not
+// answer as a folder is the refusal —, and the answer for the address itself
+// is the storage, at the server's root and at an address with a path alike
+// (SFTPGo under /dav/).
 func fileCollections(ctx context.Context, client *dav.Client, endpoint string) ([]Collection, error) {
-	infos, err := client.WebDAV().ReadDir(ctx, "", false)
-	if err != nil {
+	if _, err := client.WebDAV().ReadDir(ctx, "", false); err != nil {
 		return nil, err
 	}
-	self := hrefKey(endpoint)
-	var out []Collection
-	for _, fi := range infos {
-		if !fi.IsDir || fi.Path == "/" || hrefKey(fi.Path) == self {
-			continue
-		}
-		out = append(out, Collection{
-			Path:        fi.Path,
-			DisplayName: pathBase(fi.Path),
-			Kinds:       []view.Kind{view.KindFile},
-		})
-	}
-	if len(out) == 0 {
-		out = []Collection{{
-			Path:        self + "/",
-			DisplayName: pathBase(self + "/"),
-			Kinds:       []view.Kind{view.KindFile},
-		}}
-	}
-	return out, nil
+	return []Collection{{
+		Path:        hrefKey(endpoint) + "/",
+		DisplayName: "Files",
+		Kinds:       []view.Kind{view.KindFile},
+	}}, nil
 }
 
 func calendarToCollection(cal caldav.Calendar) Collection {

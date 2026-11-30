@@ -229,17 +229,10 @@
               {
                 "colour": "#a05a2c",
                 "group": "sftpgo · vps",
-                "label": "Documents",
+                "label": "Files",
                 "meta": "files",
                 "selected": false,
-                "value": "a-sftp-vps|/alice/files/Documents/"
-              },
-              {
-                "colour": "#a05a2c",
-                "label": "Public",
-                "meta": "files · ro",
-                "selected": false,
-                "value": "a-sftp-vps|/alice/files/Public/"
+                "value": "a-sftp-vps|/alice/files/"
               }
             ],
             "readOnly": false,
@@ -321,17 +314,9 @@
               },
               {
                 "colour": "#a05a2c",
-                "label": "sftpgo · vps · Documents",
+                "label": "sftpgo · vps · Files",
                 "selected": false,
-                "value": "a-sftp-vps|/alice/files/Documents/"
-              },
-              {
-                "colour": "#a05a2c",
-                "disabled": true,
-                "label": "sftpgo · vps · Public",
-                "reason": "Read-only: this account cannot write here",
-                "selected": false,
-                "value": "a-sftp-vps|/alice/files/Public/"
+                "value": "a-sftp-vps|/alice/files/"
               }
             ],
             "readOnly": false,
@@ -693,7 +678,7 @@
       "triggered": true,
       "when": "",
       "whenNote": "",
-      "where": "sftpgo · vps · Documents",
+      "where": "sftpgo · vps · Files",
       "whereNote": "/backup/work"
     },
     {
@@ -1084,14 +1069,9 @@
                   "value": "a-nc-home|/alice/files/Files/"
                 },
                 {
-                  "label": "sftpgo · vps · Documents",
+                  "label": "sftpgo · vps · Files",
                   "selected": false,
-                  "value": "a-sftp-vps|/alice/files/Documents/"
-                },
-                {
-                  "label": "sftpgo · vps · Public",
-                  "selected": false,
-                  "value": "a-sftp-vps|/alice/files/Public/"
+                  "value": "a-sftp-vps|/alice/files/"
                 }
               ],
               "readOnly": false,

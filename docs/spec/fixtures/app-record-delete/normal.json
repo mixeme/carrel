@@ -23,7 +23,7 @@
       "what": "release-checklist.md"
     },
     {
-      "then": "a link to Documents / carrel / attachments, the file stays",
+      "then": "a link to sftpgo · vps / Documents / carrel / attachments, the file stays",
       "what": "agenda-10-08.pdf"
     }
   ],
@@ -253,10 +253,10 @@
         {
           "actions": [],
           "from": null,
-          "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/agenda-10-08.pdf",
+          "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/agenda-10-08.pdf",
           "inline": false,
           "name": "agenda-10-08.pdf",
-          "place": "Documents / carrel",
+          "place": "sftpgo · vps / Documents / carrel",
           "size": "4 B",
           "state": "ok",
           "type": "application/pdf"
@@ -311,7 +311,7 @@
           },
           {
             "mark": "mono",
-            "text": "Documents / carrel / attachments"
+            "text": "sftpgo · vps / Documents / carrel / attachments"
           },
           {
             "text": " and the event keeps a link"

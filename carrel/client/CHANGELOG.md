@@ -4,6 +4,14 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.68 — 2026-11-28
+
+Server `v0.4.29`; Typecase `1e73748` (note 244).
+- **A file storage's card has the column Collection**, as every card: the
+  column Folder is gone with the folders as collections (task 304).
+- The mockup's copy is Typecase `1e73748`: 590 frames, `s-profile-12` and
+  `-34` removed.
+
 ## v0.11.67 — 2026-11-28
 
 Server `v0.4.28`; Typecase `5fc7447` (note 243).

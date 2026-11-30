@@ -234,7 +234,7 @@
         "fromCache": false,
         "message": "",
         "retry": null,
-        "stamp": "sftpgo · vps · Documents",
+        "stamp": "sftpgo · vps · Files",
         "state": "done"
       }
     ],
@@ -476,7 +476,7 @@
             "detail": "",
             "feed": false,
             "href": "",
-            "label": "Files",
+            "label": "nextcloud · Files",
             "on": false,
             "readOnly": false,
             "state": "ok",
@@ -488,7 +488,7 @@
             "detail": "",
             "feed": false,
             "href": "",
-            "label": "Documents",
+            "label": "sftpgo · vps · Files",
             "on": false,
             "readOnly": false,
             "state": "ok",
@@ -687,7 +687,7 @@
       "changed": "2026-08-04 11:20",
       "colour": "#a05a2c",
       "detail": "",
-      "href": "/app/files/a-sftp-vps/Documents/%D0%B4%D0%BE%D0%B3%D0%BE%D0%B2%D0%BE%D1%80-%D0%BA%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0.pdf",
+      "href": "/app/files/a-sftp-vps/sftpgo/Documents/%D0%B4%D0%BE%D0%B3%D0%BE%D0%B2%D0%BE%D1%80-%D0%BA%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0.pdf",
       "icon": "i-doc",
       "kind": "file",
       "marked": [
@@ -703,7 +703,7 @@
         }
       ],
       "size": "240 KB",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "договор-ковалёва.pdf",
       "when": ""
     },
@@ -713,7 +713,7 @@
       "changed": "2026-07-21 16:02",
       "colour": "#a05a2c",
       "detail": "",
-      "href": "/app/files/a-sftp-vps/Documents/%D0%9A%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0%20%E2%80%94%20%D0%BF%D1%80%D0%B0%D0%B2%D0%BA%D0%B8%20%D0%BF%D0%BE%20%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B5.md",
+      "href": "/app/files/a-sftp-vps/sftpgo/Documents/%D0%9A%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0%20%E2%80%94%20%D0%BF%D1%80%D0%B0%D0%B2%D0%BA%D0%B8%20%D0%BF%D0%BE%20%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B5.md",
       "icon": "i-doc",
       "kind": "file",
       "marked": [
@@ -726,7 +726,7 @@
         }
       ],
       "size": "6 KB",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "Ковалёва — правки по обложке.md",
       "when": ""
     },
@@ -736,7 +736,7 @@
       "changed": "2026-08-06 16:20",
       "colour": "#a05a2c",
       "detail": "",
-      "href": "/app/files/a-sftp-vps/Documents/%D0%BA%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0-%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0-v2.pdf",
+      "href": "/app/files/a-sftp-vps/sftpgo/Documents/%D0%BA%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0-%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0-v2.pdf",
       "icon": "i-doc",
       "kind": "file",
       "marked": [
@@ -749,7 +749,7 @@
         }
       ],
       "size": "1.6 MB",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "ковалёва-обложка-v2.pdf",
       "when": ""
     }
@@ -976,7 +976,7 @@
         },
         {
           "colour": "#a05a2c",
-          "href": "/app/files/a-sftp-vps/Documents/%D0%B4%D0%BE%D0%B3%D0%BE%D0%B2%D0%BE%D1%80-%D0%BA%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0.pdf",
+          "href": "/app/files/a-sftp-vps/sftpgo/Documents/%D0%B4%D0%BE%D0%B3%D0%BE%D0%B2%D0%BE%D1%80-%D0%BA%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0.pdf",
           "kind": "file",
           "marked": [
             {
@@ -990,7 +990,7 @@
               "text": "ёва.pdf"
             }
           ],
-          "stamp": "sftpgo · vps · Documents",
+          "stamp": "sftpgo · vps · Files",
           "title": "договор-ковалёва.pdf"
         }
       ],

@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"errors"
 	"net/http"
 	"net/url"
 	"testing"
@@ -45,5 +46,31 @@ func TestAWrongNumberOnTheDuplicatesScreenIsSaid(t *testing.T) {
 	}
 	if _, set := f.decisions(t).Weights[sig]; set {
 		t.Errorf("the weight was saved: %+v", f.decisions(t).Weights)
+	}
+}
+
+// Review 30.11.2026, item 2: a threshold, weights or their reset the store
+// did not write answered the redirect of a saved change. It answers 500, as a
+// decision on a group does, and nothing changes — weights with a wrong one
+// among them too.
+func TestADuplicatesSettingNotWrittenIsNotSaidSaved(t *testing.T) {
+	f := newDupFixture(t)
+	f.load(t)
+	page := decode[view.DuplicatesPage](t, f.h.do(get("/app/duplicates", f.sess)))
+	bad, good := page.Threshold.Weights[0], page.Threshold.Weights[1]
+	f.h.st.FailWrites(errors.New("disk full"))
+	for name, form := range map[string]url.Values{
+		"threshold":       {"do": {"threshold"}, "value": {"81"}},
+		"weights":         {"do": {"weights"}, good.Name: {"5"}},
+		"weights and bad": {"do": {"weights"}, bad.Name: {"-3"}, good.Name: {"5"}},
+		"defaults":        {"do": {"defaults"}},
+	} {
+		if rec := f.h.do(postForm("/app/duplicates/decide", f.sess, form)); rec.Code != http.StatusInternalServerError {
+			t.Errorf("%s not written: %d (Location %q), want 500", name, rec.Code, rec.Header().Get("Location"))
+		}
+	}
+	f.h.st.FailWrites(nil)
+	if d := f.decisions(t); d.Threshold != 0 || len(d.Weights) != 0 {
+		t.Errorf("saved after failed writes: threshold %d, weights %v", d.Threshold, d.Weights)
 	}
 }

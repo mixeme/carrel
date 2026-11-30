@@ -3,7 +3,7 @@
     {
       "csrf": "csrf",
       "enabled": true,
-      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=carrel%2Fagreement\u0026what=folder",
+      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents%2Fcarrel%2Fagreement\u0026what=folder",
       "id": "mail.attach.add",
       "label": "Attach",
       "method": "POST",
@@ -23,20 +23,24 @@
   "all": null,
   "crumbs": [
     {
-      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=\u0026what=folder",
+      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=\u0026what=folder",
+      "label": "Files"
+    },
+    {
+      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents\u0026what=folder",
       "label": "Documents"
     },
     {
-      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=carrel\u0026what=folder",
+      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents%2Fcarrel\u0026what=folder",
       "label": "carrel"
     },
     {
-      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=carrel%2Fagreement\u0026what=folder",
+      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents%2Fcarrel%2Fagreement\u0026what=folder",
       "label": "agreement"
     }
   ],
   "form": {
-    "action": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=carrel%2Fagreement\u0026what=folder",
+    "action": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents%2Fcarrel%2Fagreement\u0026what=folder",
     "actions": [],
     "errors": [],
     "method": "POST",
@@ -115,10 +119,10 @@
       "avatar": null,
       "colour": "#a05a2c",
       "detail": "folder",
-      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=carrel%2Fagreement%2F%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B\u0026what=folder",
+      "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents%2Fcarrel%2Fagreement%2F%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B\u0026what=folder",
       "icon": "i-file",
       "kind": "file",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "Сканы",
       "when": ""
     },
@@ -131,7 +135,7 @@
       "kind": "file",
       "off": true,
       "size": "180 KB",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "акт-1.pdf",
       "when": ""
     },
@@ -144,7 +148,7 @@
       "kind": "file",
       "off": true,
       "size": "840 KB",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "договор-подряда.pdf",
       "when": ""
     },
@@ -157,7 +161,7 @@
       "kind": "file",
       "off": true,
       "size": "1.6 MB",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "объект-1.jpg",
       "when": ""
     },
@@ -170,7 +174,7 @@
       "kind": "file",
       "off": true,
       "size": "4.1 MB",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "приложение-1-смета.pdf",
       "when": ""
     },
@@ -183,7 +187,7 @@
       "kind": "file",
       "off": true,
       "size": "210 KB",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "приложение-2-график.pdf",
       "when": ""
     },
@@ -196,7 +200,7 @@
       "kind": "file",
       "off": true,
       "size": "2 KB",
-      "stamp": "sftpgo · vps · Documents",
+      "stamp": "sftpgo · vps · Files",
       "title": "реквизиты.txt",
       "when": ""
     }
@@ -204,7 +208,7 @@
   "search": null,
   "title": "Attach a folder",
   "tree": {
-    "chosen": "/app/files/a-sftp-vps/Documents/carrel/agreement/",
+    "chosen": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/agreement/",
     "field": "",
     "name": null,
     "new": null,
@@ -218,62 +222,81 @@
                   {
                     "children": [
                       {
+                        "children": [
+                          {
+                            "children": [],
+                            "expanded": false,
+                            "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents%2Fcarrel%2Fagreement%2F%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B\u0026what=folder",
+                            "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/agreement/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/",
+                            "label": "Сканы",
+                            "readOnly": false,
+                            "stamp": ""
+                          }
+                        ],
+                        "expanded": true,
+                        "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents%2Fcarrel%2Fagreement\u0026what=folder",
+                        "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/agreement/",
+                        "label": "agreement",
+                        "readOnly": false,
+                        "stamp": ""
+                      },
+                      {
                         "children": [],
                         "expanded": false,
-                        "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=carrel%2Fagreement%2F%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B\u0026what=folder",
-                        "id": "/app/files/a-sftp-vps/Documents/carrel/agreement/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/",
-                        "label": "Сканы",
+                        "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents%2Fcarrel%2Fattachments\u0026what=folder",
+                        "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/",
+                        "label": "attachments",
+                        "readOnly": false,
+                        "stamp": ""
+                      },
+                      {
+                        "children": [],
+                        "expanded": false,
+                        "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents%2Fcarrel%2F%D0%9F%D0%BE%D0%B4%D1%80%D1%8F%D0%B4\u0026what=folder",
+                        "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/%D0%9F%D0%BE%D0%B4%D1%80%D1%8F%D0%B4/",
+                        "label": "Подряд",
                         "readOnly": false,
                         "stamp": ""
                       }
                     ],
                     "expanded": true,
-                    "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=carrel%2Fagreement\u0026what=folder",
-                    "id": "/app/files/a-sftp-vps/Documents/carrel/agreement/",
-                    "label": "agreement",
-                    "readOnly": false,
-                    "stamp": ""
-                  },
-                  {
-                    "children": [],
-                    "expanded": false,
-                    "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=carrel%2Fattachments\u0026what=folder",
-                    "id": "/app/files/a-sftp-vps/Documents/carrel/attachments/",
-                    "label": "attachments",
-                    "readOnly": false,
-                    "stamp": ""
-                  },
-                  {
-                    "children": [],
-                    "expanded": false,
-                    "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=carrel%2F%D0%9F%D0%BE%D0%B4%D1%80%D1%8F%D0%B4\u0026what=folder",
-                    "id": "/app/files/a-sftp-vps/Documents/carrel/%D0%9F%D0%BE%D0%B4%D1%80%D1%8F%D0%B4/",
-                    "label": "Подряд",
+                    "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents%2Fcarrel\u0026what=folder",
+                    "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/",
+                    "label": "carrel",
                     "readOnly": false,
                     "stamp": ""
                   }
                 ],
                 "expanded": true,
-                "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=carrel\u0026what=folder",
-                "id": "/app/files/a-sftp-vps/Documents/carrel/",
-                "label": "carrel",
+                "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Documents\u0026what=folder",
+                "id": "/app/files/a-sftp-vps/sftpgo/Documents/",
+                "label": "Documents",
                 "readOnly": false,
                 "stamp": ""
               },
               {
                 "children": [],
                 "expanded": false,
-                "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=%D0%9B%D0%B8%D1%87%D0%BD%D0%BE%D0%B5\u0026what=folder",
-                "id": "/app/files/a-sftp-vps/Documents/%D0%9B%D0%B8%D1%87%D0%BD%D0%BE%D0%B5/",
+                "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=Public\u0026what=folder",
+                "id": "/app/files/a-sftp-vps/sftpgo/Public/",
+                "label": "Public",
+                "readOnly": false,
+                "stamp": ""
+              },
+              {
+                "children": [],
+                "expanded": false,
+                "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=%D0%9B%D0%B8%D1%87%D0%BD%D0%BE%D0%B5\u0026what=folder",
+                "id": "/app/files/a-sftp-vps/sftpgo/%D0%9B%D0%B8%D1%87%D0%BD%D0%BE%D0%B5/",
                 "label": "Личное",
                 "readOnly": false,
                 "stamp": ""
               }
             ],
             "expanded": true,
-            "href": "/app/mail/attach?a=a-sftp-vps\u0026c=Documents\u0026dir=\u0026what=folder",
-            "id": "/app/files/a-sftp-vps/Documents/",
-            "label": "Documents",
+            "href": "/app/mail/attach?a=a-sftp-vps\u0026c=sftpgo\u0026dir=\u0026what=folder",
+            "id": "/app/files/a-sftp-vps/sftpgo/",
+            "label": "Files",
             "readOnly": false,
             "stamp": ""
           }

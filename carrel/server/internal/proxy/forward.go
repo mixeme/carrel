@@ -24,23 +24,40 @@ import (
 // thousands of hrefs is well under it.
 const maxRequestXML = 10 << 20
 
-// forwardedMethods are the methods davloom passes on — the Allow of
+// davMethods are the methods davloom passes on — and so the Allow of
 // davHeaders — and no other: a method a client invents is answered here,
 // never sent to the collection's server with the person's credentials
-// (S-27.3, audit №3, Ф3-8).
-var forwardedMethods = map[string]bool{
-	http.MethodOptions: true, http.MethodGet: true, http.MethodHead: true, http.MethodPut: true, http.MethodDelete: true,
-	"PROPFIND": true, "PROPPATCH": true, "REPORT": true, "MKCOL": true, "MOVE": true, "COPY": true, "LOCK": true, "UNLOCK": true,
+// (S-27.3, audit №3, Ф3-8). write marks a method that changes something on
+// the collection's server: a device that is read only is refused it here,
+// before anything is sent (owner's decision 24.09.2026). LOCK writes: a lock
+// is taken to write, and on some servers it makes an empty resource.
+//
+// One table, so that a method cannot be a write without being passed on:
+// MKCALENDAR was a write and not passed on, and a read-only device got 405
+// where 403 was promised (review 30.11.2026, item 4). It is passed on as
+// MKCOL is: kinds are equal.
+var davMethods = []struct {
+	name  string
+	write bool
+}{
+	{http.MethodOptions, false}, {http.MethodGet, false}, {http.MethodHead, false},
+	{http.MethodPut, true}, {http.MethodDelete, true},
+	{"PROPFIND", false}, {"PROPPATCH", true}, {"REPORT", false},
+	{"MKCOL", true}, {"MKCALENDAR", true}, {"MOVE", true}, {"COPY", true},
+	{"LOCK", true}, {"UNLOCK", false},
 }
 
-// writeMethods change something on the collection's server. A device that is
-// read only is refused them here, before anything is sent (owner's decision
-// 24.09.2026). LOCK is among them: a lock is taken to write, and on some
-// servers it makes an empty resource.
-var writeMethods = map[string]bool{
-	http.MethodPut: true, http.MethodDelete: true, "MOVE": true, "COPY": true,
-	"PROPPATCH": true, "MKCOL": true, "MKCALENDAR": true, "LOCK": true,
-}
+// forwardedMethods and writeMethods are davMethods by name; allowedMethods is
+// the Allow header.
+var forwardedMethods, writeMethods, allowedMethods = func() (map[string]bool, map[string]bool, string) {
+	all, writes := map[string]bool{}, map[string]bool{}
+	names := make([]string, 0, len(davMethods))
+	for _, m := range davMethods {
+		all[m.name], writes[m.name] = true, m.write
+		names = append(names, m.name)
+	}
+	return all, writes, strings.Join(names, ", ")
+}()
 
 // requestHeaders are the headers a device's request carries on: what DAV
 // needs and nothing of the device's credentials.

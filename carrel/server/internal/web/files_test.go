@@ -1046,3 +1046,28 @@ func TestDownloadTakesWhatIsTicked(t *testing.T) {
 		t.Errorf("zip = %v", names)
 	}
 }
+
+// Review 30.11.2026, item 3: a zip that breaks off part way — here a file
+// the server would not give — cuts the answer (http.ErrAbortHandler), so the
+// browser counts the download failed; it does not end the body as if the
+// archive were whole.
+func TestAZipThatBreaksOffIsCut(t *testing.T) {
+	f := filesFixture(t, true)
+	f.srv.SeedFile(filesDocs+"sub/deep.md", "deep")
+	f.srv.SeedFile(filesDocs+"sub/more/leaf.txt", "leaf")
+	f.srv.RefuseAt("GET", filesDocs+"sub/more/leaf.txt", http.StatusServiceUnavailable, "")
+	cut := func() (was bool) {
+		defer func() {
+			if r := recover(); r == http.ErrAbortHandler {
+				was = true
+			} else if r != nil {
+				panic(r)
+			}
+		}()
+		f.h.do(get(f.at("download", "sub", "")+"?zip=1", f.sess))
+		return false
+	}
+	if !cut() {
+		t.Error("a zip without one of its files was answered whole")
+	}
+}

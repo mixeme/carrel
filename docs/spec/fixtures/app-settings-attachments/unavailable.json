@@ -121,29 +121,21 @@
               },
               {
                 "colour": "#a05a2c",
-                "label": "sftpgo · vps · Documents",
+                "label": "sftpgo · vps · Files",
                 "selected": true,
-                "value": "a-sftp-vps|/alice/files/Documents/"
-              },
-              {
-                "colour": "#a05a2c",
-                "disabled": true,
-                "label": "sftpgo · vps · Public",
-                "reason": "Read-only",
-                "selected": false,
-                "value": "a-sftp-vps|/alice/files/Public/"
+                "value": "a-sftp-vps|/alice/files/"
               }
             ],
             "readOnly": false,
             "required": true,
-            "value": "a-sftp-vps|/alice/files/Documents/"
+            "value": "a-sftp-vps|/alice/files/"
           },
           {
             "add": null,
             "error": "",
             "extra": {
               "enabled": true,
-              "href": "/app/files/picker?for=attachments\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2FDocuments%2Fcarrel%2Fattachments%2F",
+              "href": "/app/files/picker?for=attachments\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F",
               "id": "attachments.browse",
               "label": "Browse",
               "method": "GET",
@@ -157,7 +149,7 @@
             "options": [],
             "readOnly": false,
             "required": false,
-            "value": "/carrel/attachments"
+            "value": "/Documents/carrel/attachments"
           },
           {
             "add": null,

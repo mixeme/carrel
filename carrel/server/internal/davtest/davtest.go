@@ -82,6 +82,13 @@ type Server struct {
 	// does (docs/servers.md, SV-57); the stand holds what Carrel would take.
 	ChildCount bool
 
+	// Permissions are the rights of folders under FileRoot as Nextcloud and
+	// OpenCloud name them (oc:permissions), by the folder's path with its
+	// trailing slash: a PROPFIND names them for those folders, and a write
+	// into a folder named without C and K is 403. Folders not named have
+	// none, as on SFTPGo (S-6).
+	Permissions map[string]string
+
 	// FilesIgnoreRange answers a GET under FileRoot whole, 200, whatever
 	// Range it carried. Every server of the lineup answered 206
 	// (docs/servers.md, SV-57); the stand holds the reader of an image's
@@ -683,9 +690,14 @@ func (s *Server) serveFiles(w http.ResponseWriter, r *http.Request, body []byte,
 			r.Header.Del("Range")
 		}
 	}
+	if s.refusedWrite(r) {
+		http.Error(w, "this folder is read-only", http.StatusForbidden)
+		return
+	}
 	nc := s.FolderCounts && bytes.Contains(body, []byte("contained-folder-count"))
 	cc := s.ChildCount && bytes.Contains(body, []byte("childcount"))
-	if r.Method != "PROPFIND" || !nc && !cc {
+	pm := len(s.Permissions) > 0 && bytes.Contains(body, []byte("permissions"))
+	if r.Method != "PROPFIND" || !nc && !cc && !pm {
 		files.ServeHTTP(w, r)
 		return
 	}
@@ -693,7 +705,7 @@ func (s *Server) serveFiles(w http.ResponseWriter, r *http.Request, body []byte,
 	files.ServeHTTP(rec, r)
 	out := rec.Body.Bytes()
 	if rec.Code == http.StatusMultiStatus {
-		out = s.withFolderCounts(out, nc, cc)
+		out = s.withFolderCounts(out, nc, cc, pm)
 	}
 	for k, v := range rec.Header() {
 		w.Header()[k] = v
@@ -707,7 +719,7 @@ var fileResponse = regexp.MustCompile(`(?s)(<response xmlns="DAV:"><href>)([^<]*
 
 // withFolderCounts writes the counts into the 200 propstat of each folder
 // of a multistatus go-webdav wrote, and takes them out of its 404 one.
-func (s *Server) withFolderCounts(out []byte, nc, cc bool) []byte {
+func (s *Server) withFolderCounts(out []byte, nc, cc, pm bool) []byte {
 	const (
 		ncFolders = `<contained-folder-count xmlns="http://nextcloud.org/ns">`
 		ncFiles   = `<contained-file-count xmlns="http://nextcloud.org/ns">`
@@ -719,6 +731,17 @@ func (s *Server) withFolderCounts(out []byte, nc, cc bool) []byte {
 		if err != nil {
 			return m
 		}
+		inner := string(parts[4])
+		if pm {
+			const ocPerms = `<permissions xmlns="http://owncloud.org/ns">`
+			inner = strings.ReplaceAll(inner, ocPerms+`</permissions>`, "")
+			if v, ok := s.Permissions[href]; ok {
+				inner = strings.Replace(inner, `<prop xmlns="DAV:">`, `<prop xmlns="DAV:">`+ocPerms+v+`</permissions>`, 1)
+			}
+		}
+		if !nc && !cc {
+			return []byte(string(parts[1]) + string(parts[2]) + string(parts[3]) + inner + string(parts[5]))
+		}
 		entries, err := os.ReadDir(s.localPath(href))
 		if err != nil {
 			return m
@@ -729,7 +752,6 @@ func (s *Server) withFolderCounts(out []byte, nc, cc bool) []byte {
 				folders++
 			}
 		}
-		inner := string(parts[4])
 		var add string
 		if nc {
 			inner = strings.ReplaceAll(inner, ncFolders+`</contained-folder-count>`, "")
@@ -743,6 +765,20 @@ func (s *Server) withFolderCounts(out []byte, nc, cc bool) []byte {
 		inner = strings.Replace(inner, `<prop xmlns="DAV:">`, `<prop xmlns="DAV:">`+add, 1)
 		return []byte(string(parts[1]) + string(parts[2]) + string(parts[3]) + inner + string(parts[5]))
 	})
+}
+
+// refusedWrite says whether r writes into a folder its Permissions name
+// without C and K: the folder holding the target, or the target of MKCOL.
+func (s *Server) refusedWrite(r *http.Request) bool {
+	switch r.Method {
+	case http.MethodPut, "MKCOL", http.MethodDelete, "MOVE", "COPY":
+	default:
+		return false
+	}
+	p := r.URL.Path
+	parent := p[:strings.LastIndex(strings.TrimSuffix(p, "/"), "/")+1]
+	v, ok := s.Permissions[parent]
+	return ok && !strings.ContainsAny(v, "CK")
 }
 
 func (s *Server) serveInner(w http.ResponseWriter, r *http.Request, cal, card, files http.Handler) {

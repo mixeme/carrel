@@ -777,15 +777,8 @@ func (s *Server) connectionCard(sess *session.Session, tf timeFmt, blob sealed.B
 			Method: "GET", Enabled: true,
 		})
 	}
-	// A plain file storage makes folders (s-profile-1): the same sheet, for
-	// a folder beside its folders (S-12.1).
-	if c.FileRoot != "" {
-		card.Actions = append(card.Actions, view.Action{
-			ID: "folder.new", Label: "New folder", Icon: "i-plus",
-			Href:   s.postQuery("/app/collections/new", url.Values{"a": {c.ID}, "kind": {string(view.KindFile)}, "back": {settingsBack}}),
-			Method: "GET", Enabled: true,
-		})
-	}
+	// A file storage is one collection (the owner's decision of 27.11.2026,
+	// S-12.1): its folders, at the root too, are made in Files, not here.
 	var answered time.Time
 	var refused session.Reading
 	for _, col := range blob.CollectionsOf(c.ID) {

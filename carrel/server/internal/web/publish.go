@@ -1427,7 +1427,7 @@ func (s *Server) getPublishedDownload(w http.ResponseWriter, r *http.Request) {
 	}
 	// A record Carrel could not read stays out of a guest's file: nothing
 	// checked what of it the link may show.
-	writeExport(w, c, objs, nil)
+	cutStream(r, "published file", writeExport(w, c, objs, nil))
 }
 
 // visitorFields are the fields of a contact a link shows only when asked to

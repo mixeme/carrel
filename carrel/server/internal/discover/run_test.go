@@ -158,8 +158,10 @@ func TestNoPrincipalGivesFileCollections(t *testing.T) {
 	if !res.FileOnly {
 		t.Error("FileOnly should be set when there is no principal")
 	}
-	if len(res.Collections) != 2 {
-		t.Fatalf("collections = %#v, want /docs/ and /photos/ (root skipped)", res.Collections)
+	// The storage is one collection, its address (the owner's decision of
+	// 27.11.2026): /docs/ and /photos/ are folders in it.
+	if len(res.Collections) != 1 || res.Collections[0].Path != "/" || res.Collections[0].DisplayName != "Files" {
+		t.Fatalf("collections = %#v, want the storage alone, «Files»", res.Collections)
 	}
 	for _, c := range res.Collections {
 		if len(c.Kinds) != 1 || c.Kinds[0] != view.KindFile {

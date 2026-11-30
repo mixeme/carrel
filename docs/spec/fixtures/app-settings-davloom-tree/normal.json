@@ -123,19 +123,13 @@
       "colour": "#9a9280",
       "depth": 2,
       "label": "Files",
-      "path": "c/a-nc-home/Files/"
+      "path": "c/a-nc-home/sftpgoFiles%2F/"
     },
     {
       "colour": "#a05a2c",
       "depth": 2,
-      "label": "Documents",
-      "path": "c/a-sftp-vps/Documents/"
-    },
-    {
-      "colour": "#a05a2c",
-      "depth": 2,
-      "label": "Public",
-      "path": "c/a-sftp-vps/Public/"
+      "label": "Files",
+      "path": "c/a-sftp-vps/sftpgo/"
     }
   ],
   "under": {

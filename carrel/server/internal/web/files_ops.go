@@ -764,14 +764,19 @@ func (s *Server) postFilesMkcol(w http.ResponseWriter, r *http.Request) {
 // the form's button — and Cancel, the folder.
 func (s *Server) newFolderSheet(c *fileCtx, typed string, failure *view.Notice) view.FileOpSheet {
 	create := s.route(c.href("mkcol", c.segs, true))
+	name := view.FormRow{Name: "name", Label: "Name", Kind: view.InputText, Value: text(typed), Required: true}
+	if len(c.segs) == 0 && failure == nil {
+		// At the storage's root the folder is what links, devices and
+		// backups are made on: its name is its address (s-profile-20).
+		name.Hint = "A folder's name is its address: there is nothing else to ask."
+	}
 	form := view.Form{Action: create, Method: "POST", Target: render.TargetSheet,
-		Sets: []view.FieldSet{{Rows: []view.FormRow{csrfField(c.sess),
-			{Name: "name", Label: "Name", Kind: view.InputText, Value: text(typed), Required: true}}}}}
+		Sets: []view.FieldSet{{Rows: []view.FormRow{csrfField(c.sess), name}}}}
 	form = focused(form, "name")
 	return view.FileOpSheet{
 		Op:      view.FileNewFolder,
 		Title:   "New folder",
-		Subject: text("in " + strings.Join(append([]string{collectionLabel(c.col)}, c.segs...), " / ")),
+		Subject: text("in " + folderWhere(c.conn, c.segs)),
 		Failure: failure,
 		Form:    &form,
 		Actions: []view.Action{
@@ -1101,7 +1106,7 @@ func wherePath(c *fileCtx) view.Text {
 	if c == nil {
 		return ""
 	}
-	return text(strings.Join(append([]string{collectionLabel(c.col)}, c.segs...), " / "))
+	return text(folderWhere(c.conn, c.segs))
 }
 
 // keepTyped opens the line of New folder again with the name a refusal
@@ -1126,7 +1131,7 @@ func (s *Server) opSheet(r *http.Request, c *fileCtx, op view.FileOp, items []fi
 	}
 	// A move and a copy say where from (s-files-4); a rename and a deletion
 	// say where the item is (s-files-21, -22).
-	sheet.Subject = text(strings.Join(append([]string{collectionLabel(c.col)}, c.segs...), " / "))
+	sheet.Subject = text(folderWhere(c.conn, c.segs))
 	if op == view.FileMove || op == view.FileCopy {
 		sheet.Subject = "from " + sheet.Subject
 	}
@@ -1146,18 +1151,25 @@ func (s *Server) opSheet(r *http.Request, c *fileCtx, op view.FileOp, items []fi
 		confirm.Label = "Rename"
 		confirm = writeAction(c, confirm)
 		// Published links follow it (Б42, server v0.2.410); notes and events
-		// keep the old address (s-files-21).
+		// keep the old address (s-files-21). A folder at the storage's root
+		// is what links, devices and backups were made on (s-profile-18).
 		sheet.Warning = line("Notes and events that point at it will not find it under the new name.")
+		if len(c.segs) == 0 && len(items) == 1 && items[0].Dir {
+			sheet.Warning = line("Links, devices and backups lose the old address.")
+		}
 	case view.FileDelete:
 		confirm.Label, confirm.Danger = "Delete", true
 		for _, e := range items {
 			run.Add("etag", e.ETag)
 		}
 		confirm = writeAction(c, confirm)
-		// One folder is its own sheet (s-files-27): the head names it.
+		// One folder is its own sheet (s-files-27): the head names it; a
+		// folder at the storage's root is named by the storage (s-profile-19).
 		if len(items) == 1 && items[0].Dir {
 			sheet.Title = "Delete folder"
-			sheet.Subject = text(string(sheet.Subject) + " / " + items[0].Name)
+			if len(c.segs) > 0 {
+				sheet.Subject = text(string(sheet.Subject) + " / " + items[0].Name)
+			}
 		}
 		sheet.Alert, sheet.Warning = deletionWords(items)
 		sheet.References = s.deletionRefs(c, items)

@@ -851,7 +851,7 @@
           "menu": [
             {
               "enabled": true,
-              "href": "/app/collections/rename?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files",
+              "href": "/app/collections/rename?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F",
               "icon": "i-pencil",
               "id": "collection.rename",
               "label": "Rename",
@@ -860,7 +860,7 @@
             },
             {
               "enabled": true,
-              "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files",
+              "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F",
               "icon": "i-move",
               "id": "collection.move",
               "label": "Move to another server",
@@ -869,7 +869,7 @@
             },
             {
               "enabled": true,
-              "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files\u0026copy=1",
+              "href": "/app/collections/move?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F\u0026copy=1",
               "icon": "i-dup",
               "id": "collection.copy",
               "label": "Copy to another server",
@@ -878,7 +878,7 @@
             },
             {
               "enabled": true,
-              "href": "/app/publish?a=a-nc-home\u0026c=Files\u0026dir=1\u0026f=\u0026k=files",
+              "href": "/app/publish?a=a-nc-home\u0026c=sftpgoFiles%2F\u0026dir=1\u0026f=\u0026k=files",
               "icon": "i-link",
               "id": "publish",
               "label": "Publish a link",
@@ -888,7 +888,7 @@
             {
               "danger": true,
               "enabled": true,
-              "href": "/app/collections/delete?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Files",
+              "href": "/app/collections/delete?a=a-nc-home\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgoFiles%2F",
               "icon": "i-trash",
               "id": "collection.delete",
               "label": "Delete on the server…",
@@ -1589,15 +1589,6 @@
           "id": "connection.rediscover",
           "label": "Update collection list",
           "method": "POST"
-        },
-        {
-          "enabled": true,
-          "href": "/app/collections/new?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026kind=file",
-          "icon": "i-plus",
-          "id": "folder.new",
-          "label": "New folder",
-          "method": "GET",
-          "target": "sheet"
         }
       ],
       "answered": "2 min ago",
@@ -1608,12 +1599,12 @@
           "kinds": [
             "file"
           ],
-          "label": "Documents",
+          "label": "Files",
           "lastRead": "2 min ago",
           "menu": [
             {
               "enabled": true,
-              "href": "/app/collections/rename?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Documents",
+              "href": "/app/collections/rename?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgo",
               "icon": "i-pencil",
               "id": "collection.rename",
               "label": "Rename",
@@ -1622,7 +1613,7 @@
             },
             {
               "enabled": true,
-              "href": "/app/collections/move?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Documents",
+              "href": "/app/collections/move?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgo",
               "icon": "i-move",
               "id": "collection.move",
               "label": "Move to another server",
@@ -1631,7 +1622,7 @@
             },
             {
               "enabled": true,
-              "href": "/app/collections/move?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Documents\u0026copy=1",
+              "href": "/app/collections/move?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgo\u0026copy=1",
               "icon": "i-dup",
               "id": "collection.copy",
               "label": "Copy to another server",
@@ -1640,7 +1631,7 @@
             },
             {
               "enabled": true,
-              "href": "/app/publish?a=a-sftp-vps\u0026c=Documents\u0026dir=1\u0026f=\u0026k=files",
+              "href": "/app/publish?a=a-sftp-vps\u0026c=sftpgo\u0026dir=1\u0026f=\u0026k=files",
               "icon": "i-link",
               "id": "publish",
               "label": "Publish a link",
@@ -1650,7 +1641,7 @@
             {
               "danger": true,
               "enabled": true,
-              "href": "/app/collections/delete?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Documents",
+              "href": "/app/collections/delete?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=sftpgo",
               "icon": "i-trash",
               "id": "collection.delete",
               "label": "Delete on the server…",
@@ -1659,9 +1650,9 @@
               "target": "sheet"
             }
           ],
-          "objects": 10,
-          "path": "/alice/files/Documents/",
-          "pick": "a-sftp-vps|/alice/files/Documents/",
+          "objects": 12,
+          "path": "/alice/files/",
+          "pick": "a-sftp-vps|/alice/files/",
           "readOnly": false,
           "tick": "on",
           "toggle": {
@@ -1669,78 +1660,7 @@
             "enabled": true,
             "href": "/app/settings/connections?op=pick",
             "id": "collection.tick",
-            "label": "Documents",
-            "method": "POST"
-          }
-        },
-        {
-          "changed": "",
-          "colour": "#a05a2c",
-          "kinds": [
-            "file"
-          ],
-          "label": "Public",
-          "lastRead": "2 min ago",
-          "menu": [
-            {
-              "enabled": true,
-              "href": "/app/collections/rename?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Public",
-              "icon": "i-pencil",
-              "id": "collection.rename",
-              "label": "Rename",
-              "method": "GET",
-              "target": "sheet"
-            },
-            {
-              "enabled": true,
-              "href": "/app/collections/move?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Public",
-              "icon": "i-move",
-              "id": "collection.move",
-              "label": "Move to another server",
-              "method": "GET",
-              "target": "sheet"
-            },
-            {
-              "enabled": true,
-              "href": "/app/collections/move?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Public\u0026copy=1",
-              "icon": "i-dup",
-              "id": "collection.copy",
-              "label": "Copy to another server",
-              "method": "GET",
-              "target": "sheet"
-            },
-            {
-              "enabled": true,
-              "href": "/app/publish?a=a-sftp-vps\u0026c=Public\u0026dir=1\u0026f=\u0026k=files",
-              "icon": "i-link",
-              "id": "publish",
-              "label": "Publish a link",
-              "method": "GET",
-              "target": "sheet"
-            },
-            {
-              "danger": true,
-              "enabled": true,
-              "href": "/app/collections/delete?a=a-sftp-vps\u0026back=%2Fapp%2Fsettings%2Fconnections\u0026c=Public",
-              "icon": "i-trash",
-              "id": "collection.delete",
-              "label": "Delete on the server…",
-              "method": "GET",
-              "separator": true,
-              "target": "sheet"
-            }
-          ],
-          "objects": 2,
-          "path": "/alice/files/Public/",
-          "pick": "a-sftp-vps|/alice/files/Public/",
-          "readOnly": true,
-          "tick": "off",
-          "toggle": {
-            "csrf": "csrf",
-            "enabled": true,
-            "href": "/app/settings/connections?op=pick",
-            "id": "collection.tick",
-            "label": "Public",
+            "label": "Files",
             "method": "POST"
           }
         }
@@ -2124,7 +2044,7 @@
       "text": "mix"
     },
     {
-      "text": " · 4 servers · 18 collections · 2 subscriptions"
+      "text": " · 4 servers · 17 collections · 2 subscriptions"
     }
   ],
   "title": "Connections",

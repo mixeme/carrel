@@ -291,7 +291,7 @@ func TestFileAndLinkTablesAreTheFrames(t *testing.T) {
 	}
 }
 
-// ФН22: the root with no storage ticked (states-35) — «0 of 3 storages»
+// ФН22: the root with no storage ticked (states-35) — «0 of 2 storages»
 // under the title, and one message: «No storages are ticked.», what to do,
 // and the button that ticks them all.
 func TestFilesRootWithNothingTickedIsTheFrame(t *testing.T) {
@@ -306,9 +306,10 @@ func TestFilesRootWithNothingTickedIsTheFrame(t *testing.T) {
 
 	f := filesFixture(t, false)
 	editBlob(t, f.h, f.sess, func(b *sealed.Blob) {
+		// Two storages, as the frame counts them since a storage is one
+		// collection (Typecase's note 244).
 		b.Collections = append(b.Collections,
-			sealed.Collection{AccountID: f.id, Path: davFilesOld, Name: "Old", Kinds: []view.Kind{view.KindFile}},
-			sealed.Collection{AccountID: f.id, Path: filesDocs + "third/", Name: "Third", Kinds: []view.Kind{view.KindFile}})
+			sealed.Collection{AccountID: f.id, Path: davFilesOld, Name: "Old", Kinds: []view.Kind{view.KindFile}})
 	})
 	root := decode[view.FilesRootPage](t, f.h.do(get("/app/files", f.sess)))
 	if string(root.Subtitle) != sub || len(root.Collections) != 0 || len(root.Note) != 0 {

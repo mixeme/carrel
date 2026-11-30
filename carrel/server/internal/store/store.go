@@ -19,6 +19,19 @@ type Store struct {
 	writeFn   func(path string, data []byte) error
 }
 
+// FailWrites makes every later write of the state answer err, as a full
+// disk or a refused file would; nil writes again. A seam for the tests of
+// callers: what they answer when the state is not saved.
+func (s *Store) FailWrites(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err == nil {
+		s.writeFn = atomicWrite
+		return
+	}
+	s.writeFn = func(string, []byte) error { return err }
+}
+
 // Open loads state.enc or enters first-run mode when the file is absent.
 func Open(dataDir string, serverKey [crypt.KeyLen]byte) (*Store, error) {
 	return openAt(filepath.Join(dataDir, StateFile), serverKey, atomicWrite)

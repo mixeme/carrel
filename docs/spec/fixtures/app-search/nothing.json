@@ -225,7 +225,7 @@
         "fromCache": false,
         "message": "",
         "retry": null,
-        "stamp": "sftpgo · vps · Documents",
+        "stamp": "sftpgo · vps · Files",
         "state": "empty"
       }
     ],
@@ -467,7 +467,7 @@
             "detail": "",
             "feed": false,
             "href": "",
-            "label": "Files",
+            "label": "nextcloud · Files",
             "on": false,
             "readOnly": false,
             "state": "ok",
@@ -479,7 +479,7 @@
             "detail": "",
             "feed": false,
             "href": "",
-            "label": "Documents",
+            "label": "sftpgo · vps · Files",
             "on": false,
             "readOnly": false,
             "state": "ok",

@@ -1,0 +1,78 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "href": "/app/files/a-sftp-vps/sftpgo/op/?go=1\u0026item=Documents\u0026op=rename",
+      "id": "file.rename.confirm",
+      "label": "Rename",
+      "method": "POST",
+      "primary": true,
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/files/a-sftp-vps/sftpgo/",
+      "id": "file.op.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "alert": [],
+  "failure": null,
+  "form": {
+    "action": "/app/files/a-sftp-vps/sftpgo/op/?go=1\u0026item=Documents\u0026op=rename",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "focus": true,
+            "hint": "",
+            "kind": "text",
+            "label": "Name",
+            "name": "name",
+            "options": [],
+            "readOnly": false,
+            "required": true,
+            "value": "Documents"
+          }
+        ],
+        "unfold": null
+      }
+    ],
+    "target": "sheet"
+  },
+  "items": [
+    "Documents"
+  ],
+  "op": "rename",
+  "servers": [],
+  "subject": "sftpgo · vps",
+  "target": null,
+  "title": "Rename",
+  "warning": [
+    {
+      "text": "Links, devices and backups lose the old address."
+    }
+  ]
+}

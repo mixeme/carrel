@@ -82,9 +82,11 @@ func TestStand(t *testing.T) {
 		}
 	}
 
-	// The file server: «Documents» and «Public» as the set has them, with
-	// the sizes and times the frames draw (davtest.SetShapes) — the day
-	// the frames were drawn, not the day the stand is started.
+	// The file server: one storage holding the folders «Documents» and
+	// «Public» as the set has them, with the sizes and times the frames draw
+	// (davtest.SetShapes) — the day the frames were drawn, not the day the
+	// stand is started. «Public» is a folder its server names read-only
+	// (oc:permissions without C and K, states-34; Typecase's note 244).
 	files := davtest.New(t)
 	files.Login, files.Password = "alice", "secret"
 	for _, folder := range []string{"Documents", "Public"} {
@@ -92,6 +94,7 @@ func TestStand(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	files.Permissions = map[string]string{davtest.FileRoot + "Public/": "RG"}
 
 	feeds, leaguePassword := standFeeds(t, root)
 
@@ -283,7 +286,7 @@ func standRails(t *testing.T, b *plainBrowser, feeds string, keep func(value, na
 	}
 	for _, off := range []struct{ section, name string }{
 		{"contacts", "Рассылки"}, {"calendar", "Дни рождения"}, {"calendar", "Расписание лиги"},
-		{"tasks", "Праздники РФ"}, {"notes", "Общие с семьёй"}, {"files", "Public"},
+		{"tasks", "Праздники РФ"}, {"notes", "Общие с семьёй"},
 	} {
 		b.open("/app/" + off.section)
 		// A real account may hold one of the same name of its own: the
@@ -437,7 +440,7 @@ func standSettings(t *testing.T, b *plainBrowser) {
 		signin                   bool
 	}{
 		{"Рабочее, ежедневно", "webdav", "/backup/work", "14", []string{"/calendars/rabota/", "/calendars/dela/", "/calendars/proekty/"}, false},
-		{"Личное на домашний диск", "webdav", "/carrel-backup", "8", []string{"/calendars/lichnyj/", "/calendars/dnevnik/", "/contacts/kontakty/", "/contacts/arhiv/", "/files/Documents"}, true},
+		{"Личное на домашний диск", "webdav", "/carrel-backup", "8", []string{"/calendars/lichnyj/", "/calendars/dnevnik/", "/contacts/kontakty/", "/contacts/arhiv/", davtest.FileRoot}, true},
 		{"Contacts archive, by hand", "download", "", "", []string{"/contacts/kontakty/"}, false},
 	} {
 		b.open("/app/settings/backup/new")

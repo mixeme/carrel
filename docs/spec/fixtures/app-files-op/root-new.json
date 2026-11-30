@@ -1,0 +1,73 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "href": "/app/files/a-sftp-vps/sftpgo/mkcol/",
+      "id": "folder.new.create",
+      "label": "Create",
+      "method": "POST",
+      "primary": true,
+      "submits": true,
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/files/a-sftp-vps/sftpgo/",
+      "id": "folder.new.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "alert": [],
+  "failure": null,
+  "form": {
+    "action": "/app/files/a-sftp-vps/sftpgo/mkcol/",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "focus": true,
+            "hint": "A folder's name is its address: there is nothing else to ask.",
+            "kind": "text",
+            "label": "Name",
+            "name": "name",
+            "options": [],
+            "readOnly": false,
+            "required": true,
+            "value": ""
+          }
+        ],
+        "unfold": null
+      }
+    ],
+    "target": "sheet"
+  },
+  "items": [],
+  "op": "new",
+  "servers": [],
+  "subject": "in sftpgo · vps",
+  "target": null,
+  "title": "New folder",
+  "warning": []
+}

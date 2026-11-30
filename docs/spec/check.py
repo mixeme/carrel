@@ -127,7 +127,7 @@ check("6b. названные правила введены заголовком
 # 7. Фикстуры разбираются и лежат по правилам имён
 states = {"closed","saved","mailboxes-off","source","trash","folder-cut","book-empty","panel-one","whole","whole-empty","tasks","notebook","pdf","text-large","subfolder","folder-empty","normal","task","nowhere","pick","empty","filtered","readonly","source-error","partial","long","conflict","narrow","loss","loss-days","unavailable","outcome","refused",
           "sent","options","no-mail","wipe-sent","asked","password","link","no-photo","new",
-          "tiles","copy","elsewhere","rename","delete","delete-folder","attach","single","in-part","merged",
+          "tiles","copy","elsewhere","rename","delete","delete-folder","root-new","root-rename","root-delete","attach","single","in-part","merged",
           "email-confirmed","email-sent","email-unsent","email-unconfirmed",
           "escrow-deposited","escrow-off","no-copy","forced","edit","edit-links","add","label-taken","feed",
           "issued","mismatch","folder","preview","report","silent",
@@ -496,6 +496,10 @@ STATE_FRAME = {
     "app-files-op/delete": "s-files-22",
     "app-files-op/delete-folder": "s-files-27",
     "app-files-op/new": "s-files-23",
+    # Записка Typecase 244: папка в корне хранилища — листы Files.
+    "app-files-op/root-new": "s-profile-20",
+    "app-files-op/root-rename": "s-profile-18",
+    "app-files-op/root-delete": "s-profile-19",
     "app-files/empty": "states-35",
     # Список без почты — страница целиком (записка 83 п. 15); s-publish-17 — фрагмент строк.
     "app-files-published/no-mail": "s-publish-20",
@@ -564,10 +568,7 @@ STATE_FRAME = {
     "app-note-import/preview": "s-io-8",
     "app-record-delete/normal": "s-agenda-26",
     "admin-reset/normal": "s-admin-13",
-    "app-collections-new/folder": "s-profile-20",
     "app-collections-new/silent": "s-profile-21",
-    "app-collections-rename/folder": "s-profile-18",
-    "app-collections-delete/folder": "s-profile-19",
     "app-collections-new/refused": "s-profile-6",
     # Ничего не подключено (states-1; замечание владельца 21.11.2026).
     "app-agenda-all/nothing": "states-1",
@@ -584,7 +585,6 @@ STATE_FRAME = {
     "app-collections-new/none": "s-profile-28",
     "app-collections-rename/refused": "s-profile-30",
     "app-collections-rename/feed": "s-profile-33",
-    "app-collections-move/folder": "s-profile-34",
     "app-collections-move/storage": "s-profile-35",
     "app-settings-connections/delete-refused": "s-profile-31",
     "app-settings-connections/move-kept": "s-profile-32",

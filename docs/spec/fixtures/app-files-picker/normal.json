@@ -4,7 +4,7 @@
       "csrf": "csrf",
       "enabled": true,
       "file": "file",
-      "href": "/app/files/a-sftp-vps/Documents/upload/carrel/attachments/2026-08/?menu=1",
+      "href": "/app/files/a-sftp-vps/sftpgo/upload/Documents/carrel/attachments/2026-08/?menu=1",
       "id": "files.picker.upload",
       "label": "Upload",
       "method": "POST",
@@ -36,12 +36,12 @@
   "subject": "",
   "title": "Upload files",
   "tree": {
-    "chosen": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-08/",
+    "chosen": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-08/",
     "field": "",
     "name": null,
     "new": {
       "enabled": true,
-      "href": "/app/files/picker?for=upload\u0026new=1\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2FDocuments%2Fcarrel%2Fattachments%2F2026-08%2F",
+      "href": "/app/files/picker?for=upload\u0026new=1\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F2026-08%2F",
       "icon": "i-plus",
       "id": "files.tree.new",
       "label": "New folder",
@@ -54,56 +54,67 @@
           {
             "children": [
               {
-                "attachments": true,
                 "children": [
                   {
-                    "children": [],
-                    "expanded": false,
-                    "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2FDocuments%2Fcarrel%2Fattachments%2F2026-07%2F",
-                    "id": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-07/",
-                    "label": "2026-07",
-                    "readOnly": false,
-                    "stamp": ""
-                  },
-                  {
-                    "children": [],
+                    "attachments": true,
+                    "children": [
+                      {
+                        "children": [],
+                        "expanded": false,
+                        "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F2026-07%2F",
+                        "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/",
+                        "label": "2026-07",
+                        "readOnly": false,
+                        "stamp": ""
+                      },
+                      {
+                        "children": [],
+                        "expanded": true,
+                        "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F2026-08%2F",
+                        "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-08/",
+                        "label": "2026-08",
+                        "readOnly": false,
+                        "stamp": ""
+                      }
+                    ],
                     "expanded": true,
-                    "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2FDocuments%2Fcarrel%2Fattachments%2F2026-08%2F",
-                    "id": "/app/files/a-sftp-vps/Documents/carrel/attachments/2026-08/",
-                    "label": "2026-08",
+                    "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2Fattachments%2F",
+                    "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/",
+                    "label": "attachments",
                     "readOnly": false,
                     "stamp": ""
                   }
                 ],
                 "expanded": true,
-                "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2FDocuments%2Fcarrel%2Fattachments%2F",
-                "id": "/app/files/a-sftp-vps/Documents/carrel/attachments/",
-                "label": "attachments",
+                "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2Fcarrel%2F",
+                "id": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/",
+                "label": "carrel",
                 "readOnly": false,
                 "stamp": ""
               }
             ],
             "expanded": true,
-            "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2FDocuments%2Fcarrel%2F",
-            "id": "/app/files/a-sftp-vps/Documents/carrel/",
-            "label": "carrel",
+            "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FDocuments%2F",
+            "id": "/app/files/a-sftp-vps/sftpgo/Documents/",
+            "label": "Documents",
+            "readOnly": false,
+            "stamp": ""
+          },
+          {
+            "children": [],
+            "expanded": false,
+            "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2FPublic%2F",
+            "id": "/app/files/a-sftp-vps/sftpgo/Public/",
+            "label": "Public",
             "readOnly": false,
             "stamp": ""
           }
         ],
         "expanded": true,
-        "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2FDocuments%2F",
-        "id": "/app/files/a-sftp-vps/Documents/",
-        "label": "Documents",
+        "href": "/app/files/picker?for=upload\u0026to=%2Fapp%2Ffiles%2Fa-sftp-vps%2Fsftpgo%2F",
+        "id": "/app/files/a-sftp-vps/sftpgo/",
+        "label": "Files",
         "readOnly": false,
-        "stamp": ""
-      },
-      {
-        "children": [],
-        "expanded": false,
-        "id": "/app/files/a-sftp-vps/Public/",
-        "label": "Public",
-        "readOnly": true,
         "stamp": ""
       }
     ]

@@ -128,7 +128,7 @@
       }
     ],
     "neighbours": [],
-    "note": "0 of 3 storages ticked",
+    "note": "0 of 2 storages ticked",
     "sections": [
       {
         "account": "",
@@ -141,7 +141,7 @@
             "feed": false,
             "href": "/app/files",
             "label": "Selected collections",
-            "meta": "0 of 3",
+            "meta": "0 of 2",
             "on": true,
             "readOnly": false,
             "state": "ok",
@@ -178,23 +178,11 @@
             "count": null,
             "detail": "",
             "feed": false,
-            "href": "/app/files/a-sftp-vps/Documents/",
-            "label": "Documents",
+            "href": "/app/files/a-sftp-vps/sftpgo/",
+            "label": "Files",
             "on": false,
             "readOnly": false,
             "state": "ok",
-            "tick": "off"
-          },
-          {
-            "colour": "#a05a2c",
-            "count": null,
-            "detail": "",
-            "feed": false,
-            "href": "/app/files/a-sftp-vps/Public/",
-            "label": "Public",
-            "on": false,
-            "readOnly": true,
-            "state": "read-only",
             "tick": "off"
           }
         ],
@@ -205,12 +193,12 @@
       {
         "count": null,
         "enabled": true,
-        "href": "/app/files/a-sftp-vps/Documents/carrel/attachments/",
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/",
         "icon": "i-file",
         "id": "files.attachments",
         "label": "Attachments",
         "method": "GET",
-        "place": "Documents / carrel"
+        "place": "Files / Documents / carrel"
       },
       {
         "count": 2,
@@ -266,7 +254,7 @@
       "target": "rail"
     }
   },
-  "subtitle": "0 of 3 storages",
+  "subtitle": "0 of 2 storages",
   "title": "Files",
   "top": {
     "lock": null,

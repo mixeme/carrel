@@ -25,6 +25,18 @@ type Entry struct {
 	// Items is how many members a folder holds, as its server said in the
 	// same answer (docs/servers.md, SV-57); nil — it did not say.
 	Items *int `json:",omitempty"`
+	// Perms are the rights the server named (oc:permissions of Nextcloud and
+	// OpenCloud: C — create a file, K — a folder, D — delete, N — rename,
+	// V — move, W — write); empty — it named none, and a write is answered
+	// by the server (S-6: rights are a folder's).
+	Perms string `json:",omitempty"`
+}
+
+// CanCreate says whether something may be made in the folder e: its server
+// named rights without C and K — no; it named none — the server's answer
+// decides.
+func (e Entry) CanCreate() bool {
+	return e.Perms == "" || strings.ContainsAny(e.Perms, "CK")
 }
 
 var (
@@ -42,33 +54,48 @@ var (
 	propFolderCount = xml.Name{Space: "http://nextcloud.org/ns", Local: "contained-folder-count"}
 	propFileCount   = xml.Name{Space: "http://nextcloud.org/ns", Local: "contained-file-count"}
 	propChildCount  = xml.Name{Space: "DAV:", Local: "childcount"}
+	// The rights the server names (S-6), in the same answer.
+	propPermissions = xml.Name{Space: "http://owncloud.org/ns", Local: "permissions"}
 
 	entryProps = []xml.Name{propResourceType, propContentLength, propContentType, propETag, propLastModified,
-		propFolderCount, propFileCount, propChildCount}
+		propFolderCount, propFileCount, propChildCount, propPermissions}
 )
 
 // List reads one folder with PROPFIND depth 1 (S-17): names, sizes, types and
 // versions, no bodies. The folder itself is not among the entries, and neither
 // is anything the server names outside it.
 func (p *Provider) List(ctx context.Context, folder string) ([]Entry, error) {
+	out, _, err := p.ListSelf(ctx, folder)
+	return out, err
+}
+
+// ListSelf is List and the folder itself as the same answer named it — its
+// rights above all (S-6); the folder's Entry is empty when the answer left
+// it out.
+func (p *Provider) ListSelf(ctx context.Context, folder string) ([]Entry, Entry, error) {
 	ms, err := p.t.PropFind(ctx, folder, dav.DepthOne, entryProps)
 	if err != nil {
-		return nil, err
+		return nil, Entry{}, err
 	}
 	self := strings.TrimSuffix(hrefPath(folder), "/")
 	out := make([]Entry, 0, len(ms.Responses))
+	var me Entry
 	for _, r := range ms.Responses {
 		if r.StatusCode != 0 && r.StatusCode/100 != 2 {
 			continue
 		}
 		e, ok := entryOf(r)
-		if !ok || strings.TrimSuffix(e.Path, "/") == self || !strings.HasPrefix(e.Path, self+"/") ||
+		if ok && strings.TrimSuffix(e.Path, "/") == self {
+			me = e
+			continue
+		}
+		if !ok || !strings.HasPrefix(e.Path, self+"/") ||
 			strings.Contains(strings.TrimSuffix(strings.TrimPrefix(e.Path, self+"/"), "/"), "/") {
 			continue
 		}
 		out = append(out, e)
 	}
-	return out, nil
+	return out, me, nil
 }
 
 // Stat reads one file or folder with PROPFIND depth 0. Nothing at the path is
@@ -100,10 +127,11 @@ func entryOf(r dav.Response) (Entry, bool) {
 		return Entry{}, false
 	}
 	e := Entry{
-		Path: bare,
-		Name: bare[strings.LastIndex(bare, "/")+1:],
-		Dir:  isCollection(r.Props[propResourceType]),
-		ETag: strings.Trim(propText(r.Props[propETag]), `"`),
+		Path:  bare,
+		Name:  bare[strings.LastIndex(bare, "/")+1:],
+		Dir:   isCollection(r.Props[propResourceType]),
+		ETag:  strings.Trim(propText(r.Props[propETag]), `"`),
+		Perms: strings.TrimSpace(propText(r.Props[propPermissions])),
 	}
 	if e.Dir {
 		e.Path += "/"
