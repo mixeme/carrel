@@ -64,17 +64,20 @@ func TestTreeLineAndMarks(t *testing.T) {
 	if opened.Target.Name == nil || opened.Target.Name.Method != "POST" {
 		t.Fatalf("the line did not open: %+v", opened.Target)
 	}
-	// The server is the head's (ФН9): the root does not name it.
-	root := opened.Target.Nodes[0]
-	if root.Stamp != "" || len(opened.Servers) != 1 || !opened.Servers[0].On || strings.Contains(string(opened.Servers[0].Label), "Docs") {
-		t.Errorf("root stamp %q, servers %+v", root.Stamp, opened.Servers)
+	// The server is the head's (ФН9): no node names it. Its one storage is
+	// the server, so the tree is the storage's folders (s-files-4).
+	first := opened.Target.Nodes[0]
+	if first.Stamp != "" || first.Label != "carrel" || len(opened.Servers) != 1 || !opened.Servers[0].On || strings.Contains(string(opened.Servers[0].Label), "Docs") {
+		t.Errorf("first node %+v, servers %+v", first, opened.Servers)
 	}
-	if !root.Children[0].Attachments {
-		t.Errorf("the attachment folder is not marked: %+v", root.Children[0])
+	if !first.Attachments {
+		t.Errorf("the attachment folder is not marked: %+v", first)
 	}
 
+	// The place is the folders from the storage's root (s-files-19:
+	// «Documents / carrel / attachments»).
 	picker := decode[view.FilePickerSheet](t, f.h.do(get("/app/files/picker?"+url.Values{"for": {"upload"}, "to": {carrel}}.Encode(), f.sess)))
-	if picker.Where != "Docs / carrel" || picker.Tree.Name != nil {
+	if picker.Where != "carrel" || picker.Tree.Name != nil {
 		t.Errorf("picker where %q, line %+v", picker.Where, picker.Tree.Name)
 	}
 	line := decode[view.FilePickerSheet](t, f.h.do(get(picker.Tree.New.Href, f.sess)))
@@ -82,10 +85,10 @@ func TestTreeLineAndMarks(t *testing.T) {
 		t.Fatalf("the picker's line did not open: %+v", line.Tree)
 	}
 	made := decode[view.FilePickerSheet](t, f.h.do(postForm(line.Tree.Name.Action, f.sess, url.Values{"name": {"2026-08"}})))
-	if made.Where != "Docs / carrel / 2026-08" || made.Tree.Name != nil {
+	if made.Where != "carrel / 2026-08" || made.Tree.Name != nil {
 		t.Fatalf("made: where %q, line %+v", made.Where, made.Tree.Name)
 	}
-	fresh := made.Tree.Nodes[0].Children[0].Children[0]
+	fresh := made.Tree.Nodes[0].Children[0]
 	if fresh.Label != "2026-08" || !fresh.Fresh {
 		t.Errorf("the folder just made = %+v", fresh)
 	}

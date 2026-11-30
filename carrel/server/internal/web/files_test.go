@@ -212,7 +212,8 @@ func TestFolderPage(t *testing.T) {
 	}
 
 	deep := decode[view.FilesPage](t, f.h.do(get(f.at("", "sub", "deep.md"), f.sess)))
-	if deep.Title != "sub" || len(deep.Rows) != 1 || !deep.Rows[0].Selected || len(deep.Crumbs) != 2 || deep.Crumbs[0].Href != f.at("") {
+	// A folder at the storage's root has no crumbs (states-33, -34).
+	if deep.Title != "sub" || len(deep.Rows) != 1 || !deep.Rows[0].Selected || len(deep.Crumbs) != 0 {
 		t.Errorf("found file = %+v %+v", deep.Rows, deep.Crumbs)
 	}
 	if rec := f.h.do(get(f.at("", "sub"), f.sess)); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != f.at("", "sub", "") {
@@ -797,8 +798,8 @@ func TestFileOperationsOnOneServer(t *testing.T) {
 	if into.Actions[0].Enabled || into.Actions[0].Reason != "A folder cannot go inside itself." {
 		t.Errorf("move into itself = %+v", into.Actions[0])
 	}
-	if into.Target.Chosen != f.at("", "sub", "") || len(into.Target.Nodes) != 1 || !into.Target.Nodes[0].Expanded ||
-		len(into.Target.Nodes[0].Children) != 1 || into.Target.Nodes[0].Children[0].ID != f.at("", "sub", "") {
+	// The server's one storage is the server: the tree is its folders.
+	if into.Target.Chosen != f.at("", "sub", "") || len(into.Target.Nodes) != 1 || into.Target.Nodes[0].ID != f.at("", "sub", "") {
 		t.Errorf("tree = %+v", into.Target)
 	}
 
@@ -855,7 +856,8 @@ func TestMoveBetweenStorages(t *testing.T) {
 	f.srv.SeedFile(filesDocs+"a.txt", "alpha")
 	far := searchServer(t)
 	far.AddAddressBook(carddav.AddressBook{Path: searchBook, Name: "People"})
-	far.SeedFolder(filesDocs)
+	// Its tree is its storage's folders (Typecase's note 244): one.
+	far.SeedFolder(filesDocs + "Away/")
 	if rec := f.h.do(postForm("/app/settings/connections", f.sess, url.Values{
 		"server": {far.URL}, "login": {far.Login}, "password": {far.Password},
 	})); rec.Code != http.StatusSeeOther {

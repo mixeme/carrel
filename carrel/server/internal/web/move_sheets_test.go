@@ -84,7 +84,9 @@ func TestFileMoveSheetIsTheFrame(t *testing.T) {
 	if string(sheet.Title) != title {
 		t.Errorf("title = %q, the frame %q", sheet.Title, title)
 	}
-	if want := "from Docs / " + strings.Join(segs, " / "); string(sheet.Subject) != want {
+	// The folders from the storage's root, as every sheet of Files names
+	// a place (Typecase's note 244).
+	if want := "from " + strings.Join(segs, " / "); string(sheet.Subject) != want {
 		t.Errorf("subject = %q, want %q", sheet.Subject, want)
 	}
 	if len(sheet.Warning) != 0 {

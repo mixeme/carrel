@@ -47,7 +47,8 @@ func TestRenameSheetIsTheFrame(t *testing.T) {
 	f := filesFixture(t, true)
 	f.srv.SeedFile(filesDocs+strings.Join(segs[1:], "/")+"/a.txt", "alpha")
 	sheet := opSheetOf(t, f, "rename", []string{"a.txt"}, segs[1:]...)
-	if want := "Docs / " + strings.Join(segs[1:], " / "); string(sheet.Subject) != want {
+	// The head names the folders from the storage's root (s-files-21, -22).
+	if want := strings.Join(segs[1:], " / "); string(sheet.Subject) != want {
 		t.Errorf("subject = %q, want %q", sheet.Subject, want)
 	}
 	if sheet.Form == nil || formRow(*sheet.Form, "name") == nil || string(formRow(*sheet.Form, "name").Label) != label {
@@ -88,7 +89,8 @@ func TestDeleteSheetIsTheFrame(t *testing.T) {
 	f.srv.SeedFolder(dir + "sub/")
 	f.srv.SeedFile(dir+"sub/inside.txt", "x")
 	sheet := opSheetOf(t, f, "delete", []string{"a.txt", "b.txt", "c.txt"}, segs[1:]...)
-	if want := "Docs / " + strings.Join(segs[1:], " / "); string(sheet.Subject) != want {
+	// The head names the folders from the storage's root (s-files-21, -22).
+	if want := strings.Join(segs[1:], " / "); string(sheet.Subject) != want {
 		t.Errorf("subject = %q, want %q", sheet.Subject, want)
 	}
 	if plainText(sheet.Alert) != alert || plainText(sheet.Warning) != msg || len(sheet.References) != 0 {
@@ -102,7 +104,7 @@ func TestDeleteSheetIsTheFrame(t *testing.T) {
 		b.Attachments = &sealed.AttachmentFolder{AccountID: f.id, Path: filesDocs, Folder: append(segs[1:len(segs):len(segs)], "sub", "2026-07")}
 	})
 	folder := opSheetOf(t, f, "delete", []string{"sub"}, segs[1:]...)
-	if want := "Docs / " + strings.Join(segs[1:], " / ") + " / sub"; string(folder.Title) != folderTitle || string(folder.Subject) != want {
+	if want := strings.Join(segs[1:], " / ") + " / sub"; string(folder.Title) != folderTitle || string(folder.Subject) != want {
 		t.Errorf("a folder: title %q, subject %q; want %q, %q", folder.Title, folder.Subject, folderTitle, want)
 	}
 	if plainText(folder.Alert) != folderAlert || plainText(folder.Warning) != folderMsg {
@@ -209,7 +211,7 @@ func TestNewFolderIsASheet(t *testing.T) {
 	}
 	sheet := decode[view.FileOpSheet](t, f.h.do(postForm(bar, f.sess, url.Values{})))
 	if sheet.Op != view.FileNewFolder || string(sheet.Title) != title || sheet.Failure != nil || sheet.Target != nil ||
-		string(sheet.Subject) != "in Docs / "+strings.Join(segs[1:], " / ") {
+		string(sheet.Subject) != "in "+strings.Join(segs[1:], " / ") {
 		t.Fatalf("sheet = %+v, want %q %q", sheet, title, where)
 	}
 	name := formRow(*sheet.Form, "name")
@@ -255,9 +257,12 @@ func TestSheetsChooseTheServer(t *testing.T) {
 
 	f := filesFixture(t, true)
 	f.srv.SeedFile(filesDocs+"a.txt", "alpha")
+	// A server's one storage is the server: the tree is its folders
+	// (Typecase's note 244), so each storage holds one.
+	f.srv.SeedFolder(filesDocs + "Near/")
 	far := searchServer(t)
 	far.AddAddressBook(carddav.AddressBook{Path: searchBook, Name: "People"})
-	far.SeedFolder(filesDocs)
+	far.SeedFolder(filesDocs + "Away/")
 	farID := addAccount(t, f, far)
 	editBlob(t, f.h, f.sess, func(b *sealed.Blob) {
 		b.Collections = append(b.Collections, sealed.Collection{AccountID: farID, Path: filesDocs, Name: "Far", Kinds: []view.Kind{view.KindFile}})
@@ -284,16 +289,16 @@ func TestSheetsChooseTheServer(t *testing.T) {
 	// A move: the server of the folder the sheet opens at; the other one by
 	// its address, with nothing chosen there and the button off.
 	move := opSheetOf(t, f, "move", []string{"a.txt"})
-	check("move", move.Servers, *move.Target, 0, "Docs")
+	check("move", move.Servers, *move.Target, 0, "Near")
 	other := decode[view.FileOpSheet](t, f.h.do(get(move.Servers[1].Href, f.sess)))
-	check("move, the other server", other.Servers, *other.Target, 1, "Far")
+	check("move, the other server", other.Servers, *other.Target, 1, "Away")
 	if other.Target.Chosen != "" || other.Actions[0].Enabled || other.Actions[0].Reason != "Choose a folder." {
 		t.Errorf("the other server: chosen %q, confirm %+v", other.Target.Chosen, other.Actions[0])
 	}
 	// A node of it chosen, the sheet is of that server and the move can go.
 	there := decode[view.FileOpSheet](t, f.h.do(get(other.Target.Nodes[0].Href, f.sess)))
-	check("move, a folder of the other server", there.Servers, *there.Target, 1, "Far")
-	if there.Target.Chosen != farRoot || !there.Actions[0].Enabled {
+	check("move, a folder of the other server", there.Servers, *there.Target, 1, "Away")
+	if there.Target.Chosen != farRoot+"Away/" || !there.Actions[0].Enabled {
 		t.Errorf("a folder of the other server: chosen %q, confirm %+v", there.Target.Chosen, there.Actions[0])
 	}
 	// A rename and a deletion have no tree and no pick.
@@ -303,14 +308,14 @@ func TestSheetsChooseTheServer(t *testing.T) {
 
 	// The upload of the menu and Browse of the attachment folder.
 	up := decode[view.FilePickerSheet](t, f.h.do(get("/app/files/picker?for=upload&to="+url.QueryEscape(f.at("")), f.sess)))
-	check("upload", up.Servers, up.Tree, 0, "Docs")
+	check("upload", up.Servers, up.Tree, 0, "Near")
 	upFar := decode[view.FilePickerSheet](t, f.h.do(get(up.Servers[1].Href, f.sess)))
-	check("upload, the other server", upFar.Servers, upFar.Tree, 1, "Far")
+	check("upload, the other server", upFar.Servers, upFar.Tree, 1, "Away")
 	if upFar.Tree.Chosen != "" || upFar.Where != "" {
 		t.Errorf("upload, the other server: chosen %q, where %q", upFar.Tree.Chosen, upFar.Where)
 	}
 	browse := decode[view.FilePickerSheet](t, f.h.do(get("/app/files/picker?for=attachments&to="+url.QueryEscape(farRoot), f.sess)))
-	check("browse", browse.Servers, browse.Tree, 1, "Far")
+	check("browse", browse.Servers, browse.Tree, 1, "Away")
 }
 
 // ФН16: the folder New folder of a tree has just made stands first among
@@ -326,16 +331,16 @@ func TestFolderJustMadeStandsFirst(t *testing.T) {
 	made := decode[view.FilePickerSheet](t, f.h.do(postForm("/app/files/picker?"+url.Values{"for": {"upload"}, "mkcol": {"1"},
 		"to": {f.at("", "carrel", "")}}.Encode(), f.sess, url.Values{"name": {fresh}})))
 	var labels []string
-	for _, n := range made.Tree.Nodes[0].Children[0].Children {
+	for _, n := range made.Tree.Nodes[0].Children {
 		labels = append(labels, string(n.Label))
 	}
-	if want := fresh + ",2026-06," + old; strings.Join(labels, ",") != want || !made.Tree.Nodes[0].Children[0].Children[0].Fresh {
+	if want := fresh + ",2026-06," + old; strings.Join(labels, ",") != want || !made.Tree.Nodes[0].Children[0].Fresh {
 		t.Errorf("under the folder: %v, want %s with the first just created", labels, want)
 	}
 	// Opened again, the sheet has nothing just made, and the order is by name.
 	labels = nil
 	again := decode[view.FilePickerSheet](t, f.h.do(get("/app/files/picker?for=upload&to="+url.QueryEscape(f.at("", "carrel", "")), f.sess)))
-	for _, n := range again.Tree.Nodes[0].Children[0].Children {
+	for _, n := range again.Tree.Nodes[0].Children {
 		labels = append(labels, string(n.Label))
 	}
 	if want := "2026-06," + old + "," + fresh; strings.Join(labels, ",") != want {
