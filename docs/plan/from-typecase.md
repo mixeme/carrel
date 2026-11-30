@@ -7381,6 +7381,36 @@ New верхней полосы и шапок списков — `bind.NewSplit`
    **Серверу:** карточка и рейл одной строкой, New folder в корне в Files,
    пути с хранилищем; убрать сверку с `s-profile-12` и `-34`.
 
+Записка 245 от 30.11.2026 (Typecase `b2a38cc`; задача 300). **Последний
+коммит Typecase, который она описывает, — `b2a38cc`** (595 кадров). **300
+закрыта.** Открыты 301–303. Сборку клиента не ломает: новое поле —
+`Check.Send`.
+
+245. **Подключение ящика: чего не хватало кадрам.** По пунктам 300:
+   1. **`Check.Send`**: флажок без `Name` с `Send{Form, Name, Value}` —
+      кнопка чужой формы, нажатие отправляет её с тем, во что он
+      переключается, без сценария тоже (`TestCheckSends`). В подвале
+      `s-mailbox-26`: форма `sentcopy-home` → POST
+      `/app/settings/mailboxes/home/sentcopy`, `sentCopy=on`.
+   2. **Серверы руками** — `s-mailbox-34`: рубрика Servers с четырьмя
+      полями `imap.host`, `imap.port`, `smtp.host`, `smtp.port` (узел —
+      ширина Host, порт — Port, как `s-admin-3`), строка о TLS по порту и
+      «Find servers by the address» обратно.
+   3. **До адреса** — `s-mailbox-35` (поля пусты, Servers нет, пароль —
+      «Password»); **отказ IMAP** — `s-mailbox-36`: «Could not connect.
+      Nothing was saved.» над полями, у пароля «The server refused the login
+      and password.» (`is-error`), след в Servers.
+   4. **Change одной роли** — `s-mailbox-37`: «Which folder is the
+      archive?», подзаголовок «home: now Архив, you chose it.» — что сейчас
+      и откуда, словами столбца «How it was found»; Save и Cancel, Skip нет.
+   5. **Disconnect ящика** — лист `s-mailbox-38`: «Letters stay on
+      mail.home.example. Carrel removes:» и что уходит.
+   6. **`s-mailbox-26`** рисует карточки DAV и подписок целиком, как
+      `s-profile-1`; в шапке — 16 collections.
+   **Серверу:** `Check.Send` у отметки подвала; кадры 34–38 для диалога,
+   вопроса роли и листа отключения; фикстура `s-mailbox-26` теперь
+   возможна целиком.
+
 ## Для сведения — сервер не трогает
 
 - **Перевыпуска ключа данных нет** (решение владельца 04.11.2026): ключ
