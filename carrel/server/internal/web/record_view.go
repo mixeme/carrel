@@ -133,8 +133,9 @@ func (s *Server) recordDetails(c *collectionCtx, uid string, obj *model.Object) 
 		// value; the name once.
 		d.Foreign = keptBesides(obj, "FN", "N")
 		d.ForeignShow = s.foreignShow("contact.foreign", d.Foreign, c.recordPath(uid))
-		// All records: the person's timeline, beside Edit (s-contacts-1).
-		d.Actions = shown(ops.edit, &view.Action{ID: "contact.timeline", Label: "All records",
+		// Timeline: the person's records in time, beside Edit (s-contacts-1,
+		// components-14; Typecase's note 246 — one word for it).
+		d.Actions = shown(ops.edit, &view.Action{ID: "contact.timeline", Label: "Timeline",
 			Href: s.route(c.recordPath(uid) + "/timeline"), Method: "GET", Enabled: true}, ops.del)
 	case view.KindEvent:
 		page := s.eventPage(c, uid, obj, nil)

@@ -156,8 +156,9 @@ func TestContactMenusAreTheFrames(t *testing.T) {
 	if got := ids(panel.Actions); !equalStrings(got, []string{"record.edit", "contact.timeline", "record.delete"}) {
 		t.Errorf("panel actions = %v", got)
 	}
-	if a := actionByID(panel.Actions, "contact.timeline"); a == nil || a.Href != card+"/timeline" {
-		t.Errorf("All records = %+v, want the timeline", a)
+	// One word for the person's records in time (Typecase's note 246).
+	if a := actionByID(panel.Actions, "contact.timeline"); a == nil || a.Href != card+"/timeline" || a.Label != "Timeline" {
+		t.Errorf("Timeline = %+v, want the timeline", a)
 	}
 	// s-contacts-1 draws the panel of a linked record (from-typecase note
 	// 117 p. 5), whose buttons TestContactsListIsTheFrames reads.

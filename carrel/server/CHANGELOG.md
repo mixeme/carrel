@@ -17,6 +17,18 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.31 — 2026-12-01
+
+Client `v0.11.70`; Typecase `89e5437` (note 246).
+
+### For consumers
+
+- **The button of a person's timeline is «Timeline»** in the contact's
+  panel (s-contacts-1, components-14), not «All records»: one word for it.
+- The served CSS is Typecase `89e5437`: the avatar of a compact contact row
+  is 22 px (28 on a phone), and a collection's mark takes its colour from
+  its attribute where the browser can, without waiting for the script.
+
 ## v0.4.30 — 2026-12-01
 
 Client `v0.11.69`; Typecase `b2a38cc` (note 245).

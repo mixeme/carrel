@@ -609,6 +609,8 @@ label.tc-check{position:relative;cursor:pointer}
 .tc-row.is-on{background:var(--tc-card)}
 /* Плотные строки (Compact rows, решение 28.09.2026): 30 px вместо 38; на телефоне плотность молчит. */
 .tc-list.is-compact .tc-row{min-height:30px}
+/* Аватар плотной строки — 22 px, как у меню учётной записи: в строке 30 px он не прилипает к разделителю (задача Carrel 301). */
+.tc-list.is-compact .tc-row .tc-avatar{width:22px;height:22px;font-size:9.5px}
 .tc-row .tc-mark{width:3px;height:22px;border-radius:1px}
 .tc-row .tc-row__title{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Значок и имя файла — одна строка: .tc-root svg{display:block} иначе ставит значок над именем. */
@@ -1554,6 +1556,7 @@ label.tc-menu__item{position:relative;cursor:pointer}
   .tc-main__strip .tc-drop{position:static}
   .tc-main__strip .tc-drop > .tc-menu.is-pop{left:20px;right:20px;width:auto}
   .tc-list.is-compact .tc-row{min-height:52px}
+  .tc-list.is-compact .tc-row .tc-avatar{width:28px;height:28px;font-size:10.5px}
   .tc-nav--bottom{display:flex;border-top:.5px solid var(--tc-rule);background:var(--tc-surface);margin-top:auto}
   .tc-nav--bottom .tc-nav__item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:auto;padding:7px 0 9px;font-size:9.5px;color:var(--tc-dusty);border-radius:0}
   .tc-nav--bottom .tc-nav__item.is-on{color:var(--tc-accent);background:var(--tc-card);font-weight:600;box-shadow:inset 0 2px 0 var(--tc-accent)}
@@ -1645,6 +1648,7 @@ label.tc-menu__item{position:relative;cursor:pointer}
   :where(.tc-shell,.tc-overlay) .tc-main__strip .tc-drop{position:static}
   :where(.tc-shell,.tc-overlay) .tc-main__strip .tc-drop > .tc-menu.is-pop{left:20px;right:20px;width:auto}
   :where(.tc-shell,.tc-overlay) .tc-list.is-compact .tc-row{min-height:52px}
+  :where(.tc-shell,.tc-overlay) .tc-list.is-compact .tc-row .tc-avatar{width:28px;height:28px;font-size:10.5px}
   :where(.tc-shell,.tc-overlay) .tc-nav--bottom{display:flex;border-top:.5px solid var(--tc-rule);background:var(--tc-surface);margin-top:auto}
   :where(.tc-shell,.tc-overlay) .tc-nav--bottom .tc-nav__item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:auto;padding:7px 0 9px;font-size:9.5px;color:var(--tc-dusty);border-radius:0}
   :where(.tc-shell,.tc-overlay) .tc-nav--bottom .tc-nav__item.is-on{color:var(--tc-accent);background:var(--tc-card);font-weight:600;box-shadow:inset 0 2px 0 var(--tc-accent)}
@@ -1718,6 +1722,13 @@ label.tc-menu__item{position:relative;cursor:pointer}
 .tc-grow.tc-grow{flex:1 1 100%;width:100%;min-width:0}
 [data-tc-colour][data-tc-colour]{background:var(--tc-colour)}
 [data-tc-width][data-tc-width]{width:var(--tc-width)}
+/* Цвет метки и доля полосы — из самого атрибута, где браузер читает его типом (attr() с type()):
+   страница рисует метки цветными с первого кадра, без вспышки, пока сценарий не дошёл до них
+   после загрузки или замены зоны (задача Carrel 302). Где не читает — их ставит сценарий, как прежде. */
+@supports (color: attr(data-tc-colour type(<color>), red)) {
+  [data-tc-colour]{--tc-colour:attr(data-tc-colour type(<color>))}
+  [data-tc-width]{--tc-width:attr(data-tc-width type(<length-percentage>))}
+}
 .tc-table__col--changed.tc-table__col--changed{width:140px}
 .tc-table__col--menu.tc-table__col--menu{width:26px}
 .tc-table__col--num.tc-table__col--num{width:70px}
@@ -2930,7 +2941,7 @@ label.tc-field__swatch{position:relative;cursor:pointer}
         <div class="tc-head__sub"><span class="tc-mark tc-mark--h11" data-tc-colour="#4A6B52"></span>nextcloud · Контакты</div>
       </div>
     </div>
-    <div class="tc-acts"><button class="tc-btn is-sm" type="button">Edit</button><button class="tc-btn is-sm" type="button">All records</button></div>
+    <div class="tc-acts"><button class="tc-btn is-sm" type="button">Edit</button><button class="tc-btn is-sm" type="button">Timeline</button></div>
   </div>
 </div>
 </div>
@@ -3615,6 +3626,24 @@ label.tc-field__swatch{position:relative;cursor:pointer}
     <div class="tc-row tc-row--excerpt"><span class="tc-mark" data-tc-colour="#4A6B52"></span><span class="tc-row__title">Заметка со встречи 10.08</span><span class="tc-row__excerpt">Договорились заморозить ветку в среду.</span><span class="tc-mono tc-row__date">10 Aug</span><span class="tc-row__cell tc-row__source">nextcloud · Записи</span></div>
     <div class="tc-row tc-row--excerpt"><span class="tc-mark" data-tc-colour="#4A6B52"></span><span class="tc-row__title">Что почитать про CRDT</span><span class="tc-row__excerpt">Кляйн, глава 5; статья Шапиро 2011; демка automerge — посмотреть, как они решают конфликт двух правок одного поля.</span><span class="tc-mono tc-row__date">10 Aug</span><span class="tc-row__cell tc-row__source">nextcloud · Записи</span></div>
   </div>
+  <div class="tc-list is-compact">
+    <div class="tc-row tc-row--avatarcols">
+      <span class="tc-mark" data-tc-colour="#4A6B52"></span><span class="tc-avatar">АС</span>
+      <span class="tc-row__title">Алексей Смирнов</span>
+      <span class="tc-row__excerpt tc-mono tc-row__subtitle">+7 916 200-71-15</span>
+      <span class="tc-row__excerpt tc-row__detail">—</span>
+      <span class="tc-row__excerpt tc-row__caption">—</span>
+      <span class="tc-row__cell tc-row__source">nextcloud · Контакты</span>
+    </div>
+    <div class="tc-row tc-row--avatarcols">
+      <span class="tc-mark" data-tc-colour="#6B4E7A"></span><span class="tc-avatar is-photo"></span>
+      <span class="tc-row__title"><span class="tc-row__words">Артём Белов</span> <span class="tc-badge is-linked">linked ×2</span></span>
+      <span class="tc-row__excerpt tc-mono tc-row__subtitle">+7 903 118-22-04</span>
+      <span class="tc-row__excerpt tc-row__detail">a.belov@example.org</span>
+      <span class="tc-row__excerpt tc-row__caption">Тензор</span>
+      <span class="tc-row__cell tc-row__source" title="nextcloud · Контакты, radicale · vps · Команда">2 sources</span>
+    </div>
+  </div>
   <div class="tc-bar"><a class="tc-btn" href="#sources-demo"><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>Sources</a></div>
   <div class="tc-scrim" id="sources-demo" hidden>
       <div class="tc-sheet">
@@ -3624,7 +3653,7 @@ label.tc-field__swatch{position:relative;cursor:pointer}
     </div>
   </div>
 </div>
-<figcaption><b>Плотные строки</b> — отметка «Compact rows» у списка: строка 30 px вместо 38, остальное как есть; на телефоне плотность молчит — строка под палец. <b>Лист, который открывается по адресу:</b> кнопка — ссылка на <code>#id</code> листа, крестик — ссылка «#», и без сценариев лист открывается и закрывается адресом. Так на узком экране открываются источники рейла (U-8). Со сценарием то же нажатие открывает лист на месте, как раньше.</figcaption>
+<figcaption><b>Плотные строки</b> — отметка «Compact rows» у списка: строка 30 px вместо 38, остальное как есть; аватар контакта в ней 22 px, как у меню учётной записи, — с зазором 4 px сверху и снизу (задача Carrel 301); на телефоне плотность молчит — строка под палец. <b>Лист, который открывается по адресу:</b> кнопка — ссылка на <code>#id</code> листа, крестик — ссылка «#», и без сценариев лист открывается и закрывается адресом. Так на узком экране открываются источники рейла (U-8). Со сценарием то же нажатие открывает лист на месте, как раньше.</figcaption>
 </figure>
 
 
@@ -3788,7 +3817,7 @@ label.tc-field__swatch{position:relative;cursor:pointer}
             <div class="tc-head__text">
               <div class="tc-head__title tc-head__title--t19">Анна Ковалёва</div>
               <div class="tc-head__sub">in 3 books</div>
-              <div class="tc-line tc-line--normal tc-sec__acts"><a class="tc-btn is-sm" href="/app/contacts/linked/4f2b-9c31-a0e7/copies">Edit</a><button class="tc-btn is-sm" type="button">All records</button><button class="tc-btn is-sm" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></div>
+              <div class="tc-line tc-line--normal tc-sec__acts"><a class="tc-btn is-sm" href="/app/contacts/linked/4f2b-9c31-a0e7/copies">Edit</a><button class="tc-btn is-sm" type="button">Timeline</button><button class="tc-btn is-sm" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></div>
             </div>
           </div>
           <div class="tc-acts"><button class="tc-btn tc-close" title="Close the panel" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
@@ -8729,7 +8758,7 @@ SEQUENCE  1</div>
       </div>
     </div>
   </div>
-  <figcaption>На виду Edit и значок страницы заметки, как Edit и All records у контакта; под «⋯» — всё остальное, что делают с заметкой, и удаление — последним и красным.</figcaption>
+  <figcaption>На виду Edit и значок страницы заметки, как Edit и Timeline у контакта; под «⋯» — всё остальное, что делают с заметкой, и удаление — последним и красным.</figcaption>
   </figure>
   <figure style="flex:0 1 300px">
   <div class="frame" data-frame="s-notes-13">

@@ -500,7 +500,7 @@ Typecase (`frame2go -self`) — в 0.8.0; выбор столбцов — в 0.9
   Меню строки — `ContactRow.Menu` (components-1): Open, Edit, Move, Copy,
   Export .vcf, Publish a link, за чертой Delete contact. Панель подробностей —
   `Details`, карточка для чтения (s-contacts-1): аватар, имя и `Subtitle`,
-  на виду Edit и All records (хронология человека), «⋯» — `Menu`; поля,
+  на виду Edit и Timeline (хронология человека), «⋯» — `Menu`; поля,
   среди них категории — строка «Tags» с метками (`Field.Tags`, у панели
   любого рода одна), «Kept as the server sent them» (`Foreign`, свёрнуты,
   кнопка — `ForeignShow`, без сценариев — её ссылка), источник (`Source.UID`);

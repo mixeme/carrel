@@ -4,6 +4,13 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.70 — 2026-12-01
+
+Server `v0.4.31`; Typecase `89e5437` (note 246).
+- The mockup's copy and the build are Typecase `89e5437`: compact rows'
+  avatar, marks coloured from their attribute (tasks 301, 302); no client
+  code changed.
+
 ## v0.11.69 — 2026-12-01
 
 Server `v0.4.30`; Typecase `b2a38cc` (note 245).
