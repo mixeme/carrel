@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"mime"
+	"net"
 	"net/smtp"
 	"net/textproto"
 	"slices"
@@ -12,6 +14,7 @@ import (
 
 	"github.com/emersion/go-imap/v2"
 	"github.com/emersion/go-imap/v2/imapclient"
+	"github.com/emersion/go-message/charset"
 
 	"carrel.dev/carrel/server/internal/dav"
 	"carrel.dev/carrel/server/internal/sealed"
@@ -264,25 +267,36 @@ func capsSaid(caps imap.CapSet) string {
 // dialIMAP is an IMAP client on srv: implicit TLS, STARTTLS, or plain text to
 // a host the guard excepts only.
 func (p *Prober) dialIMAP(ctx context.Context, srv sealed.MailServer, pin string) (*imapclient.Client, error) {
+	c, _, err := p.dialRaw(ctx, srv, pin)
+	return c, err
+}
+
+// dialRaw is dialIMAP with the connection under the client: a connection
+// kept for a session sets its deadline before each request (Pool).
+// Names and topics in RFC 2047 words are decoded in any charset go-message
+// knows (koi8-r, windows-1251 among them, M-5).
+func (p *Prober) dialRaw(ctx context.Context, srv sealed.MailServer, pin string) (*imapclient.Client, net.Conn, error) {
 	if srv.Security == sealed.MailPlain && !p.Guard.MailPlainAllowed(srv.Host) {
-		return nil, dav.ErrMailPlain
+		return nil, nil, dav.ErrMailPlain
 	}
 	conn, err := p.Dial(ctx, srv.Host, srv.Port, srv.Security == sealed.MailTLS, pin)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if deadline, ok := ctx.Deadline(); ok {
 		_ = conn.SetDeadline(deadline)
 	}
+	opts := &imapclient.Options{WordDecoder: &mime.WordDecoder{CharsetReader: charset.Reader}}
 	if srv.Security == sealed.MailSTARTTLS {
-		c, err := imapclient.NewStartTLS(conn, &imapclient.Options{TLSConfig: p.Guard.MailTLSConfig(srv.Host, pin)})
+		opts.TLSConfig = p.Guard.MailTLSConfig(srv.Host, pin)
+		c, err := imapclient.NewStartTLS(conn, opts)
 		if err != nil {
 			_ = conn.Close()
-			return nil, err
+			return nil, nil, err
 		}
-		return c, nil
+		return c, conn, nil
 	}
-	return imapclient.New(conn, nil), nil
+	return imapclient.New(conn, opts), conn, nil
 }
 
 // checkSMTP says EHLO and AUTH to srv, sends nothing and says goodbye. The
