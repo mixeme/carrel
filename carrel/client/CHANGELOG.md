@@ -4,6 +4,19 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.69 — 2026-12-01
+
+Server `v0.4.30`; Typecase `b2a38cc` (note 245).
+- **The foot check of a mailbox's card sends its form** (`Check.Send`,
+  s-mailbox-26): pressed, it posts the state it turns to, without scripts
+  too.
+- **The mailbox dialog** draws the servers by hand in the rubric Servers
+  with the rule of the ports (s-mailbox-34), and a refusal's trace in place
+  of the servers found (s-mailbox-36).
+- **The guard** takes a check with `Send.Form` as the button of that form;
+  `frameTodo` holds `s-mailbox-38`'s missing icon (Typecase's task 310).
+- The mockup's copy is Typecase `b2a38cc`: 595 frames.
+
 ## v0.11.68 — 2026-11-30
 
 Server `v0.4.29`; Typecase `1e73748` (note 244).

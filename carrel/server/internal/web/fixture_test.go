@@ -2241,19 +2241,14 @@ func adminState(t *testing.T, app *mockupApp) {
 // two minutes ago: each card says when its server last answered, a
 // collection its count, and «baikal», whose saved password stopped fitting,
 // that its last answer was a refusal (Нс23).
-func TestFixtureConnections(t *testing.T) {
-	app := newMockupApp(t)
-	seedMockupWhole(t, app)
-	combined(t, app.h, app.sess, "/app/contacts", contactsPoll)
-	// Over the instance of the settings' frames: the rail's foot of each
-	// (s-profile-1).
-	settingsState(t, app)
-	// baikal refuses and was tested: its card carries the trace of what was
-	// asked (s-profile-1).
+// refusalsChecked tests baikal, which refuses, and checks the league's feed,
+// which refuses too: their cards carry what was asked (s-profile-1,
+// s-mailbox-26).
+func refusalsChecked(t *testing.T, app *mockupApp) {
+	t.Helper()
 	if rec := app.h.do(postForm("/app/settings/connections?"+url.Values{"op": {"test"}, "account": {app.realAccount(t, "obshchij")}}.Encode(), app.sess, url.Values{})); rec.Code >= 400 {
 		t.Fatalf("test baikal: %d", rec.Code)
 	}
-	// The league's feed checked: it refuses (s-profile-1).
 	league := ""
 	for real, fx := range app.byAccount {
 		if fx == "f-league" {
@@ -2263,6 +2258,16 @@ func TestFixtureConnections(t *testing.T) {
 	if rec := app.h.do(postForm("/app/settings/connections?"+url.Values{"op": {"feed.recheck"}, "feed": {league}}.Encode(), app.sess, url.Values{})); rec.Code >= 400 {
 		t.Fatalf("check the league: %d", rec.Code)
 	}
+}
+
+func TestFixtureConnections(t *testing.T) {
+	app := newMockupApp(t)
+	seedMockupWhole(t, app)
+	combined(t, app.h, app.sess, "/app/contacts", contactsPoll)
+	// Over the instance of the settings' frames: the rail's foot of each
+	// (s-profile-1).
+	settingsState(t, app)
+	refusalsChecked(t, app)
 	app.compare(t, "app-settings-connections/normal.json", app.h.do(get("/app/settings/connections", app.sess)))
 	// Edit of nextcloud, through which «Личный» is published (Нс76): the
 	// question about the links waits hidden for a change of Server URL or

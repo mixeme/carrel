@@ -145,6 +145,19 @@ func (discard) Printf(string, ...any) {}
 // Shared that cannot be selected.
 func Announcing(t testing.TB, folders ...string) string {
 	t.Helper()
+	return announcing(t, false, folders...)
+}
+
+// RefusingLogin is an IMAP server that answers every LOGIN «NO
+// [AUTHENTICATIONFAILED] Authentication failed», as a server that does not
+// take the password typed (s-mailbox-36).
+func RefusingLogin(t testing.TB) string {
+	t.Helper()
+	return announcing(t, true)
+}
+
+func announcing(t testing.TB, refuse bool, folders ...string) string {
+	t.Helper()
 	list := ""
 	for _, f := range folders {
 		list += "* LIST " + f + "\r\n"
@@ -185,6 +198,10 @@ func Announcing(t testing.TB, folders ...string) string {
 					case "CAPABILITY":
 						fmt.Fprintf(conn, "* CAPABILITY IMAP4rev1 SPECIAL-USE LIST-EXTENDED\r\n%s OK done\r\n", tag)
 					case "LOGIN":
+						if refuse {
+							fmt.Fprintf(conn, "%s NO [AUTHENTICATIONFAILED] Authentication failed\r\n", tag)
+							continue
+						}
 						fmt.Fprintf(conn, "%s OK [CAPABILITY IMAP4rev1 SPECIAL-USE LIST-EXTENDED] in\r\n", tag)
 					case "LIST":
 						fmt.Fprintf(conn, "%s%s OK listed\r\n", list, tag)

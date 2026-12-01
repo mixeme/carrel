@@ -14,6 +14,7 @@ import (
 	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/internal/session"
 	"carrel.dev/carrel/server/internal/store"
+	"carrel.dev/carrel/server/render"
 	"carrel.dev/carrel/server/view"
 )
 
@@ -28,17 +29,22 @@ import (
 // The words of the mailbox's screens (s-mailbox-22…28).
 const (
 	mailboxConnectTitle = "Connect a mailbox"
-	mailboxConnectSub   = "Read it and write from it over IMAP and SMTP. Letters stay on your mail server."
-	mailboxFoldersTitle = "Which folders are these?"
-	mailboxEscrowBold   = "Key escrow is on:"
-	mailboxEscrowRest   = " the administrator can open this password too — and through a mailbox, reset your other passwords."
-	mailboxOffNote      = "Passwords stay sealed in your profile; everything works again when mailboxes are back on."
-	mailboxOffLine      = "not used while mail is off"
-	mailboxSendOff      = "In «From» it stays off until Test passes."
-	mailboxSentCopy     = "The server puts a copy of sent letters into Sent itself"
-	mailboxSentCopyHint = "Off: Carrel puts the copy after sending. Turn it on if every sent letter shows up twice."
-	mailboxBadAddress   = "Type the whole address: name@domain."
-	mailboxNoPassword   = "Type the password: Carrel signs in to read and to send."
+	// mailboxServersLegend is the set of the servers typed by hand, and
+	// mailboxPortRule the line under it: the way in is the port's (RFC
+	// 8314), not a choice (s-mailbox-34).
+	mailboxServersLegend = "Servers"
+	mailboxPortRule      = "993 and 465 use TLS from the start; 143 and 587 turn to it by STARTTLS. Carrel does not connect without TLS."
+	mailboxConnectSub    = "Read it and write from it over IMAP and SMTP. Letters stay on your mail server."
+	mailboxFoldersTitle  = "Which folders are these?"
+	mailboxEscrowBold    = "Key escrow is on:"
+	mailboxEscrowRest    = " the administrator can open this password too — and through a mailbox, reset your other passwords."
+	mailboxOffNote       = "Passwords stay sealed in your profile; everything works again when mailboxes are back on."
+	mailboxOffLine       = "not used while mail is off"
+	mailboxSendOff       = "In «From» it stays off until Test passes."
+	mailboxSentCopy      = "The server puts a copy of sent letters into Sent itself"
+	mailboxSentCopyHint  = "Off: Carrel puts the copy after sending. Turn it on if every sent letter shows up twice."
+	mailboxBadAddress    = "Type the whole address: name@domain."
+	mailboxNoPassword    = "Type the password: Carrel signs in to read and to send."
 )
 
 // mailboxRoles are the special folders in the order of the card's table
@@ -231,15 +237,17 @@ func (s *Server) mailboxPage(sess *session.Session, f mailboxForm, stored *seale
 	if label == "" && stored == nil {
 		label = labelFromAddress(f.Address)
 	}
-	sample := label
-	if sample == "" {
-		sample = "home"
-	}
 	labelRow := view.FormRow{Name: "label", Label: "Label", Kind: view.InputText, Value: text(label), Error: f.LabelErr}
-	if stored == nil {
-		// Said where the label is chosen first (s-mailbox-22); the edit
-		// does not repeat it (-27).
-		labelRow.Hint = text("How this mailbox is named in the rail: «" + sample + " · Inbox».")
+	switch {
+	case stored != nil:
+		// The edit does not repeat it (-27).
+	case label == "":
+		// Before the address there is no name to show (s-mailbox-35).
+		labelRow.Placeholder = "from the address"
+		labelRow.Hint = "How this mailbox is named in the rail."
+	default:
+		// Said where the label is chosen first (s-mailbox-22).
+		labelRow.Hint = text("How this mailbox is named in the rail: «" + label + " · Inbox».")
 	}
 	rows = append(rows, labelRow)
 	colour := f.Colour
@@ -270,7 +278,11 @@ func (s *Server) mailboxPage(sess *session.Session, f mailboxForm, stored *seale
 	passLabel := "Password"
 	if known && provider.AppPassword {
 		passLabel = "App password"
-		page.Provider = appPasswordHint(provider.Name)
+		// Where the servers are typed by hand the field's name says it
+		// (s-mailbox-34): the provider's words are the found servers'.
+		if !f.Manual {
+			page.Provider = appPasswordHint(provider.Name)
+		}
 	}
 	pass := view.FormRow{Name: "password", Label: text(passLabel), Kind: view.InputPassword, Error: f.PassErr}
 	if stored != nil {
@@ -280,6 +292,7 @@ func (s *Server) mailboxPage(sess *session.Session, f mailboxForm, stored *seale
 	}
 	rows = append(rows, pass)
 
+	var typed []view.FormRow
 	if f.Manual {
 		imapPort, smtpPort := f.IMAPPort, f.SMTPPort
 		if imapPort == "" {
@@ -288,11 +301,22 @@ func (s *Server) mailboxPage(sess *session.Session, f mailboxForm, stored *seale
 		if smtpPort == "" {
 			smtpPort = "465"
 		}
-		rows = append(rows,
-			view.FormRow{Name: "imap.host", Label: "IMAP server", Kind: view.InputText, Mono: true, Value: text(f.IMAPHost), Placeholder: "imap.example.org", Error: f.ServersErr},
-			view.FormRow{Name: "imap.port", Label: "Port", Kind: view.InputNumber, Mono: true, Value: text(imapPort)},
-			view.FormRow{Name: "smtp.host", Label: "SMTP server", Kind: view.InputText, Mono: true, Value: text(f.SMTPHost), Placeholder: "smtp.example.org"},
-			view.FormRow{Name: "smtp.port", Label: "Port", Kind: view.InputNumber, Mono: true, Value: text(smtpPort)})
+		// The servers by hand are a set of their own, «Servers», the rule of
+		// the ports under them and the way back to discovery (s-mailbox-34).
+		typed = []view.FormRow{
+			{Name: "imap.host", Label: "IMAP server", Kind: view.InputText, Mono: true, Value: text(f.IMAPHost), Placeholder: "imap.example.org", Error: f.ServersErr},
+			{Name: "imap.port", Label: "Port", Kind: view.InputNumber, Mono: true, Value: text(imapPort)},
+			{Name: "smtp.host", Label: "SMTP server", Kind: view.InputText, Mono: true, Value: text(f.SMTPHost), Placeholder: "smtp.example.org"},
+			{Name: "smtp.port", Label: "Port", Kind: view.InputNumber, Mono: true, Value: text(smtpPort)}}
+		back := s.route("/app/settings/mailboxes/new")
+		if f.Address != "" {
+			back = s.route("/app/settings/mailboxes/new?" + url.Values{"address": {f.Address}}.Encode())
+		}
+		if stored != nil {
+			back = s.mailboxHref(stored.ID, "/edit")
+		}
+		page.Servers = &view.MailServers{Rule: mailboxPortRule,
+			Manual: view.Action{ID: "mailbox.found", Label: "Find servers by the address", Href: back, Method: "GET", Enabled: true}}
 	} else {
 		manual := s.route("/app/settings/mailboxes/new?servers=manual")
 		if stored != nil {
@@ -322,11 +346,18 @@ func (s *Server) mailboxPage(sess *session.Session, f mailboxForm, stored *seale
 		page.Escrow = view.Runs{strongRun(mailboxEscrowBold), {Text: mailboxEscrowRest}}
 	}
 	form.Sets = []view.FieldSet{{Rows: rows}}
+	if typed != nil {
+		form.Sets = append(form.Sets, view.FieldSet{Legend: mailboxServersLegend, Rows: typed})
+	}
 	// The caret where the dialog is typed next: the password of a
 	// connection (s-mailbox-22), the signature of an edit (-27).
 	caret := "password"
 	if stored != nil {
 		caret = "signature"
+	}
+	if f.Manual && stored == nil {
+		// By hand, the servers are what is typed next (s-mailbox-34).
+		caret = "imap.host"
 	}
 	if f.AddressErr != "" || f.Address == "" {
 		caret = "address"
@@ -375,10 +406,21 @@ func (s *Server) getMailboxNew(w http.ResponseWriter, r *http.Request) {
 	// An address given (?address=, what a script sends when the field is
 	// left): the servers are found and shown before the password is typed
 	// (s-mailbox-22); finding them reads DNS and a file, it changes nothing.
-	if validMailAddress(f.Address) && !f.Manual {
+	if validMailAddress(f.Address) {
 		if p, known := mailbox.ProviderOf(f.Address); !known || !p.Closed {
 			found := s.mail.Discover(r.Context(), f.Address, func(string, string, bool) {})
-			f.Found = &found
+			if f.Manual {
+				// By hand, the fields start with what was found, else empty
+				// (s-mailbox-34).
+				if len(found.IMAP) > 0 {
+					f.IMAPHost, f.IMAPPort = found.IMAP[0].Host, strconv.Itoa(found.IMAP[0].Port)
+				}
+				if len(found.SMTP) > 0 {
+					f.SMTPHost, f.SMTPPort = found.SMTP[0].Host, strconv.Itoa(found.SMTP[0].Port)
+				}
+			} else {
+				f.Found = &found
+			}
 		}
 	}
 	s.writePage(w, r, http.StatusOK, s.mailboxPage(sess, f, nil))
@@ -511,6 +553,20 @@ func (s *Server) mailboxRefused(sess *session.Session, f mailboxForm, trace *vie
 	}
 	page.Shell.Notices = append(page.Shell.Notices, *n)
 	page.Trace = trace
+	// What was tried stands in the rubric Servers, «found» when discovery
+	// found them, with the way to type them by hand (s-mailbox-36).
+	if page.Servers == nil && trace != nil && !f.Manual {
+		manual := s.route("/app/settings/mailboxes/new?servers=manual")
+		if stored != nil {
+			manual = s.mailboxHref(stored.ID, "/edit?servers=manual")
+		}
+		page.Servers = &view.MailServers{Manual: view.Action{ID: "mailbox.manual", Label: "Enter servers by hand", Href: manual, Method: "GET", Enabled: true}}
+		if slices.ContainsFunc(trace.Steps, func(st view.TraceStep) bool {
+			return st.State == view.CheckOK && (st.Name == "srv" || st.Name == "autoconfig")
+		}) {
+			page.Servers.Badges = []view.Badge{{Label: "found", Role: view.BadgeLinked}}
+		}
+	}
 	return page
 }
 
@@ -658,10 +714,29 @@ func (s *Server) foldersPage(ctx context.Context, sess *session.Session, m seale
 			Value: text(boolStr(m.ServerKeepsSent)), Hint: mailboxSentCopyHint})
 	}
 	page.Subtitle = text(m.Name() + " did not say where it keeps its " + andList(asked) + ".")
+	second := view.Action{ID: "mailbox.folders.skip", Label: "Skip", Href: s.route("/app/settings/connections"), Method: "GET", Enabled: true}
+	if only != "" && len(asked) > 0 {
+		// Change of one role (s-mailbox-37; Typecase's note 245): the
+		// question of that role, what it is now and where that came from in
+		// the words of the table's «How it was found»; an edit, so Cancel,
+		// not Skip.
+		label := strings.ToLower(asked[0])
+		page.Title = text("Which folder is the " + label + "?")
+		now := roleFolder(m.Folders, view.MailRole(only))
+		switch {
+		case now == "":
+			page.Subtitle = text(m.Name() + ": no folder now.")
+		case slices.Contains(m.Folders.Chosen, only):
+			page.Subtitle = text(m.Name() + ": now " + now + ", you chose it.")
+		default:
+			page.Subtitle = text(m.Name() + ": now " + now + ", announced by the server.")
+		}
+		second = view.Action{ID: "mailbox.folders.cancel", Label: "Cancel", Href: s.route("/app/settings/connections"), Method: "GET", Enabled: true}
+	}
 	page.Form = view.Form{Action: s.mailboxHref(m.ID, "/folders"), Method: "POST", Sets: []view.FieldSet{{Rows: rows}},
 		Actions: []view.Action{
 			{ID: "mailbox.folders.save", Label: "Save", Method: "POST", Primary: true, Submits: true, Enabled: true},
-			{ID: "mailbox.folders.skip", Label: "Skip", Href: s.route("/app/settings/connections"), Method: "GET", Enabled: true},
+			second,
 		}}
 	return page, nil
 }
@@ -887,6 +962,64 @@ func (s *Server) postMailboxSentCopy(w http.ResponseWriter, r *http.Request) {
 	s.redirect(w, r, "/app/settings/connections")
 }
 
+// getMailboxDisconnect is the sheet before a mailbox is disconnected
+// (s-mailbox-38; Typecase's note 245): nothing is deleted on the mail
+// server, and the sheet names what Carrel removes with the mailbox — as the
+// sheet of a DAV connection (s-profile-26), the same screen.
+func (s *Server) getMailboxDisconnect(w http.ResponseWriter, r *http.Request) {
+	sess, ok := s.requireLogin(w, r)
+	if !ok {
+		return
+	}
+	if _, live := sess.DataKey(); !live {
+		s.notFound(w, r)
+		return
+	}
+	m, ok := s.ownMailbox(w, r, sess)
+	if !ok {
+		return
+	}
+	sheet := s.mailboxDisconnectSheet(sess, m)
+	if render.WantsFragment(r) && render.FragmentTarget(r) == render.TargetSheet {
+		_ = s.render.Fragment(w, r, http.StatusOK, render.TargetSheet, sheet, nil)
+		return
+	}
+	sheet.Under = s.underOf(r, "", "/app/settings/connections")
+	s.writePage(w, r, http.StatusOK, sheet)
+}
+
+// mailboxDisconnectSheet says what stays — the letters, on the mail server —
+// and what goes: the saved password, the name in From and the signature
+// when set, the folders the person chose for roles (s-mailbox-38).
+func (s *Server) mailboxDisconnectSheet(sess *session.Session, m sealed.Mailbox) view.ConnectionRemoveSheet {
+	action := s.mailboxHref(m.ID, "/disconnect")
+	kept := []string{"the saved password"}
+	if m.FromName != "" {
+		kept = append(kept, "name in From")
+	}
+	if m.Signature != "" {
+		kept = append(kept, "signature")
+	}
+	refs := []view.Text{text(andList(kept))}
+	if n := len(m.Folders.Chosen); n > 0 {
+		refs = append(refs, text("the folders you chose for "+plural(n, "role")))
+	}
+	subject := m.Name()
+	if subject != m.Address {
+		subject += " · " + m.Address
+	}
+	return view.ConnectionRemoveSheet{
+		Subject:    text(subject),
+		Warning:    text("Letters stay on " + m.IMAP.Host + ". Carrel removes:"),
+		References: refs,
+		Form:       s.plainForm(action, "POST", csrfField(sess)),
+		Actions: []view.Action{
+			{ID: "mailbox.disconnect.confirm", Label: "Disconnect", Href: action, Method: "POST", Danger: true, Enabled: true},
+			{ID: "mailbox.disconnect.cancel", Label: "Cancel", Href: s.route("/app/settings/connections"), Method: "GET", Enabled: true},
+		},
+	}
+}
+
 // postMailboxRemove takes the mailbox out of Carrel: its password and
 // servers go, its letters stay on the mail server. Allowed while mail is off
 // on the instance too (s-mailbox-28).
@@ -923,10 +1056,13 @@ func (s *Server) mailboxCards(sess *session.Session, blob sealed.Blob, unlocked 
 		if m.SMTP.Host != "" {
 			card.SMTP = text(m.SMTP.Host + ":" + strconv.Itoa(m.SMTP.Port))
 		}
-		remove := view.Action{ID: "mailbox.remove", Label: "Disconnect", Href: s.mailboxHref(m.ID, "/remove"), Method: "POST", Danger: true, Enabled: true}
+		// Disconnect opens its sheet, as a DAV connection's does (s-mailbox-38,
+		// s-profile-26); with mail off on the instance Remove takes it out
+		// at once (s-mailbox-28).
+		remove := view.Action{ID: "mailbox.remove", Label: "Disconnect", Href: s.mailboxHref(m.ID, "/disconnect"), Method: "GET", Danger: true, Enabled: true}
 		if !on {
 			card.Off = mailboxOffLine
-			remove.Label = "Remove"
+			remove.Label, remove.Method = "Remove", "POST"
 			card.Actions = []view.Action{remove}
 			out = append(out, card)
 			continue

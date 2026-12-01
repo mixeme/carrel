@@ -72,7 +72,7 @@
         "method": "GET"
       },
       {
-        "count": 5,
+        "count": 6,
         "enabled": true,
         "href": "/app/settings/connections",
         "icon": "i-server",

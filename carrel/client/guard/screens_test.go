@@ -555,6 +555,8 @@ func TestScreensMatchTheirFrames(t *testing.T) {
 var frameTodo = map[string]string{
 	"app-note-import/normal": "Typecase's task 306: s-io-4 puts sftpgo's storage before nextcloud's and «notes» before «carrel»; " +
 		"the server orders storages as the catalog and folders by name, as the tree of Move does",
+	"app-settings-mailboxes-disconnect/normal": "Typecase's task 310: s-mailbox-38 draws the Disconnect sheet without the danger icon " +
+		"s-profile-26 has; it is the same sheet (ConnectionRemoveSheet)",
 }
 
 // heldBack takes out of found the differences of the fixtures frameTodo

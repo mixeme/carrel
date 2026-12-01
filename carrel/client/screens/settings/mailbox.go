@@ -81,7 +81,21 @@ func Mailbox(p *view.MailboxPage) w.Shell {
 	}
 	form := bind.Form(*p.Form, mailboxFormID)
 	form.Variant = w.FormFlush
-	for _, r := range bind.Rows(*p.Form) {
+	// The servers typed by hand are a set of their own (Legend «Servers»):
+	// they stand in the rubric Servers below (s-mailbox-34).
+	var main, typed []view.FormRow
+	for _, set := range p.Form.Sets {
+		for _, r := range set.Rows {
+			switch {
+			case r.Kind == view.InputHidden:
+			case set.Legend != "":
+				typed = append(typed, r)
+			default:
+				main = append(main, r)
+			}
+		}
+	}
+	for _, r := range main {
 		switch {
 		case r.Name == "password" && len(p.Provider) > 0:
 			// What a known provider asks stands before the password
@@ -102,24 +116,43 @@ func Mailbox(p *view.MailboxPage) w.Shell {
 			rubric.Items = append(rubric.Items, bind.Badge(b))
 		}
 		fs := w.FieldSet{Rubric: rubric}
-		var lines []bind.DiagLine
-		for _, l := range s.Lines {
-			lines = append(lines, bind.DiagLine{Name: string(l.Role), Value: string(l.Address) + "  " + string(l.Security)})
+		switch {
+		case len(typed) > 0:
+			// By hand (s-mailbox-34): host and port of each, the rule of
+			// the ports under them.
+			for _, r := range typed {
+				fs.Items = append(fs.Items, bind.Field(r, mailboxWidths[r.Name]))
+			}
+			if s.Rule != "" {
+				fs.Items = append(fs.Items, w.Field{Parts: []w.FieldPart{w.FieldHint{Parts: []w.Inline{w.Text(s.Rule)}, Variant: w.HintColumn}}, Place: w.Grown})
+			}
+		case p.Trace != nil:
+			// Refused (s-mailbox-36): what was tried stands in place of
+			// the servers found, as a DAV connection's refusal (s-profile-24).
+			d := bind.MailTrace(p.Trace.Steps)
+			d.Place = w.Grown
+			fs.Items = append(fs.Items, d)
+		default:
+			var lines []bind.DiagLine
+			for _, l := range s.Lines {
+				lines = append(lines, bind.DiagLine{Name: string(l.Role), Value: string(l.Address) + "  " + string(l.Security)})
+			}
+			if s.From != "" {
+				lines = append(lines, bind.DiagLine{Value: string(s.From)})
+			}
+			d := bind.Diag(lines...)
+			d.Place = w.Grown
+			fs.Items = append(fs.Items, d)
 		}
-		if s.From != "" {
-			lines = append(lines, bind.DiagLine{Value: string(s.From)})
-		}
-		d := bind.Diag(lines...)
-		d.Place = w.Grown
 		b := bind.Button(s.Manual, "")
 		b.Small = true
-		fs.Items = append(fs.Items, d, b)
+		fs.Items = append(fs.Items, b)
 		form.Items = append(form.Items, fs)
 	}
 	if len(p.Escrow) > 0 {
 		form.Items = append(form.Items, w.Msg{Parts: msgParts(p.Escrow), Tone: w.MsgAlert, Space: w.MsgFlush, Place: w.Grown})
 	}
-	if p.Trace != nil {
+	if p.Trace != nil && p.Servers == nil {
 		form.Items = append(form.Items, w.Field{Parts: []w.FieldPart{bind.MailTrace(p.Trace.Steps)}, Width: w.FieldFull})
 	}
 	foot := w.FormFoot{Variant: w.FormFootFlush}
@@ -273,10 +306,14 @@ func mailboxCard(m view.MailboxCard) w.Card {
 		card.Items = append(card.Items, t)
 	}
 	if m.SentToggle != nil {
-		// A field of its own form (the toggle's, printed after the page);
-		// a check that sends that form when it changes is Typecase's task
-		// 300.
-		ch := w.Check{On: m.KeepsSent, Name: sentCopyName, Value: "on", Of: bind.TickID(*m.SentToggle),
+		// The button of the toggle's form (printed after the page): pressed,
+		// it sends the state it turns to, without scripts too (Check.Send,
+		// Typecase's note 245; s-mailbox-26).
+		turnTo := "on"
+		if m.KeepsSent {
+			turnTo = ""
+		}
+		ch := w.Check{On: m.KeepsSent, Send: w.Send{Form: bind.TickID(*m.SentToggle), Name: sentCopyName, Value: turnTo},
 			Parts: []w.CheckPart{w.Text(m.SentToggle.Label)}}
 		card.Items = append(card.Items, w.CardRow{Kind: w.CardFoot, Items: []w.CardRowPart{ch}})
 	}

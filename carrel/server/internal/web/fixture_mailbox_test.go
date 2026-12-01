@@ -90,7 +90,24 @@ func TestFixtureMailboxes(t *testing.T) {
 	seedMockupWhole(t, app)
 	combined(t, app.h, app.sess, "/app/contacts", contactsPoll)
 	settingsState(t, app)
-	mailboxWorld(t, app)
+	_, office := mailboxWorld(t, app)
+	// Before mix's data key is deposited, as s-mailbox-34…36 draw it (only
+	// -22 says what escrow opens). The dialog before the address
+	// (s-mailbox-35): the fields empty, no
+	// Servers yet, the password field plain «Password».
+	app.compare(t, "app-settings-mailboxes-new/empty.json", app.h.do(get("/app/settings/mailboxes/new", app.sess)))
+	// Servers by hand (s-mailbox-34): four fields, filled with what was
+	// found for the address.
+	app.compare(t, "app-settings-mailboxes-new/manual.json", app.h.do(get("/app/settings/mailboxes/new?"+url.Values{
+		"address": {"mix.letters@yandex.ru"}, "servers": {"manual"}}.Encode(), app.sess)))
+	// The office's server refusing the login (s-mailbox-36): nothing saved,
+	// the password said refused, the trace under the fields.
+	letsIn := office.IMAP
+	office.IMAP = mailboxtest.RefusingLogin(t)
+	app.compare(t, "app-settings-mailboxes-new/refused.json", app.h.do(postForm("/app/settings/mailboxes/new", app.sess, url.Values{
+		"address": {"m.yenuchenko@office.example"}, "label": {"office"}, "colour": {"#3f6e8c"}, "password": {"wrong"}})))
+	office.IMAP = letsIn
+
 	// mix's data key deposited: the dialog says what escrow opens
 	// (s-mailbox-22, S-29.2). Set in the state: the service refuses a
 	// deposit nobody else could open, and mix is the only administrator.
@@ -111,6 +128,13 @@ func TestFixtureMailboxes(t *testing.T) {
 	// Microsoft by its domain (s-mailbox-23).
 	app.compare(t, "app-settings-mailboxes-new/closed.json", app.h.do(get("/app/settings/mailboxes/new?"+url.Values{
 		"address": {"mix.home@outlook.com"}}.Encode(), app.sess)))
+	// home first, as s-mailbox-26 orders the cards; its server did not
+	// name the archive and spam (s-mailbox-24).
+	rec := app.h.do(postForm("/app/settings/mailboxes/new", app.sess, url.Values{
+		"address": {"mix@home.example"}, "label": {"home"}, "colour": {"#a05a2c"}, "password": {"secret"}}))
+	if rec.Code != 303 {
+		t.Fatalf("home: %d %s", rec.Code, rec.Body)
+	}
 	// The office's mailbox reads and does not send: saved, said so
 	// (s-mailbox-25).
 	saved := app.h.do(postForm("/app/settings/mailboxes/new", app.sess, url.Values{
@@ -118,15 +142,9 @@ func TestFixtureMailboxes(t *testing.T) {
 	mailboxID(t, app, "office") // its ID in the answer is «m-office»
 	app.compare(t, "app-settings-mailboxes-new/saved.json", saved)
 
-	// home: its server did not name the archive and spam (s-mailbox-24).
-	rec := app.h.do(postForm("/app/settings/mailboxes/new", app.sess, url.Values{
-		"address": {"mix@home.example"}, "label": {"home"}, "colour": {"#a05a2c"}, "password": {"secret"}}))
-	if rec.Code != 303 {
-		t.Fatalf("home: %d %s", rec.Code, rec.Body)
-	}
 	home := mailboxID(t, app, "home")
 	app.compare(t, "app-settings-mailboxes-folders/normal.json", app.h.do(get("/app/settings/mailboxes/"+home+"/folders", app.sess)))
-	if rec := app.h.do(postForm("/app/settings/mailboxes/"+home+"/folders", app.sess, url.Values{"archive": {"Архив"}, "spam": {"Junk"}, "sentCopy": {"on"}})); rec.Code != 303 {
+	if rec := app.h.do(postForm("/app/settings/mailboxes/"+home+"/folders", app.sess, url.Values{"archive": {"Архив"}, "spam": {"Junk"}})); rec.Code != 303 {
 		t.Fatalf("folders: %d", rec.Code)
 	}
 	if rec := app.h.do(postForm("/app/settings/mailboxes/"+home+"/edit", app.sess, url.Values{"label": {"home"}, "colour": {"#a05a2c"},
@@ -136,16 +154,22 @@ func TestFixtureMailboxes(t *testing.T) {
 
 	// The edit of home (s-mailbox-27).
 	app.compare(t, "app-settings-mailboxes-edit/normal.json", app.h.do(get("/app/settings/mailboxes/"+home+"/edit", app.sess)))
-	// Connections with the mailboxes (s-mailbox-26) has no fixture: the
-	// frame folds the servers' and the feeds' cards to their address lines,
-	// and a screen of the whole set is not that frame (Typecase's task 300
-	// p. 6). The cards are held to the frame's words here.
+	// Change of the archive's row (s-mailbox-37): what it is now and where
+	// that came from.
+	app.compare(t, "app-settings-mailboxes-folders/role.json", app.h.do(get("/app/settings/mailboxes/"+home+"/folders?role=archive", app.sess)))
+	// Disconnect of home (s-mailbox-38): its sheet.
+	app.compare(t, "app-settings-mailboxes-disconnect/normal.json", app.h.do(get("/app/settings/mailboxes/"+home+"/disconnect", app.sess)))
+	// Connections with the mailboxes, the cards whole (s-mailbox-26), the
+	// refusals checked as s-profile-1 has them.
+	refusalsChecked(t, app)
+	app.compare(t, "app-settings-connections/mailboxes.json", app.h.do(get("/app/settings/connections", app.sess)))
+	// The cards' words beside the fixture (s-mailbox-26).
 	conns := decode[view.ConnectionsPage](t, app.h.do(get("/app/settings/connections", app.sess)))
 	var cards []string
 	for _, m := range conns.Mailboxes {
 		cards = append(cards, fmt.Sprintf("%s %s %s %s %v %d", m.Label, m.IMAP, m.SMTP, m.Limit, m.SendRefused, len(m.Folders)))
 	}
-	if strings.Join(cards, "; ") != "office mail.office.example:993 mail.office.example:465  true 5; home mail.home.example:993 mail.home.example:465 up to 25 MB false 5" {
+	if strings.Join(cards, "; ") != "home mail.home.example:993 mail.home.example:465 up to 25 MB false 5; office mail.office.example:993 mail.office.example:465  true 5" {
 		t.Errorf("cards = %q", cards)
 	}
 	// Off on the instance (s-mailbox-28).

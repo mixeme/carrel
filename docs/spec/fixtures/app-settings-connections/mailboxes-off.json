@@ -1369,7 +1369,56 @@
       "server": "https://baikal.example/dav.php",
       "state": "unavailable",
       "title": "baikal",
-      "trace": null
+      "trace": {
+        "ok": true,
+        "steps": [
+          {
+            "detail": "GET /.well-known/caldav → 401",
+            "name": ".well-known",
+            "state": "bad"
+          },
+          {
+            "detail": "GET /.well-known/carddav → 401",
+            "name": ".well-known",
+            "state": "bad"
+          },
+          {
+            "detail": "using entered URL as-is",
+            "name": "direct URL",
+            "state": "ok"
+          },
+          {
+            "detail": "/alice/",
+            "name": "principal",
+            "state": "ok"
+          },
+          {
+            "detail": "schedule-outbox-URL announced; 1 own address(es)",
+            "name": "scheduling",
+            "state": "ok"
+          },
+          {
+            "detail": "calendar: /alice/calendars/",
+            "name": "home-set",
+            "state": "ok"
+          },
+          {
+            "detail": "calendar: 1 of 1 with colour",
+            "name": "properties",
+            "state": "ok"
+          },
+          {
+            "detail": "address book: /alice/contacts/",
+            "name": "home-set",
+            "state": "ok"
+          },
+          {
+            "detail": "1 collection(s)",
+            "name": "collections",
+            "state": "ok"
+          }
+        ]
+      }
     },
     {
       "access": "",
@@ -1542,36 +1591,7 @@
           "csrf": "csrf",
           "danger": true,
           "enabled": true,
-          "href": "/app/settings/mailboxes/m-office/remove",
-          "id": "mailbox.remove",
-          "label": "Remove",
-          "method": "POST"
-        }
-      ],
-      "address": "m.yenuchenko@office.example",
-      "answered": "",
-      "colour": "#3f6e8c",
-      "folders": [],
-      "id": "m-office",
-      "imap": "mail.office.example:993",
-      "keepsSent": false,
-      "label": "office",
-      "limit": "",
-      "note": "",
-      "off": "not used while mail is off",
-      "password": null,
-      "sendRefused": false,
-      "sentToggle": null,
-      "smtp": "mail.office.example:465",
-      "trace": null
-    },
-    {
-      "actions": [
-        {
-          "csrf": "csrf",
-          "danger": true,
-          "enabled": true,
-          "href": "/app/settings/mailboxes/m-home/remove",
+          "href": "/app/settings/mailboxes/m-home/disconnect",
           "id": "mailbox.remove",
           "label": "Remove",
           "method": "POST"
@@ -1592,6 +1612,35 @@
       "sendRefused": false,
       "sentToggle": null,
       "smtp": "mail.home.example:465",
+      "trace": null
+    },
+    {
+      "actions": [
+        {
+          "csrf": "csrf",
+          "danger": true,
+          "enabled": true,
+          "href": "/app/settings/mailboxes/m-office/disconnect",
+          "id": "mailbox.remove",
+          "label": "Remove",
+          "method": "POST"
+        }
+      ],
+      "address": "m.yenuchenko@office.example",
+      "answered": "",
+      "colour": "#3f6e8c",
+      "folders": [],
+      "id": "m-office",
+      "imap": "mail.office.example:993",
+      "keepsSent": false,
+      "label": "office",
+      "limit": "",
+      "note": "",
+      "off": "not used while mail is off",
+      "password": null,
+      "sendRefused": false,
+      "sentToggle": null,
+      "smtp": "mail.office.example:465",
       "trace": null
     }
   ],
@@ -1827,7 +1876,7 @@
           "enabled": true,
           "href": "/app/settings/connections?feed=f-league\u0026op=feed.recheck",
           "id": "feed.recheck",
-          "label": "Check",
+          "label": "Check again",
           "method": "POST"
         },
         {
@@ -1872,7 +1921,7 @@
           }
         }
       ],
-      "note": "",
+      "note": "The feed asks for a password and the saved one no longer fits. A feed that stopped answering must not look like a feed with nothing in it.",
       "password": {
         "reveal": {
           "enabled": true,
@@ -1887,10 +1936,19 @@
       },
       "size": "",
       "stale": false,
-      "state": "ok",
+      "state": "unavailable",
       "title": "Расписание лиги",
       "took": "",
-      "trace": null,
+      "trace": {
+        "ok": false,
+        "steps": [
+          {
+            "detail": "GET /season.ics → 401 Unauthorized",
+            "name": "fetch",
+            "state": "bad"
+          }
+        ]
+      },
       "url": "https://league.example/season.ics"
     }
   ],

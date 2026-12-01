@@ -216,7 +216,11 @@ func TestMeaningRules(t *testing.T) {
 		"a form without Action":      {auth(w.AuthStack{Items: []w.AuthStackPart{w.Form{ID: "login", Items: []w.FormPart{w.Field{Parts: []w.FieldPart{named}}}}, submit}}), []string{"(Input): a field outside a form", `(Button): submits form "login", which is not on the page`}},
 		"a link without Href":        {login(named, submit, w.Link{Text: "Forgotten your password?"}), []string{"Links[0](Link): no Href"}},
 		"a field without Name":       {login(w.Input{}, submit), []string{"(Input): a field without Name"}},
-		"a cross without Href":       {w.Close{Label: "Close"}, []string{"Close: no Href"}},
+		// The foot of a mailbox's card (s-mailbox-26, Typecase's note 245):
+		// a check that is the button of another form.
+		"a check that sends a form nobody has": {w.Check{Send: w.Send{Form: "sentcopy", Name: "sentCopy", Value: "on"}}, []string{`Check: submits form "sentcopy", which is not on the page`}},
+		"a check that sends nothing":           {w.Check{}, []string{"Check: a field without Name"}},
+		"a cross without Href":                 {w.Close{Label: "Close"}, []string{"Close: no Href"}},
 		// A page's own sheet without an address (Shell.Dialogs, Typecase's
 		// note 134): the script opens and shuts it — its cross and a button
 		// that Closes need nothing more; anything else in it is held.
