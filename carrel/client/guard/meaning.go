@@ -331,6 +331,11 @@ var contract = map[string]rule{
 		if c.scripted { // Auto-save of an edit's bar
 			return ""
 		}
+		// A check that sends a form it does not stand in (Check.Send,
+		// Typecase's note 245): the button of that form, as a row's tick.
+		if form, _ := c.send(); form != "" {
+			return ""
+		}
 		return field(c)
 	},
 	"Query": field,

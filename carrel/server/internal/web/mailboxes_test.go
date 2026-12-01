@@ -216,7 +216,10 @@ func TestMailboxesOffKeepTheCards(t *testing.T) {
 	if slices.ContainsFunc(conns.Actions, func(a view.Action) bool { return a.Label == "Connect a mailbox" }) {
 		t.Error("Connect a mailbox while off")
 	}
-	if rec := h.do(postForm("/app/settings/mailboxes/"+c.ID+"/remove", alice, url.Values{})); rec.Code != 303 {
+	if c.Actions[0].Method != "POST" {
+		t.Errorf("Remove while off = %+v: it takes the mailbox out at once", c.Actions[0])
+	}
+	if rec := h.do(postForm(c.Actions[0].Href, alice, url.Values{})); rec.Code != 303 {
 		t.Fatalf("remove: %d", rec.Code)
 	}
 	key, _ := alice.DataKey()
@@ -249,5 +252,41 @@ func TestAMailboxIsEdited(t *testing.T) {
 	if m := blob.Mailboxes[0]; m.Label != "дом" || m.FromName != "Михаил Енученко" || m.Signature != "Михаил Енученко\nвёрстка" || !m.Autosave ||
 		m.Credentials.Password != "secret" {
 		t.Errorf("stored = %+v", m)
+	}
+}
+
+// Typecase's note 245 (s-mailbox-38): Disconnect of a mailbox is a sheet, as
+// a DAV connection's (s-profile-26): what stays on the mail server, what
+// Carrel removes; its button takes the mailbox out.
+func TestAMailboxIsDisconnectedBySheet(t *testing.T) {
+	h, alice, _ := mailboxHarness(t)
+	h.do(postForm("/app/settings/mailboxes/new", alice, url.Values{"address": {"mix@home.example"}, "label": {"home"}, "password": {"secret"}}))
+	key, _ := alice.DataKey()
+	blob, _ := h.users.Catalog(alice.AccountID(), key)
+	id := blob.Mailboxes[0].ID
+	h.do(postForm("/app/settings/mailboxes/"+id+"/edit", alice, url.Values{"label": {"home"}, "fromName": {"Mix"}, "signature": {"— Mix"}}))
+	conns := decode[view.ConnectionsPage](t, h.do(get("/app/settings/connections", alice)))
+	var disconnect *view.Action
+	for i, a := range conns.Mailboxes[0].Actions {
+		if a.ID == "mailbox.remove" {
+			disconnect = &conns.Mailboxes[0].Actions[i]
+		}
+	}
+	if disconnect == nil || disconnect.Method != "GET" || disconnect.Label != "Disconnect" {
+		t.Fatalf("Disconnect = %+v, want the sheet by GET", disconnect)
+	}
+	sheet := decode[view.ConnectionRemoveSheet](t, h.do(get(disconnect.Href, alice)))
+	if sheet.Subject != "home · mix@home.example" || sheet.Warning != "Letters stay on mail.home.example. Carrel removes:" ||
+		len(sheet.References) == 0 || sheet.References[0] != "the saved password, name in From and signature" {
+		t.Fatalf("sheet = %+v", sheet)
+	}
+	if blob, _ := h.users.Catalog(alice.AccountID(), key); len(blob.Mailboxes) != 1 {
+		t.Fatal("the sheet took the mailbox out")
+	}
+	if rec := h.do(postForm(sheet.Actions[0].Href, alice, url.Values{})); rec.Code != 303 {
+		t.Fatalf("disconnect: %d", rec.Code)
+	}
+	if blob, _ := h.users.Catalog(alice.AccountID(), key); len(blob.Mailboxes) != 0 {
+		t.Errorf("kept: %+v", blob.Mailboxes)
 	}
 }

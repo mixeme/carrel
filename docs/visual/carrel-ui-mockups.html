@@ -29924,7 +29924,7 @@ SMTP  smtp.yandex.ru:465  TLS
     </div>
   </div>
 </div>
-<figcaption><b>Адрес — первым:</b> из него выводится всё остальное. Провайдер узнаётся по домену, по таблице в самой службе. Для узнанного провайдера подсказка про пароль приложения стоит <b>до</b> поля пароля, а поле так и названо — «App password». Общая база провайдеров почтовых клиентов не опрашивается: она узнала бы домены всех людей экземпляра (M-3).<br><br><b>Серверы показаны найденными</b>, с тем, откуда они взялись. «Enter servers by hand» открывает четыре поля: узлы и порты IMAP и SMTP. Это путь, который работает всегда. <b>Строка о депонировании</b> видна, только когда депонирование действует. Она называет прямо, чем ящик отличается от календаря: доступ к почте — это сброс паролей всех остальных сервисов человека.</figcaption>
+<figcaption><b>Адрес — первым:</b> из него выводится всё остальное. Провайдер узнаётся по домену, по таблице в самой службе. Для узнанного провайдера подсказка про пароль приложения стоит <b>до</b> поля пароля, а поле так и названо — «App password». Общая база провайдеров почтовых клиентов не опрашивается: она узнала бы домены всех людей экземпляра (M-3).<br><br><b>Серверы показаны найденными</b>, с тем, откуда они взялись. «Enter servers by hand» открывает четыре поля: узлы и порты IMAP и SMTP (<code>s-mailbox-34</code>). Это путь, который работает всегда. <b>Строка о депонировании</b> видна, только когда депонирование действует. Она называет прямо, чем ящик отличается от календаря: доступ к почте — это сброс паролей всех остальных сервисов человека.</figcaption>
 </figure>
 
 <div class="frames">
@@ -29941,6 +29941,199 @@ SMTP  smtp.yandex.ru:465  TLS
   </div>
   <figcaption><b>Прямые слова вместо «неверного пароля».</b> Microsoft закрыл вход по паролю, а OAuth в Carrel появится только по необходимости (решение владельца). Сказать это надо по домену, до ввода пароля. Иначе человек час будет менять пароль, который ни при чём. Последняя фраза отвечает именно на это подозрение.</figcaption>
   </figure>
+<figure>
+<div class="frame" data-frame="s-mailbox-35">
+  <div class="frame-label"><span>Подключить почтовый ящик · до адреса</span><i>тот же диалог, поля пусты</i></div>
+  <div class="tc-root tc-shell">
+    <div class="tc-top">
+      <div class="tc-brand"><svg class="tc-brand__logo" viewBox="4.79 -31.36 291.08 116.63" role="img" aria-label="Carrel"><use href="#logo-word" class="tc-logo__word"/><use href="#logo-shade" class="tc-logo__shade"/></svg></div>
+      <div class="tc-search" role="search"><svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-search"/></svg><input class="tc-q" type="search" placeholder="Search everything…" aria-label="Search everything…"></div>
+      <div class="tc-top__actions">
+        <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-quill"/></svg>New note</button><button class="tc-btn is-primary" type="button" title="More to create" aria-label="More to create"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
+        <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg>2 min ago</button>
+        <button class="tc-usermenu" type="button">mix<svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="tc-shell__body">
+      <div class="tc-shell__rail">
+        <div class="tc-nav"><a class="tc-nav__item" href="#"><svg><use href="#i-back"/></svg>Back to app</a><button class="tc-nav__item tc-nav__all tc-js" type="button" data-tc-toggle="rail" aria-expanded="false"><svg><use href="#i-menu"/></svg>Sections</button></div>
+        <div class="tc-railsec">
+          <div class="tc-rubric">Settings</div>
+          <div class="tc-nav">
+            <a class="tc-nav__item" href="#"><svg><use href="#i-user"/></svg>Account</a>
+            <a class="is-on tc-nav__item" href="#"><svg><use href="#i-server"/></svg>Connections<span class="tc-num">6</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-file"/></svg>Attachments</a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-device"/></svg>New device</a>
+            <a class="tc-nav__item" href="#"><svg class="tc-emblem" viewBox="0 0 16 16" aria-hidden="true"><use href="#davloom-stroke" class="tc-emblem__stroke"/><use href="#davloom-fill" class="tc-emblem__fill"/><use href="#davloom-accent" class="tc-emblem__accent"/></svg>davloom<span class="tc-num">3</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-archive"/></svg>Backup<span class="tc-num">3</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-link"/></svg>Published links<span class="tc-num">2</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-theme"/></svg>Appearance</a>
+          </div>
+        </div>
+        <div class="tc-railfoot">
+          <div class="tc-railstatus"><span class="tc-dot--accent"></span>davloom · running · 3 devices<br><span class="tc-dim tc-dim--t11">Last response <span class="tc-mono">2026-08-16 09:41</span></span></div>
+          <div class="tc-railstatus"><span class="tc-dot--accent"></span>Backups are running<br><span class="tc-dim tc-dim--t11">Last backup <span class="tc-mono">2026-08-16 03:10</span> · <span title="The archive was read back from the destination and the checksum matched" class="tc-dim__hint">verified</span></span></div>
+          <a class="tc-railfoot__about" href="#rest">Carrel <span class="tc-mono">0.0.1 · 786949a</span></a>
+        </div>
+      </div>
+      <div class="tc-main"><div class="tc-dialog tc-dialog--max540">
+        <div class="tc-head"><div class="tc-head__titles"><div class="tc-head__title">Connect a mailbox</div><div class="tc-head__sub">Read it and write from it over IMAP and SMTP. Letters stay on your mail server.</div></div></div>
+        <form class="tc-form tc-form--padl0-padr0" id="mailbox" action="/app/settings/mailboxes/new" method="post"><input type="hidden" name="csrf" value="7f3a91de">
+          <div class="tc-field tc-field--lg"><label>Email address</label><input class="tc-in is-focus is-ph" type="text" name="address" placeholder="name@example.org" aria-label="Email address"></div>
+          <div class="tc-field tc-field--md"><label>Label</label><input class="tc-in is-ph" type="text" name="label" placeholder="from the address" aria-label="Label"><span class="tc-field__hint">How this mailbox is named in the rail.</span></div>
+          <div class="tc-field tc-field--md"><label>Colour</label>
+            <span class="tc-line tc-line--normal tc-field__swatches">
+              <label data-tc-colour="#4A6B52" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#4A6B52" aria-label="#4A6B52" checked></label>
+              <label data-tc-colour="#3F6E8C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#3F6E8C" aria-label="#3F6E8C"></label>
+              <label data-tc-colour="#6B4E7A" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#6B4E7A" aria-label="#6B4E7A"></label>
+              <label data-tc-colour="#A05A2C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#A05A2C" aria-label="#A05A2C"></label>
+              <label data-tc-colour="#8C6239" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#8C6239" aria-label="#8C6239"></label>
+              <label data-tc-colour="#9A9280" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#9A9280" aria-label="#9A9280"></label>
+            </span></div>
+          <div class="tc-field tc-field--md"><label>Password</label><input class="tc-in" type="password" name="password" aria-label="Password"></div>
+        </form>
+        <div class="tc-formfoot tc-formfoot--padl0-padr0"><button class="tc-btn is-primary" type="submit" form="mailbox">Connect</button><button class="tc-btn" type="submit" form="mailbox" formaction="/app/settings/mailboxes/new/test">Test only</button><a class="tc-btn" href="/app/settings/connections">Cancel</a></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+<figcaption>Диалог до адреса (задача Carrel 300): поля пусты, рубрики <b>Servers</b> ещё нет — её даёт адрес. Поле пароля называется просто «Password», пока провайдер не узнан; узнанный меняет его на «App password» с подсказкой (<code>s-mailbox-22</code>).</figcaption>
+</figure>
+<figure>
+<div class="frame" data-frame="s-mailbox-36">
+  <div class="frame-label"><span>Подключение · сервер отказал во входе</span><i>тот же диалог после Connect</i></div>
+  <div class="tc-root tc-shell">
+    <div class="tc-top">
+      <div class="tc-brand"><svg class="tc-brand__logo" viewBox="4.79 -31.36 291.08 116.63" role="img" aria-label="Carrel"><use href="#logo-word" class="tc-logo__word"/><use href="#logo-shade" class="tc-logo__shade"/></svg></div>
+      <div class="tc-search" role="search"><svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-search"/></svg><input class="tc-q" type="search" placeholder="Search everything…" aria-label="Search everything…"></div>
+      <div class="tc-top__actions">
+        <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-quill"/></svg>New note</button><button class="tc-btn is-primary" type="button" title="More to create" aria-label="More to create"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
+        <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg>2 min ago</button>
+        <button class="tc-usermenu" type="button">mix<svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="tc-shell__body">
+      <div class="tc-shell__rail">
+        <div class="tc-nav"><a class="tc-nav__item" href="#"><svg><use href="#i-back"/></svg>Back to app</a><button class="tc-nav__item tc-nav__all tc-js" type="button" data-tc-toggle="rail" aria-expanded="false"><svg><use href="#i-menu"/></svg>Sections</button></div>
+        <div class="tc-railsec">
+          <div class="tc-rubric">Settings</div>
+          <div class="tc-nav">
+            <a class="tc-nav__item" href="#"><svg><use href="#i-user"/></svg>Account</a>
+            <a class="is-on tc-nav__item" href="#"><svg><use href="#i-server"/></svg>Connections<span class="tc-num">6</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-file"/></svg>Attachments</a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-device"/></svg>New device</a>
+            <a class="tc-nav__item" href="#"><svg class="tc-emblem" viewBox="0 0 16 16" aria-hidden="true"><use href="#davloom-stroke" class="tc-emblem__stroke"/><use href="#davloom-fill" class="tc-emblem__fill"/><use href="#davloom-accent" class="tc-emblem__accent"/></svg>davloom<span class="tc-num">3</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-archive"/></svg>Backup<span class="tc-num">3</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-link"/></svg>Published links<span class="tc-num">2</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-theme"/></svg>Appearance</a>
+          </div>
+        </div>
+        <div class="tc-railfoot">
+          <div class="tc-railstatus"><span class="tc-dot--accent"></span>davloom · running · 3 devices<br><span class="tc-dim tc-dim--t11">Last response <span class="tc-mono">2026-08-16 09:41</span></span></div>
+          <div class="tc-railstatus"><span class="tc-dot--accent"></span>Backups are running<br><span class="tc-dim tc-dim--t11">Last backup <span class="tc-mono">2026-08-16 03:10</span> · <span title="The archive was read back from the destination and the checksum matched" class="tc-dim__hint">verified</span></span></div>
+          <a class="tc-railfoot__about" href="#rest">Carrel <span class="tc-mono">0.0.1 · 786949a</span></a>
+        </div>
+      </div>
+      <div class="tc-main"><div class="tc-dialog tc-dialog--max540">
+        <div class="tc-head"><div class="tc-head__titles"><div class="tc-head__title">Connect a mailbox</div><div class="tc-head__sub">Read it and write from it over IMAP and SMTP. Letters stay on your mail server.</div></div></div>
+        <div class="tc-msg is-alert tc-msg--flush"><b>Could not connect.</b> Nothing was saved.</div>
+        <form class="tc-form tc-form--padl0-padr0" id="mailbox" action="/app/settings/mailboxes/new" method="post"><input type="hidden" name="csrf" value="7f3a91de">
+          <div class="tc-field tc-field--lg"><label>Email address</label><input class="tc-in" type="text" name="address" value="m.yenuchenko@office.example" aria-label="Email address"></div>
+          <div class="tc-field tc-field--md"><label>Label</label><input class="tc-in" type="text" name="label" value="office" aria-label="Label"><span class="tc-field__hint">How this mailbox is named in the rail: «office · Inbox».</span></div>
+          <div class="tc-field tc-field--md"><label>Colour</label>
+            <span class="tc-line tc-line--normal tc-field__swatches">
+              <label data-tc-colour="#4A6B52" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#4A6B52" aria-label="#4A6B52"></label>
+              <label data-tc-colour="#3F6E8C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#3F6E8C" aria-label="#3F6E8C" checked></label>
+              <label data-tc-colour="#6B4E7A" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#6B4E7A" aria-label="#6B4E7A"></label>
+              <label data-tc-colour="#A05A2C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#A05A2C" aria-label="#A05A2C"></label>
+              <label data-tc-colour="#8C6239" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#8C6239" aria-label="#8C6239"></label>
+              <label data-tc-colour="#9A9280" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#9A9280" aria-label="#9A9280"></label>
+            </span></div>
+          <div class="tc-field tc-field--md"><label>Password</label><input class="tc-in is-error is-focus" type="password" name="password" aria-label="Password"><span class="tc-field__hint tc-dim--danger">The server refused the login and password.</span></div>
+          <div class="tc-fset">
+            <div class="tc-rubric">Servers <span class="tc-badge is-linked">found</span></div>
+            <div class="tc-diag tc-grow">[srv]   _imaps._tcp.office.example  → mail.office.example:993
+[imap]  mail.office.example:993  TLS · certificate matches
+        LOGIN → NO [AUTHENTICATIONFAILED] Authentication failed
+[smtp]  not asked: the step before did not pass</div>
+            <a class="tc-btn is-sm" href="/app/settings/mailboxes/new?servers=manual">Enter servers by hand</a>
+          </div>
+        </form>
+        <div class="tc-formfoot tc-formfoot--padl0-padr0"><button class="tc-btn is-primary" type="submit" form="mailbox">Connect</button><button class="tc-btn" type="submit" form="mailbox" formaction="/app/settings/mailboxes/new/test">Test only</button><a class="tc-btn" href="/app/settings/connections">Cancel</a></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+<figcaption>Отказ IMAP во входе (задача Carrel 300) — как <code>s-profile-24</code> у DAV: над полями — что ничего не сохранено, у пароля — что сервер отказал, под полями — след. Диалог остаётся с набранным, пароль обратно не печатается. Отказ SMTP после удачного IMAP — другое состояние: ящик сохранён (<code>s-mailbox-25</code>).</figcaption>
+</figure>
+<figure>
+<div class="frame" data-frame="s-mailbox-34">
+  <div class="frame-label"><span>Подключить почтовый ящик · серверы руками</span><i>тот же диалог, ?servers=manual</i></div>
+  <div class="tc-root tc-shell">
+    <div class="tc-top">
+      <div class="tc-brand"><svg class="tc-brand__logo" viewBox="4.79 -31.36 291.08 116.63" role="img" aria-label="Carrel"><use href="#logo-word" class="tc-logo__word"/><use href="#logo-shade" class="tc-logo__shade"/></svg></div>
+      <div class="tc-search" role="search"><svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-search"/></svg><input class="tc-q" type="search" placeholder="Search everything…" aria-label="Search everything…"></div>
+      <div class="tc-top__actions">
+        <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-quill"/></svg>New note</button><button class="tc-btn is-primary" type="button" title="More to create" aria-label="More to create"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
+        <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg>2 min ago</button>
+        <button class="tc-usermenu" type="button">mix<svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="tc-shell__body">
+      <div class="tc-shell__rail">
+        <div class="tc-nav"><a class="tc-nav__item" href="#"><svg><use href="#i-back"/></svg>Back to app</a><button class="tc-nav__item tc-nav__all tc-js" type="button" data-tc-toggle="rail" aria-expanded="false"><svg><use href="#i-menu"/></svg>Sections</button></div>
+        <div class="tc-railsec">
+          <div class="tc-rubric">Settings</div>
+          <div class="tc-nav">
+            <a class="tc-nav__item" href="#"><svg><use href="#i-user"/></svg>Account</a>
+            <a class="is-on tc-nav__item" href="#"><svg><use href="#i-server"/></svg>Connections<span class="tc-num">6</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-file"/></svg>Attachments</a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-device"/></svg>New device</a>
+            <a class="tc-nav__item" href="#"><svg class="tc-emblem" viewBox="0 0 16 16" aria-hidden="true"><use href="#davloom-stroke" class="tc-emblem__stroke"/><use href="#davloom-fill" class="tc-emblem__fill"/><use href="#davloom-accent" class="tc-emblem__accent"/></svg>davloom<span class="tc-num">3</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-archive"/></svg>Backup<span class="tc-num">3</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-link"/></svg>Published links<span class="tc-num">2</span></a>
+            <a class="tc-nav__item" href="#"><svg><use href="#i-theme"/></svg>Appearance</a>
+          </div>
+        </div>
+        <div class="tc-railfoot">
+          <div class="tc-railstatus"><span class="tc-dot--accent"></span>davloom · running · 3 devices<br><span class="tc-dim tc-dim--t11">Last response <span class="tc-mono">2026-08-16 09:41</span></span></div>
+          <div class="tc-railstatus"><span class="tc-dot--accent"></span>Backups are running<br><span class="tc-dim tc-dim--t11">Last backup <span class="tc-mono">2026-08-16 03:10</span> · <span title="The archive was read back from the destination and the checksum matched" class="tc-dim__hint">verified</span></span></div>
+          <a class="tc-railfoot__about" href="#rest">Carrel <span class="tc-mono">0.0.1 · 786949a</span></a>
+        </div>
+      </div>
+      <div class="tc-main"><div class="tc-dialog tc-dialog--max540">
+        <div class="tc-head"><div class="tc-head__titles"><div class="tc-head__title">Connect a mailbox</div><div class="tc-head__sub">Read it and write from it over IMAP and SMTP. Letters stay on your mail server.</div></div></div>
+        <form class="tc-form tc-form--padl0-padr0" id="mailbox" action="/app/settings/mailboxes/new" method="post"><input type="hidden" name="csrf" value="7f3a91de">
+          <div class="tc-field tc-field--lg"><label>Email address</label><input class="tc-in" type="text" name="address" value="mix.letters@yandex.ru" aria-label="Email address"></div>
+          <div class="tc-field tc-field--md"><label>Label</label><input class="tc-in" type="text" name="label" value="yandex" aria-label="Label"><span class="tc-field__hint">How this mailbox is named in the rail: «yandex · Inbox».</span></div>
+          <div class="tc-field tc-field--md"><label>Colour</label>
+            <span class="tc-line tc-line--normal tc-field__swatches">
+              <label data-tc-colour="#4A6B52" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#4A6B52" aria-label="#4A6B52"></label>
+              <label data-tc-colour="#3F6E8C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#3F6E8C" aria-label="#3F6E8C"></label>
+              <label data-tc-colour="#6B4E7A" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#6B4E7A" aria-label="#6B4E7A" checked></label>
+              <label data-tc-colour="#A05A2C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#A05A2C" aria-label="#A05A2C"></label>
+              <label data-tc-colour="#8C6239" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#8C6239" aria-label="#8C6239"></label>
+              <label data-tc-colour="#9A9280" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#9A9280" aria-label="#9A9280"></label>
+            </span></div>
+          <div class="tc-field tc-field--md"><label>App password</label><input class="tc-in" type="password" name="password" value="xxxxxxxxxxxxxxxx" aria-label="App password"></div>
+          <div class="tc-fset">
+            <div class="tc-rubric">Servers</div>
+            <div class="tc-field tc-field--lg"><label>IMAP server</label><input class="tc-in is-mono is-focus" type="text" name="imap.host" value="imap.yandex.ru" aria-label="IMAP server"></div>
+            <div class="tc-field tc-field--xs"><label>Port</label><input class="tc-in is-mono" type="text" name="imap.port" value="993" aria-label="IMAP port"></div>
+            <div class="tc-field tc-field--lg"><label>SMTP server</label><input class="tc-in is-mono" type="text" name="smtp.host" value="smtp.yandex.ru" aria-label="SMTP server"></div>
+            <div class="tc-field tc-field--xs"><label>Port</label><input class="tc-in is-mono" type="text" name="smtp.port" value="465" aria-label="SMTP port"></div>
+            <div class="tc-field tc-grow"><span class="tc-field__hint tc-field__hint--max580">993 and 465 use TLS from the start; 143 and 587 turn to it by STARTTLS. Carrel does not connect without TLS.</span></div>
+            <a class="tc-btn is-sm" href="/app/settings/mailboxes/new">Find servers by the address</a>
+          </div>
+        </form>
+        <div class="tc-formfoot tc-formfoot--padl0-padr0"><button class="tc-btn is-primary" type="submit" form="mailbox">Connect</button><button class="tc-btn" type="submit" form="mailbox" formaction="/app/settings/mailboxes/new/test">Test only</button><a class="tc-btn" href="/app/settings/connections">Cancel</a></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+<figcaption>«Enter servers by hand» (задача Carrel 300): четыре поля вместо найденного — узел и порт IMAP, узел и порт SMTP, по ширинам Host и Port настроек экземпляра (<code>s-admin-3</code>). Заполнены тем, что было найдено, или пусты, если не нашлось ничего. Шифрование не выбирают: его говорит порт. Обратно — «Find servers by the address».</figcaption>
+</figure>
+
 
   <figure style="flex:1 1 440px">
   <div class="frame" data-frame="s-mailbox-24">
@@ -29960,6 +30153,22 @@ SMTP  smtp.yandex.ru:465  TLS
   </div>
   <figcaption><b>Спрашивается один раз</b>, как папка вложений. Ответ живёт в блобе и меняется на экране подключений. Sent, Drafts и Trash сервер объявил сам (SPECIAL-USE), о них не спрашивают. В выборе есть «None»: без архива нет действия «в архив», и это не отказ. «Skip» оставляет обе роли пустыми. Отметку о копии отправленного у узнанных провайдеров Carrel ставит сам. У неузнанного сервера она выключена по умолчанию.</figcaption>
   </figure>
+<figure style="flex:1 1 440px">
+  <div class="frame" data-frame="s-mailbox-37">
+    <div class="frame-label"><span>Роль папки · Change</span><span class="frag">фрагмент</span><i>строка таблицы ролей → Change</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <div class="tc-dialog tc-dialog--max420-flush">
+        <div class="tc-head"><div class="tc-head__titles"><div class="tc-head__title">Which folder is the archive?</div><div class="tc-head__sub">home: now Архив, you chose it.</div></div></div>
+        <form class="tc-form tc-form--padl0-padr0" id="folders" action="/app/settings/mailboxes/home/folders?role=archive" method="post"><input type="hidden" name="csrf" value="7f3a91de">
+          <div class="tc-field tc-field--md"><label>Archive</label><span class="tc-in is-pick"><select class="tc-in__list" name="archive" aria-label="Archive"><option value="Архив" selected>Архив</option></select></span></div>
+        </form>
+        <div class="tc-formfoot tc-formfoot--padl0-padr0"><button class="tc-btn is-primary" type="submit" form="folders">Save</button><a class="tc-btn" href="/app/settings/connections">Cancel</a></div>
+      </div>
+    </div>
+  </div>
+  <figcaption><b>Change</b> у строки таблицы ролей (задача Carrel 300) — тот же вопрос, что <code>s-mailbox-24</code>, с одной ролью. Подзаголовок говорит, что сейчас и откуда это взялось, словами столбца «How it was found»: «announced by the server» или «you chose it». Skip нет: это правка, а не первый вопрос, — Cancel.</figcaption>
+  </figure>
+
 </div>
 
 <figure>
@@ -30059,7 +30268,7 @@ SMTP  smtp.yandex.ru:465  TLS
       </div>
       <div class="tc-main">
         <div class="tc-head">
-          <div class="tc-head__titles"><div class="tc-head__title">Connections</div><div class="tc-head__sub">Signed in as <b>mix</b> · 4 servers · 2 mailboxes · 17 collections · 2 subscriptions</div></div>
+          <div class="tc-head__titles"><div class="tc-head__title">Connections</div><div class="tc-head__sub">Signed in as <b>mix</b> · 4 servers · 2 mailboxes · 16 collections · 2 subscriptions</div></div>
           <div class="tc-acts">
             <button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>Connect account</button>
             <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg>Connect a mailbox</button>
@@ -30067,13 +30276,116 @@ SMTP  smtp.yandex.ru:465  TLS
           </div>
         </div>
         <form class="tc-post" id="conn-picks" action="/app/settings/connections?op=pick" method="post"><input type="hidden" name="csrf" value="7f3a91de"></form>
+        <form class="tc-post" id="sentcopy-home" action="/app/settings/mailboxes/home/sentcopy" method="post"><input type="hidden" name="csrf" value="7f3a91de"></form>
         <div class="tc-stack tc-stack--wide tc-main__results">
           <div class="tc-rubric tc-rubric--split tc-rubric--nudge">DAV servers<span class="tc-mono tc-mono--ls0">4</span></div>
+
           <div class="tc-card">
             <div class="tc-rubric">nextcloud
               <span class="tc-line tc-line--normal"><button class="tc-btn is-sm" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>New collection</button><button class="tc-btn is-sm" type="button">Show password</button><button class="tc-btn is-sm" type="button">Test</button><button class="tc-btn is-sm" type="submit" form="conn-picks" formaction="/app/settings/connections?op=rediscover&amp;account=nextcloud">Update collection list</button><button class="tc-btn is-sm" type="button">Edit</button><button class="tc-btn is-sm is-danger" type="button">Disconnect</button></span>
             </div>
             <div class="tc-mono tc-mono--t11-5-dusty">https://cloud.example.org/remote.php/dav/ · mix · last answer 2 min ago</div>
+            <table class="tc-table">
+              <thead><tr><th class="tc-table__col--tick-sm"></th><th>Collection</th><th class="tc-table__n3">What is in it</th><th class="tc-table__n4 tc-table__col--num">Objects</th><th class="tc-table__col--changed tc-table__main">Changed on the server</th><th class="tc-table__col--menu"></th></tr></thead>
+              <tbody>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="nextcloud|lichnyj" aria-label="Личный" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#4A6B52"></span><span class="tc-table__filename">Личный</span></span></td>
+                  <td class="tc-mono tc-table__n3">calendar</td><td class="tc-mono tc-table__n4">5</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">3 h ago</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="nextcloud|dela" aria-label="Дела" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#4A6B52"></span><span class="tc-table__filename">Дела</span></span></td>
+                  <td class="tc-mono tc-table__n3">tasks</td><td class="tc-mono tc-table__n4">4</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">20 min ago</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="nextcloud|rabota" aria-label="Работа" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#3F6E8C"></span><span class="tc-table__filename">Работа</span></span></td>
+                  <td class="tc-mono tc-table__n3">calendar · tasks</td><td class="tc-mono tc-table__n4">6</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">yesterday</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr class="is-off"><td><button class="tc-tickrow__tick is-off" type="submit" form="conn-picks" name="pick" value="nextcloud|dni-rozhdeniya" aria-label="Дни рождения" aria-pressed="false"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#A05A2C"></span><span class="tc-table__filename">Дни рождения</span></span></td>
+                  <td class="tc-mono tc-table__n3">calendar</td><td class="tc-mono tc-table__n4">1</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">12 August</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="nextcloud|zapisi" aria-label="Записи" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#4A6B52"></span><span class="tc-table__filename">Записи</span></span></td>
+                  <td class="tc-mono tc-table__n3">journal</td><td class="tc-mono tc-table__n4">16</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">2 h ago</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="nextcloud|dnevnik" aria-label="Дневник" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#6B4E7A"></span><span class="tc-table__filename">Дневник</span></span></td>
+                  <td class="tc-mono tc-table__n3">journal</td><td class="tc-mono tc-table__n4">3</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">5 d ago</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr class="is-off"><td><button class="tc-tickrow__tick is-off" type="submit" form="conn-picks" name="pick" value="nextcloud|zapiski-obshchie" aria-label="Общие с семьёй" aria-pressed="false"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#3F6E8C"></span><span class="tc-table__filename">Общие с семьёй</span></span></td>
+                  <td class="tc-mono tc-table__n3">journal <span class="tc-badge">ro</span></td><td class="tc-mono tc-table__n4">2</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">10 August</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="nextcloud|kontakty" aria-label="Контакты" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#4A6B52"></span><span class="tc-table__filename">Контакты</span></span></td>
+                  <td class="tc-mono tc-table__n3">address book</td><td class="tc-mono tc-table__n4">6</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">4 d ago</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="nextcloud|arhiv" aria-label="Архив" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#A05A2C"></span><span class="tc-table__filename">Архив</span></span></td>
+                  <td class="tc-mono tc-table__n3">address book</td><td class="tc-mono tc-table__n4">2</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">28 July</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="nextcloud|files" aria-label="Files" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#3F6E8C"></span><span class="tc-table__filename">Files</span></span></td>
+                  <td class="tc-mono tc-table__n3">files</td><td class="tc-mono tc-table__n4">1</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">6 d ago</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="tc-card">
+            <div class="tc-rubric">radicale · vps
+              <span class="tc-line tc-line--normal"><button class="tc-btn is-sm" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>New collection</button><button class="tc-btn is-sm" type="button">Show password</button><button class="tc-btn is-sm" type="button">Test</button><button class="tc-btn is-sm" type="submit" form="conn-picks" formaction="/app/settings/connections?op=rediscover&amp;account=radicale">Update collection list</button><button class="tc-btn is-sm" type="button">Edit</button><button class="tc-btn is-sm is-danger" type="button">Disconnect</button></span>
+            </div>
+            <div class="tc-mono tc-mono--t11-5-dusty">https://dav.vps.example/radicale/ · mix · last answer 4 min ago</div>
+            <table class="tc-table">
+              <thead><tr><th class="tc-table__col--tick-sm"></th><th>Collection</th><th class="tc-table__n3">What is in it</th><th class="tc-table__n4 tc-table__col--num">Objects</th><th class="tc-table__col--changed tc-table__main">Changed on the server</th><th class="tc-table__col--menu"></th></tr></thead>
+              <tbody>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="radicale|proekty" aria-label="Проекты" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#6B4E7A"></span><span class="tc-table__filename">Проекты</span></span></td>
+                  <td class="tc-mono tc-table__n3">calendar</td><td class="tc-mono tc-table__n4">2</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">1 h ago</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="radicale|dezhurstva" aria-label="Дежурства" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#8C6239"></span><span class="tc-table__filename">Дежурства</span></span></td>
+                  <td class="tc-mono tc-table__n3">calendar</td><td class="tc-mono tc-table__n4">1</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">yesterday</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="radicale|komanda" aria-label="Команда" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#6B4E7A"></span><span class="tc-table__filename">Команда</span></span></td>
+                  <td class="tc-mono tc-table__n3">address book <span class="tc-badge">ro</span></td><td class="tc-mono tc-table__n4">2</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">6 d ago</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+                <tr class="is-off"><td><button class="tc-tickrow__tick is-off" type="submit" form="conn-picks" name="pick" value="radicale|rassylki" aria-label="Рассылки" aria-pressed="false"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#6B4E7A"></span><span class="tc-table__filename">Рассылки</span></span></td>
+                  <td class="tc-mono tc-table__n3">address book</td><td class="tc-mono tc-table__n4">0</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">3 August</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="tc-card tc-card--alert">
+            <div class="tc-rubric tc-rubric--danger">baikal
+              <span class="tc-line tc-line--normal"><button class="tc-btn is-sm" type="button">Show password</button><button class="tc-btn is-sm" type="button">Test again</button><button class="tc-btn is-sm" type="button">Edit</button><button class="tc-btn is-sm is-danger" type="button">Disconnect</button></span>
+            </div>
+            <div class="tc-mono tc-mono--t11-5-dusty tc-mono--below-normal">https://dav.office.example/dav.php/ · m.yenuchenko · last answer refused</div>
+            <div class="tc-diag">[well-known]  GET /.well-known/caldav → 404
+[base]        PROPFIND /dav.php/ → 401 Unauthorized
+              WWW-Authenticate: Basic realm="BaikalDAV"
+[principal]   не запрашивался: предыдущий шаг не прошёл</div>
+            <div class="tc-card__alert-note">The server refused the password. It may have been changed on the server: the one Carrel saved no longer fits.</div>
+          </div>
+
+          <div class="tc-card">
+            <div class="tc-rubric">sftpgo · vps
+              <span class="tc-line tc-line--normal"><button class="tc-btn is-sm" type="button">Show password</button><button class="tc-btn is-sm" type="button">Test</button><button class="tc-btn is-sm" type="submit" form="conn-picks" formaction="/app/settings/connections?op=rediscover&amp;account=sftpgo">Update collection list</button><button class="tc-btn is-sm" type="button">Edit</button><button class="tc-btn is-sm is-danger" type="button">Disconnect</button></span>
+            </div>
+            <div class="tc-mono tc-mono--t11-5-dusty">https://files.example.org/dav/ · mix · plain WebDAV, no principal · last answer 5 min ago</div>
+            <table class="tc-table">
+              <thead><tr><th class="tc-table__col--tick-sm"></th><th>Collection</th><th class="tc-table__n3">What is in it</th><th class="tc-table__n4 tc-table__col--num">Objects</th><th class="tc-table__col--changed tc-table__main">Changed on the server</th><th class="tc-table__col--menu"></th></tr></thead>
+              <tbody>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="sftpgo|files" aria-label="Files" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark tc-table__filename" data-tc-colour="#4A6B52"></span><span class="tc-table__filename">Files</span></span></td>
+                  <td class="tc-mono tc-table__n3">files</td><td class="tc-mono tc-table__n4">12</td><td class="tc-mono tc-table__main" data-tc-label="Changed on the server">5 min ago</td>
+                  <td class="tc-acts"><button class="tc-btn is-sm tc-btn--padx3" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button></td></tr>
+              </tbody>
+            </table>
           </div>
 
           <div class="tc-rubric tc-rubric--split tc-rubric--nudge">Mailboxes<span class="tc-mono tc-mono--ls0">2</span></div>
@@ -30093,7 +30405,7 @@ SMTP  smtp.yandex.ru:465  TLS
                 <tr><td><span class="tc-table__file"><svg><use href="#i-trash"/></svg><span class="tc-table__filename">Trash</span></span></td><td class="tc-mono tc-table__main" data-tc-label="Folder on the server">Trash</td><td class="tc-table__n3 tc-dim">announced by the server</td><td class="tc-acts"><button class="tc-btn is-sm" type="button">Change</button></td></tr>
               </tbody>
             </table>
-            <div class="tc-card__foot"><button class="tc-check" type="button"><span class="tc-tickrow__tick is-off"></span>The server puts a copy of sent letters into Sent itself</button></div>
+            <div class="tc-card__foot"><button class="tc-check" type="submit" role="checkbox" aria-checked="false" form="sentcopy-home" name="sentCopy" value="on"><span class="tc-tickrow__tick is-off"></span>The server puts a copy of sent letters into Sent itself</button></div>
           </div>
 
           <div class="tc-card tc-card--alert">
@@ -30107,19 +30419,61 @@ SMTP  smtp.yandex.ru:465  TLS
           </div>
 
           <div class="tc-rubric tc-rubric--split tc-rubric--nudge">Subscriptions · external, read-only<span class="tc-mono tc-mono--ls0">2</span></div>
+
           <div class="tc-card">
             <div class="tc-rubric">Праздники РФ <span class="tc-badge">feed</span>
               <span class="tc-line tc-line--normal"><button class="tc-btn is-sm" type="button">Check</button><button class="tc-btn is-sm" type="button">Edit</button><button class="tc-btn is-sm is-danger" type="button">Unsubscribe</button></span>
             </div>
-            <div class="tc-mono tc-mono--t11-5-dusty">https://feeds.example/ru-holidays.ics · no password · read 2 min ago</div>
+            <div class="tc-mono tc-mono--t11-5-dusty">https://feeds.example/ru-holidays.ics · no password · read 2 min ago · 34 KB · 0.4 s</div>
+            <table class="tc-table">
+              <thead><tr><th class="tc-table__col--tick-sm"></th><th>Lands in</th><th class="tc-table__n3 tc-table__col--num tc-table__main">Objects</th><th class="tc-table__n4 tc-table__col--changed">Changed on the server</th></tr></thead>
+              <tbody>
+                <tr><td><button class="tc-tickrow__tick" type="submit" form="conn-picks" name="pick" value="ru-holidays|calendar" aria-label="Calendar" aria-pressed="true"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark is-ext tc-table__filename" data-tc-colour="#8C6239"></span><span class="tc-table__filename">Calendar</span></span></td>
+                  <td class="tc-mono tc-table__n3 tc-table__main" data-tc-label="Objects">3</td>
+                  <td class="tc-mono tc-table__n4" rowspan="2">yesterday</td></tr>
+                <tr class="is-off"><td><button class="tc-tickrow__tick is-off" type="submit" form="conn-picks" name="pick" value="ru-holidays|tasks" aria-label="Tasks" aria-pressed="false"></button></td>
+                  <td><span class="tc-table__file"><span class="tc-mark is-ext tc-table__filename" data-tc-colour="#8C6239"></span><span class="tc-table__filename">Tasks</span></span></td>
+                  <td class="tc-mono tc-table__n3 tc-table__main" data-tc-label="Objects">2</td></tr>
+              </tbody>
+            </table>
           </div>
+
+          <div class="tc-card tc-card--alert">
+            <div class="tc-rubric tc-rubric--danger">Расписание лиги <span class="tc-badge">feed</span>
+              <span class="tc-line tc-line--normal"><button class="tc-btn is-sm" type="button">Show password</button><button class="tc-btn is-sm" type="button">Check again</button><button class="tc-btn is-sm" type="button">Edit</button><button class="tc-btn is-sm is-danger" type="button">Unsubscribe</button></span>
+            </div>
+            <div class="tc-mono tc-mono--t11-5-dusty tc-mono--below-normal">webcal://league.example/season.ics · password saved · last read yesterday</div>
+            <div class="tc-diag">[fetch]   GET /season.ics → 401 Unauthorized
+              WWW-Authenticate: Basic realm="league"
+[cache]   2 events from yesterday are still shown, marked stale</div>
+            <div class="tc-card__alert-note">The feed asks for a password and the saved one no longer fits. A feed that stopped answering must not look like a feed with nothing in it.</div>
+          </div>
+
         </div>
       </div>
     </div>
   </div>
 </div>
-<figcaption><b>Ящики — своей рубрикой между DAV-серверами и подписками</b>, той же карточкой: подпись с цветом ящика, кнопки, строка адреса, таблица, диагностика в карточке. Карточки DAV и подписок здесь свёрнуты до строки адреса, чтобы кадр не повторял 7.11. Разница в содержимом таблицы: у DAV это коллекции, у ящика — <b>роли специальных папок</b> и то, откуда роль взялась. «You chose it» отличает ответ человека от объявления сервера: если с папками что-то не так, видно, чьё это решение. Отметка о копии отправленного — в подвале карточки, где её можно переключить. <b>Edit</b> открывает правку ящика: подпись, имя в From, пароль и серверы, кадр следом.<br><br><b>Ящик, с которого не уходят письма, помечен как отказавший DAV</b>, но с меткой, что именно не работает: чтение живо, и красная карточка без метки врала бы. Строка внизу карточки называет следствие для листа письма.</figcaption>
+<figcaption><b>Ящики — своей рубрикой между DAV-серверами и подписками</b>, той же карточкой: подпись с цветом ящика, кнопки, строка адреса, таблица, диагностика в карточке. Карточки DAV и подписок — целиком, как в 7.11: кадр — весь экран (задача Carrel 300). Разница в содержимом таблицы: у DAV это коллекции, у ящика — <b>роли специальных папок</b> и то, откуда роль взялась. «You chose it» отличает ответ человека от объявления сервера: если с папками что-то не так, видно, чьё это решение. Отметка о копии отправленного — в подвале карточки: нажатие отправляет форму ящика (<code>Check.Send</code>), и без сценария тоже. Change у роли — <code>s-mailbox-37</code>, Disconnect — лист <code>s-mailbox-38</code>. <b>Edit</b> открывает правку ящика: подпись, имя в From, пароль и серверы, кадр следом.<br><br><b>Ящик, с которого не уходят письма, помечен как отказавший DAV</b>, но с меткой, что именно не работает: чтение живо, и красная карточка без метки врала бы. Строка внизу карточки называет следствие для листа письма.</figcaption>
 </figure>
+<figure style="flex:1 1 480px">
+  <div class="frame" data-frame="s-mailbox-38">
+    <div class="frame-label"><span>Отключить ящик</span><span class="frag">фрагмент</span><i>лист из Disconnect у ящика</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <form class="tc-sheet tc-sheet--w480" action="/app/settings/mailboxes/home/disconnect" method="post"><input type="hidden" name="csrf" value="7f3a91de">
+        <div class="tc-sheet__head"><b class="tc-sheet__title">Disconnect</b><span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">home · mix@home.example</span></div>
+        <div class="tc-sheet__body">
+          <div class="tc-msg is-alert tc-msg--flush">Letters stay on mail.home.example. Carrel removes:</div>
+          <div class="tc-msg tc-msg--flush">• the saved password, name in From and signature<br>• the folders you chose for 2 roles</div>
+        </div>
+        <div class="tc-sheet__foot"><button class="tc-btn is-danger-solid" type="submit">Disconnect</button><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="/app/settings/connections">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+      </form>
+    </div>
+  </div>
+  <figcaption><b>Disconnect у ящика</b> — лист, как у DAV-подключения (<code>s-profile-26</code>; задача Carrel 300): на почтовом сервере не удаляется ничего, лист называет, что Carrel уберёт вместе с ящиком.</figcaption>
+  </figure>
+
 
 <figure>
 <div class="frame" data-frame="s-mailbox-27">

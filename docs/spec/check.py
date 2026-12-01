@@ -134,7 +134,7 @@ states = {"closed","saved","mailboxes-off","source","trash","folder-cut","book-e
           "addressbook","note","image","text","download",
           "unknown","deleted","write-refused","moving","broken","exercised","android","thunderbird","other","jobs","job","recovered","off","davloom","match","locked","found","shown","unset","file","too-large","server","history","file-match","filled",
           "calendar","event","link-never","gone","note-files-kept","contact","unanswered","account","none","storage","delete-refused","move-kept",
-          "running","stopped","nothing","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self"}
+          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self"}
 badfix = []
 for p in glob.glob(os.path.join(SPEC, "fixtures", "*", "*.json")):
     st = os.path.splitext(os.path.basename(p))[0]
@@ -199,6 +199,7 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     "app-settings-mailboxes-new": "/app/settings/mailboxes/new",
     "app-settings-mailboxes-folders": "/app/settings/mailboxes/{mailbox}/folders",
     "app-settings-mailboxes-edit": "/app/settings/mailboxes/{mailbox}/edit",
+    "app-settings-mailboxes-disconnect": "/app/settings/mailboxes/{mailbox}/disconnect",
     "app-settings-connections-disconnect": "/app/settings/connections/disconnect",
     "app-settings-davloom-scope": "/app/settings/davloom/scope",
     "app-settings-davloom-tree": "/app/settings/davloom/tree",
@@ -314,7 +315,7 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
 # Листы (C-5, ответ «лист») своего рейла не несут: они рисуются
 # поверх экрана, и рейл в кадре — того экрана, что под ними. Сравнивать
 # тут нечего, и молчание здесь — не исключение, а род экрана.
-SHEETS = {"app-search-suggest", "app-contact-move", "app-quick", "app-export", "app-collections-new", "app-settings-unlock",
+SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contact-move", "app-quick", "app-export", "app-collections-new", "app-settings-unlock",
           "app-collections-rename", "app-collections-move", "app-collections-delete",
           "app-publish", "app-files-picker", "app-files-op", "app-mail-compose", "app-mail-link", "app-mail-attach",
           "app-mail-preview", "app-mail-close", "app-mail-sent",
@@ -701,6 +702,15 @@ STATE_FRAME = {
     "app-settings-mailboxes-new/saved": "s-mailbox-25",
     "app-settings-mailboxes-folders/normal": "s-mailbox-24",
     "app-settings-mailboxes-edit/normal": "s-mailbox-27",
+    # Записка Typecase 245 (задача 300): серверы руками, диалог до адреса,
+    # отказ IMAP, Change одной роли, лист отключения ящика, Connections с
+    # ящиками целиком.
+    "app-settings-mailboxes-new/manual": "s-mailbox-34",
+    "app-settings-mailboxes-new/empty": "s-mailbox-35",
+    "app-settings-mailboxes-new/refused": "s-mailbox-36",
+    "app-settings-mailboxes-folders/role": "s-mailbox-37",
+    "app-settings-mailboxes-disconnect/normal": "s-mailbox-38",
+    "app-settings-connections/mailboxes": "s-mailbox-26",
     "app-settings-connections/mailboxes-off": "s-mailbox-28",
     "app-settings-connections/label-taken": "s-profile-11",
     "app-settings-connections/feed": "s-profile-10",

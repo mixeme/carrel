@@ -17,6 +17,30 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.30 — 2026-12-01
+
+Client `v0.11.69`; Typecase `b2a38cc` (note 245).
+
+### For consumers
+
+- **Disconnect of a mailbox is a sheet** (s-mailbox-38), as a DAV
+  connection's: `GET /app/settings/mailboxes/{mailbox}/disconnect` answers
+  `ConnectionRemoveSheet` — «Letters stay on ‹IMAP host›. Carrel removes:»,
+  the saved password, the name in From and the signature when set, the
+  folders chosen for roles; `POST` of the same address takes the mailbox
+  out (Remove with mail off on the instance posts it at once). `…/remove`
+  is gone.
+- **Change of one folder role** (`…/folders?role=`, s-mailbox-37): «Which
+  folder is the archive?», «home: now Архив, you chose it.» (or «announced
+  by the server», «no folder now»), Save · Cancel.
+- **Servers by hand** (s-mailbox-34): the four fields are the form's second
+  set, Legend «Servers»; `MailServers.Rule` says the ports' way in, and
+  `Manual` is «Find servers by the address».
+- **Before the address** (s-mailbox-35) Label has the placeholder «from the
+  address» and the hint without an example.
+- A live test connects the test mailbox through the dialog
+  (`TestOwnMailboxConnectsLive`, `-tags integration`).
+
 ## v0.4.29 — 2026-11-30
 
 Client `v0.11.68`; Typecase `1e73748` (note 244). Fixes the four findings of

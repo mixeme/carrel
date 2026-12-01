@@ -536,7 +536,8 @@ C-11. Поля до, между и после файлов разбираютс�
 | `/app/settings/mailboxes/{mailbox}/edit/test` | POST | вход, почта ящиков включена | страница | `MailboxPage` — Test only правки, ничего не сохранено |
 | `/app/settings/mailboxes/{mailbox}/test` | POST | вход, почта ящиков включена | редирект | Test карточки: вход в IMAP и SMTP; ответ отправки хранится в ящике, след — на карточке в сеансе |
 | `/app/settings/mailboxes/{mailbox}/sentcopy` | POST | вход, почта ящиков включена | редирект | отметка подвала карточки «The server puts a copy of sent letters into Sent itself»: поле `sentCopy` (`on` — стоит, нет поля — снята) |
-| `/app/settings/mailboxes/{mailbox}/remove` | POST | вход | редирект | Disconnect, с выключенной почтой — Remove (s-mailbox-28): ящик уходит из блоба, письма остаются на почтовом сервере |
+| `/app/settings/mailboxes/{mailbox}/disconnect` | GET | вход | `ConnectionRemoveSheet` | Disconnect — лист, как у DAV-подключения (s-mailbox-38): «Letters stay on mail.home.example. Carrel removes:» и что уходит |
+| `/app/settings/mailboxes/{mailbox}/disconnect` | POST | вход | редирект | кнопка листа, с выключенной почтой — Remove карточки сразу (s-mailbox-28): ящик уходит из блоба, письма остаются на почтовом сервере |
 | `/app/settings/connections/disconnect` | GET, POST | вход | лист | `ConnectionRemoveSheet` |
 | `/app/settings/attachments` | GET, POST | вход | страница | `AttachmentsPage` |
 | `/app/settings/devices` | GET, POST | вход | страница | `DevicesPage` |
@@ -3344,7 +3345,7 @@ type MailboxPage struct {
     Form     *Form
     Provider Runs // что узнанный по домену провайдер требует, до поля пароля: «Yandex lets mail programs in with an **app password**…» (-22); пусто — не узнан
     Closed   bool // вход по паролю закрыт: Provider — «**This mailbox cannot be connected.** …» тревогой после адреса, пароля нет, Connect выключен (-23)
-    Servers  *MailServers // рубрика Servers; nil — серверы ещё не искали или они набираются руками
+    Servers  *MailServers // рубрика Servers: найденные или хранимые серверы; у серверов руками (второй набор формы, Legend «Servers») — Rule и «Find servers by the address»; nil — серверы ещё не искали
     Escrow   Runs // «**Key escrow is on:** the administrator can open this password too — and through a mailbox, reset your other passwords.» тревогой в конце формы, пока депонирование действует (S-29.2); пусто — не действует
     Saved    Runs // итог: «**Saved. Reading works, sending does not:** the server refused the password for sending.» (-25); пусто — диалог
     Trace    *DiagnosticTrace // «What was tried»: след подключения (-25) или Test only; nil — проверки не было
@@ -3355,7 +3356,8 @@ type MailServers struct {
     Badges []Badge // «found» у найденных при подключении (-22); у хранимых пусто
     Lines  []MailServerLine
     From   Text   // откуда они: «from autoconfig.yandex.ru» (-22), «found by SRV» (-27), «typed by hand»
-    Manual Action // «Enter servers by hand»: тот же диалог с узлами и портами (?servers=manual)
+    Manual Action // «Enter servers by hand»: тот же диалог с узлами и портами (?servers=manual); у серверов руками — «Find servers by the address» (s-mailbox-34)
+    Rule   Text   // у серверов руками: «993 and 465 use TLS from the start; 143 and 587 turn to it by STARTTLS. Carrel does not connect without TLS.»; у найденных пусто
 }
 type MailServerLine struct {
     Role     Text // IMAP · SMTP
@@ -3367,11 +3369,12 @@ type MailServerLine struct {
 // карточки ящика.
 type MailboxFoldersPage struct {
     Shell
-    // Shell.Title — «Which folders are these?»
-    Subtitle Text // «home did not say where it keeps its archive and spam.»
+    // Shell.Title — «Which folders are these?»; у Change одной роли (?role=)
+    // — «Which folder is the archive?» (s-mailbox-37)
+    Subtitle Text // «home did not say where it keeps its archive and spam.»; у Change — «home: now Архив, you chose it.» / «… announced by the server.» / «home: no folder now.»
     // Выбор папки на роль, «None» среди вариантов, под предложенным по имени
     // — «Suggested by the name.»; отметка sentCopy «The server puts a copy of
-    // sent letters into Sent itself»; Save · Skip
+    // sent letters into Sent itself»; Save · Skip, у Change — Save · Cancel
     Form     Form
 }
 // Свой ящик на экране подключений, рубрикой Mailboxes между DAV-серверами и

@@ -95,6 +95,7 @@ var Models = map[string]func() any{
 	"app-settings-mailboxes-new":          func() any { return &view.MailboxPage{} },
 	"app-settings-mailboxes-folders":      func() any { return &view.MailboxFoldersPage{} },
 	"app-settings-mailboxes-edit":         func() any { return &view.MailboxPage{} },
+	"app-settings-mailboxes-disconnect":   func() any { return &view.ConnectionRemoveSheet{} },
 	"app-settings-connections-disconnect": func() any { return &view.ConnectionRemoveSheet{} },
 	"app-settings-davloom-scope":          func() any { return &view.DavloomScopeSheet{} },
 	"app-settings-davloom-tree":           func() any { return &view.DavloomTreeSheet{} },

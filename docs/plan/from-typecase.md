@@ -7420,6 +7420,20 @@ New верхней полосы и шапок списков — `bind.NewSplit`
    **Серверу:** `Check.Send` у отметки подвала; кадры 34–38 для диалога,
    вопроса роли и листа отключения; фикстура `s-mailbox-26` теперь
    возможна целиком.
+   **Взята 01.12.2026** (клиент `v0.11.69`, сервер `v0.4.30`): отметка
+   подвала карточки ящика — `Check.Send` формы `…/sentcopy`; серверы руками
+   — второй набор формы «Servers», строка о TLS по порту
+   (`MailServers.Rule`) и «Find servers by the address»; до адреса у Label
+   — «from the address» и подсказка без примера; отказ IMAP — след в рубрике
+   Servers вместо найденных; Change одной роли — «Which folder is the
+   archive?», «home: now Архив, you chose it.», Save · Cancel; Disconnect
+   ящика — лист `ConnectionRemoveSheet` (GET/POST `…/disconnect`, прежний
+   `…/remove` снят); фикстуры `app-settings-mailboxes-new/empty|manual|refused`,
+   `-folders/role`, `-disconnect/normal`, `app-settings-connections/mailboxes`.
+   Кадры `-34…-36` сняты до депонирования ключа (строку о депонировании
+   рисует только `-22`). У `s-mailbox-38` нет значка листа, у
+   `s-profile-26` есть — задача 310. Живой тест подключения тестового ящика
+   — `integration/mailbox_live_test.go`.
 
 Записка 246 от 01.12.2026 (Typecase `89e5437`; задачи 301–303). **Последний
 коммит Typecase, который она описывает, — `89e5437`** (595 кадров).

@@ -111,6 +111,7 @@ var fixtureTypes = map[string]func() any{
 	"app-settings-mailboxes-new":          func() any { return &MailboxPage{} },
 	"app-settings-mailboxes-folders":      func() any { return &MailboxFoldersPage{} },
 	"app-settings-mailboxes-edit":         func() any { return &MailboxPage{} },
+	"app-settings-mailboxes-disconnect":   func() any { return &ConnectionRemoveSheet{} },
 	"app-settings-connections-disconnect": func() any { return &ConnectionRemoveSheet{} },
 	"app-settings-davloom-scope":          func() any { return &DavloomScopeSheet{} },
 	"app-settings-davloom-tree":           func() any { return &DavloomTreeSheet{} },

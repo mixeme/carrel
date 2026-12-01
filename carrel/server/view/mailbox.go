@@ -27,7 +27,9 @@ type MailboxPage struct {
 	Provider Runs `json:"provider"`
 	Closed   bool `json:"closed"`
 	// Servers — рубрика Servers: найденные или хранимые серверы и «Enter
-	// servers by hand»; nil — их ещё не искали или они набираются руками
+	// servers by hand»; у серверов руками (второй набор формы, Legend
+	// «Servers», s-mailbox-34) — Rule и «Find servers by the address»; nil —
+	// их ещё не искали
 	Servers *MailServers `json:"servers"`
 	// Escrow — «**Key escrow is on:** the administrator can open this
 	// password too — and through a mailbox, reset your other passwords.»
@@ -57,8 +59,13 @@ type MailServers struct {
 	// (-27), «typed by hand»
 	From Text `json:"from"`
 	// Manual — «Enter servers by hand»: тот же диалог с узлами и портами
-	// (?servers=manual)
+	// (?servers=manual); у серверов руками — «Find servers by the address»
+	// обратно (s-mailbox-34)
 	Manual Action `json:"manual"`
+	// Rule — строка под серверами руками: «993 and 465 use TLS from the
+	// start; 143 and 587 turn to it by STARTTLS. Carrel does not connect
+	// without TLS.» (s-mailbox-34); у найденных пусто
+	Rule Text `json:"rule,omitempty"`
 }
 
 // MailServerLine — сервер одной строкой: «IMAP imap.yandex.ru:993 TLS».
@@ -73,12 +80,16 @@ type MailServerLine struct {
 // вложений; потом меняется кнопкой Change в таблице карточки ящика.
 type MailboxFoldersPage struct {
 	Shell
-	// Shell.Title — «Which folders are these?»
-	Subtitle Text `json:"subtitle"` // «home did not say where it keeps its archive and spam.»
+	// Shell.Title — «Which folders are these?»; у Change одной роли —
+	// «Which folder is the archive?» (s-mailbox-37)
+	// Subtitle — «home did not say where it keeps its archive and spam.»; у
+	// Change одной роли — что сейчас и откуда: «home: now Архив, you chose
+	// it.», «… announced by the server.», «home: no folder now.»
+	Subtitle Text `json:"subtitle"`
 	// Form — выбор папки на роль (archive, spam…; «None» среди вариантов),
 	// под каждым «Suggested by the name.», если вариант предложен по имени;
 	// отметка «The server puts a copy of sent letters into Sent itself»
-	// (sentCopy); Save · Skip
+	// (sentCopy); Save · Skip, у Change одной роли — Save · Cancel
 	Form Form `json:"form"`
 }
 
