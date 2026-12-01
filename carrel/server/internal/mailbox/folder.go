@@ -119,7 +119,7 @@ type Page struct {
 const startBytes = 2048
 
 // startRunes is how long the beginning shown in a row is at most.
-const startRunes = 120
+const startRunes = 100
 
 // Page reads the newest shown letters of a folder (M-5): the folder is never
 // fetched whole — first the numbers of the page, then ENVELOPE, FLAGS,

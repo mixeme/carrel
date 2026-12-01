@@ -157,3 +157,109 @@ const (
 	MailJunk    MailRole = "junk"
 	MailTrash   MailRole = "trash"
 )
+
+// MailFolderPage — папка своего ящика (carrel-mailbox.md M-5;
+// s-mailbox-1…5), /app/mail/{mailbox}/{folder…}; без единого ящика — раздел
+// Mail, /app/mail (s-mailbox-2). Рейл — Rail.Mailboxes. Список плоский, без
+// цепочек; страница — CARREL_MAILBOX_PAGE писем новыми сверху, «Show 50
+// more» раскрывает дальше адресом (?shown=). Поля Filter у папки нет: найти
+// письмо — общий поиск.
+type MailFolderPage struct {
+	Shell
+	// Shell.Title — имя папки: у специальной — роль словами экрана, «Inbox»,
+	// «Drafts», «Sent», «Archive», «Spam», «Trash»; у прочей — имя с
+	// сервера, «Стройка». Без ящика — «Mail» (s-mailbox-2)
+	//
+	// Subtitle — строка под именем: «home · ‹mix@home.example› · 1 284
+	// letters · 12 unread · newest first», адрес моноширинно; без ящика —
+	// «No mailbox connected yet»
+	Subtitle Runs `json:"subtitle"`
+	// Write — «Write» в шапке; nil — без ящика (s-mailbox-2)
+	Write *Action `json:"write"`
+	// Rows — письма страницы, новыми сверху
+	Rows []MailRow `json:"rows"`
+	// More — «Show 50 more» под списком: та же папка на страницу длиннее
+	// (GET ?shown=100), адрес помнит, докуда она раскрыта; nil — показано всё
+	More *Action `json:"more"`
+	// Empty — без ящика (s-mailbox-2): что такое почта ящика и Connect a
+	// mailbox; у пустой папки — что в ней нет писем; nil — письма есть
+	Empty *Notice `json:"empty"`
+	// NotRead — ящик не ответил: строк и полосы нет, почему — в Notices и
+	// у ящика в рейле
+	NotRead bool `json:"notRead"`
+	// Select — форма выбора (s-mailbox-3): POST на адрес папки со скрытым
+	// _csrf; галка строки — поле SelectField со значением MailRow.UID;
+	// кнопки полосы выбора — её кнопки (Action.Submits, операция — в
+	// адресе). Без сценариев полоса стоит всегда. Actions — «Select all»
+	// (только со сценарием) и «Clear selection», пока выбрано адресом
+	Select      *Form  `json:"select"`
+	SelectField string `json:"selectField"`
+	// Selected и SelectedSize — сколько писем выбрано и их объём, «3
+	// selected», «6.8 MB»
+	Selected     int  `json:"selected"`
+	SelectedSize Size `json:"selectedSize"`
+	// Actions — действия над выбором в порядке кадра: Read, Unread,
+	// Important, Move to, Archive, Spam, Trash (mail.read, mail.unread,
+	// mail.flag, mail.move, mail.archive, mail.spam, mail.trash). Нет
+	// специальной папки у ящика — нет и её кнопки (M-3). Move to — меню
+	// Arrow: папки этого ящика, кроме открытой и тех, у которых своя кнопка
+	// (s-mailbox-4), каждая — кнопка формы выбора с полем to
+	Actions []Action `json:"actions"`
+	// MoveNote — последняя строка меню Move to: «Folders are made and
+	// renamed where the mailbox lives» (s-mailbox-4)
+	MoveNote Text `json:"moveNote"`
+}
+
+// MailRow — письмо строкой папки (s-mailbox-1): отправитель, тема с началом
+// текста, скрепка, размер, дата прихода.
+type MailRow struct {
+	// UID — номер письма в папке (IMAP UID): значение галки в форме выбора
+	UID string `json:"uid"`
+	// Href — письмо; пусто, пока письма не открываются
+	Href  string `json:"href"`
+	From  Text   `json:"from"`  // имя отправителя, без имени — адрес
+	Topic Text   `json:"topic"` // тема как есть
+	// Start — начало текста: без цитат и подписи, пробелы одним, «…», где
+	// текст идёт дальше
+	Start    Text `json:"start"`
+	Attached int  `json:"attached"` // вложений: скрепка и её подсказка
+	Size     Size `json:"size"`
+	Date     When `json:"date"` // приход числами: «2026-09-24 10:12»
+	// Unread — непрочитанное, выделено начертанием; Important — флажок
+	// «важное» (\Flagged)
+	Unread    bool `json:"unread"`
+	Important bool `json:"important"`
+	// Flag — нажатие флажка строки: «Mark as important» или «Important» —
+	// POST op=flag или op=unflag с этим письмом, сразу, без выбора
+	Flag     Action `json:"flag"`
+	Selected bool   `json:"selected"`
+	// Done — письмо скопировано в другую папку и помечено к удалению на
+	// сервере, который не умеет удалить только его (без UIDPLUS):
+	// зачёркнуто, пока ящик не вычистит почтовая программа (s-mailbox-5)
+	Done bool `json:"done"`
+}
+
+// MailRailBox — ящик в рейле раздела Mail (s-mailbox-1): подпись с меткой
+// цвета, под ней папки. Не ответивший — без папок: Failed коротко у
+// подписи, Why — подсказкой, Retry под ней (S-21: состояние источника, а не
+// ошибка экрана).
+type MailRailBox struct {
+	ID      string           `json:"id"`
+	Label   Text             `json:"label"`
+	Colour  Colour           `json:"colour"`
+	Folders []MailRailFolder `json:"folders"`
+	// Failed — «no reply · 8 s»; пусто — ответил
+	Failed Text `json:"failed,omitempty"`
+	// Why — «mail.office.example:993 did not answer in 8 s. Other
+	// mailboxes and the rest of Carrel work.»
+	Why   Text    `json:"why,omitempty"`
+	Retry *Action `json:"retry,omitempty"`
+}
+
+// MailRailFolder — папка в рейле: специальные — значком роли и первыми, в
+// постоянном порядке Inbox, Drafts, Sent, Archive, Spam, Trash; остальные —
+// i-file, по имени с сервера. Action.On — открытая.
+type MailRailFolder struct {
+	Action
+	Unread *int `json:"unread"` // непрочитанных; nil — счёт не прочитан или ноль
+}

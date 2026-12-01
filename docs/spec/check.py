@@ -134,7 +134,7 @@ states = {"closed","saved","mailboxes-off","source","trash","folder-cut","book-e
           "addressbook","note","image","text","download",
           "unknown","deleted","write-refused","moving","broken","exercised","android","thunderbird","other","jobs","job","recovered","off","davloom","match","locked","found","shown","unset","file","too-large","server","history","file-match","filled",
           "calendar","event","link-never","gone","note-files-kept","contact","unanswered","account","none","storage","delete-refused","move-kept",
-          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self"}
+          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck"}
 badfix = []
 for p in glob.glob(os.path.join(SPEC, "fixtures", "*", "*.json")):
     st = os.path.splitext(os.path.basename(p))[0]
@@ -196,6 +196,8 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     "app-note-edit": "/app/notes/{account}/{col}/{uid}/edit",
     "app-settings-account": "/app/settings/account",
     "app-settings-connections": "/app/settings/connections",
+    "app-mail": "/app/mail",
+    "app-mail-folder": "/app/mail/{mailbox}/{folder…}",
     "app-settings-mailboxes-new": "/app/settings/mailboxes/new",
     "app-settings-mailboxes-folders": "/app/settings/mailboxes/{mailbox}/folders",
     "app-settings-mailboxes-edit": "/app/settings/mailboxes/{mailbox}/edit",
@@ -697,6 +699,12 @@ STATE_FRAME = {
     # Нс30: диалог Connect account (s-profile-2), занятая подпись
     # (s-profile-11), панель подписки (s-profile-10, часть subscribe).
     "app-settings-connections/add": "s-profile-2",
+    # Раздел Mail (почта, шаг 2): без ящика, папка, выбор, перенос на
+    # сервере без UIDPLUS — кадры главы 7.24 без data-screen.
+    "app-mail/none": "s-mailbox-2",
+    "app-mail-folder/normal": "s-mailbox-1",
+    "app-mail-folder/selected": "s-mailbox-3",
+    "app-mail-folder/struck": "s-mailbox-5",
     "app-settings-mailboxes-new/normal": "s-mailbox-22",
     "app-settings-mailboxes-new/closed": "s-mailbox-23",
     "app-settings-mailboxes-new/saved": "s-mailbox-25",

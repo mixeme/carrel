@@ -238,7 +238,10 @@ type Server struct {
 	guard    *dav.Guard // every outbound DAV request of this server (S-5.1)
 	// mail finds and signs in to people's own mailboxes through the guard
 	// (carrel-mailbox.md M-3); a test points its dial at its own servers
-	mail   *mailbox.Prober
+	mail *mailbox.Prober
+	// boxes are the sessions' connections to their mailboxes (M-4), through
+	// mail's dial
+	boxes  *mailbox.Pool
 	probes probes // self-requests of a running installation check (S-28.1)
 	// probeWay is how the installation check's own requests go out; nil —
 	// the default transport (SetProbeTransport)
@@ -335,6 +338,7 @@ func New(cfg *conf.Config, st *store.Store, mgr *session.Manager, users Users, r
 		proxies:  conf.ParseTrustedProxies(cfg.TrustedProxies),
 	}
 	s.mail = mailbox.NewProber(s.guard)
+	s.boxes = mailbox.NewPool(s.mail, cfg.MailboxMaxConnections, cfg.MailboxIdleClose)
 	s.render = stampingRenderer{Renderer: rd, token: s.sessionToken, base: s.basePath}
 	s.mux = http.NewServeMux()
 	s.registerRoutes()

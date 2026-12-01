@@ -1042,6 +1042,7 @@ func (s *Server) postMailboxRemove(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	sess.NoteCheck(m.ID, nil)
+	s.boxes.Forget(m.ID) // its connections close in every session (M-4)
 	s.redirect(w, r, "/app/settings/connections")
 }
 

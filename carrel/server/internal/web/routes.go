@@ -135,6 +135,13 @@ func (s *Server) registerRoutes() {
 	s.handle("POST /app/settings/connections/{account}/edit", (*Server).postConnectionEdit)
 	s.handle("GET /app/settings/connections/disconnect", (*Server).getConnectionDisconnect)
 	s.handle("POST /app/settings/connections/disconnect", (*Server).postConnectionDisconnect)
+	// The section Mail: people's own mailboxes, their folders and letters
+	// (carrel-mailbox.md M-4, M-5; s-mailbox-1…5). One segment after
+	// /app/mail is the relay's letter (compose, send, attach…); a mailbox
+	// and a folder are two.
+	s.handle("GET /app/mail", (*Server).getMail)
+	s.handle("GET /app/mail/{mailbox}/{folder...}", (*Server).getMailFolder)
+	s.handle("POST /app/mail/{mailbox}/{folder...}", (*Server).postMailFolder)
 	// People's own mailboxes (carrel-mailbox.md M-3, s-mailbox-22…28).
 	s.handle("GET /app/settings/mailboxes/new", (*Server).getMailboxNew)
 	s.handle("POST /app/settings/mailboxes/new", (*Server).postMailboxNew)

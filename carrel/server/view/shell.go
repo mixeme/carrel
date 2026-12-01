@@ -94,7 +94,11 @@ type Rail struct {
 	// Shortcuts — рубрика «Shortcuts» рейла файлов (s-files-1, s-files-6):
 	// Attachments и Published на каждом экране файлов; у прочих разделов пусто
 	Shortcuts []Shortcut `json:"shortcuts"`
-	Foot      []Action   `json:"foot"` // New collection, Connect account, Subscribe to a feed
+	// Mailboxes — ящики раздела Mail с их папками (s-mailbox-1); у прочих
+	// разделов пусто. Без ящика — секция «Mailboxes» с Note «No mailbox
+	// connected yet» в Sections (s-mailbox-2)
+	Mailboxes []MailRailBox `json:"mailboxes,omitempty"`
+	Foot      []Action      `json:"foot"` // New collection, Connect account, Subscribe to a feed
 	// Ticks — форма отметок (U-8): POST /app/sources/{kind}, скрытые _csrf и
 	// back — экран, куда вернуться. Галка строки — кнопка отправки этой
 	// формы: поле toggle, значение — SourceRow.Href. Сервер переключает одну
