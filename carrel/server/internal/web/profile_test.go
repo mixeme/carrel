@@ -74,6 +74,10 @@ func profileBookWorld(b *testing.B, n int) (davFixture, *davtest.Server) {
 		srv.Seed(fmt.Sprintf("%s%d.vcf", book, i), profileCard(i))
 	}
 	f := connectFixture(b, srv, book, nil)
+	// A world does in a second what a person does in an hour (SetPatience):
+	// the measurement must not race the session's rate buckets — its poll
+	// loop alone walks past them many times over.
+	f.h.srv.SetPatience()
 	tickRail(b, f.h, f.sess, "contacts", f.path("contacts"))
 	return f, srv
 }
@@ -89,6 +93,7 @@ func profileCalWorld(b *testing.B, n int) (davFixture, *davtest.Server) {
 		srv.Seed(fmt.Sprintf("%s%d.ics", cal, i), profileEvent(i))
 	}
 	f := connectFixture(b, srv, cal, nil)
+	f.h.srv.SetPatience()
 	tickRail(b, f.h, f.sess, "calendar", f.path("calendar"))
 	return f, srv
 }
@@ -104,6 +109,7 @@ func profileFilesWorld(b *testing.B, n int) (davFixture, *davtest.Server) {
 		srv.SeedFile(fmt.Sprintf("%sfile-%04d.txt", folder, i), strings.Repeat("x", 64))
 	}
 	f := connectFixture(b, srv, filesDocs, nil)
+	f.h.srv.SetPatience()
 	docs := sealed.Collection{AccountID: f.id, Path: filesDocs, Name: "Docs", Kinds: []view.Kind{view.KindFile}}
 	tickAll(b, f.h, f.sess, docs)
 	return f, srv

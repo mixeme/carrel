@@ -248,19 +248,42 @@ func (o *Object) Props() map[string][]RawValue {
 	}
 	out := make(map[string][]RawValue, len(p.props))
 	for name, st := range p.props {
-		values := make([]RawValue, len(st.values))
-		for i, v := range st.values {
-			values[i].Text, values[i].Group, values[i].Wire = v.text, v.group, v.wire
-			if len(v.params) > 0 {
-				values[i].Params = make(map[string]string, len(v.params))
-				for k, pv := range v.params {
-					values[i].Params[k] = pv
-				}
-			}
-		}
-		out[name] = values
+		out[name] = st.rawValues()
 	}
 	return out
+}
+
+// Prop returns the values of one property for display, copied out like Props
+// but of that property alone: a row reads one property and pays for one
+// (review 30.11.2026 — a list row copied every property of its record).
+func (o *Object) Prop(name string) []RawValue {
+	if o == nil {
+		return nil
+	}
+	p := o.activePayload()
+	if p == nil {
+		return nil
+	}
+	st, ok := p.props[strings.ToUpper(name)]
+	if !ok {
+		return nil
+	}
+	return st.rawValues()
+}
+
+// rawValues copies the property's values and parameters out.
+func (st propState) rawValues() []RawValue {
+	values := make([]RawValue, len(st.values))
+	for i, v := range st.values {
+		values[i].Text, values[i].Group, values[i].Wire = v.text, v.group, v.wire
+		if len(v.params) > 0 {
+			values[i].Params = make(map[string]string, len(v.params))
+			for k, pv := range v.params {
+				values[i].Params[k] = pv
+			}
+		}
+	}
+	return values
 }
 
 func (p propState) clone() propState {

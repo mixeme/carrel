@@ -1,6 +1,8 @@
 package web
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -94,16 +96,22 @@ func weightField(sig dupes.Reason) string {
 
 var dupKinds = []view.Kind{view.KindContact, view.KindEvent, view.KindTask, view.KindNote}
 
-// loadedRecords reads the index of every catalog collection the session has
-// loaded. present holds, per collection and kind, the UIDs of a list read
-// whole: only such a list says a member is gone. The agenda reads a week, so
-// an event missing from it may simply be in another week. A collection the
-// catalog no longer holds, or holds as gone, has nothing in it. read are
-// the collections whose list was read at all: compared, empty or not.
-func (s *Server) loadedRecords(sess *session.Session, blob sealed.Blob) ([]loadedRecord, map[dupes.CollectionRef]map[string]bool, map[dupes.CollectionRef]bool) {
-	var out []loadedRecord
-	present := map[dupes.CollectionRef]map[string]bool{}
-	read := map[dupes.CollectionRef]bool{} // by connection and collection: a list read, empty or not
+// loadedIndex is one component's index as the session has loaded it: what
+// loadedRecords parses, and what the rail's badge number is computed from.
+type loadedIndex struct {
+	conn sealed.Connection
+	col  sealed.Collection
+	kind view.Kind
+	key  string
+	data []byte
+}
+
+// loadedIndexes is the walk of every index the duplicates are found in: the
+// catalog collections that hold a compared kind and whose list the session
+// has loaded. One walk serves the comparing and the digest of the badge —
+// never two walks that could drift apart.
+func loadedIndexes(sess *session.Session, blob sealed.Blob) []loadedIndex {
+	var out []loadedIndex
 	for _, col := range dupCollections(blob) {
 		conn, ok := blob.Connection(col.AccountID)
 		if !ok || col.Gone {
@@ -114,31 +122,48 @@ func (s *Server) loadedRecords(sess *session.Session, blob sealed.Blob) ([]loade
 				continue
 			}
 			spec := recordKinds[segmentOf(k)]
-			data, ok := sess.Cache().PeekETagMap(conn.ID, col.Path+"\x00"+spec.component)
+			key := col.Path + "\x00" + spec.component
+			data, ok := sess.Cache().PeekETagMap(conn.ID, key)
 			if !ok {
 				continue
 			}
-			var entries []indexEntry
-			if json.Unmarshal(data, &entries) != nil {
+			out = append(out, loadedIndex{conn: conn, col: col, kind: k, key: key, data: data})
+		}
+	}
+	return out
+}
+
+// loadedRecords reads the index of every catalog collection the session has
+// loaded. present holds, per collection and kind, the UIDs of a list read
+// whole: only such a list says a member is gone. The agenda reads a week, so
+// an event missing from it may simply be in another week. A collection the
+// catalog no longer holds, or holds as gone, has nothing in it. read are
+// the collections whose list was read at all: compared, empty or not.
+func (s *Server) loadedRecords(sess *session.Session, blob sealed.Blob) ([]loadedRecord, map[dupes.CollectionRef]map[string]bool, map[dupes.CollectionRef]bool) {
+	var out []loadedRecord
+	present := map[dupes.CollectionRef]map[string]bool{}
+	read := map[dupes.CollectionRef]bool{} // by connection and collection: a list read, empty or not
+	for _, p := range loadedIndexes(sess, blob) {
+		entries, ok := indexFrom(p.data)
+		if !ok {
+			continue
+		}
+		read[dupes.CollectionRef{AccountID: p.conn.ID, Col: p.col.Path}] = true
+		uids := map[string]bool{}
+		for _, e := range entries {
+			if e.Kind != p.kind || e.UID == "" {
 				continue
 			}
-			read[dupes.CollectionRef{AccountID: conn.ID, Col: col.Path}] = true
-			uids := map[string]bool{}
-			for _, e := range entries {
-				if e.Kind != k || e.UID == "" {
-					continue
-				}
-				uids[e.UID] = true
-				ref := sealed.RecordRef{AccountID: conn.ID, Col: col.Path, UID: e.UID}
-				out = append(out, loadedRecord{
-					rec:   dupes.Record{Ref: ref, Kind: k, Keys: e.Keys},
-					entry: e,
-					from:  origin{conn: conn, col: col},
-				})
-			}
-			if k != view.KindEvent {
-				present[dupes.CollectionRef{AccountID: conn.ID, Col: col.Path, Kind: k}] = uids
-			}
+			uids[e.UID] = true
+			ref := sealed.RecordRef{AccountID: p.conn.ID, Col: p.col.Path, UID: e.UID}
+			out = append(out, loadedRecord{
+				rec:   dupes.Record{Ref: ref, Kind: p.kind, Keys: e.Keys},
+				entry: e,
+				from:  origin{conn: p.conn, col: p.col},
+			})
+		}
+		if p.kind != view.KindEvent {
+			present[dupes.CollectionRef{AccountID: p.conn.ID, Col: p.col.Path, Kind: p.kind}] = uids
 		}
 	}
 	for _, g := range blob.Duplicates.Linked {
@@ -247,16 +272,50 @@ func (st dupState) candidates() []dupes.Group {
 	return out
 }
 
+// dupCountKept is where the rail's badge number is kept with the session.
+const dupCountKept = "dupcount"
+
 // duplicateCount is the number beside Duplicates in the rail: the groups
 // still to decide among what is loaded; none while nothing was compared —
 // no number is not a zero (s-dup-6).
+//
+// The badge is drawn on every screen, so its number is kept under the digest
+// of what it is computed from — the loaded indexes and the person's
+// decisions — and a screen draws the kept number without comparing the
+// records again (review 30.11.2026: «разовый расчёт числа дубликатов на
+// каждый список»). A load, a decision or a new weight changes the digest,
+// and the number is counted again.
 func (s *Server) duplicateCount(sess *session.Session) *int {
-	st := s.readDuplicates(sess, false)
-	if st.compared == 0 {
-		return nil
+	blob := s.catalogOf(sess)
+	sum := sha256.New()
+	for _, p := range loadedIndexes(sess, blob) {
+		fmt.Fprintf(sum, "%s\x00%s\x00%d\x00", p.conn.ID, p.key, len(p.data))
+		sum.Write(p.data)
 	}
-	n := len(st.candidates())
-	return &n
+	fmt.Fprintf(sum, "\x01%d\x01%v\x01", s.dupThreshold(blob), s.dupWeights(blob))
+	if d, err := json.Marshal(blob.Duplicates); err == nil {
+		sum.Write(d)
+	}
+	digest := hex.EncodeToString(sum.Sum(nil)[:16])
+	if data, ok := sess.Cache().PeekETagMap(sess.AccountID(), dupCountKept); ok {
+		if was, n, cut := strings.Cut(string(data), "\n"); cut && was == digest {
+			if v, err := strconv.Atoi(n); err == nil {
+				if v < 0 {
+					return nil
+				}
+				return &v
+			}
+		}
+	}
+	st := s.readDuplicates(sess, false)
+	kept := -1
+	var out *int
+	if st.compared != 0 {
+		n := len(st.candidates())
+		kept, out = n, &n
+	}
+	sess.Cache().PutETagMap(sess.AccountID(), dupCountKept, []byte(digest+"\n"+strconv.Itoa(kept)))
+	return out
 }
 
 // dupGroup is one group of the screen, whatever its decision.

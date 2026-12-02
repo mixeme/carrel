@@ -17,6 +17,27 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.35 — 2026-12-02
+
+The second optimizations of the places the profile confirmed
+([report](../../docs/plan/review-2026-11-30.md)): a list row reads one
+property of its record instead of copying every one of them, the rail's
+number of a collection comes from the head of the list's index without
+decoding it, and the count beside Duplicates is counted once and kept
+under the digest of what it was counted from — the loaded indexes and the
+person's decisions — so a screen draws it without comparing records again.
+The list of a book of 2000 records falls from 1,49 s to 0,87 s and from
+2,32 M to 1,44 M allocations; the answers are the same.
+
+The measurement stands lift their rate buckets (`SetPatience`): their poll
+loop would meet the guard a person never does, and a measurement is not
+the traffic it guards against.
+
+### For consumers
+
+Nothing to do: the answers are the ones of `v0.4.34`, faster on big books
+and on every screen that draws the rail.
+
 ## v0.4.34 — 2026-12-02
 
 The first optimizations of the places the profile confirmed
