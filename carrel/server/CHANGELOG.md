@@ -17,6 +17,21 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.36 — 2026-12-02
+
+The save of a record is cut into stages the rest of the way
+([review](../../docs/plan/review-2026-11-30.md)): the form a record's screen
+draws runs in the stages of `formPlan` — its head, the rows of the fields,
+the fold of the empty ones, the form — and one save of the form runs in the
+stages of `savePlan` — the request opened and its operations answered, the
+form and the record read, the change planned and applied, the series asked
+about, the record written and the write followed through. The behaviour is
+the one the characterization tests held before the cut.
+
+### For consumers
+
+Nothing in the running server: the change is how the code is written.
+
 ## v0.4.35 — 2026-12-02
 
 The second optimizations of the places the profile confirmed
