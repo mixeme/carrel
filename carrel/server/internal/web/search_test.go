@@ -38,7 +38,7 @@ func searchServer(t *testing.T) *davtest.Server {
 // tickAll marks every live collection for every kind it holds, the way the
 // rail will (S-14 writes Selected; search only reads it). extra goes into the
 // catalog first: discovery does not find a file root on a CalDAV server.
-func tickAll(t *testing.T, h *harness, sess *session.Session, extra ...sealed.Collection) {
+func tickAll(t testing.TB, h *harness, sess *session.Session, extra ...sealed.Collection) {
 	t.Helper()
 	key, _ := sess.DataKey()
 	blob, ok := h.users.Catalog(sess.AccountID(), key)
@@ -76,14 +76,14 @@ func search(t *testing.T, h *harness, sess *session.Session, query string) view.
 	return decode[view.SearchPage](t, h.do(get("/app/search?"+query, sess)))
 }
 
-func pollOf(t *testing.T, h *harness, sess *session.Session, task string) view.PollBar {
+func pollOf(t testing.TB, h *harness, sess *session.Session, task string) view.PollBar {
 	t.Helper()
 	return decode[pollFragment](t, h.do(asPoll(get("/app/search/progress/"+task+"/poll", sess)))).Body
 }
 
 // waitPoll reads the fallback route until the task is over or until until
 // says the bar is what the test waits for.
-func waitPoll(t *testing.T, h *harness, sess *session.Session, task string, until func(view.PollBar) bool) view.PollBar {
+func waitPoll(t testing.TB, h *harness, sess *session.Session, task string, until func(view.PollBar) bool) view.PollBar {
 	t.Helper()
 	if until == nil {
 		until = func(b view.PollBar) bool { return !b.Running }

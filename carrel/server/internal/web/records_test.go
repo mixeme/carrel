@@ -35,7 +35,7 @@ func (f davFixture) path(kind string) string {
 	return "/app/" + kind + "/" + f.id + "/" + url.PathEscape(f.col)
 }
 
-func connectFixture(t *testing.T, srv *davtest.Server, col string, configure func(*harness)) davFixture {
+func connectFixture(t testing.TB, srv *davtest.Server, col string, configure func(*harness)) davFixture {
 	t.Helper()
 	h, sess := davHarness(t)
 	if configure != nil {
@@ -88,7 +88,7 @@ func ics(components string) string {
 	return "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Other client//EN\n" + components + "\nEND:VCALENDAR\n"
 }
 
-func decode[T any](t *testing.T, rec *httptest.ResponseRecorder) T {
+func decode[T any](t testing.TB, rec *httptest.ResponseRecorder) T {
 	t.Helper()
 	var v T
 	if rec.Code != http.StatusOK {

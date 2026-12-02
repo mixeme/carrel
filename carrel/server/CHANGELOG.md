@@ -17,6 +17,19 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.33 — 2026-12-02
+
+The profile the review of 30.11.2026 asked for is measured
+([baseline](../../docs/plan/review-2026-11-30.md)):
+`internal/web/profile_test.go` — big books and calendars, the combined
+lists and search, import, export and the walks of file collections, each
+with its DAV requests, time and allocations. The numbers are the baseline
+an optimization must beat.
+
+### For consumers
+
+Nothing in the running server: the change is the measurements themselves.
+
 ## v0.4.32 — 2026-12-02
 
 Client `v0.11.71`; Typecase `fe12dcc` (notes 247–249). Takes the advice of

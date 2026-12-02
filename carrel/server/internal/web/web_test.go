@@ -28,7 +28,7 @@ import (
 // check authorisation, and a stub that answered "viewerID == accountParam"
 // proved nothing about it (server.md, 05.09.2026).
 type harness struct {
-	t     *testing.T
+	t     testing.TB
 	srv   *web.Server
 	st    *store.Store
 	mgr   *session.Manager
@@ -36,7 +36,7 @@ type harness struct {
 	users *user.Service
 }
 
-func newHarness(t *testing.T) *harness {
+func newHarness(t testing.TB) *harness {
 	t.Helper()
 	dir := t.TempDir()
 	key, err := crypt.CreateServerKey(dir)

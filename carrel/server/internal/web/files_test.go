@@ -41,7 +41,7 @@ func filesFixture(t *testing.T, ticked bool) davFixture {
 	return f
 }
 
-func editBlob(t *testing.T, h *harness, sess *session.Session, edit func(*sealed.Blob)) {
+func editBlob(t testing.TB, h *harness, sess *session.Session, edit func(*sealed.Blob)) {
 	t.Helper()
 	key, _ := sess.DataKey()
 	blob, ok := h.users.Catalog(sess.AccountID(), key)

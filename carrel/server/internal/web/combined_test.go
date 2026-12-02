@@ -48,7 +48,7 @@ func railRow(t *testing.T, rail view.Rail, label string) (view.RailSection, view
 
 // tickRail posts the rail form of one kind the way a browser without scripts
 // does: the hrefs of the ticked rows.
-func tickRail(t *testing.T, h *harness, sess *session.Session, segment string, hrefs ...string) {
+func tickRail(t testing.TB, h *harness, sess *session.Session, segment string, hrefs ...string) {
 	t.Helper()
 	rec := h.do(postForm("/app/sources/"+segment, sess, url.Values{"tick": hrefs}))
 	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/app/"+segment {
