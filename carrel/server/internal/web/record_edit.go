@@ -1413,25 +1413,104 @@ type change struct {
 	restored map[string][]model.RawValue
 }
 
+// changePlan is a change as its stages build it — the split the review of
+// 30.11.2026 asked for: the form as it is read, the checks, the conversions,
+// the operations. It holds what the save sent (have, want), what the record
+// stands on (obj, its properties and its reminders), and what the stages
+// decided on the way: the zone the times move to, the clock the rows are
+// read in, the moments they fall on. buildChange walks the stages in order
+// and hands back the change they made.
+type changePlan struct {
+	s   *Server
+	c   *collectionCtx
+	obj *model.Object
+	cur []cal.Alarm
+
+	have, want formValues
+	now        time.Time
+
+	props  map[string][]model.RawValue
+	escape bool
+	tz     *time.Location
+
+	// zone is the name of the zone the times move to, held the one the
+	// record stands in; clock is the zone the rows are read in — the zone
+	// written, else the held one.
+	zone  string
+	held  string
+	clock *time.Location
+
+	// The start's row as the form sends it, and whether it differs from the
+	// record's; the moments the rows fall on, read by the checks once the
+	// fields are walked.
+	startRow     [3]string
+	startChanged bool
+	startAt      time.Time
+	endAt        time.Time
+	dueAt        time.Time
+
+	ch change
+}
+
 // buildChange turns the fields that differ between have and want into patch
-// operations on obj. cur is obj's reminder set.
+// operations on obj. cur is obj's reminder set. It is the stages in order:
+// the form is read and made to agree with itself (normalizeForm,
+// doneAndSeries), the times are converted (planTimes), the fields are walked
+// for their operations (walkFields), and what holds of the whole change is
+// checked (checkChange).
 func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alarm, have, want formValues, now time.Time) change {
-	tz := s.tz()
-	ch := change{errors: map[string]string{}}
-	props := obj.Props()
-	escape := c.spec.kind != view.KindContact
-	fillNames(c.spec.kind, have, want)
-	if w := want["repeat"]; len(w) > repOn && w[repFreq] != rowAt(have["repeat"], repFreq) && !strings.EqualFold(w[repFreq], "WEEKLY") {
+	p := changePlan{
+		s:      s,
+		c:      c,
+		obj:    obj,
+		cur:    cur,
+		have:   have,
+		want:   want,
+		now:    now,
+		props:  obj.Props(),
+		escape: c.spec.kind != view.KindContact,
+		tz:     s.tz(),
+		ch:     change{errors: map[string]string{}},
+	}
+	p.normalizeForm()
+	p.doneAndSeries()
+	p.planTimes()
+	p.walkFields()
+	p.checkChange()
+	return p.ch
+}
+
+// normalizeForm is the form as it is read: the display name and the two
+// parts of N fill each other in (fillNames), a task's one «All day» is laid
+// on its two times, the days ticked of another frequency go (S-7.3), and the
+// labels of a typed row are kept as the record holds them (keptLabels). What
+// the stages after it read is what the form then shows.
+func (p *changePlan) normalizeForm() {
+	kind := p.c.spec.kind
+	fillNames(kind, p.have, p.want)
+	if w := p.want["repeat"]; len(w) > repOn && w[repFreq] != rowAt(p.have["repeat"], repFreq) && !strings.EqualFold(w[repFreq], "WEEKLY") {
 		// Only a week has days ticked: a form sent without scripts still
 		// carries the ticks of the frequency it was opened with, and what
 		// reaches the server is what the form then shows (S-7.3).
 		w[repOn] = ""
 	}
-	for _, f := range editFields[c.spec.kind] {
+	for _, f := range editFields[kind] {
 		if f.typed {
-			want[f.name+".type"] = keptLabels(f.prop, want[f.name+".type"], have[f.name+".type"])
+			p.want[f.name+".type"] = keptLabels(f.prop, p.want[f.name+".type"], p.have[f.name+".type"])
 		}
 	}
+}
+
+// doneAndSeries is the task's Done box and its series before the fields are
+// walked: the two are made to say one thing (doneAndStatus) — a task done
+// and In process is not written as either, and the reason is the answer —
+// and a repeating task marked done moves on to its next time (goOn), its
+// rule written as the form then shows it (S-7.3).
+func (p *changePlan) doneAndSeries() {
+	c, obj, props := p.c, p.obj, p.props
+	have, want, tz := p.have, p.want, p.tz
+	ch := &p.ch
+
 	if c.spec.kind == view.KindTask {
 		if why := doneAndStatus(have, want); why != "" {
 			ch.errors["status"] = why
@@ -1452,6 +1531,18 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			}
 		}
 	}
+}
+
+// planTimes is the conversions of the times: the zone they move to — a new
+// zone rewrites both at the clock the form names — the clock the rows are
+// read in, and the reminders of a record that becomes a whole day (one
+// closer than a day would ring the night before: it becomes «1 day before»).
+// The start's row and the zone's name stand ready for the stages after it.
+func (p *changePlan) planTimes() {
+	c, props, have, want := p.c, p.props, p.have, p.want
+	s, tz := p.s, p.tz
+	ch := &p.ch
+
 	startRow := triple(want["start"])
 	startChanged := !sameRows(want["start"], have["start"])
 	// A new zone rewrites both times at the clock the form names, in that
@@ -1496,7 +1587,6 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			clock = formZone(zone, tz)
 		}
 	}
-	var startAt, endAt, dueAt time.Time
 
 	becameDay := false
 	switch c.spec.kind {
@@ -1521,6 +1611,23 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			}
 		}
 	}
+	p.zone, p.held, p.clock = zone, held, clock
+	p.startRow, p.startChanged = startRow, startChanged
+}
+
+// walkFields is the operations of the change: the fields walked in the order
+// of the form, each writing what it changed — or saying why it will not, as
+// a check of a field stands beside it. The times read fall on p.startAt,
+// p.endAt and p.dueAt, for the checks after the walk.
+func (p *changePlan) walkFields() {
+	c, obj, cur := p.c, p.obj, p.cur
+	have, want := p.have, p.want
+	props, escape, now := p.props, p.escape, p.now
+	clock, zone, held := p.clock, p.zone, p.held
+	startRow, startChanged := p.startRow, p.startChanged
+	s, tz := p.s, p.tz
+	ch := &p.ch
+
 	for _, f := range editFields[c.spec.kind] {
 		w, h := want[f.name], have[f.name]
 		if (f.typ == fieldText || f.typ == fieldArea) && f.required && strings.TrimSpace(first(w)) == "" {
@@ -1606,9 +1713,9 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			rule, typed := held, rowAt(w, repRule) != rowAt(h, repRule)
 			// What the series counts from: the start; a task without one,
 			// its due date (cal.NextTime reads it so).
-			anchor, anchorRow, anchorAt, anchorMoved := "DTSTART", startRow, startAt, startChanged
+			anchor, anchorRow, anchorAt, anchorMoved := "DTSTART", startRow, p.startAt, startChanged
 			if c.spec.kind == view.KindTask && startRow[0] == "" {
-				anchor, anchorRow, anchorAt, anchorMoved = "DUE", triple(want["due"]), dueAt, !sameRows(want["due"], have["due"])
+				anchor, anchorRow, anchorAt, anchorMoved = "DUE", triple(want["due"]), p.dueAt, !sameRows(want["due"], have["due"])
 			}
 			if !sameRows(w, h) {
 				var err error
@@ -1747,18 +1854,18 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			}
 			switch f.name {
 			case "start":
-				startAt = at
+				p.startAt = at
 			case "end":
-				endAt = at
+				p.endAt = at
 			case "due":
-				dueAt = at
+				p.dueAt = at
 			}
 			if f.name == "end" && len(props["DURATION"]) > 0 && row[0] != "" {
 				// An event written by its length stays so (S-11): the length
 				// is what the form's start and end say, and one that is the
 				// length it had is not written at all.
-				if len(ch.errors) == 0 && !startAt.IsZero() {
-					length := endAt.Sub(startAt)
+				if len(ch.errors) == 0 && !p.startAt.IsZero() {
+					length := p.endAt.Sub(p.startAt)
 					if allDay {
 						length += 24 * time.Hour // the form shows the last day
 					}
@@ -1876,14 +1983,21 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			ch.alarms, ch.alarmsChanged = next, true
 		}
 	}
-	if !startAt.IsZero() && !endAt.IsZero() && endAt.Before(startAt) {
+}
+
+// checkChange is the checks of the change as a whole: an end that falls
+// before its start, and a task's reminders with no due date to count from.
+func (p *changePlan) checkChange() {
+	c, props, want := p.c, p.props, p.want
+	ch := &p.ch
+
+	if !p.startAt.IsZero() && !p.endAt.IsZero() && p.endAt.Before(p.startAt) {
 		ch.errors["end"] = "The end is before the start."
 	}
 	if c.spec.kind == view.KindTask && ch.alarmsChanged && len(ch.alarms) > 0 &&
 		triple(want["due"])[0] == "" && len(props["DTSTART"]) == 0 {
 		ch.errors["reminder"] = "Reminders need a due date."
 	}
-	return ch
 }
 
 // doneAndStatus makes a task's Done box and its Status say one thing before
