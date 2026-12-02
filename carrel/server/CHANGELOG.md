@@ -17,6 +17,19 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.34 — 2026-12-02
+
+The first optimizations of the places the profile confirmed
+([baseline](../../docs/plan/review-2026-11-30.md)): an address is matched
+against the rows of C-5 without splitting the row on every pair, and the
+reasons a duplicate matches by gather as one set written out per group. The
+list of a book of 2000 records — its page and its read — falls from 2,45 s
+to 1,49 s and from 5,38 M to 2,32 M allocations; the same answers, sooner.
+
+### For consumers
+
+Nothing to do: the answers are the ones of `v0.4.33`, faster on big books.
+
 ## v0.4.33 — 2026-12-02
 
 The profile the review of 30.11.2026 asked for is measured
