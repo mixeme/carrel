@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"carrel.dev/carrel/server/internal/conf"
+	"carrel.dev/carrel/server/internal/crypt"
 	"carrel.dev/carrel/server/internal/dupes"
 	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/internal/sealed"
@@ -916,6 +917,8 @@ func (s *Server) postDuplicatesDecide(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	do := r.FormValue("do")
+	// back answers a written change: the screen the change was made on.
+	back := func() { s.redirect(w, r, duplicatesBack(r)) }
 	if do == "threshold" {
 		raw := strings.TrimSpace(r.FormValue("value"))
 		n, err := strconv.Atoi(raw)
@@ -935,78 +938,69 @@ func (s *Server) postDuplicatesDecide(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
-		err = s.users.EditDuplicates(sess.AccountID(), key, "duplicates.threshold", strconv.Itoa(n), func(d *sealed.Duplicates) error {
+		s.duplicatesEdit(w, r, sess, key, "duplicates.threshold", strconv.Itoa(n), func(d *sealed.Duplicates) error {
 			d.Threshold = n
 			return nil
-		})
-		if s.duplicatesNotSaved(w, r, err) {
-			return
-		}
-		s.redirect(w, r, duplicatesBack(r))
+		}, back)
 		return
 	}
 	if do == "defaults" {
-		err := s.users.EditDuplicates(sess.AccountID(), key, "duplicates.weights", "", func(d *sealed.Duplicates) error {
+		s.duplicatesEdit(w, r, sess, key, "duplicates.weights", "", func(d *sealed.Duplicates) error {
 			d.Weights = nil
 			return nil
-		})
-		if s.duplicatesNotSaved(w, r, err) {
-			return
-		}
-		s.redirect(w, r, duplicatesBack(r))
+		}, back)
 		return
 	}
 	if do == "weights" {
 		var refused []string
 		sentN := 0
-		var saveErr error
-		if readForm(r) == nil {
-			saveErr = s.users.EditDuplicates(sess.AccountID(), key, "duplicates.weights", "", func(d *sealed.Duplicates) error {
-				for _, sig := range dupes.Signals {
-					vals, sent := r.Form[weightField(sig)]
-					if !sent || len(vals) == 0 {
-						continue
-					}
-					raw := strings.TrimSpace(vals[0])
-					sentN++
-					if raw == "" {
-						delete(d.Weights, string(sig))
-						continue
-					}
-					n, err := strconv.Atoi(raw)
-					if err != nil || n < 0 || n > conf.MaxDuplicatesPoints {
-						refused = append(refused, signalLabels[sig]+" · «"+raw+"»")
-						continue
-					}
-					if d.Weights == nil {
-						d.Weights = map[string]int{}
-					}
-					d.Weights[string(sig)] = n
-				}
-				return nil
-			})
-		}
-		// Nothing written: no weight was saved, whatever the form held.
-		if s.duplicatesNotSaved(w, r, saveErr) {
+		if readForm(r) != nil {
+			// Nothing written: no weight was saved, whatever the form held.
+			back()
 			return
 		}
-		if len(refused) > 0 {
-			// As a delete in Files (the owner's words of 03.11.2026): how
-			// many of how many, the rule in the line, what was saved; each
-			// by its signal under «Not saved».
-			s.duplicatesRefused(w, r, sess, func(*view.DuplicatesPage) view.Notice {
-				lines := make([]view.Text, 0, len(refused))
-				for _, l := range refused {
-					lines = append(lines, text(l))
+		s.duplicatesEdit(w, r, sess, key, "duplicates.weights", "", func(d *sealed.Duplicates) error {
+			for _, sig := range dupes.Signals {
+				vals, sent := r.Form[weightField(sig)]
+				if !sent || len(vals) == 0 {
+					continue
 				}
-				return view.Notice{Role: view.NoticeAlert,
-					Title:   text(fmt.Sprintf("%d of %s not saved: a weight is a whole number from 0 to %d.", len(refused), plural(sentN, "weight"), conf.MaxDuplicatesPoints)),
-					Body:    text(fmt.Sprintf("%d saved, %d unchanged.", sentN-len(refused), len(refused))),
-					Details: &view.Diagnostic{Summary: "Not saved", Lines: lines}}
-			})
-			return
-		}
-		s.redirect(w, r, duplicatesBack(r))
+				raw := strings.TrimSpace(vals[0])
+				sentN++
+				if raw == "" {
+					delete(d.Weights, string(sig))
+					continue
+				}
+				n, err := strconv.Atoi(raw)
+				if err != nil || n < 0 || n > conf.MaxDuplicatesPoints {
+					refused = append(refused, signalLabels[sig]+" · «"+raw+"»")
+					continue
+				}
+				if d.Weights == nil {
+					d.Weights = map[string]int{}
+				}
+				d.Weights[string(sig)] = n
+			}
+			return nil
+		}, func() {
+			if len(refused) > 0 {
+				// As a delete in Files (the owner's words of 03.11.2026): how
+				// many of how many, the rule in the line, what was saved; each
+				// by its signal under «Not saved».
+				s.duplicatesRefused(w, r, sess, func(*view.DuplicatesPage) view.Notice {
+					lines := make([]view.Text, 0, len(refused))
+					for _, l := range refused {
+						lines = append(lines, text(l))
+					}
+					return view.Notice{Role: view.NoticeAlert,
+						Title:   text(fmt.Sprintf("%d of %s not saved: a weight is a whole number from 0 to %d.", len(refused), plural(sentN, "weight"), conf.MaxDuplicatesPoints)),
+						Body:    text(fmt.Sprintf("%d saved, %d unchanged.", sentN-len(refused), len(refused))),
+						Details: &view.Diagnostic{Summary: "Not saved", Lines: lines}}
+				})
+				return
+			}
+			back()
+		})
 		return
 	}
 	st := s.readDuplicates(sess, true)
@@ -1369,6 +1363,20 @@ func (s *Server) duplicatesRefresh(sess *session.Session, only view.Kind) view.R
 const dupNotLoadedNote = "Duplicates are found only among records already read in this session. Open a list or a combined view, then come back."
 
 const dupLinkingNote = "Linking changes nothing on any server: the records are shown as one. Merging on the server is a separate, destructive step you confirm."
+
+// duplicatesEdit is the one path of a change of the duplicates' settings
+// (review 30.11.2026, item 2) — «change the state → handle the error →
+// answer» — where three branches stood on their own and dropped the store's
+// error. A store that did not write the change is answered as a failure and
+// nothing changes; a written change is answered by answer: the redirect back
+// to the screen the change was made on, or what the change itself holds (the
+// weights it refused).
+func (s *Server) duplicatesEdit(w http.ResponseWriter, r *http.Request, sess *session.Session, key [crypt.KeyLen]byte, what, detail string, edit func(*sealed.Duplicates) error, answer func()) {
+	if s.duplicatesNotSaved(w, r, s.users.EditDuplicates(sess.AccountID(), key, what, detail, edit)) {
+		return
+	}
+	answer()
+}
 
 // duplicatesNotSaved answers a change of the duplicates' settings the store
 // did not write — as a decision on a group does: the threshold and the

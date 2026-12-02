@@ -23,13 +23,14 @@ var (
 		More:  w.Button{Icon: "chev", Title: "More to create"},
 	}
 	rail = bind.RailWords{Toggle: "toggle", None: "—", ReadOnly: "ro", Tags: "Tags", Davloom: "davloom"}
-	tree = bind.TreeWords{Folder: "file", File: "file", ReadOnly: "ro", Folders: true}
+	tree = bind.TreeWords{Folder: "file", File: "file", ReadOnly: "ro"}
 )
 
 const (
 	into       = "Into"
 	fromFile   = "From a file"
 	fromFolder = "From a WebDAV folder"
+	fromServer = "Server"
 	browse     = "Browse"
 	fileID     = "import-file"
 	noFile     = "No file chosen"
@@ -95,7 +96,7 @@ func Screen(p *view.ImportPage) w.Shell {
 	case view.ImportStepPreview:
 		steps.On, d.Variant = 2, w.DialogWide
 	case view.ImportStepReport:
-		steps.On, d.Variant = 3, w.DialogStep520
+		steps.On, d.Variant = 3, w.DialogStep560
 	}
 	head := w.Head{Title: &w.HeadTitle{Text: string(p.Title)}}
 	if len(p.Subtitle) > 0 {
@@ -302,8 +303,16 @@ func source(p *view.ImportPage, d w.Dialog) w.Dialog {
 		card.Items = append(card.Items, w.CardHint{Parts: cardText(p.Source.Hint), Line: true})
 	}
 	d.Items = append(d.Items, card)
-	if p.Source.Folder != nil {
-		folder := w.Card{Variant: w.CardChosen, Items: []w.CardPart{w.Rubric{Text: fromFolder}, bind.FileTree(*p.Source.Folder, tree)}}
+	if p.Source.Folder != nil && p.Source.From != nil {
+		// The server the folder comes from is the rubric's pick (task 309,
+		// note 249): «From a WebDAV folder», the menu pushed to the end
+		// of the rubric (s-io-4).
+		from := bind.ServerPick(*p.Source.From, fromServer, true)
+		from.Place, from.Menu.Pop = w.Pushed, w.MenuUnderEnd
+		folder := w.Card{Variant: w.CardChosen, Items: []w.CardPart{
+			w.Rubric{Variant: w.RubricRow, Text: fromFolder, Items: []w.RubricPart{from}},
+			bind.FileTree(*p.Source.Folder, tree),
+		}}
 		row := w.CardRow{Kind: w.CardTop8, Gap: w.LineGapNormal, Items: []w.CardRowPart{w.FillHint{Parts: cardText(p.Source.FolderHint)}}}
 		if a := p.Source.Preview; a != nil {
 			b := bind.Button(*a, a.ID)

@@ -162,11 +162,10 @@ func TestRootFolderRenameSheetIsTheFrame(t *testing.T) {
 	}
 }
 
-// s-profile-19 (Typecase's note 244): a folder at the storage's root is
-// deleted in Files; the head names the storage, what goes is said, and the
-// attachment folder in it is named among what points at it. The typed name,
-// the backup job and its archive of the frame are Typecase's task 306: a
-// backup job copies a collection — the whole storage —, not a folder in it.
+// s-profile-19 (note 247, task 306): a folder at the storage's root is
+// deleted as any folder — s-files-27 with the attachment folder's reference
+// in it. The head names the folder by its way from the root; no typed name,
+// no backup job (a job copies the whole storage, not a folder in it).
 func TestRootFolderDeleteSheetIsTheFrame(t *testing.T) {
 	frame := mockupFrame(t, "s-profile-19")
 	subject := frameText(frameOne(t, frameSheetSub, frame, "subject")[1])
@@ -174,7 +173,7 @@ func TestRootFolderDeleteSheetIsTheFrame(t *testing.T) {
 	for _, m := range frameRefItem.FindAllStringSubmatch(frame, -1) {
 		refs = append(refs, frameText(m[1]))
 	}
-	if subject != "sftpgo · vps" || len(refs) == 0 || !strings.HasPrefix(refs[0], "Attachments — ") {
+	if subject != "Documents" || len(refs) == 0 || !strings.HasPrefix(refs[0], "Attachments — ") {
 		t.Fatalf("s-profile-19 subject %q, references %q: read it again", subject, refs)
 	}
 	f, id := storageRoot(t)
@@ -182,8 +181,8 @@ func TestRootFolderDeleteSheetIsTheFrame(t *testing.T) {
 		b.Attachments = &sealed.AttachmentFolder{AccountID: id, Path: davtest.FileRoot, Folder: []string{"Docs", "carrel"}}
 	})
 	sheet := rootSheet(t, f, id, "delete")
-	if sheet.Title != "Delete folder" || sheet.Subject != "vps" {
-		t.Errorf("head = %q %q, the frame «Delete folder» %q (the storage)", sheet.Title, sheet.Subject, subject)
+	if sheet.Title != "Delete folder" || sheet.Subject != "Docs" {
+		t.Errorf("head = %q %q, the frame «Delete folder» %q (its name)", sheet.Title, sheet.Subject, subject)
 	}
 	if len(sheet.References) == 0 || sheet.References[0].What != "Attachments" {
 		t.Errorf("references = %+v, the frame names the attachment folder first", sheet.References)

@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -456,6 +457,9 @@ func (s *Server) publishedFilesDownload(w http.ResponseWriter, r *http.Request, 
 		name = more[len(more)-1]
 	}
 	if err := s.sendZip(w, r, c, p, name); err != nil {
+		if errors.Is(err, errBrokeOff) {
+			cutStream(r, "zip", err) // the answer has begun: it is cut, never answered
+		}
 		s.notFound(w, r)
 	}
 }

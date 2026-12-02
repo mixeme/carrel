@@ -17,6 +17,28 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.32 — 2026-12-02
+
+Client `v0.11.71`; Typecase `fe12dcc` (notes 247–249). Takes the advice of
+the code review of 30.11.2026
+([report](../../docs/plan/review-2026-11-30.md)) on how the code is written —
+the writes of a zip return their errors as part of their contract, a change
+of the duplicates' settings goes one path «change the state → handle the
+error → answer», and the save of a record is built in stages (the form as it
+is read, the checks, the conversions, the operations), held by
+characterization tests — and adopts the notes 247–249: the trees of a file's
+attach sheet and of a note's folder source hold the storage's folders
+alone, the servers a menu (task 309).
+
+### For consumers
+
+- **The tree of an attach sheet and of a note's folder source is the
+  storage's folders** (task 309, s-mail-6, -13, s-io-4): no row of the
+  server in it; the servers are the pick of the sheet's head (`servers`) or
+  of the rubric «From a WebDAV folder» (`source.from`) — the chosen one
+  named, a storage that did not answer standing with its reason.
+- Nothing else in the running server. No data to migrate.
+
 ## v0.4.31 — 2026-12-01
 
 Client `v0.11.70`; Typecase `89e5437` (note 246).

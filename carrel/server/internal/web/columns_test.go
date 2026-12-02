@@ -34,6 +34,9 @@ var (
 	frameColumnsFoot  = regexp.MustCompile(`<button class="tc-btn[^"]*" type="submit"( name="col" value="default")?>([^<]*)</button>`)
 	frameColumnsHead  = regexp.MustCompile(`<div class="tc-rubric tc-menu__item[^"]*" role="presentation">([^<]*)</div>`)
 	frameColsRow      = regexp.MustCompile(`(?s)<div class="tc-row tc-row--cols[^"]*">(.*?)</div>`)
+	// The name of a row of columns is its title: the words beside the name's
+	// badge (s-contacts-23, note 247 п. 1), or the plain text of the cell.
+	frameColsName = regexp.MustCompile(`tc-col--name"[^>]*>(?:<span class="tc-row__words">)?([^<]*)`)
 	// A cell of tags shows the first and counts the rest («работа +1»); all
 	// of them are in its hint (Typecase Р-53, note 44).
 	frameColsCell = regexp.MustCompile(`<span class="[^"]*tc-col--(\w+)"(?: title="([^"]*)")?>((?:<span class="tc-tag">[^<]*</span>)?(?:<span class="tc-row__more">[^<]*</span>)?|[^<]*)</span>`)
@@ -107,7 +110,17 @@ func frameColsRows(t *testing.T, id string) (order []string, rows map[string]map
 	rows = map[string]map[string]string{}
 	for i, r := range frameColsRow.FindAllStringSubmatch(mockupFrame(t, id), -1) {
 		cells := map[string]string{}
+		var here []string
+		// The name is the row's title, read apart: a title with a badge
+		// holds nested words the cell rule does not take.
+		if m := frameColsName.FindStringSubmatch(r[1]); m != nil && m[1] != "" {
+			cells["name"] = frameText(m[1])
+			here = append(here, "name")
+		}
 		for _, c := range frameColsCell.FindAllStringSubmatch(r[1], -1) {
+			if c[1] == "name" {
+				continue // read from the title, above
+			}
 			v := frameText(c[3])
 			if c[1] == "tags" {
 				var tags []string
@@ -120,9 +133,10 @@ func frameColsRows(t *testing.T, id string) (order []string, rows map[string]map
 				}
 			}
 			cells[c[1]] = v
-			if i == 0 {
-				order = append(order, c[1])
-			}
+			here = append(here, c[1])
+		}
+		if i == 0 {
+			order = here
 		}
 		rows[cells["name"]] = cells
 	}

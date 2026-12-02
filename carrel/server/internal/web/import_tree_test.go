@@ -32,22 +32,13 @@ func TestImportNotesFolderIsChosenInATree(t *testing.T) {
 
 	page := decode[view.ImportPage](t, f.h.do(get(f.path("notes")+"/import", f.sess)))
 	tree := page.Source.Folder
-	if tree == nil || len(tree.Nodes) != 1 || tree.Nodes[0].Label != "Docs" || tree.Nodes[0].Expanded || tree.Chosen != "" {
+	if tree == nil || len(tree.Nodes) != 2 || tree.Nodes[0].Label != "carrel" || tree.Nodes[1].Label != "notes" || tree.Chosen != "" {
 		t.Fatalf("the tree before a choice = %+v", tree)
 	}
-	page = decode[view.ImportPage](t, f.h.do(get(tree.Nodes[0].ID, f.sess)))
-	root := page.Source.Folder.Nodes[0]
-	var names []string
-	for _, n := range root.Children {
-		names = append(names, n.Label)
-	}
-	if !root.Expanded || strings.Join(names, " ") != "carrel notes" || page.Source.Folder.Chosen != root.ID {
-		t.Fatalf("Docs opened: %+v", root)
-	}
-	notes := root.Children[1]
+	notes := tree.Nodes[1]
 	page = decode[view.ImportPage](t, f.h.do(get(notes.ID, f.sess)))
 	tree = page.Source.Folder
-	if tree.Chosen != notes.ID || !tree.Nodes[0].Children[1].Expanded || len(tree.Nodes[0].Children[1].Children) != 1 || tree.Nodes[0].Children[1].Children[0].Label != "old" {
+	if tree.Chosen != notes.ID || !tree.Nodes[1].Expanded || len(tree.Nodes[1].Children) != 1 || tree.Nodes[1].Children[0].Label != "old" {
 		t.Fatalf("notes chosen: %+v", tree)
 	}
 	page = decode[view.ImportPage](t, f.h.do(postForm(page.Source.Preview.Href, f.sess, url.Values{})))

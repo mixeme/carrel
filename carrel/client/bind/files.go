@@ -75,9 +75,6 @@ type TreeWords struct {
 	Attachments string
 	Fresh       string
 	Sep         string
-	// Folders marks a picker of folders alone (s-io-4: a folder to import
-	// from): two levels down stand at 36, not 40.
-	Folders bool
 }
 
 // FileTree is the tree a sheet chooses a folder or a file in (FileTree, C-6;
@@ -101,9 +98,6 @@ func FileTree(t view.FileTree, words TreeWords) w.Tree {
 				row.Indent = w.TreeLevel22
 			case 2:
 				row.Indent = w.TreeLevel40
-				if words.Folders {
-					row.Indent = w.TreeLevel36
-				}
 			case 3:
 				row.Indent = w.TreeLevel58
 			default:

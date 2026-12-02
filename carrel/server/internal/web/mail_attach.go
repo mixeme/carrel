@@ -112,6 +112,7 @@ func (s *Server) attachSheet(r *http.Request, sess *session.Session, k attachKin
 	sheet := view.MailAttachSheet{What: k.What, Title: text("Attach " + article(attachNouns[k.What]))}
 	switch {
 	case k.Kind == view.KindFile:
+		sheet.Servers = s.attachServers(sess, blob, k, account, colPath)
 		s.attachFiles(r, sess, k, account, colPath, &sheet)
 	default:
 		// A record chosen among all collections keeps «All …» on (all=1,
@@ -482,47 +483,61 @@ func folderCount(folders, files int) string {
 	return strings.Join(said, " · ")
 }
 
-// attachTree is the tree of the sheet of a file or a folder: the server of
-// the storage open, its storages under it, the open folder's way opened; each
-// storage and folder a link to the sheet with it open (s-mail-6, -13 — the
-// tree of Move, not a third one).
+// attachTree is the tree of the sheet of a file or a folder: the folders of
+// the storage open, the way to the open folder opened; each a link to the
+// sheet with it open (s-mail-6, -13 — the tree of Move, not a third one).
+// The tree is the folders alone (task 309): the head's menu names the server
+// and the storage.
 func (s *Server) attachTree(ctx context.Context, blob sealed.Blob, open *fileCtx, k attachKind) *view.FileTree {
-	out := &view.FileTree{}
-	seen := map[string]bool{}
-	for _, col := range blob.Collections {
-		if !treeCollection(blob, col, true) || col.Feed || seen[col.AccountID] || col.AccountID != open.conn.ID {
-			continue
-		}
-		seen[col.AccountID] = true
-		conn, _ := blob.Connection(col.AccountID)
-		server := view.FileTreeNode{ID: conn.ID, Label: connLabel(conn), Expanded: true}
-		chosen := (*fileCtx)(nil)
-		if open.conn.ID == conn.ID {
-			chosen = open
-		}
-		t := s.tree(ctx, blob, chosen, "", false, 0, conn.ID)
-		// Each node chooses by a link: the storage's root and the folders
-		// under it, by their way from it. A server's one storage is the
-		// server (s-mail-6: «sftpgo · vps», then «Documents»): the server's
-		// node is the storage's root, the nodes under it its folders.
-		if only := s.onlyStorage(blob, conn.ID); only != "" {
-			s.linkAttachNodes(&server, k, conn.ID, only, nil)
-			server.Children = t.Nodes
-			for i := range server.Children {
-				s.linkAttachNodes(&server.Children[i], k, conn.ID, only, []string{server.Children[i].Label})
-			}
-			out.Nodes = append(out.Nodes, server)
-			continue
-		}
-		for i := range t.Nodes {
-			c, _ := blob.Collection(conn.ID, collectionOfNode(blob, conn.ID, t.Nodes[i].Label))
-			s.linkAttachNodes(&t.Nodes[i], k, conn.ID, c.Path, nil)
-		}
-		server.Children = t.Nodes
-		out.Nodes = append(out.Nodes, server)
+	out := s.tree(ctx, blob, open, "", false, 0, open.conn.ID)
+	for i := range out.Nodes {
+		s.linkAttachNodes(&out.Nodes[i], k, open.conn.ID, open.col.Path, []string{out.Nodes[i].Label})
 	}
 	out.Chosen = s.route(open.href("", open.segs, true))
 	return out
+}
+
+// attachServers is the head's menu of the sheet of a file or a folder (task
+// 309, s-mail-6, -13): every file storage of the account under the name of
+// the one read, each a link to the sheet with it open; a storage whose
+// server did not answer the last poll stands with its reason.
+func (s *Server) attachServers(sess *session.Session, blob sealed.Blob, k attachKind, account, colPath string) *view.TargetPicker {
+	var out view.TargetPicker
+	trouble := s.troublesOf(lastPoll(sess, view.KindFile))
+	for _, conn := range blob.Connections {
+		for _, col := range blob.CollectionsOf(conn.ID) {
+			if col.Gone || col.Feed || !col.Has(view.KindFile) {
+				continue
+			}
+			opt := view.TargetOption{
+				ID:     conn.ID + ":" + col.Path,
+				Label:  text(collectionLabel(col)),
+				Stamp:  s.storageStamp(blob, conn, col),
+				Colour: catalogColour(col),
+				Href:   s.route("/app/mail/attach?" + url.Values{"what": {k.What}, "a": {conn.ID}, "c": {col.Path}}.Encode()),
+			}
+			switch {
+			case col.ReadOnly:
+				opt.ReadOnly, opt.Reason, opt.Href = true, "Read-only", ""
+			case trouble[col.AccountID+":"+col.Path].detail != "":
+				opt.ReadOnly, opt.Reason, opt.Href = true, text(connLabel(conn)+" did not answer."), ""
+			}
+			if conn.ID == account && col.Path == colPath {
+				out.Chosen = opt.ID
+			}
+			out.Options = append(out.Options, opt)
+		}
+	}
+	return &out
+}
+
+// storageStamp names a storage the way its tree does (S-6): a server's one
+// storage is the server («sftpgo · vps»), several of them are named apart.
+func (s *Server) storageStamp(blob sealed.Blob, conn sealed.Connection, col sealed.Collection) view.Stamp {
+	if s.onlyStorage(blob, conn.ID) != "" {
+		return view.Stamp(connLabel(conn))
+	}
+	return stamp(connLabel(conn), collectionLabel(col))
 }
 
 // onlyStorage is the path of a server's storage when it is its one storage

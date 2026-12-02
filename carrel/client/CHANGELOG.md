@@ -4,6 +4,22 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.71 — 2026-12-02
+
+Server `v0.4.32`; Typecase `fe12dcc` (notes 247–249).
+- **The tree of a sheet holds the folders** (task 309): the server's row is
+  gone from the tree of a file's attach sheet (s-mail-6, -13) and of the
+  import's folder source (s-io-4) — the server and its storage are the
+  pick of the sheet's head or of the rubric «From a WebDAV folder», the
+  chosen one named, a source that did not answer with its reason. The
+  folders stand at 22, 40, 58 (Typecase's `TreeLevel36` is gone; a picker of
+  folders alone takes the same steps).
+- **The import's rubric is a row** (note 249): «From a WebDAV folder» with
+  the pick of its source pushed to the end; the narrow steps and the
+  report's dialog take `DialogStep560` — `DialogStep520` is out of the
+  library.
+- The mockup's copy is Typecase `fe12dcc`: 596 frames. `frameTodo` is empty.
+
 ## v0.11.70 — 2026-12-01
 
 Server `v0.4.31`; Typecase `89e5437` (note 246).

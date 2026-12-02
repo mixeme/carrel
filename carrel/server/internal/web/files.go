@@ -1255,6 +1255,8 @@ func (s *Server) downloadFolder(w http.ResponseWriter, r *http.Request, c *fileC
 	}
 	switch err := s.sendZip(w, r, c, p, name); {
 	case err == nil:
+	case errors.Is(err, errBrokeOff):
+		cutStream(r, "zip", err) // the answer has begun: it is cut, never answered
 	case file.NotFound(err) || len(c.segs) == 0:
 		s.notFound(w, r)
 	default:
@@ -1436,23 +1438,28 @@ func (s *Server) sendFile(w http.ResponseWriter, r *http.Request, c *fileCtx, p,
 // error is the server's refusal to list it, before anything was written to
 // w. At most CARREL_FILES_MAX_ENTRIES entries go in, like a folder's page; a
 // break in the middle — the ceiling, a file that does not open, a write of
-// the zip's directory that failed — cuts the answer (cutStream): the
-// browser counts the download failed, never keeps an archive that silently
-// lacks files. A private folder and a published one share it.
+// the zip's directory that failed — is an errBrokeOff: the answer has begun,
+// and its caller cuts it (cutStream), the browser counts the download
+// failed, never keeps an archive that silently lacks files. A private
+// folder and a published one share it.
 func (s *Server) sendZip(w http.ResponseWriter, r *http.Request, c *fileCtx, p, name string) error {
 	top, err := c.files.List(r.Context(), p)
 	if err != nil {
 		return err
 	}
-	s.zipOf(w, r, c, top, name)
-	return nil
+	return s.zipOf(w, r, c, top, name)
 }
 
 // zipOf streams entries — a folder's, or the items ticked in one
 // (s-files-2) — as a zip named name.zip, folders with what is in them. The
 // archive is the folder whole: the cap is a page's listing alone (the
-// owner's decision of 24.10.2026, s-publish-31).
-func (s *Server) zipOf(w http.ResponseWriter, r *http.Request, c *fileCtx, top []file.Entry, name string) {
+// owner's decision of 24.10.2026, s-publish-31). It returns the first error
+// it met — an entry or a folder the server would not give, a write to the
+// browser that failed, or the zip's directory that did not go out — with its
+// reason (review 30.11.2026, item 3: the error was dropped and the archive
+// arrived broken with no word). Every error of it is an errBrokeOff: the
+// answer has begun, and its caller cuts it (cutStream), never answers it.
+func (s *Server) zipOf(w http.ResponseWriter, r *http.Request, c *fileCtx, top []file.Entry, name string) error {
 	ctx := r.Context()
 	h := w.Header()
 	h.Set("Content-Type", "application/zip")
@@ -1463,22 +1470,25 @@ func (s *Server) zipOf(w http.ResponseWriter, r *http.Request, c *fileCtx, top [
 	h.Set("Content-Security-Policy", "sandbox; default-src 'none'")
 	h.Set("Cache-Control", "private, no-cache")
 	zw := zip.NewWriter(w)
-	var walk func(entries []file.Entry, prefix string) bool
-	walk = func(entries []file.Entry, prefix string) bool {
+	var walk func(entries []file.Entry, prefix string) error
+	walk = func(entries []file.Entry, prefix string) error {
 		for _, e := range entries {
 			if e.Dir {
 				if _, err := zw.Create(prefix + e.Name + "/"); err != nil {
-					return false
+					return err
 				}
 				inner, err := c.files.List(ctx, e.Path)
-				if err != nil || !walk(inner, prefix+e.Name+"/") {
-					return false
+				if err != nil {
+					return err
+				}
+				if err := walk(inner, prefix+e.Name+"/"); err != nil {
+					return err
 				}
 				continue
 			}
 			d, err := c.files.Open(ctx, e.Path, nil)
 			if err != nil {
-				return false
+				return err
 			}
 			f, err := zw.CreateHeader(&zip.FileHeader{Name: prefix + e.Name, Method: zip.Deflate, Modified: e.Modified})
 			if err == nil {
@@ -1486,19 +1496,24 @@ func (s *Server) zipOf(w http.ResponseWriter, r *http.Request, c *fileCtx, top [
 			}
 			d.Body.Close()
 			if err != nil {
-				return false
+				return err
 			}
 		}
-		return true
+		return nil
 	}
-	if !walk(top, "") {
-		cutStream(r, "zip", errBrokeOff)
+	if err := walk(top, ""); err != nil {
+		return fmt.Errorf("%w: %w", errBrokeOff, err)
 	}
-	cutStream(r, "zip", zw.Close())
+	if err := zw.Close(); err != nil {
+		return fmt.Errorf("%w: %w", errBrokeOff, err)
+	}
+	return nil
 }
 
 // errBrokeOff is a zip that stopped part way: a folder or a file of it the
-// server would not give, or a write to the browser that failed.
+// server would not give, or a write to the browser that failed. It marks an
+// error of an answer already begun — the caller cuts it (cutStream) and
+// never writes a page over it.
 var errBrokeOff = errors.New("the zip stopped part way: a folder or a file of it could not be read or written")
 
 // requestRange is one byte range the browser asked for, passed on to the

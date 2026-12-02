@@ -13,6 +13,7 @@ import (
 // Attach, of a server and of a folder, the ceiling's tag on.
 const (
 	searchWord  = "Search"
+	serverWord  = "Server"
 	found       = "Found"
 	colName     = "Name"
 	colSize     = "Size"
@@ -72,6 +73,11 @@ func Attach(p *view.MailAttachSheet) w.Sheet {
 		}
 	}
 	var head []w.SheetHeadPart
+	if p.Servers != nil && len(p.Servers.Options) > 0 {
+		// The server of the folders is the head's pick (task 309): it
+		// stands before the crumbs, «sftpgo · vps» (s-mail-6, -13).
+		head = append(head, bind.ServerPick(*p.Servers, serverWord, false))
+	}
 	switch {
 	case p.Search != nil:
 		q := ""
@@ -186,22 +192,21 @@ func collectionTree(p *view.MailAttachSheet) w.Tree {
 	return t
 }
 
-// treeIndents are the indents of a storage's tree by depth: a server, its
-// storages, then folders (s-mail-6, -13).
-var treeIndents = []w.TreeIndent{0, w.TreeLevel22, w.TreeLevel36, w.TreeLevel44, w.TreeLevel58}
+// treeIndents are the indents of a tree of folders by depth (the mail's
+// note of 247, task 309: the server row is gone — the server is a menu in
+// the head — and the folders stand at 22, 40, 58; s-mail-6, -13).
+var treeIndents = []w.TreeIndent{0, w.TreeLevel22, w.TreeLevel40, w.TreeLevel58}
 
-// fileTree is the tree of a file's or a folder's sheet: a server, its
-// storages, their folders opened on the way to the open one, each a link,
-// the open one on.
+// fileTree is the tree of a file's or a folder's sheet: the folders of the
+// chosen storage, those on the way to the open one opened, each a link, the
+// open one on. The server row is not drawn here (task 309): the head's menu
+// names the server and the storage.
 func fileTree(ft view.FileTree) w.Tree {
 	t := w.Tree{Variant: w.TreePadded}
 	var walk func(nodes []view.FileTreeNode, depth int)
 	walk = func(nodes []view.FileTreeNode, depth int) {
 		for _, n := range nodes {
 			row := w.TreeRow{Icon: folderIcon, Label: n.Label, Href: n.Href, Indent: treeIndents[min(depth, len(treeIndents)-1)]}
-			if depth == 0 {
-				row.Icon = serverIcon
-			}
 			t.Rows = append(t.Rows, row)
 			if n.ID != "" && n.ID == ft.Chosen {
 				t.On = len(t.Rows)
