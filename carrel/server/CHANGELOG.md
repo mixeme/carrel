@@ -17,6 +17,24 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.37 — 2026-12-03
+
+A calendar's dates name their zone, and the zone is loaded once now instead
+of with every property that names it: reading a month of 2000 events falls
+from 6,79 s and 3,04 M allocations to 3,39 s and 2,86 M, the same answers.
+The measurement stands of the review's profile are corrected and grown
+([report](../../docs/plan/review-2026-11-30.md)): the world of events and
+the new world of tasks seeded documents whose top level was not
+`VCALENDAR`, so the stand answered 500 and the old calendar numbers were a
+page of errors; the stands seed whole documents and freeze their clock on
+the events' month, and `BenchmarkProfileTaskList` measures a big list of
+tasks with the late ones the nav counts.
+
+### For consumers
+
+Nothing to do: the answers are the ones of `v0.4.36`, faster on big
+calendars.
+
 ## v0.4.36 — 2026-12-02
 
 The save of a record is cut into stages the rest of the way

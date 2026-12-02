@@ -23,6 +23,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"carrel.dev/carrel/server/internal/davtest"
 	"carrel.dev/carrel/server/internal/sealed"
@@ -52,14 +53,30 @@ func profileCard(i int) string {
 		i, i, i, i, i%10, i%50, 1+i%28)
 }
 
-// profileEvent is one event of the set.
+// profileEvent is one event of the set, in its own VCALENDAR — go-ical
+// answers 500 to a document whose top level is not VCALENDAR, and a world
+// that seeded a bare VEVENT measured the error page.
 func profileEvent(i int) string {
 	day := 1 + i%28
-	return fmt.Sprintf("BEGIN:VEVENT\r\nUID:e%d\r\nDTSTAMP:20260101T000000Z\r\n"+
+	return fmt.Sprintf("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-://Carrel//test//EN\r\n"+
+		"BEGIN:VEVENT\r\nUID:e%d\r\nDTSTAMP:20260101T000000Z\r\n"+
 		"SUMMARY:Meeting %d\r\nDTSTART;TZID=Europe/Berlin:202603%02dT090000\r\n"+
 		"DTEND;TZID=Europe/Berlin:202603%02dT100000\r\n"+
-		"LOCATION:Room %d\r\nATTENDEE:mailto:p%d@example.org\r\nEND:VEVENT\r\n",
+		"LOCATION:Room %d\r\nATTENDEE:mailto:p%d@example.org\r\nEND:VEVENT\r\n"+
+		"END:VCALENDAR\r\n",
 		i, i, day, day, i%20, i)
+}
+
+// profileTask is one task of the set: its due day is a month gone by, so the
+// nav's Tasks number counts it as late (overdueCount).
+func profileTask(i int) string {
+	day := 1 + i%28
+	return fmt.Sprintf("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-://Carrel//test//EN\r\n"+
+		"BEGIN:VTODO\r\nUID:t%d\r\nDTSTAMP:20260101T000000Z\r\n"+
+		"SUMMARY:Task %d\r\nDUE;VALUE=DATE:202603%02d\r\n"+
+		"STATUS:NEEDS-ACTION\r\nEND:VTODO\r\n"+
+		"END:VCALENDAR\r\n",
+		i, i, day)
 }
 
 // profileBookWorld is a book of n cards on its own server, connected and
@@ -94,7 +111,28 @@ func profileCalWorld(b *testing.B, n int) (davFixture, *davtest.Server) {
 	}
 	f := connectFixture(b, srv, cal, nil)
 	f.h.srv.SetPatience()
+	// The events are of March 2026; the screens read that month as now, so
+	// the window a page opens is not an empty one (SetClock).
+	f.h.srv.SetClock(time.Date(2026, 3, 15, 12, 0, 0, 0, time.UTC))
 	tickRail(b, f.h, f.sess, "calendar", f.path("calendar"))
+	return f, srv
+}
+
+// profileTaskWorld is a list of n tasks on its own server, connected and
+// ticked as a person's is.
+func profileTaskWorld(b *testing.B, n int) (davFixture, *davtest.Server) {
+	b.Helper()
+	srv := davtest.New(b)
+	srv.Login, srv.Password = "alice", "secret"
+	list := davtest.CalendarHome + "work/"
+	srv.AddCalendar(caldav.Calendar{Path: list, Name: "Work"})
+	for i := range n {
+		srv.Seed(fmt.Sprintf("%s%d.ics", list, i), profileTask(i))
+	}
+	f := connectFixture(b, srv, list, nil)
+	f.h.srv.SetPatience()
+	f.h.srv.SetClock(time.Date(2026, 3, 15, 12, 0, 0, 0, time.UTC))
+	tickRail(b, f.h, f.sess, "tasks", f.path("tasks"))
 	return f, srv
 }
 
@@ -168,7 +206,23 @@ func BenchmarkProfileCalendarList(b *testing.B) {
 	b.ResetTimer()
 	before := davReqs(srv)
 	for b.Loop() {
-		page := decode[view.AgendaPage](b, f.h.do(get(f.path("calendar"), f.sess)))
+		page := decode[view.AgendaPage](b, f.h.do(get(f.path("calendar")+"?view=month", f.sess)))
+		if page.Poll != nil && page.Poll.TaskID != "" {
+			waitPoll(b, f.h, f.sess, page.Poll.TaskID, nil)
+		}
+	}
+	b.ReportMetric((davReqs(srv)-before)/float64(b.N), "dav-reqs/op")
+}
+
+// BenchmarkProfileTaskList reads a big task list the same way (список задач
+// и его чтение) — with the nav's Tasks number, which counts the late ones
+// of every ticked list (overdueCount).
+func BenchmarkProfileTaskList(b *testing.B) {
+	f, srv := profileTaskWorld(b, profileCal)
+	b.ResetTimer()
+	before := davReqs(srv)
+	for b.Loop() {
+		page := decode[view.TasksPage](b, f.h.do(get(f.path("tasks"), f.sess)))
 		if page.Poll != nil && page.Poll.TaskID != "" {
 			waitPoll(b, f.h, f.sess, page.Poll.TaskID, nil)
 		}
