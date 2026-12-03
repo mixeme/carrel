@@ -23,6 +23,16 @@ func Parse(path, etag string, r io.Reader) (*model.Object, error) {
 	if err != nil {
 		return nil, err
 	}
+	return objectFrom(path, etag, cal, doc)
+}
+
+// objectFrom builds the record of a calendar already read and the document
+// that carries it: every value of the main component keeps the line it stands
+// in (S-7). A caller holding both — fromReport, with the body go-webdav
+// handed over decoded and the document just encoded from it — is spared
+// Parse's decode: parsing that document again was the largest part of a big
+// list's allocations (review 30.11.2026).
+func objectFrom(path, etag string, cal *ical.Calendar, doc []byte) (*model.Object, error) {
 	main := findMain(cal)
 	if main == nil {
 		return nil, fmt.Errorf("cal: no main component")
@@ -130,29 +140,34 @@ func propToRaw(p ical.Prop) model.RawValue {
 	return rv
 }
 
-// rawToProps is the way back. A value with its line is read from that line,
-// every parameter value in place; a value written fresh has its parameters
-// split where a list parameter holds a list (model.ParamValues).
+// rawToProps is the way back: every value of the record as a component
+// property (rawProp).
 func rawToProps(props map[string][]model.RawValue) ical.Props {
 	out := make(ical.Props)
 	for name, values := range props {
 		for _, v := range values {
-			if l, ok := model.ParseLine(v.Wire); ok && v.Wire != "" && l.Name == strings.ToUpper(name) {
-				p := ical.NewProp(l.Name)
-				p.Value = l.Value
-				for _, pr := range l.Params {
-					p.Params[pr.Name] = append(p.Params[pr.Name], pr.Values...)
-				}
-				out.Add(p)
-				continue
-			}
-			p := ical.NewProp(name)
-			p.Value = v.Text
-			for k, val := range v.Params {
-				p.Params[k] = model.ParamValues(k, val)
-			}
-			out.Add(p)
+			out.Add(rawProp(name, v))
 		}
 	}
 	return out
+}
+
+// rawProp is one value as a component property. A value with its line is read
+// from that line, every parameter value in place; a value written fresh has
+// its parameters split where a list parameter holds a list (model.ParamValues).
+func rawProp(name string, v model.RawValue) *ical.Prop {
+	if l, ok := model.ParseLine(v.Wire); ok && v.Wire != "" && l.Name == strings.ToUpper(name) {
+		p := ical.NewProp(l.Name)
+		p.Value = l.Value
+		for _, pr := range l.Params {
+			p.Params[pr.Name] = append(p.Params[pr.Name], pr.Values...)
+		}
+		return p
+	}
+	p := ical.NewProp(name)
+	p.Value = v.Text
+	for k, val := range v.Params {
+		p.Params[k] = model.ParamValues(k, val)
+	}
+	return p
 }

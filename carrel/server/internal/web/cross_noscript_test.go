@@ -236,13 +236,11 @@ func TestImportFolderTreeIsLinks(t *testing.T) {
 	f := connectFixture(t, srv, notebook, nil)
 	addFileCollection(t, f, davtest.FileRoot+"docs/", "Docs")
 	page := decode[view.ImportPage](t, f.h.do(get(f.path("notes")+"/import", f.sess)))
-	if page.Source.Folder == nil || len(page.Source.Folder.Nodes) != 1 || page.Source.Folder.Nodes[0].Href == "" {
-		t.Fatalf("the storage leads nowhere: %+v", page.Source.Folder)
+	if page.Source.Folder == nil || len(page.Source.Folder.Nodes) != 1 {
+		t.Fatalf("the folder is not in the tree: %+v", page.Source.Folder)
 	}
-	page = decode[view.ImportPage](t, f.h.do(get(page.Source.Folder.Nodes[0].Href, f.sess)))
-	kids := page.Source.Folder.Nodes[0].Children
-	if len(kids) != 1 || kids[0].Href == "" || kids[0].Href != kids[0].ID {
-		t.Fatalf("the folder inside leads nowhere: %+v", kids)
+	if inner := page.Source.Folder.Nodes[0]; inner.Label != "inner" || inner.Href == "" || inner.Href != inner.ID {
+		t.Fatalf("the folder leads nowhere: %+v", inner)
 	}
 }
 

@@ -120,9 +120,9 @@ func TestImportNotesFolderByFrames(t *testing.T) {
 	srv.Login, srv.Password = "alice", "secret"
 	notebook := davtest.CalendarHome + "notes/"
 	srv.AddCalendar(caldav.Calendar{Path: notebook, Name: "Notebook", SupportedComponentSet: []string{"VJOURNAL"}})
-	srv.SeedFolder(davtest.FileRoot + "docs/")
-	srv.SeedFile(davtest.FileRoot+"docs/plain.md", "# Уголь\n\nЗаказать мешок.\n")
-	srv.SeedFile(davtest.FileRoot+"docs/skan.pdf", "not a note")
+	srv.SeedFolder(davtest.FileRoot + "docs/черновики/")
+	srv.SeedFile(davtest.FileRoot+"docs/черновики/plain.md", "# Уголь\n\nЗаказать мешок.\n")
+	srv.SeedFile(davtest.FileRoot+"docs/черновики/skan.pdf", "not a note")
 	f := connectFixture(t, srv, notebook, nil)
 	addFileCollection(t, f, davtest.FileRoot+"docs/", "Docs")
 
@@ -149,7 +149,7 @@ func TestImportNotesFolderByFrames(t *testing.T) {
 	if page.Step != view.ImportStepPreview {
 		t.Fatalf("step = %q notices = %+v", page.Step, page.Notices)
 	}
-	if got := saidRuns(page.Subtitle); !strings.HasPrefix(got, "⟨mono:Docs⟩ · ") || !strings.HasSuffix(got, " · 2 files") {
+	if got := saidRuns(page.Subtitle); !strings.HasPrefix(got, "⟨mono:Docs › черновики⟩ · ") || !strings.HasSuffix(got, " · 2 files") {
 		t.Errorf("subtitle = %q", got)
 	}
 	if got := importCounts(page); got != "1 ready, 1 skipped" {
@@ -164,8 +164,8 @@ func TestImportFolderWithoutMarkdownSaysSo(t *testing.T) {
 	srv.Login, srv.Password = "alice", "secret"
 	notebook := davtest.CalendarHome + "notes/"
 	srv.AddCalendar(caldav.Calendar{Path: notebook, Name: "Notebook", SupportedComponentSet: []string{"VJOURNAL"}})
-	srv.SeedFolder(davtest.FileRoot + "docs/")
-	srv.SeedFile(davtest.FileRoot+"docs/skan.pdf", "not a note")
+	srv.SeedFolder(davtest.FileRoot + "docs/черновики/")
+	srv.SeedFile(davtest.FileRoot+"docs/черновики/skan.pdf", "not a note")
 	f := connectFixture(t, srv, notebook, nil)
 	addFileCollection(t, f, davtest.FileRoot+"docs/", "Docs")
 	page := decode[view.ImportPage](t, f.h.do(get(f.path("notes")+"/import", f.sess)))

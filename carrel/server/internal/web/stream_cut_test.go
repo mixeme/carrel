@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -28,6 +29,39 @@ func TestANotebookZipWhoseDirectoryFailedIsAnError(t *testing.T) {
 	if err := writeNotebook(&w, &collectionCtx{}, nil); err == nil {
 		_, rerr := zip.NewReader(bytes.NewReader(w.Bytes()), int64(w.Len()))
 		t.Fatalf("writeNotebook said nothing; the archive reads %v", rerr)
+	}
+}
+
+// refusedAnswer is a response that takes the entries of a zip and refuses
+// its directory (directoryRefused): the write of the end of central
+// directory fails, as a full disk would.
+type refusedAnswer struct {
+	directoryRefused
+	header http.Header
+}
+
+func (r *refusedAnswer) Header() http.Header {
+	if r.header == nil {
+		r.header = http.Header{}
+	}
+	return r.header
+}
+
+func (r *refusedAnswer) WriteHeader(int) {}
+
+// Review 30.11.2026, item 3: Close of a folder's zip writes its directory,
+// and a failure there was dropped — the download arrived broken with no
+// word. It comes back as an error with its reason, marked errBrokeOff: the
+// answer has begun, and its caller cuts it.
+func TestAFolderZipWhoseDirectoryFailedIsAnError(t *testing.T) {
+	var w refusedAnswer
+	err := (&Server{}).zipOf(&w, httptest.NewRequest(http.MethodGet, "/", nil), &fileCtx{}, nil, "files")
+	if err == nil {
+		_, rerr := zip.NewReader(bytes.NewReader(w.Bytes()), int64(w.Len()))
+		t.Fatalf("zipOf said nothing; the archive reads %v", rerr)
+	}
+	if !errors.Is(err, errBrokeOff) || !strings.Contains(err.Error(), "disk gone") {
+		t.Errorf("the reason was lost: %v", err)
 	}
 }
 

@@ -134,19 +134,19 @@ func valuesOf(tf timeFmt, k view.Kind, o *model.Object) recValues {
 		if p := firstValue(o, "PHOTO"); p != "" {
 			add("PHOTO", recValue{Key: digest(p)})
 		}
-		for _, v := range o.Props()["TEL"] {
+		for _, v := range o.Prop("TEL") {
 			add("TEL"+askType+typedLabel("Phone", v.Params), recValue{Key: dupes.ValueKey("TEL", v.Text), Label: strings.TrimSpace(v.Text)})
 		}
 		for _, v := range o.PropText("EMAIL") {
 			add("EMAIL", recValue{Key: dupes.ValueKey("EMAIL", v), Label: strings.TrimSpace(v)})
 		}
 		add("TITLE", recValue{Key: strings.TrimSpace(firstValue(o, "TITLE"))})
-		for _, v := range o.Props()["ADR"] {
+		for _, v := range o.Prop("ADR") {
 			if a := structured(v.Text); a != "" {
 				add("ADR"+askType+typedLabel("Address", v.Params), recValue{Key: strings.ToLower(a), Label: a})
 			}
 		}
-		if v := o.Props()["BDAY"]; len(v) > 0 {
+		if v := o.Prop("BDAY"); len(v) > 0 {
 			add("BDAY", recValue{Key: strings.TrimSpace(v[0].Text), Label: birthdayShown(v[0].Text, v[0].Params)})
 		}
 		add("NOTE", recValue{Key: strings.TrimSpace(firstValue(o, "NOTE"))})

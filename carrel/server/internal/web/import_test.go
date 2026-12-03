@@ -353,12 +353,13 @@ func TestImportNotesFromAFolder(t *testing.T) {
 	addFileCollection(t, f, davtest.FileRoot+"docs/", "Docs")
 
 	page := decode[view.ImportPage](t, f.h.do(get(f.path("notes")+"/import", f.sess)))
-	if page.Source.Folder == nil || len(page.Source.Folder.Nodes) != 1 {
+	if page.Source.Folder == nil || page.Source.From == nil || len(page.Source.From.Options) != 1 {
 		t.Fatalf("no folder to take notes from: %+v", page.Source)
 	}
-	// The folder is chosen in the tree, and «Preview folder» takes it
+	// The source is chosen in the rubric's menu (task 309): the root of the
+	// storage is nothing ticked in the tree, and «Preview folder» takes it
 	// (s-io-4).
-	page = decode[view.ImportPage](t, f.h.do(get(page.Source.Folder.Nodes[0].ID, f.sess)))
+	page = decode[view.ImportPage](t, f.h.do(get(page.Source.From.Options[0].Href, f.sess)))
 	page = decode[view.ImportPage](t, f.h.do(postForm(page.Source.Preview.Href, f.sess, url.Values{})))
 	if page.Step != view.ImportStepPreview {
 		t.Fatalf("step = %q notices = %+v", page.Step, page.Notices)

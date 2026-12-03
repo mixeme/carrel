@@ -181,6 +181,29 @@ func TestDuplicatesFoundAmongLoadedLists(t *testing.T) {
 	}
 }
 
+// The badge of the rail keeps up with what is loaded and decided: it is
+// drawn on every screen, and its number is kept under the digest of its
+// inputs (review 30.11.2026) — the kept number is not a stale one.
+func TestRailBadgeKeepsUpWithLoadsAndDecisions(t *testing.T) {
+	f := newDupFixture(t)
+	if c := navCount(t, f.page(t).Rail); c != nil {
+		t.Fatalf("nothing loaded: badge = %v", *c)
+	}
+	f.load(t)
+	if c := navCount(t, f.page(t).Rail); c == nil || *c != 1 {
+		t.Fatalf("after load: badge = %v", c)
+	}
+	// Asked again without a change: the kept number, the same answer.
+	p := f.page(t)
+	if c := navCount(t, p.Rail); c == nil || *c != 1 {
+		t.Fatalf("the kept badge: %v", c)
+	}
+	f.decide(t, onlyGroup(t, p), "duplicates.ignore")
+	if c := navCount(t, f.page(t).Rail); c == nil || *c != 0 {
+		t.Fatalf("after the decision: badge = %v", c)
+	}
+}
+
 // Link writes the blob and nothing else; the combined book shows Ada once,
 // with both sources; Unlink takes it back.
 func TestLinkWritesNoServer(t *testing.T) {

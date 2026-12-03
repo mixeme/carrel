@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/emersion/go-ical"
@@ -52,7 +53,7 @@ func TextList(obj *model.Object, name string) []string {
 // TimeOf reads a DATE or DATE-TIME property of the main component, such as
 // LAST-MODIFIED or DTSTAMP.
 func TimeOf(obj *model.Object, name string, loc *time.Location) (time.Time, bool) {
-	main, err := mainComponent(obj)
+	main, err := mainComponent(obj, name)
 	if err != nil {
 		return time.Time{}, false
 	}
@@ -97,7 +98,7 @@ type Timing struct {
 // TimingOf reads DTSTART and DTEND or DURATION of the main component. Floating
 // times and dates are read in loc, the instance zone (C-10).
 func TimingOf(obj *model.Object, loc *time.Location) (Timing, error) {
-	main, err := mainComponent(obj)
+	main, err := mainComponent(obj, ical.PropDateTimeStart, ical.PropDateTimeEnd, ical.PropDuration)
 	if err != nil {
 		return Timing{}, err
 	}
@@ -106,7 +107,7 @@ func TimingOf(obj *model.Object, loc *time.Location) (Timing, error) {
 
 // DueOf reads DUE of a task the same way; Start holds the due time.
 func DueOf(obj *model.Object, loc *time.Location) (Timing, error) {
-	main, err := mainComponent(obj)
+	main, err := mainComponent(obj, ical.PropDue)
 	if err != nil {
 		return Timing{}, err
 	}
@@ -146,7 +147,7 @@ func propTime(p *ical.Prop, loc *time.Location) (time.Time, error) {
 	if loc == nil {
 		loc = time.UTC
 	}
-	t, err := p.DateTime(loc)
+	t, err := propDateTime(p, loc)
 	if err == nil {
 		return t, nil
 	}
@@ -156,6 +157,63 @@ func propTime(p *ical.Prop, loc *time.Location) (time.Time, error) {
 		}
 	}
 	return time.Time{}, err
+}
+
+// zones keeps what loading a TZID answered, the error included: go-ical's
+// Prop.DateTime loads the zone of every property that names one, and a month
+// of 2000 events of one zone spent 14% of its CPU loading that zone again
+// (the profile of 03.12.2026).
+var zones sync.Map // TZID → zoneAnswer
+
+type zoneAnswer struct {
+	loc *time.Location
+	err error
+}
+
+func loadZone(name string) (*time.Location, error) {
+	if v, ok := zones.Load(name); ok {
+		z := v.(zoneAnswer)
+		return z.loc, z.err
+	}
+	loc, err := time.LoadLocation(name)
+	zones.Store(name, zoneAnswer{loc, err})
+	return loc, err
+}
+
+// propDateTime reads a DATE or DATE-TIME the way go-ical's Prop.DateTime
+// reads it (the formats and the order of its answers are that method's),
+// with the zones kept between calls.
+func propDateTime(p *ical.Prop, loc *time.Location) (time.Time, error) {
+	if loc == nil {
+		loc = time.UTC
+	}
+	valueType := p.ValueType()
+	valueLength := len(p.Value)
+	if valueType == ical.ValueDefault {
+		switch valueLength {
+		case len("20060102"):
+			valueType = ical.ValueDate
+		case len("20060102T150405"), len("20060102T150405Z"):
+			valueType = ical.ValueDateTime
+		}
+	}
+	switch valueType {
+	case ical.ValueDate:
+		return time.ParseInLocation("20060102", p.Value, loc)
+	case ical.ValueDateTime:
+		if valueLength == len("20060102T150405Z") {
+			return time.ParseInLocation("20060102T150405Z", p.Value, time.UTC)
+		}
+		if tzid := p.Params.Get(ical.PropTimezoneID); tzid != "" {
+			tzLoc, err := loadZone(tzid)
+			if err != nil {
+				return time.Time{}, err
+			}
+			loc = tzLoc
+		}
+		return time.ParseInLocation("20060102T150405", p.Value, loc)
+	}
+	return time.Time{}, fmt.Errorf("ical: cannot process: (%q) %s", valueType, p.Value)
 }
 
 func isDate(p *ical.Prop) bool {
@@ -399,11 +457,13 @@ func propText(props ical.Props, name string) string {
 	return p.Value
 }
 
-func mainComponent(obj *model.Object) (*ical.Component, error) {
+// mainComponent is the main component of a record, built of the properties
+// the caller names (loadMain): no names builds all of them.
+func mainComponent(obj *model.Object, names ...string) (*ical.Component, error) {
 	if obj == nil || !obj.IsCalendar() {
 		return nil, errors.New("cal: not a calendar object")
 	}
-	main, err := loadMain(obj)
+	main, err := loadMain(obj, names...)
 	if err != nil {
 		return nil, err
 	}

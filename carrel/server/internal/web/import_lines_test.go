@@ -63,22 +63,29 @@ func TestImportLinesAreTheFrames(t *testing.T) {
 	}
 }
 
-// Им6 (s-io-4): the root of the tree of folders notes are read from says its
-// connection only, not the collection again.
-func TestImportTreeRootSaysItsConnection(t *testing.T) {
+// Им6 (s-io-4, task 309): the tree holds the folders of the chosen source
+// alone; the source itself is the rubric's pick, its storage named by the
+// connection («sftpgo · vps»).
+func TestImportTreeHoldsFoldersAndThePickNamesTheServer(t *testing.T) {
 	srv := davtest.New(t)
 	srv.Login, srv.Password = "alice", "secret"
 	notebook := davtest.CalendarHome + "notes/"
 	srv.AddCalendar(caldav.Calendar{Path: notebook, Name: "Notebook", SupportedComponentSet: []string{"VJOURNAL"}})
-	srv.SeedFolder(davtest.FileRoot + "docs/")
+	srv.SeedFolder(davtest.FileRoot + "docs/черновики/")
 	f := connectFixture(t, srv, notebook, nil)
 	addFileCollection(t, f, davtest.FileRoot+"docs/", "Docs")
 	page := decode[view.ImportPage](t, f.h.do(get(f.path("notes")+"/import", f.sess)))
 	if page.Title != "Import notes" || page.Source.Folder == nil || len(page.Source.Folder.Nodes) != 1 {
 		t.Fatalf("title %q, source %+v", page.Title, page.Source)
 	}
-	if root := page.Source.Folder.Nodes[0]; root.Label != "Docs" || strings.Contains(string(root.Stamp), "Docs") || root.Stamp == "" {
-		t.Errorf("root = %q · %q, want the collection and its connection alone", root.Label, root.Stamp)
+	if root := page.Source.Folder.Nodes[0]; root.Label != "черновики" || root.Stamp != "" {
+		t.Errorf("root = %q · %q, want a folder of the storage and no stamp", root.Label, root.Stamp)
+	}
+	if page.Source.From == nil || len(page.Source.From.Options) != 1 {
+		t.Fatalf("from = %+v, want the one storage of the account", page.Source.From)
+	}
+	if o := page.Source.From.Options[0]; o.Label != "Docs" || page.Source.From.Chosen != o.ID || o.Stamp == "" {
+		t.Errorf("option = %+v, chosen %q, want the storage named by its connection", o, page.Source.From.Chosen)
 	}
 }
 

@@ -1163,13 +1163,12 @@ func (s *Server) opSheet(r *http.Request, c *fileCtx, op view.FileOp, items []fi
 			run.Add("etag", e.ETag)
 		}
 		confirm = writeAction(c, confirm)
-		// One folder is its own sheet (s-files-27): the head names it; a
-		// folder at the storage's root is named by the storage (s-profile-19).
+		// One folder is its own sheet (s-files-27): the head names it by the
+		// way to it from the storage's root — a folder at the root by its
+		// name (s-profile-19 = s-files-27, task 306).
 		if len(items) == 1 && items[0].Dir {
 			sheet.Title = "Delete folder"
-			if len(c.segs) > 0 {
-				sheet.Subject = text(string(sheet.Subject) + " / " + items[0].Name)
-			}
+			sheet.Subject = text(strings.Join(append(slices.Clone(c.segs), items[0].Name), " / "))
 		}
 		sheet.Alert, sheet.Warning = deletionWords(items)
 		sheet.References = s.deletionRefs(c, items)
@@ -2090,5 +2089,7 @@ func (s *Server) postFilesDownload(w http.ResponseWriter, r *http.Request) {
 	} else if c.col.Name != "" {
 		name = c.col.Name
 	}
-	s.zipOf(w, r, c, items, name)
+	// The zip is the answer here: what it met is cut, never answered
+	// (review 30.11.2026, item 3).
+	cutStream(r, "zip", s.zipOf(w, r, c, items, name))
 }

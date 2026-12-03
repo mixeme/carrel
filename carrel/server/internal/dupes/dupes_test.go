@@ -98,7 +98,8 @@ func TestScoresAndThreshold(t *testing.T) {
 	for _, c := range cases {
 		a := rec("s1", "/book/", "a1", view.KindContact, ada)
 		b := rec("s2", "/other/", c.uid, view.KindContact, c.other)
-		score, reasons := Score(a, b, std)
+		score, why := Score(a, b, std)
+		reasons := why.reasons()
 		if score != c.score || !cmp.Equal(reasons, c.reasons) {
 			t.Errorf("%s: %d %v, want %d %v", c.name, score, reasons, c.score, c.reasons)
 		}

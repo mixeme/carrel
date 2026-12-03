@@ -312,12 +312,13 @@ func (s *Server) importTargets(c *collectionCtx, dest *collectionCtx) view.Targe
 
 // noteFolders is the second source of notes (S-19): a folder on a WebDAV
 // server of this person, read through the guard like every outbound request.
-// The folder is chosen in a tree (s-io-4) — the storages, and the folders of
-// the one opened, level by level, down to the folder chosen: each node a GET
-// that comes back with it chosen —, and «Preview folder» under it takes the
-// chosen one. No file collection, no second source.
-func (s *Server) noteFolders(c *collectionCtx, st importState) (*view.FileTree, *view.Action) {
-	tree := &view.FileTree{}
+// The folder is chosen in a tree of the chosen server's folders (s-io-4 —
+// task 309: the server itself is the menu of the rubric, «From a WebDAV
+// folder»), the folders on the way to the chosen one opened: each node a GET
+// that comes back with it chosen. The tree's root is the root of the storage
+// — nothing ticked — and «Preview folder» takes what is chosen. No file
+// collection, no second source.
+func (s *Server) noteFolders(c *collectionCtx, st importState) (*view.FileTree, *view.TargetPicker, *view.Action) {
 	to, into := targetOf(st.dest)
 	blob := s.catalogOf(c.sess)
 	preview := &view.Action{ID: "import.folder", Label: "Preview folder", Method: "POST", Primary: true,
@@ -333,30 +334,49 @@ func (s *Server) noteFolders(c *collectionCtx, st importState) (*view.FileTree, 
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), s.cfg.ProgressSourceTimeout)
 	defer cancel()
+	// The source of the folders (task 309): the one chosen, else the first
+	// of the account's file storages — the menu names it, the tree holds its
+	// folders.
+	var picker view.TargetPicker
+	src, srcCol := st.folderAcc, st.folderPath
 	for _, conn := range blob.Connections {
 		for _, col := range blob.CollectionsOf(conn.ID) {
 			if col.Gone || !col.Has(view.KindFile) {
 				continue
 			}
-			// The root says its connection only (Им6; s-io-4: «Documents»,
-			// dimmed «sftpgo»).
-			node := view.FileTreeNode{ID: link(conn.ID, col.Path, nil, ""), Label: collectionLabel(col), Stamp: view.Stamp(connLabel(conn))}
-			node.Href = node.ID // a node chooses by a link, as the trees of Files (U-8)
-			if conn.ID == st.folderAcc && col.Path == st.folderPath {
-				if prov, err := s.filesOf(conn); err == nil {
-					node.Expanded = true
-					node.Children = s.folderLevel(ctx, prov, col.Path, nil, st.folderIn, func(segs []string) string { return link(conn.ID, col.Path, segs, "") })
-				}
-				tree.Chosen = link(conn.ID, col.Path, st.folderIn, "")
-				preview.Href, preview.Enabled, preview.Reason = link(conn.ID, col.Path, st.folderIn, "folder"), true, ""
+			if src == "" {
+				src, srcCol = conn.ID, col.Path
 			}
-			tree.Nodes = append(tree.Nodes, node)
+			opt := view.TargetOption{
+				ID:     conn.ID + ":" + col.Path,
+				Label:  text(collectionLabel(col)),
+				Stamp:  s.storageStamp(blob, conn, col),
+				Colour: catalogColour(col),
+				Href:   link(conn.ID, col.Path, nil, ""),
+			}
+			if col.ReadOnly {
+				opt.ReadOnly, opt.Reason, opt.Href = true, "Read-only", ""
+			}
+			if conn.ID == src && col.Path == srcCol {
+				picker.Chosen = opt.ID
+			}
+			picker.Options = append(picker.Options, opt)
 		}
 	}
-	if len(tree.Nodes) == 0 {
-		return nil, nil
+	if len(picker.Options) == 0 {
+		return nil, nil, nil
 	}
-	return tree, preview
+	tree := &view.FileTree{}
+	if conn, ok := blob.Connection(src); ok {
+		if prov, err := s.filesOf(conn); err == nil {
+			tree.Nodes = s.folderLevel(ctx, prov, srcCol, nil, st.folderIn, func(segs []string) string { return link(src, srcCol, segs, "") })
+		}
+	}
+	if st.folderAcc != "" {
+		tree.Chosen = link(src, srcCol, st.folderIn, "")
+		preview.Href, preview.Enabled, preview.Reason = link(src, srcCol, st.folderIn, "folder"), true, ""
+	}
+	return tree, &picker, preview
 }
 
 // folderLevel is the folders of base at at, the one on the way to chosen
@@ -481,7 +501,7 @@ func (s *Server) importPage(c *collectionCtx, st importState) view.ImportPage {
 	page.Source = view.ImportSource{Kinds: importFormats(c.spec.kind), Hint: importHints[c.spec.kind], Many: c.spec.kind == view.KindNote}
 	if c.spec.kind == view.KindNote {
 		page.Source.Note = importNoteFirst
-		page.Source.Folder, page.Source.Preview = s.noteFolders(c, st)
+		page.Source.Folder, page.Source.From, page.Source.Preview = s.noteFolders(c, st)
 		if page.Source.Folder != nil {
 			page.Source.FolderHint = importFolderHint
 		}

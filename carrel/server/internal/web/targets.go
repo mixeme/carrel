@@ -74,14 +74,32 @@ type fragmentRoute struct {
 // recordKindsInRoutes are what {kind} of C-5.4 stands for.
 var recordKindsInRoutes = map[string]bool{"contacts": true, "calendar": true, "tasks": true, "notes": true}
 
-// routeMatch reports whether path (without the base path and the query)
-// is route, and how many of its segments are words of the route rather
-// than its parameters: the more, the more particular the route — as the
-// server's own mux picks one (a folder called «op» is the operation).
-func routeMatch(route, path string) (literal int, ok bool) {
-	rs := strings.Split(strings.TrimPrefix(route, "/"), "/")
-	ps := strings.Split(strings.TrimPrefix(path, "/"), "/")
-	for i, r := range rs {
+// routeRow is a row of C-5 with its segments split once: answerZone matches
+// an address against every row, and splitting the route on every pair was
+// 30% of the big list's allocations (the profile of 02.12.2026).
+type routeRow struct {
+	segs    []string
+	sources bool // /app/sources/: the rail's form of files is a kind too
+}
+
+var routeRows = func() []routeRow {
+	out := make([]routeRow, len(fragmentRoutes))
+	for i, fr := range fragmentRoutes {
+		out[i] = routeRow{
+			segs:    strings.Split(strings.TrimPrefix(fr.route, "/"), "/"),
+			sources: strings.HasPrefix(fr.route, "/app/sources/"),
+		}
+	}
+	return out
+}()
+
+// routeMatch reports whether the path's segments (without the base path and
+// the query, split at «/») are the row's, and how many of its segments are
+// words of the route rather than its parameters: the more, the more
+// particular the route — as the server's own mux picks one (a folder called
+// «op» is the operation).
+func routeMatch(row routeRow, ps []string) (literal int, ok bool) {
+	for i, r := range row.segs {
 		if strings.HasSuffix(r, "…}") { // the rest of the path, maybe nothing
 			return literal, i <= len(ps)
 		}
@@ -91,7 +109,7 @@ func routeMatch(route, path string) (literal int, ok bool) {
 		switch {
 		case r == "{kind}":
 			// The rail's form of files is a kind too (C-5.3).
-			if !recordKindsInRoutes[ps[i]] && !(ps[i] == "files" && strings.HasPrefix(route, "/app/sources/")) {
+			if !recordKindsInRoutes[ps[i]] && !(ps[i] == "files" && row.sources) {
 				return 0, false
 			}
 		case strings.HasPrefix(r, "{"):
@@ -104,7 +122,7 @@ func routeMatch(route, path string) (literal int, ok bool) {
 			return 0, false
 		}
 	}
-	return literal, len(rs) == len(ps)
+	return literal, len(row.segs) == len(ps)
 }
 
 // answerZone is the zone of C-7.2 a fragment answer of method on href
@@ -128,11 +146,12 @@ func answerZone(base, method, href string) string {
 		path = strings.TrimPrefix(path, base)
 	}
 	best, target := -1, ""
-	for _, fr := range fragmentRoutes {
+	ps := strings.Split(strings.TrimPrefix(path, "/"), "/")
+	for i, fr := range fragmentRoutes {
 		if fr.method != "" && !strings.EqualFold(fr.method, method) {
 			continue
 		}
-		if n, ok := routeMatch(fr.route, path); ok && n > best {
+		if n, ok := routeMatch(routeRows[i], ps); ok && n > best {
 			best, target = n, fr.target
 		}
 	}

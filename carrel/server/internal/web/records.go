@@ -501,7 +501,38 @@ func putIndex(sess *session.Session, accountID, path, component string, entries 
 	if err != nil {
 		return
 	}
+	// The number of entries leads the bytes, a newline apart (indexFrom,
+	// indexCountFrom): the rail counts a list on every screen and takes the
+	// number without decoding it (review 30.11.2026).
+	data = append([]byte(strconv.Itoa(len(entries))+"\n"), data...)
 	sess.Cache().PutETagMap(accountID, path+"\x00"+component, data)
+}
+
+// indexFrom is the index putIndex wrote: the number of entries, a newline,
+// and the entries as JSON.
+func indexFrom(data []byte) ([]indexEntry, bool) {
+	i := bytes.IndexByte(data, '\n')
+	if i < 0 {
+		return nil, false
+	}
+	var entries []indexEntry
+	if json.Unmarshal(data[i+1:], &entries) != nil {
+		return nil, false
+	}
+	return entries, true
+}
+
+// indexCountFrom is how many entries an index holds, without decoding them.
+func indexCountFrom(data []byte) (int, bool) {
+	i := bytes.IndexByte(data, '\n')
+	if i < 0 {
+		return 0, false
+	}
+	n, err := strconv.Atoi(string(data[:i]))
+	if err != nil || n < 0 {
+		return 0, false
+	}
+	return n, true
 }
 
 func (c *collectionCtx) indexKey(component string) string {
@@ -568,8 +599,8 @@ func indexedIn(sess *session.Session, col sealed.Collection) []indexEntry {
 		if !ok {
 			continue
 		}
-		var part []indexEntry
-		if json.Unmarshal(data, &part) != nil {
+		part, ok := indexFrom(data)
+		if !ok {
 			continue
 		}
 		out = append(out, part...)
@@ -584,8 +615,7 @@ func (c *collectionCtx) index() []indexEntry {
 		if !ok {
 			continue
 		}
-		var part []indexEntry
-		if json.Unmarshal(data, &part) == nil {
+		if part, ok := indexFrom(data); ok {
 			out = append(out, part...)
 		}
 	}
@@ -607,8 +637,8 @@ func (c *collectionCtx) noteWrite(path string, obj *model.Object) {
 	if !ok {
 		return
 	}
-	var entries []indexEntry
-	if json.Unmarshal(data, &entries) != nil {
+	entries, ok := indexFrom(data)
+	if !ok {
 		c.sess.Cache().InvalidatePath(c.conn.ID, key)
 		return
 	}
@@ -1027,7 +1057,7 @@ func (s *Server) contactGroups(sess *session.Session, tf timeFmt, items []listed
 			Tags:   filter.tags(categoriesOf(view.KindContact, it.obj)),
 			State:  linkedState(it),
 		}
-		if bday := it.pick("BDAY").Props()["BDAY"]; len(bday) > 0 {
+		if bday := it.pick("BDAY").Prop("BDAY"); len(bday) > 0 {
 			row.Birthday = text(birthdayTyped(bday[0].Text, bday[0].Params))
 		}
 		if day := changed[i]; !day.IsZero() {
@@ -1045,7 +1075,7 @@ func (s *Server) contactGroups(sess *session.Session, tf timeFmt, items []listed
 			if row.Org == "" {
 				row.Org = text(structured(firstValue(o.obj, "ORG")))
 			}
-			if bday := o.obj.Props()["BDAY"]; row.Birthday == "" && len(bday) > 0 {
+			if bday := o.obj.Prop("BDAY"); row.Birthday == "" && len(bday) > 0 {
 				row.Birthday = text(birthdayTyped(bday[0].Text, bday[0].Params))
 			}
 		}

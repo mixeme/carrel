@@ -552,12 +552,7 @@ func TestScreensMatchTheirFrames(t *testing.T) {
 // frameTodo are fixtures whose frame is wrong, not the screen: each is a
 // task of Carrel's to Typecase, as FRAME_TODO of check.py. Their
 // differences are printed, not red, until the frame is drawn again.
-var frameTodo = map[string]string{
-	"app-note-import/normal": "Typecase's task 306: s-io-4 puts sftpgo's storage before nextcloud's and «notes» before «carrel»; " +
-		"the server orders storages as the catalog and folders by name, as the tree of Move does",
-	"app-settings-mailboxes-disconnect/normal": "Typecase's task 310: s-mailbox-38 draws the Disconnect sheet without the danger icon " +
-		"s-profile-26 has; it is the same sheet (ConnectionRemoveSheet)",
-}
+var frameTodo = map[string]string{}
 
 // heldBack takes out of found the differences of the fixtures frameTodo
 // holds, printing them, and marks in held which holds had one.

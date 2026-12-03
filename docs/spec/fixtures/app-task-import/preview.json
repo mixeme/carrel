@@ -243,6 +243,7 @@
     "drop": null,
     "folder": null,
     "folderHint": [],
+    "from": null,
     "hint": [
       {
         "mark": "mono",

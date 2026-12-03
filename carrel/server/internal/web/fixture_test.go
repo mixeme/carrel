@@ -3827,10 +3827,6 @@ func TestFixtureMergeLetterAndReset(t *testing.T) {
 		docs := url.Values{"a": {app.realAccount(t, "Documents")}, "c": {app.realPath(t, "Documents")}}
 		sftp, root := app.servers["sftpgo · vps"], inDocuments(t, app)
 		sftp.SeedFolder(root + "Личное/")
-		// s-mail-6 and -13 draw the storage with Documents alone: «Public»
-		// was a collection of its own when they were drawn (Typecase's task
-		// 306 asks whether it stands there now).
-		sftp.RemoveFolder(app.realPath(t, "Documents") + "Public/")
 		// The frames' ceiling of an attachment, 2 MB: the estimate goes as a
 		// link (s-mail-6).
 		if err := app.h.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
@@ -4511,13 +4507,19 @@ func TestFixtureImport(t *testing.T) {
 			return decode[view.ImportPage](t, app.h.do(get(h, app.sess)))
 		}
 		app.servers["sftpgo · vps"].SeedFolder(inDocuments(t, app) + "notes/")
-		// s-io-4 draws the storage with Documents alone: «Public» was a
-		// collection of its own, unticked, when it was drawn (Typecase's
-		// task 306 asks whether it stands there now).
-		app.servers["sftpgo · vps"].RemoveFolder(app.realPath(t, "Documents") + "Public/")
 		first := decode[view.ImportPage](t, app.h.do(get(notes+"/import", app.sess)))
-		storage := open(first.Source.Folder.Nodes, "Files", "sftpgo · vps")
-		opened := open(storage.Source.Folder.Nodes, "Documents", "")
+		// The source of the folders is the rubric's menu (task 309): the
+		// storage of sftpgo, then Documents, «notes» chosen.
+		from := ""
+		for _, o := range first.Source.From.Options {
+			if string(o.Stamp) == "sftpgo · vps" {
+				from = o.Href
+			}
+		}
+		if from == "" {
+			t.Fatalf("no source of sftpgo in %+v", first.Source.From)
+		}
+		opened := open(decode[view.ImportPage](t, app.h.do(get(from, app.sess))).Source.Folder.Nodes, "Documents", "")
 		app.compare(t, "app-note-import/normal.json", app.h.do(get(node(opened.Source.Folder.Nodes, "notes", ""), app.sess)))
 		// A zip of notes, as s-io-8 draws it: front matter, a heading in a
 		// folder, a note already here by its UID, a file that is no

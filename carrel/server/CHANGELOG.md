@@ -17,6 +17,125 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.38 — 2026-12-03
+
+A record's times and its series are read from the record itself now, and a
+report entry is built from the body go-webdav hands over without parsing the
+document just encoded for it. The profile's "double parse" blamed the wrong
+path: the stacks of the same run say the re-parses were mostly the screen
+reads — every time of a row and every expansion of a series re-read the
+record's document (`loadMain`, 81% of the re-parses), while the report
+entries were 18%. Reading a month of 2000 events falls from 3,08 M
+allocations and 354 MB to 1,98 M and 251 MB, a list of 2000 tasks from
+1,87 M and 283 MB to 1,25 M and 201 MB, the same answers; the property
+strings and the reads keep their tests.
+
+### For consumers
+
+Nothing to do: the answers are the ones of `v0.4.37`.
+
+## v0.4.37 — 2026-12-03
+
+A calendar's dates name their zone, and the zone is loaded once now instead
+of with every property that names it: reading a month of 2000 events falls
+from 6,79 s and 3,04 M allocations to 3,39 s and 2,86 M, the same answers.
+The measurement stands of the review's profile are corrected and grown
+([report](../../docs/plan/review-2026-11-30.md)): the world of events and
+the new world of tasks seeded documents whose top level was not
+`VCALENDAR`, so the stand answered 500 and the old calendar numbers were a
+page of errors; the stands seed whole documents and freeze their clock on
+the events' month, and `BenchmarkProfileTaskList` measures a big list of
+tasks with the late ones the nav counts.
+
+### For consumers
+
+Nothing to do: the answers are the ones of `v0.4.36`, faster on big
+calendars.
+
+## v0.4.36 — 2026-12-02
+
+The save of a record is cut into stages the rest of the way
+([review](../../docs/plan/review-2026-11-30.md)): the form a record's screen
+draws runs in the stages of `formPlan` — its head, the rows of the fields,
+the fold of the empty ones, the form — and one save of the form runs in the
+stages of `savePlan` — the request opened and its operations answered, the
+form and the record read, the change planned and applied, the series asked
+about, the record written and the write followed through. The behaviour is
+the one the characterization tests held before the cut.
+
+### For consumers
+
+Nothing in the running server: the change is how the code is written.
+
+## v0.4.35 — 2026-12-02
+
+The second optimizations of the places the profile confirmed
+([report](../../docs/plan/review-2026-11-30.md)): a list row reads one
+property of its record instead of copying every one of them, the rail's
+number of a collection comes from the head of the list's index without
+decoding it, and the count beside Duplicates is counted once and kept
+under the digest of what it was counted from — the loaded indexes and the
+person's decisions — so a screen draws it without comparing records again.
+The list of a book of 2000 records falls from 1,49 s to 0,87 s and from
+2,32 M to 1,44 M allocations; the answers are the same.
+
+The measurement stands lift their rate buckets (`SetPatience`): their poll
+loop would meet the guard a person never does, and a measurement is not
+the traffic it guards against.
+
+### For consumers
+
+Nothing to do: the answers are the ones of `v0.4.34`, faster on big books
+and on every screen that draws the rail.
+
+## v0.4.34 — 2026-12-02
+
+The first optimizations of the places the profile confirmed
+([baseline](../../docs/plan/review-2026-11-30.md)): an address is matched
+against the rows of C-5 without splitting the row on every pair, and the
+reasons a duplicate matches by gather as one set written out per group. The
+list of a book of 2000 records — its page and its read — falls from 2,45 s
+to 1,49 s and from 5,38 M to 2,32 M allocations; the same answers, sooner.
+
+### For consumers
+
+Nothing to do: the answers are the ones of `v0.4.33`, faster on big books.
+
+## v0.4.33 — 2026-12-02
+
+The profile the review of 30.11.2026 asked for is measured
+([baseline](../../docs/plan/review-2026-11-30.md)):
+`internal/web/profile_test.go` — big books and calendars, the combined
+lists and search, import, export and the walks of file collections, each
+with its DAV requests, time and allocations. The numbers are the baseline
+an optimization must beat.
+
+### For consumers
+
+Nothing in the running server: the change is the measurements themselves.
+
+## v0.4.32 — 2026-12-02
+
+Client `v0.11.71`; Typecase `fe12dcc` (notes 247–249). Takes the advice of
+the code review of 30.11.2026
+([report](../../docs/plan/review-2026-11-30.md)) on how the code is written —
+the writes of a zip return their errors as part of their contract, a change
+of the duplicates' settings goes one path «change the state → handle the
+error → answer», and the save of a record is built in stages (the form as it
+is read, the checks, the conversions, the operations), held by
+characterization tests — and adopts the notes 247–249: the trees of a file's
+attach sheet and of a note's folder source hold the storage's folders
+alone, the servers a menu (task 309).
+
+### For consumers
+
+- **The tree of an attach sheet and of a note's folder source is the
+  storage's folders** (task 309, s-mail-6, -13, s-io-4): no row of the
+  server in it; the servers are the pick of the sheet's head (`servers`) or
+  of the rubric «From a WebDAV folder» (`source.from`) — the chosen one
+  named, a storage that did not answer standing with its reason.
+- Nothing else in the running server. No data to migrate.
+
 ## v0.4.31 — 2026-12-01
 
 Client `v0.11.70`; Typecase `89e5437` (note 246).

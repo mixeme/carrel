@@ -2,7 +2,6 @@ package web
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -777,11 +776,14 @@ func collectionCount(sess *session.Session, accountID string, col sealed.Collect
 		}
 		return &n
 	}
-	entries, ok := peekIndex(sess, accountID, col.Path, spec.component)
+	data, ok := sess.Cache().PeekETagMap(accountID, col.Path+"\x00"+spec.component)
 	if !ok {
 		return nil
 	}
-	n := len(entries)
+	n, ok := indexCountFrom(data)
+	if !ok {
+		return nil
+	}
 	return &n
 }
 
@@ -792,11 +794,7 @@ func peekIndex(sess *session.Session, accountID, path, component string) ([]inde
 	if !ok {
 		return nil, false
 	}
-	var entries []indexEntry
-	if json.Unmarshal(data, &entries) != nil {
-		return nil, false
-	}
-	return entries, true
+	return indexFrom(data)
 }
 
 // overdueCount is the number of the section Tasks (Р-47 of Typecase,

@@ -18,7 +18,7 @@ import (
 
 // davHarness is a harness whose guard lets DAV requests reach httptest on
 // the loopback address.
-func davHarness(t *testing.T) (*harness, *session.Session) {
+func davHarness(t testing.TB) (*harness, *session.Session) {
 	t.Helper()
 	h := newHarness(t)
 	h.cfg.DAVSSRFAllowlist = "127.0.0.1"

@@ -56,6 +56,50 @@ var Signals = []Reason{SameUID, SameEmail, SamePhone, SameName, SameBirthday, Sa
 // email, same name» (s-dup-1).
 var reasonOrder = []Reason{SameUID, SamePhone, SameEmail, SameName, SameBirthday, SameTitleWhen}
 
+// reasonBits is the set of reasons of a match. Reasons gather per pair and
+// per group; gathering them as bits costs nothing, while the lists gathered
+// before were 21% of the big list's allocations (the profile of 02.12.2026).
+// The set is written out in reasonOrder where the screens say it.
+type reasonBits uint8
+
+const (
+	bitsUID reasonBits = 1 << iota
+	bitsEmail
+	bitsPhone
+	bitsName
+	bitsBirthday
+	bitsTitleWhen
+)
+
+// bitOf is one reason's bit.
+func bitOf(r Reason) reasonBits {
+	switch r {
+	case SameUID:
+		return bitsUID
+	case SameEmail:
+		return bitsEmail
+	case SamePhone:
+		return bitsPhone
+	case SameName:
+		return bitsName
+	case SameBirthday:
+		return bitsBirthday
+	default:
+		return bitsTitleWhen
+	}
+}
+
+// reasons writes the set out in the order a group says its reasons.
+func (b reasonBits) reasons() []Reason {
+	var out []Reason
+	for _, r := range reasonOrder {
+		if b&bitOf(r) != 0 {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
 // Weight is the points w gives a signal.
 func Weight(w Weights, r Reason) int {
 	switch r {
@@ -193,9 +237,9 @@ func Find(records []Record, w Weights, threshold int, apart [][]sealed.RecordRef
 		return i
 	}
 	type edge struct {
-		a, b    int
-		score   int
-		reasons []Reason
+		a, b  int
+		score int
+		why   reasonBits
 	}
 	var edges []edge
 	split := func(a, b sealed.RecordRef) bool {
@@ -210,15 +254,16 @@ func Find(records []Record, w Weights, threshold int, apart [][]sealed.RecordRef
 		if split(recs[p.a].Ref, recs[p.b].Ref) {
 			continue
 		}
-		score, reasons := Score(recs[p.a], recs[p.b], w)
+		score, why := Score(recs[p.a], recs[p.b], w)
 		if score < threshold || score <= 0 {
 			continue
 		}
-		edges = append(edges, edge{p.a, p.b, score, reasons})
+		edges = append(edges, edge{p.a, p.b, score, why})
 		parent[root(p.a)] = root(p.b)
 	}
 
 	byRoot := map[int]*Group{}
+	bits := map[int]reasonBits{}
 	var order []int
 	for _, e := range edges {
 		r := root(e.a)
@@ -231,7 +276,7 @@ func Find(records []Record, w Weights, threshold int, apart [][]sealed.RecordRef
 		if e.score < g.Score {
 			g.Score = e.score
 		}
-		g.Reasons = mergeReasons(g.Reasons, e.reasons)
+		bits[r] |= e.why
 	}
 	for i := range recs {
 		if g := byRoot[root(i)]; g != nil {
@@ -241,6 +286,7 @@ func Find(records []Record, w Weights, threshold int, apart [][]sealed.RecordRef
 	out := make([]Group, 0, len(order))
 	for _, r := range order {
 		g := byRoot[r]
+		g.Reasons = bits[r].reasons()
 		sort.SliceStable(g.Members, func(i, j int) bool { return refLess(g.Members[i].Ref, g.Members[j].Ref) })
 		g.ID = Signature(g.Kind, g.Refs())
 		out = append(out, *g)
@@ -262,34 +308,34 @@ func Find(records []Record, w Weights, threshold int, apart [][]sealed.RecordRef
 // the pairs that match, every reason of them. 0 when none match.
 func Assess(records []Record, w Weights) (int, []Reason) {
 	score := 0
-	var reasons []Reason
+	var why reasonBits
 	for i := range records {
 		for j := i + 1; j < len(records); j++ {
-			n, why := Score(records[i], records[j], w)
+			n, bits := Score(records[i], records[j], w)
 			if n <= 0 {
 				continue
 			}
 			if score == 0 || n < score {
 				score = n
 			}
-			reasons = mergeReasons(reasons, why)
+			why |= bits
 		}
 	}
-	return score, reasons
+	return score, why.reasons()
 }
 
-// Score is the points of one pair and why. Records of different kinds score
-// nothing.
-func Score(a, b Record, w Weights) (int, []Reason) {
+// Score is the points of one pair and why, as the set of its reasons.
+// Records of different kinds score nothing.
+func Score(a, b Record, w Weights) (int, reasonBits) {
 	if a.Kind != b.Kind {
-		return 0, nil
+		return 0, 0
 	}
 	var score int
-	var reasons []Reason
+	var reasons reasonBits
 	add := func(ok bool, n int, r Reason) {
 		if ok && n > 0 {
 			score += n
-			reasons = append(reasons, r)
+			reasons |= bitOf(r)
 		}
 	}
 	add(a.Ref.UID != "" && a.Ref.UID == b.Ref.UID, w.UID, SameUID)
@@ -334,23 +380,6 @@ func shares(a, b []string) bool {
 		}
 	}
 	return false
-}
-
-func mergeReasons(have, more []Reason) []Reason {
-	set := map[Reason]bool{}
-	for _, r := range have {
-		set[r] = true
-	}
-	for _, r := range more {
-		set[r] = true
-	}
-	var out []Reason
-	for _, r := range reasonOrder {
-		if set[r] {
-			out = append(out, r)
-		}
-	}
-	return out
 }
 
 func refLess(a, b sealed.RecordRef) bool {

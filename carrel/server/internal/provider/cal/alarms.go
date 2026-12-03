@@ -2,6 +2,7 @@ package cal
 
 import (
 	"bytes"
+	"errors"
 	"strings"
 	"time"
 
@@ -72,11 +73,16 @@ func (a Alarm) At(trigger string) Alarm {
 	return Alarm{Trigger: trigger, RelatedEnd: end, Description: a.Description, comp: c}
 }
 
-// Alarms reads the VALARM set of the main component.
+// Alarms reads the VALARM set of the main component. The set lives in the
+// record's document, children of the main component — not among the
+// properties a reader's component is built of (loadMain).
 func Alarms(obj *model.Object) ([]Alarm, error) {
-	main, err := mainComponent(obj)
+	main, err := docMain(obj)
 	if err != nil {
 		return nil, err
+	}
+	if main == nil {
+		return nil, errors.New("cal: no main component")
 	}
 	return componentAlarms(main), nil
 }

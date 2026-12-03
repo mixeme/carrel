@@ -232,51 +232,41 @@
       "new": null,
       "nodes": [
         {
-          "children": [],
-          "expanded": false,
-          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-nc-home\u0026into=zapisi\u0026path=Files\u0026to=a-nc-home",
-          "id": "/app/notes/a-nc-home/zapisi/import?folder=a-nc-home\u0026into=zapisi\u0026path=Files\u0026to=a-nc-home",
-          "label": "Files",
-          "readOnly": false,
-          "stamp": "nextcloud"
-        },
-        {
           "children": [
             {
-              "children": [
-                {
-                  "children": [],
-                  "expanded": false,
-                  "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fcarrel\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
-                  "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fcarrel\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
-                  "label": "carrel",
-                  "readOnly": false,
-                  "stamp": ""
-                },
-                {
-                  "children": [],
-                  "expanded": true,
-                  "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fnotes\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
-                  "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fnotes\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
-                  "label": "notes",
-                  "readOnly": false,
-                  "stamp": ""
-                }
-              ],
+              "children": [],
+              "expanded": false,
+              "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fcarrel\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+              "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fcarrel\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+              "label": "carrel",
+              "readOnly": false,
+              "stamp": ""
+            },
+            {
+              "children": [],
               "expanded": true,
-              "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
-              "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
-              "label": "Documents",
+              "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fnotes\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+              "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents%2Fnotes\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+              "label": "notes",
               "readOnly": false,
               "stamp": ""
             }
           ],
           "expanded": true,
-          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
-          "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
-          "label": "Files",
+          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+          "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Documents\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+          "label": "Documents",
           "readOnly": false,
-          "stamp": "sftpgo · vps"
+          "stamp": ""
+        },
+        {
+          "children": [],
+          "expanded": false,
+          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Public\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+          "id": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026in=Public\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+          "label": "Public",
+          "readOnly": false,
+          "stamp": ""
         }
       ]
     },
@@ -292,6 +282,32 @@
         "text": " directly in that folder, without subfolders. Nothing on the server is moved or deleted."
       }
     ],
+    "from": {
+      "chosen": "a-sftp-vps:/alice/files/",
+      "new": null,
+      "options": [
+        {
+          "colour": "#9a9280",
+          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-nc-home\u0026into=zapisi\u0026path=Files\u0026to=a-nc-home",
+          "id": "a-nc-home:/alice/files/Files/",
+          "label": "Files",
+          "last": false,
+          "readOnly": false,
+          "reason": "",
+          "stamp": "nextcloud"
+        },
+        {
+          "colour": "#a05a2c",
+          "href": "/app/notes/a-nc-home/zapisi/import?folder=a-sftp-vps\u0026into=zapisi\u0026path=sftpgo\u0026to=a-nc-home",
+          "id": "a-sftp-vps:/alice/files/",
+          "label": "Files",
+          "last": false,
+          "readOnly": false,
+          "reason": "",
+          "stamp": "sftpgo · vps"
+        }
+      ]
+    },
     "hint": [
       {
         "mark": "mono",

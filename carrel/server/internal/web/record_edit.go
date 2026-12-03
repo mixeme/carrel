@@ -1413,25 +1413,104 @@ type change struct {
 	restored map[string][]model.RawValue
 }
 
+// changePlan is a change as its stages build it — the split the review of
+// 30.11.2026 asked for: the form as it is read, the checks, the conversions,
+// the operations. It holds what the save sent (have, want), what the record
+// stands on (obj, its properties and its reminders), and what the stages
+// decided on the way: the zone the times move to, the clock the rows are
+// read in, the moments they fall on. buildChange walks the stages in order
+// and hands back the change they made.
+type changePlan struct {
+	s   *Server
+	c   *collectionCtx
+	obj *model.Object
+	cur []cal.Alarm
+
+	have, want formValues
+	now        time.Time
+
+	props  map[string][]model.RawValue
+	escape bool
+	tz     *time.Location
+
+	// zone is the name of the zone the times move to, held the one the
+	// record stands in; clock is the zone the rows are read in — the zone
+	// written, else the held one.
+	zone  string
+	held  string
+	clock *time.Location
+
+	// The start's row as the form sends it, and whether it differs from the
+	// record's; the moments the rows fall on, read by the checks once the
+	// fields are walked.
+	startRow     [3]string
+	startChanged bool
+	startAt      time.Time
+	endAt        time.Time
+	dueAt        time.Time
+
+	ch change
+}
+
 // buildChange turns the fields that differ between have and want into patch
-// operations on obj. cur is obj's reminder set.
+// operations on obj. cur is obj's reminder set. It is the stages in order:
+// the form is read and made to agree with itself (normalizeForm,
+// doneAndSeries), the times are converted (planTimes), the fields are walked
+// for their operations (walkFields), and what holds of the whole change is
+// checked (checkChange).
 func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alarm, have, want formValues, now time.Time) change {
-	tz := s.tz()
-	ch := change{errors: map[string]string{}}
-	props := obj.Props()
-	escape := c.spec.kind != view.KindContact
-	fillNames(c.spec.kind, have, want)
-	if w := want["repeat"]; len(w) > repOn && w[repFreq] != rowAt(have["repeat"], repFreq) && !strings.EqualFold(w[repFreq], "WEEKLY") {
+	p := changePlan{
+		s:      s,
+		c:      c,
+		obj:    obj,
+		cur:    cur,
+		have:   have,
+		want:   want,
+		now:    now,
+		props:  obj.Props(),
+		escape: c.spec.kind != view.KindContact,
+		tz:     s.tz(),
+		ch:     change{errors: map[string]string{}},
+	}
+	p.normalizeForm()
+	p.doneAndSeries()
+	p.planTimes()
+	p.walkFields()
+	p.checkChange()
+	return p.ch
+}
+
+// normalizeForm is the form as it is read: the display name and the two
+// parts of N fill each other in (fillNames), a task's one «All day» is laid
+// on its two times, the days ticked of another frequency go (S-7.3), and the
+// labels of a typed row are kept as the record holds them (keptLabels). What
+// the stages after it read is what the form then shows.
+func (p *changePlan) normalizeForm() {
+	kind := p.c.spec.kind
+	fillNames(kind, p.have, p.want)
+	if w := p.want["repeat"]; len(w) > repOn && w[repFreq] != rowAt(p.have["repeat"], repFreq) && !strings.EqualFold(w[repFreq], "WEEKLY") {
 		// Only a week has days ticked: a form sent without scripts still
 		// carries the ticks of the frequency it was opened with, and what
 		// reaches the server is what the form then shows (S-7.3).
 		w[repOn] = ""
 	}
-	for _, f := range editFields[c.spec.kind] {
+	for _, f := range editFields[kind] {
 		if f.typed {
-			want[f.name+".type"] = keptLabels(f.prop, want[f.name+".type"], have[f.name+".type"])
+			p.want[f.name+".type"] = keptLabels(f.prop, p.want[f.name+".type"], p.have[f.name+".type"])
 		}
 	}
+}
+
+// doneAndSeries is the task's Done box and its series before the fields are
+// walked: the two are made to say one thing (doneAndStatus) — a task done
+// and In process is not written as either, and the reason is the answer —
+// and a repeating task marked done moves on to its next time (goOn), its
+// rule written as the form then shows it (S-7.3).
+func (p *changePlan) doneAndSeries() {
+	c, obj, props := p.c, p.obj, p.props
+	have, want, tz := p.have, p.want, p.tz
+	ch := &p.ch
+
 	if c.spec.kind == view.KindTask {
 		if why := doneAndStatus(have, want); why != "" {
 			ch.errors["status"] = why
@@ -1452,6 +1531,18 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			}
 		}
 	}
+}
+
+// planTimes is the conversions of the times: the zone they move to — a new
+// zone rewrites both at the clock the form names — the clock the rows are
+// read in, and the reminders of a record that becomes a whole day (one
+// closer than a day would ring the night before: it becomes «1 day before»).
+// The start's row and the zone's name stand ready for the stages after it.
+func (p *changePlan) planTimes() {
+	c, props, have, want := p.c, p.props, p.have, p.want
+	s, tz := p.s, p.tz
+	ch := &p.ch
+
 	startRow := triple(want["start"])
 	startChanged := !sameRows(want["start"], have["start"])
 	// A new zone rewrites both times at the clock the form names, in that
@@ -1496,7 +1587,6 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			clock = formZone(zone, tz)
 		}
 	}
-	var startAt, endAt, dueAt time.Time
 
 	becameDay := false
 	switch c.spec.kind {
@@ -1521,6 +1611,23 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			}
 		}
 	}
+	p.zone, p.held, p.clock = zone, held, clock
+	p.startRow, p.startChanged = startRow, startChanged
+}
+
+// walkFields is the operations of the change: the fields walked in the order
+// of the form, each writing what it changed — or saying why it will not, as
+// a check of a field stands beside it. The times read fall on p.startAt,
+// p.endAt and p.dueAt, for the checks after the walk.
+func (p *changePlan) walkFields() {
+	c, obj, cur := p.c, p.obj, p.cur
+	have, want := p.have, p.want
+	props, escape, now := p.props, p.escape, p.now
+	clock, zone, held := p.clock, p.zone, p.held
+	startRow, startChanged := p.startRow, p.startChanged
+	s, tz := p.s, p.tz
+	ch := &p.ch
+
 	for _, f := range editFields[c.spec.kind] {
 		w, h := want[f.name], have[f.name]
 		if (f.typ == fieldText || f.typ == fieldArea) && f.required && strings.TrimSpace(first(w)) == "" {
@@ -1606,9 +1713,9 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			rule, typed := held, rowAt(w, repRule) != rowAt(h, repRule)
 			// What the series counts from: the start; a task without one,
 			// its due date (cal.NextTime reads it so).
-			anchor, anchorRow, anchorAt, anchorMoved := "DTSTART", startRow, startAt, startChanged
+			anchor, anchorRow, anchorAt, anchorMoved := "DTSTART", startRow, p.startAt, startChanged
 			if c.spec.kind == view.KindTask && startRow[0] == "" {
-				anchor, anchorRow, anchorAt, anchorMoved = "DUE", triple(want["due"]), dueAt, !sameRows(want["due"], have["due"])
+				anchor, anchorRow, anchorAt, anchorMoved = "DUE", triple(want["due"]), p.dueAt, !sameRows(want["due"], have["due"])
 			}
 			if !sameRows(w, h) {
 				var err error
@@ -1747,18 +1854,18 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			}
 			switch f.name {
 			case "start":
-				startAt = at
+				p.startAt = at
 			case "end":
-				endAt = at
+				p.endAt = at
 			case "due":
-				dueAt = at
+				p.dueAt = at
 			}
 			if f.name == "end" && len(props["DURATION"]) > 0 && row[0] != "" {
 				// An event written by its length stays so (S-11): the length
 				// is what the form's start and end say, and one that is the
 				// length it had is not written at all.
-				if len(ch.errors) == 0 && !startAt.IsZero() {
-					length := endAt.Sub(startAt)
+				if len(ch.errors) == 0 && !p.startAt.IsZero() {
+					length := p.endAt.Sub(p.startAt)
 					if allDay {
 						length += 24 * time.Hour // the form shows the last day
 					}
@@ -1876,14 +1983,21 @@ func (s *Server) buildChange(c *collectionCtx, obj *model.Object, cur []cal.Alar
 			ch.alarms, ch.alarmsChanged = next, true
 		}
 	}
-	if !startAt.IsZero() && !endAt.IsZero() && endAt.Before(startAt) {
+}
+
+// checkChange is the checks of the change as a whole: an end that falls
+// before its start, and a task's reminders with no due date to count from.
+func (p *changePlan) checkChange() {
+	c, props, want := p.c, p.props, p.want
+	ch := &p.ch
+
+	if !p.startAt.IsZero() && !p.endAt.IsZero() && p.endAt.Before(p.startAt) {
 		ch.errors["end"] = "The end is before the start."
 	}
 	if c.spec.kind == view.KindTask && ch.alarmsChanged && len(ch.alarms) > 0 &&
 		triple(want["due"])[0] == "" && len(props["DTSTART"]) == 0 {
 		ch.errors["reminder"] = "Reminders need a due date."
 	}
-	return ch
 }
 
 // doneAndStatus makes a task's Done box and its Status say one thing before
@@ -3089,34 +3203,59 @@ func (s *Server) recordForm(c *collectionCtx, st editState) view.Form {
 	return form
 }
 
-// recordFormOf draws the fields it is given. The quick sheet draws a few of
-// the same ones (U-6.16), by name and not by a list of its own, so the two
-// screens cannot drift apart.
-func (s *Server) recordFormOf(c *collectionCtx, st editState, fields []editField) view.Form {
-	tf := c.tf
-	// The head of the form comes first; each rubric stands where its first
-	// field does (editFields).
-	sets := []view.FieldSet{{Rows: []view.FormRow{
+// formPlan is the form of a record as it is drawn: what its rows are built
+// from and what they are built into. The drawing runs in stages — the head
+// of the form and its state (head), the rows of the fields (walkFields), the
+// fold of the empty fields (fold), the form as it stands (form) — as
+// buildChange runs the save.
+type formPlan struct {
+	s      *Server
+	c      *collectionCtx
+	st     editState
+	fields []editField
+
+	props   map[string][]model.RawValue
+	full    bool
+	removed []string
+
+	sets   []view.FieldSet
+	empty  []view.FormRow
+	folded int
+	// quickDay is the all-day box of the quick sheet, which stands after
+	// the last of its times (s-notes-9).
+	quickDay *view.FormRow
+}
+
+// head is the head of the form and the state its rows are drawn from. Each
+// rubric stands where its first field does (editFields).
+func (p *formPlan) head() {
+	c, st := p.c, p.st
+	p.sets = []view.FieldSet{{Rows: []view.FormRow{
 		csrfField(c.sess),
 		{Name: "etag", Kind: view.InputHidden, Value: text(st.etag)},
 		{Name: "readat", Kind: view.InputHidden, Value: text(strconv.FormatInt(st.readAt.Unix(), 10))},
 	}}}
-	var props map[string][]model.RawValue
 	if st.obj != nil {
-		props = st.obj.Props()
+		p.props = st.obj.Props()
 	}
-	var empty []view.FormRow
-	folded := 0
-	full := len(fields) == len(editFields[c.spec.kind])
-	removed := st.values[removedKey]
-	for _, name := range removed {
+	p.full = len(p.fields) == len(editFields[c.spec.kind])
+	p.removed = st.values[removedKey]
+	for _, name := range p.removed {
 		// Rows Remove took out without scripts (C-6.8 InputRemove), named
 		// again with every post until Save.
-		sets[0].Rows = append(sets[0].Rows, view.FormRow{Name: removedKey, Kind: view.InputHidden, Value: text(name)})
+		p.sets[0].Rows = append(p.sets[0].Rows, view.FormRow{Name: removedKey, Kind: view.InputHidden, Value: text(name)})
 	}
-	// quickDay is the all-day box of the quick sheet, which stands after
-	// the last of its times (s-notes-9).
-	var quickDay *view.FormRow
+}
+
+// walkFields is the rows of the fields: one field's rows into the set its
+// rubric stands in, an optional field that is blank and whole set aside for
+// the fold.
+func (p *formPlan) walkFields() {
+	s, c, st, fields := p.s, p.c, p.st, p.fields
+	tf := c.tf
+	sets, empty, folded := p.sets, p.empty, p.folded
+	full, removed, props := p.full, p.removed, p.props
+	quickDay := p.quickDay
 	for _, f := range fields {
 		vals, errText := st.values[f.name], text(st.errors[f.name])
 		blank := !slices.ContainsFunc(vals, func(v string) bool { return strings.TrimSpace(v) != "" }) &&
@@ -3395,6 +3534,15 @@ func (s *Server) recordFormOf(c *collectionCtx, st editState, fields []editField
 			folded++
 		}
 	}
+	p.sets, p.empty, p.folded, p.quickDay = sets, empty, folded, quickDay
+}
+
+// fold is what follows the rows: the quick sheet's all-day box after its
+// times, the rubrics with nothing in them out, the fold of the empty fields
+// in — the last thing of the form, after every rubric.
+func (p *formPlan) fold() {
+	s, c, st := p.s, p.c, p.st
+	sets, empty, folded, quickDay := p.sets, p.empty, p.folded, p.quickDay
 	if quickDay != nil {
 		sets[0].Rows = append(sets[0].Rows, *quickDay)
 	}
@@ -3413,6 +3561,13 @@ func (s *Server) recordFormOf(c *collectionCtx, st editState, fields []editField
 		unfold := &view.Action{ID: "form.unfold", Label: text(legend), Href: s.route(s.editAction(c, st) + "?fields=all"), Method: "GET", Enabled: true}
 		sets = append(sets, view.FieldSet{Legend: text(legend), Folded: true, Unfold: unfold, Rows: empty})
 	}
+	p.sets = sets
+}
+
+// form is the form as it stands: its address, its buttons, its errors.
+func (p *formPlan) form() view.Form {
+	s, c, st := p.s, p.c, p.st
+	sets := p.sets
 	action := s.editAction(c, st)
 	if st.unfold {
 		action += "?fields=all"
@@ -3433,6 +3588,18 @@ func (s *Server) recordFormOf(c *collectionCtx, st editState, fields []editField
 		return focused(form, "")
 	}
 	return focused(form, caretField[c.spec.kind])
+}
+
+// recordFormOf draws the fields it is given. The quick sheet draws a few of
+// the same ones (U-6.16), by name and not by a list of its own, so the two
+// screens cannot drift apart. The stages are formPlan's: the head, the rows
+// of the fields, the fold of the empty ones, the form.
+func (s *Server) recordFormOf(c *collectionCtx, st editState, fields []editField) view.Form {
+	p := formPlan{s: s, c: c, st: st, fields: fields}
+	p.head()
+	p.walkFields()
+	p.fold()
+	return p.form()
 }
 
 // reminderOptions are the steps of s-agenda-9, «Custom…» — chosen when the
@@ -3623,52 +3790,108 @@ func (s *Server) getKindEdit(w http.ResponseWriter, r *http.Request, kind string
 	s.writePage(w, r, http.StatusOK, s.editPage(c, st))
 }
 
-// postKindEdit writes a patch with If-Match of the version the form was read
-// at (S-8). A 412 keeps what the person changed in DraftRejectedEdit and
-// opens the conflict screen; nothing is resolved automatically.
-func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind string) {
+// savePlan is one save of a record's form on its way: the request it answers
+// and what the stages found — the form as it is read, the record it edits and
+// the version it edits it at, the change the two make, what the write made of
+// it. postKindEdit walks the stages in order; a stage that answers the
+// request ends it (false).
+type savePlan struct {
+	s    *Server
+	w    http.ResponseWriter
+	r    *http.Request
+	kind string
+
+	c   *collectionCtx
+	uid string
+
+	upload *formUpload
+
+	// The form says the version it was opened at; one this session's
+	// auto-save wrote since stands in for it (Typecase's note 229).
+	formETag string
+	etag     string
+	readAt   time.Time
+	want     formValues
+	st       editState
+	// moving is a note's Notebook, an event's Calendar, a task's List other
+	// than its own: the edit is saved, then the record moves there
+	// (s-notes-20, S-18; Р19).
+	moving bool
+
+	// The record the form edits, the values it holds and the change the two
+	// make; markDone is the Done box alone, which saves the rest of the
+	// record as the server holds it (review Р-10).
+	obj      *model.Object
+	alarms   []cal.Alarm
+	have     formValues
+	markDone bool
+	typed    formValues
+	ch       change
+
+	// What the person changed is measured against the version the form was
+	// read at (base); what the write meets is the version the form names
+	// (etag).
+	base      formValues
+	baseKnown bool
+	opened    *model.Object
+	wasEmails []string
+	wasDone   bool
+	series    seriesBefore
+	sent      *model.Object
+
+	// A series' occurrences the edit left without their day: what became of
+	// them, and what could not be written (s-agenda-24).
+	made   []string
+	failed []apartFailed
+	kept   []time.Time
+	left   []cal.Left
+
+	wrote string
+	back  string
+}
+
+// openEdit opens the collection the record lives in and guards the write: a
+// read-only collection has no edit, and an auto-save answers as its own.
+func (p *savePlan) openEdit() bool {
+	s, w, r := p.s, p.w, p.r
+	kind := p.kind
 	c, ok := s.openCollection(w, r, kind, true)
 	if !ok {
-		return
+		return false
 	}
+	p.c = c
 	if c.col.ReadOnly {
 		s.notFound(w, r)
-		return
+		return false
 	}
 	uid := r.PathValue("uid")
+	p.uid = uid
 	if autosaving(r) {
-		w = &autosaveWriter{ResponseWriter: w, done: s.route(c.recordPath(uid))}
+		p.w = &autosaveWriter{ResponseWriter: w, done: s.route(c.recordPath(uid))}
 	}
-	upload := &formUpload{}
-	if r.URL.Query().Get("op") == "" {
-		var err error
-		upload, err = s.readFormUpload(r, c, uid)
-		defer upload.close(r.Context())
-		if err != nil {
-			code := http.StatusBadRequest
-			if tooLarge(err) {
-				code = http.StatusRequestEntityTooLarge
-			}
-			http.Error(w, http.StatusText(code), code)
-			return
-		}
-	}
-	// An attachment is a write of its own on this address (S-20). Its file is
-	// read from the body as it comes: nothing may parse the form before.
+	return true
+}
+
+// dispatchOps answers the operations of this address: an attachment is a
+// write of its own (S-20), a series saved in part is tried again
+// (s-agenda-24), and a task's Done box falls through to the save below.
+func (p *savePlan) dispatchOps() bool {
+	s, w, r := p.s, p.w, p.r
+	c, uid := p.c, p.uid
 	switch op := r.URL.Query().Get("op"); {
 	case op == "attach" && c.cal != nil:
 		s.postAttach(w, r, c, uid)
-		return
+		return false
 	case op == "attachfile" && c.cal != nil:
 		s.postAttachFile(w, r, c, uid)
-		return
+		return false
 	case op == "detach" && c.cal != nil:
 		s.postDetach(w, r, c, uid)
-		return
+		return false
 	case op == "apart" && c.cal != nil:
 		// Try again of a series saved in part (s-agenda-24).
 		s.postApart(w, r, c, uid)
-		return
+		return false
 	case op == "done" && c.spec.kind == view.KindTask:
 		// Mark done (review Р-10): the Done box alone, the rest of the
 		// record as the server holds it; below, want is have with it. A
@@ -3677,8 +3900,17 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 	case op == "" && r.FormValue("op") == "done" && c.spec.kind == view.KindTask:
 	case op != "" || r.FormValue("op") != "":
 		s.notFound(w, r)
-		return
+		return false
 	}
+	return true
+}
+
+// readForm is the form as it is read: the version it was opened at, the
+// values it carries, the state its screen is drawn from — and whether the
+// record moves to another collection after the save.
+func (p *savePlan) readForm() bool {
+	s, w, r := p.s, p.w, p.r
+	c, uid, upload := p.c, p.uid, p.upload
 	// The form says the version it was opened at; one this session's
 	// auto-save wrote since stands in for it (Typecase's note 229): the
 	// page did not change while it auto-saved, and its next write — an
@@ -3703,8 +3935,17 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 		st.obj, _ = c.find(r.Context(), uid)
 		st.notices = []view.Notice{*upload.notice}
 		s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-		return
+		return false
 	}
+	p.formETag, p.etag, p.readAt, p.want, p.st, p.moving = formETag, etag, readAt, want, st, moving
+	return true
+}
+
+// loadRecord reads the record the form edits and the values it holds.
+func (p *savePlan) loadRecord() bool {
+	s, w, r := p.s, p.w, p.r
+	c, uid, st := p.c, p.uid, p.st
+	etag, readAt, want := p.etag, p.readAt, p.want
 
 	obj, err := c.find(r.Context(), uid)
 	switch {
@@ -3713,35 +3954,47 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 		// Deleted on the server while it was edited (Р-67): the edit is kept,
 		// and the conflict screen offers to write it back (s-conflict-7).
 		s.keepDeletedEdit(w, r, c, uid, etag, readAt, want, st.notebook)
-		return
+		return false
 	case notFoundErr(err):
 		s.notFound(w, r)
-		return
+		return false
 	case err != nil:
 		st.notices = []view.Notice{s.unavailableNotice(c, c.recordPath(uid)+"/edit", err)}
 		s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-		return
+		return false
 	}
 	have, alarms, err := s.currentValues(c, obj)
 	if err != nil {
 		s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, uid, obj, readNotice(obj.Path, err)))
-		return
+		return false
 	}
 	st.obj, st.alarms = obj, alarms
+	p.obj, p.alarms, p.have, p.st = obj, alarms, have, st
+	return true
+}
+
+// formButtons are the form's own buttons: «Add …» and Remove without
+// scripts (C-6.8 InputAdd, InputRemove) draw the form again with one row
+// more or less and write nothing.
+func (p *savePlan) formButtons() bool {
+	s, w, r := p.s, p.w, p.r
+	c, st := p.c, p.st
+	have, want := p.have, p.want
+	etag := p.etag
 	markDone := r.URL.Query().Get("op") == "done" || r.URL.Query().Get("op") == "" && r.FormValue("op") == "done"
 	if add := r.FormValue("add"); add != "" && !markDone {
 		// «Add …» pressed without scripts (C-6.8 InputAdd): the form as
 		// typed, one row more, and nothing written.
 		addedRow(c.spec.kind, st.values, add)
 		s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-		return
+		return false
 	}
 	if remove := r.FormValue("remove"); remove != "" && !markDone {
 		// Remove without scripts (C-6.8 InputRemove): the form as typed,
 		// that row out of it, and nothing written.
 		removeRow(c.spec.kind, st.values, remove)
 		s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-		return
+		return false
 	}
 	if markDone {
 		want = formValues{}
@@ -3754,8 +4007,20 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 	if etag == "" {
 		st.notices = []view.Notice{{Role: view.NoticeAlert, Title: "Nothing was saved", Body: "The form does not say which version it edits. Open the record again."}}
 		s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-		return
+		return false
 	}
+	p.markDone, p.want, p.st = markDone, want, st
+	return true
+}
+
+// planChange is the change the form makes on the record (buildChange) and
+// what holds of it: a field in error draws the form again, and a form that
+// changed nothing goes back to the record.
+func (p *savePlan) planChange() bool {
+	s, w, r := p.s, p.w, p.r
+	c, uid, st := p.c, p.uid, p.st
+	obj, alarms, have, want := p.obj, p.alarms, p.have, p.want
+	upload, moving := p.upload, p.moving
 
 	typed := formValues{}
 	for k, v := range want {
@@ -3765,16 +4030,28 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 	if len(ch.errors) > 0 {
 		st.errors = ch.errors
 		s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-		return
+		return false
 	}
 	if len(ch.ops) == 0 && !ch.alarmsChanged && !upload.chosen {
 		if moving {
 			s.moveRecord(w, r, c, s.notebookTarget(c, st.notebook), uid, obj, false, "Nothing was moved")
-			return
+			return false
 		}
 		s.redirect(w, r, c.recordPath(uid))
-		return
+		return false
 	}
+	p.typed, p.ch = typed, ch
+	return true
+}
+
+// applyChange measures the change against the version the form was read at
+// and applies it to the record read: what it held is taken first.
+func (p *savePlan) applyChange() bool {
+	s, w, r := p.s, p.w, p.r
+	c, uid, st := p.c, p.uid, p.st
+	obj, ch, have, want := p.obj, p.ch, p.have, p.want
+	typed, etag, markDone := p.typed, p.etag, p.markDone
+
 	// What the person changed is measured against the version the form was
 	// read at. Without it in the cache, against the server's version — then
 	// the conflict screen may also offer what only the server changed.
@@ -3797,7 +4074,7 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 	if err != nil {
 		st.notices = []view.Notice{s.writeFailure(c, "PUT", obj.Path, err)}
 		s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-		return
+		return false
 	}
 	if fault != nil {
 		// Not the edit the person made (S-7.3): nothing is sent. The record
@@ -3809,8 +4086,22 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 		}
 		st.notices = []view.Notice{faultNotice(fault)}
 		s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-		return
+		return false
 	}
+	p.base, p.baseKnown, p.opened = base, baseKnown, opened
+	p.wasEmails, p.wasDone, p.series, p.sent = wasEmails, wasDone, series, sent
+	return true
+}
+
+// askSeries is a series whose occurrences changed by hand the edit leaves
+// without their day: it asks what becomes of them before anything is
+// written (А1, s-agenda-22).
+func (p *savePlan) askSeries() bool {
+	s, w, r := p.s, p.w, p.r
+	c, uid, st := p.c, p.uid, p.st
+	series, sent := p.series, p.sent
+	typed, upload := p.typed, p.upload
+
 	// A series whose occurrences changed by hand the edit leaves without
 	// their day asks what becomes of them before anything is written (А1,
 	// s-agenda-22); kept, each is written as an event of its own first, and
@@ -3824,7 +4115,7 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 			st.notices = []view.Notice{{Role: view.NoticeAlert, Title: "Nothing was saved", Body: "This series needs a decision about its changed occurrences. Save that change first, then choose the files again."}}
 			st.obj, _ = c.find(r.Context(), uid)
 			s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-			return
+			return false
 		}
 		answer := r.FormValue(leftField)
 		if answer != "keep" && answer != "remove" {
@@ -3844,10 +4135,10 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 			}
 		case "cancel":
 			s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-			return
+			return false
 		default:
 			s.writePage(w, r, http.StatusOK, s.askSeries(r, c, uid, series, sent, left, st))
-			return
+			return false
 		}
 	}
 	if c.cal != nil && cal.RawRRULE(sent) != series.rule {
@@ -3857,11 +4148,26 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 			sent = dropped
 		}
 	}
+	p.made, p.failed, p.kept, p.left, p.sent = made, failed, kept, left, sent
+	p.st = st
+	return true
+}
+
+// writeRecord writes the record and measures the write: a form that met
+// another version on the way keeps its draft and opens the conflict screen.
+func (p *savePlan) writeRecord() bool {
+	s, w, r := p.s, p.w, p.r
+	c, uid, st := p.c, p.uid, p.st
+	obj, upload, sent := p.obj, p.upload, p.sent
+	base, typed := p.base, p.typed
+	etag, readAt := p.etag, p.readAt
+	baseKnown, opened, made := p.baseKnown, p.opened, p.made
+
 	sent, upload.notice = s.applyFormUpload(r, c, sent, upload)
 	if upload.notice != nil {
 		st.notices = []view.Notice{*upload.notice}
 		s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-		return
+		return false
 	}
 	sent.ETag = etag
 	wrote, err := c.updated(r.Context(), sent)
@@ -3877,13 +4183,28 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 		fillNames(c.spec.kind, base, typed)
 		s.saveDraft(c, uid, etag, readAt, changedValues(editFields[c.spec.kind], base, typed), base, opened, st.notebook, !baseKnown, upload.chosen)
 		s.redirect(w, r, c.recordPath(uid)+"/conflict")
-		return
+		return false
 	case err != nil:
 		st.notices = []view.Notice{s.writeFailure(c, "PUT", obj.Path, err)}
 		s.writePage(w, r, http.StatusOK, s.editPage(c, st))
-		return
+		return false
 	}
 	upload.saved = true
+	p.sent, p.wrote = sent, wrote
+	return true
+}
+
+// afterWrite follows the write through: what it made of the version the form
+// was opened at, a task marked done and its subtasks, a series saved in
+// part, a record that moves — and the record screen where it ends.
+func (p *savePlan) afterWrite() {
+	s, w, r := p.s, p.w, p.r
+	c, uid, st := p.c, p.uid, p.st
+	sent, wrote := p.sent, p.wrote
+	formETag, etag, markDone := p.formETag, p.etag, p.markDone
+	wasDone, wasEmails, typed := p.wasDone, p.wasEmails, p.typed
+	kept, failed, left, moving := p.kept, p.failed, p.left, p.moving
+
 	// What this write made of the version the form was opened at, for the
 	// form's next write (AutosavedFrom): kept for an auto-save, and for the
 	// Save of a form that auto-saved before.
@@ -3948,6 +4269,63 @@ func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind strin
 		return
 	}
 	s.finishCardWrite(w, r, c, uid, wasEmails, typed["email"], sent, back)
+}
+
+// postKindEdit writes a patch with If-Match of the version the form was read
+// at (S-8). A 412 keeps what the person changed in DraftRejectedEdit and
+// opens the conflict screen; nothing is resolved automatically. The stages
+// are savePlan's: the request is opened and its operations answered
+// (openEdit, dispatchOps), the form and the record read and the change of
+// the two planned and applied (readForm, loadRecord, formButtons,
+// planChange, applyChange), the series' left occurrences asked about
+// (askSeries), the record written (writeRecord) and the write followed
+// through (afterWrite).
+func (s *Server) postKindEdit(w http.ResponseWriter, r *http.Request, kind string) {
+	p := savePlan{s: s, w: w, r: r, kind: kind}
+	if !p.openEdit() {
+		return
+	}
+	// An attachment is a write of its own on this address (S-20). Its file is
+	// read from the body as it comes: nothing may parse the form before.
+	p.upload = &formUpload{}
+	if r.URL.Query().Get("op") == "" {
+		var err error
+		p.upload, err = s.readFormUpload(r, p.c, p.uid)
+		defer p.upload.close(r.Context())
+		if err != nil {
+			code := http.StatusBadRequest
+			if tooLarge(err) {
+				code = http.StatusRequestEntityTooLarge
+			}
+			http.Error(w, http.StatusText(code), code)
+			return
+		}
+	}
+	if !p.dispatchOps() {
+		return
+	}
+	if !p.readForm() {
+		return
+	}
+	if !p.loadRecord() {
+		return
+	}
+	if !p.formButtons() {
+		return
+	}
+	if !p.planChange() {
+		return
+	}
+	if !p.applyChange() {
+		return
+	}
+	if !p.askSeries() {
+		return
+	}
+	if !p.writeRecord() {
+		return
+	}
+	p.afterWrite()
 }
 
 // subtaskParents are the tasks a task names as its parents: RELATED-TO
