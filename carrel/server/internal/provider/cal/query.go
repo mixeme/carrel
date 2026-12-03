@@ -367,10 +367,12 @@ func fromReports(cos []caldav.CalendarObject, component string) ([]*model.Object
 // fromReport turns a REPORT entry into a record. go-webdav hands the body over
 // decoded, so it is encoded once to become the document the record keeps; the
 // encoder refuses what RFC 5545 forbids, and that refusal is what makes the
-// entry unreadable. A missing DTSTAMP is not among it: the stamp is the
-// record's mark, not its content (S-7.1), and Yandex keeps tasks without one
-// (docs/servers.md, SV-69) — the record is read with the stamp it has the
-// best word for.
+// entry unreadable. The record is built from that body and those lines
+// straight off — decoding the document just encoded again was the largest
+// part of a big list's allocations (review 30.11.2026). A missing DTSTAMP is
+// not among the refusals: the stamp is the record's mark, not its content
+// (S-7.1), and Yandex keeps tasks without one (docs/servers.md, SV-69) — the
+// record is read with the stamp it has the best word for.
 func fromReport(co caldav.CalendarObject) (*model.Object, error) {
 	if co.Data == nil {
 		return nil, errors.New("the reply carried no calendar data")
@@ -380,7 +382,7 @@ func fromReport(co caldav.CalendarObject) (*model.Object, error) {
 	if err := encodeCalendar(&buf, co.Data); err != nil {
 		return nil, err
 	}
-	obj, err := Parse(co.Path, strings.Trim(co.ETag, `"`), &buf)
+	obj, err := objectFrom(co.Path, strings.Trim(co.ETag, `"`), co.Data, buf.Bytes())
 	if err != nil {
 		return nil, err
 	}

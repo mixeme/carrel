@@ -17,6 +17,23 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.38 — 2026-12-03
+
+A record's times and its series are read from the record itself now, and a
+report entry is built from the body go-webdav hands over without parsing the
+document just encoded for it. The profile's "double parse" blamed the wrong
+path: the stacks of the same run say the re-parses were mostly the screen
+reads — every time of a row and every expansion of a series re-read the
+record's document (`loadMain`, 81% of the re-parses), while the report
+entries were 18%. Reading a month of 2000 events falls from 3,08 M
+allocations and 354 MB to 1,98 M and 251 MB, a list of 2000 tasks from
+1,87 M and 283 MB to 1,25 M and 201 MB, the same answers; the property
+strings and the reads keep their tests.
+
+### For consumers
+
+Nothing to do: the answers are the ones of `v0.4.37`.
+
 ## v0.4.37 — 2026-12-03
 
 A calendar's dates name their zone, and the zone is loaded once now instead

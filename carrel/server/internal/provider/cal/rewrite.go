@@ -130,7 +130,7 @@ func swapAddress(v string, to map[string]string) (string, bool) {
 // overridden occurrence moved past now keeps the record alive. A record
 // without a start — a task with no dates — has not ended.
 func Ended(obj *model.Object, now time.Time) bool {
-	comp, err := loadMain(obj)
+	comp, err := loadMain(obj, nextProps...)
 	if err != nil || comp == nil {
 		return false
 	}

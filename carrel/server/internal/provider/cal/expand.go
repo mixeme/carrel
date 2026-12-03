@@ -1,6 +1,7 @@
 package cal
 
 import (
+	"errors"
 	"time"
 
 	"github.com/emersion/go-ical"
@@ -27,7 +28,7 @@ func Expand(obj *model.Object, from, to time.Time, loc *time.Location) ([]time.T
 	if obj == nil || !obj.IsCalendar() {
 		return nil, nil
 	}
-	comp, err := loadMain(obj)
+	comp, err := loadMain(obj, seriesProps...)
 	if err != nil || comp == nil {
 		return nil, err
 	}
@@ -135,7 +136,50 @@ func series(comp *ical.Component, loc *time.Location, leaveOut bool) (*rrule.Set
 	return set, nil
 }
 
-func loadMain(obj *model.Object) (*ical.Component, error) {
+// seriesProps are the properties the occurrences of a record are read from
+// (series, startOf); nextProps add the due a task stands on (NextTime, Ended).
+// They are what loadMain builds for those readers.
+var (
+	seriesProps = []string{
+		ical.PropDateTimeStart, ical.PropRecurrenceRule,
+		ical.PropExceptionDates, ical.PropRecurrenceDates,
+	}
+	nextProps = []string{
+		ical.PropDateTimeStart, ical.PropDue, ical.PropRecurrenceRule,
+		ical.PropExceptionDates, ical.PropRecurrenceDates,
+	}
+)
+
+// loadMain is the main component of a record as the record's properties hold
+// it; the document is not decoded for it any more. Every screen read of a
+// time or a series re-read the document this way, and those re-reads were the
+// largest allocator of the calendar and task screens (review 30.11.2026).
+// names are the properties the caller reads — none means all of them, slower
+// but never wrong. The component carries no children: VALARM lives in the
+// document, and Alarms reads it there (docMain).
+func loadMain(obj *model.Object, names ...string) (*ical.Component, error) {
+	if obj == nil || !obj.IsCalendar() {
+		return nil, errors.New("cal: not a calendar object")
+	}
+	name := obj.MainComponent()
+	if name == "" {
+		return nil, nil
+	}
+	props := make(ical.Props, len(names))
+	if len(names) == 0 {
+		props = rawToProps(obj.Props())
+	} else {
+		for _, n := range names {
+			for _, v := range obj.Prop(n) {
+				props.Add(rawProp(n, v))
+			}
+		}
+	}
+	return &ical.Component{Name: name, Props: props}, nil
+}
+
+// docMain is the main component of the record's document, children and all.
+func docMain(obj *model.Object) (*ical.Component, error) {
 	cal, err := decode(obj.CalendarDoc())
 	if err != nil {
 		return nil, err
@@ -151,7 +195,7 @@ func NextTime(obj *model.Object, loc *time.Location) (cur, next time.Time, ok bo
 	if obj == nil || !obj.IsCalendar() {
 		return cur, next, false, nil
 	}
-	comp, err := loadMain(obj)
+	comp, err := loadMain(obj, nextProps...)
 	if err != nil || comp == nil {
 		return cur, next, false, err
 	}
