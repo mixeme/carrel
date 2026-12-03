@@ -406,30 +406,38 @@ func head(p *view.FilesPage) w.Head {
 	if a, ok := action(p.Bar.Actions, uploadID); ok {
 		b := bind.Button(a, "")
 		b.Menu = true
-		items := bind.MenuItems(a.Arrow, "")
-		for i, it := range items {
-			// Files picks several files at once and Folder a folder, its
-			// files going with their paths (s-files-8; S-17.5;
-			// FileField.Folder, Typecase's task 119): a browser does both
-			// without a script.
-			if m, ok := it.(w.MenuItem); ok && m.File != nil && i < len(a.Arrow) {
-				f := *m.File
-				switch a.Arrow[i].ID {
-				case uploadFolderID:
-					f.Folder = true
-				case uploadID:
-					f.Many = true
+		if !a.Enabled {
+			// A folder nobody can write to draws its Upload as a plain
+			// disabled button (states-34): a trigger that is a details'
+			// summary ignores disabled — the browser paints no disabled
+			// look on it and opens its menu on a press (Д-10).
+			acts = append(acts, b)
+		} else {
+			items := bind.MenuItems(a.Arrow, "")
+			for i, it := range items {
+				// Files picks several files at once and Folder a folder, its
+				// files going with their paths (s-files-8; S-17.5;
+				// FileField.Folder, Typecase's task 119): a browser does both
+				// without a script.
+				if m, ok := it.(w.MenuItem); ok && m.File != nil && i < len(a.Arrow) {
+					f := *m.File
+					switch a.Arrow[i].ID {
+					case uploadFolderID:
+						f.Folder = true
+					case uploadID:
+						f.Many = true
+					}
+					m.File = uploadField(f, a.Arrow[i].Action)
+					items[i] = m
 				}
-				m.File = uploadField(f, a.Arrow[i].Action)
-				items[i] = m
 			}
+			// Both pick into the one upload form, and one Upload sends it
+			// without a script (s-files-8).
+			if a.Method == "POST" {
+				items = append(items, w.MenuItem{Label: upload, NoScript: true, Form: uploadID})
+			}
+			acts = append(acts, w.Drop{Trigger: b, Menu: w.Menu{Items: items, Width: w.MenuWidth212, Pop: w.MenuUnder}})
 		}
-		// Both pick into the one upload form, and one Upload sends it
-		// without a script (s-files-8).
-		if a.Enabled && a.Method == "POST" {
-			items = append(items, w.MenuItem{Label: upload, NoScript: true, Form: uploadID})
-		}
-		acts = append(acts, w.Drop{Trigger: b, Menu: w.Menu{Items: items, Width: w.MenuWidth212, Pop: w.MenuUnder}})
 	}
 	if a, ok := action(p.Bar.Actions, newID); ok {
 		acts = append(acts, bind.Button(a, a.ID))

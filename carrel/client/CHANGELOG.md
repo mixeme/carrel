@@ -4,6 +4,15 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.72 — 2026-12-03
+
+- **Upload of a read-only folder is a plain disabled button** (Д-10;
+  states-34): the trigger of its menu was a `summary` carrying `disabled`,
+  which browsers ignore — the button looked on and its press opened a menu
+  of switched-off actions. A disabled trigger is never a summary: it stays
+  a button and opens nothing. Typecase's task 312 carries the rule for
+  every drop.
+
 ## v0.11.71 — 2026-12-02
 
 Server `v0.4.32`; Typecase `fe12dcc` (notes 247–249).
