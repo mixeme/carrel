@@ -133,6 +133,10 @@ func homeServer(t *testing.T, caps imap.CapSet) *mailboxtest.Servers {
 func mailSection(t *testing.T, app *mockupApp, caps imap.CapSet) (letters *mailboxtest.Servers, answer func()) {
 	t.Helper()
 	home, _ := mailboxWorld(t, app)
+	// The frames' letters are home's before it is connected: the asking of
+	// the folders happens on this server, not on the announcement.
+	letters = homeServer(t, caps)
+	home.IMAP = letters.IMAP
 	for _, f := range []url.Values{
 		{"address": {"mix@home.example"}, "label": {"home"}, "colour": {"#a05a2c"}, "password": {"secret"}},
 		{"address": {"m.yenuchenko@office.example"}, "label": {"office"}, "colour": {"#3f6e8c"}, "password": {"secret"}},
@@ -143,13 +147,13 @@ func mailSection(t *testing.T, app *mockupApp, caps imap.CapSet) (letters *mailb
 			t.Fatalf("connect %s: %d %s", f.Get("label"), rec.Code, rec.Body)
 		}
 	}
-	id := mailboxID(t, app, "home")
-	mailboxID(t, app, "office")
-	if rec := app.h.do(postForm("/app/settings/mailboxes/"+id+"/folders", app.sess, url.Values{"archive": {"Архив"}, "spam": {"Junk"}})); rec.Code != 303 {
+	mailboxID(t, app, "office") // its ID in the answer is «m-office»
+	// The memory IMAP server does not retain SPECIAL-USE attributes, so the
+	// set chooses the roles through the same form as a person would.
+	if rec := app.h.do(postForm("/app/settings/mailboxes/"+mailboxID(t, app, "home")+"/folders", app.sess,
+		url.Values{"sent": {"Sent"}, "drafts": {"Drafts"}, "trash": {"Trash"}, "archive": {"Архив"}, "spam": {"Junk"}})); rec.Code != 303 {
 		t.Fatalf("folders: %d", rec.Code)
 	}
-	letters = homeServer(t, caps)
-	home.IMAP = letters.IMAP
 	app.h.cfg.ProgressSourceTimeout = 8 * time.Second
 	p := app.h.srv.MailProber()
 	dial := p.Dial

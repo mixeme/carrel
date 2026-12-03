@@ -70,14 +70,29 @@ func roleOf(m sealed.Mailbox, name string) string {
 		return "drafts"
 	case name == m.Folders.Sent:
 		return "sent"
-	case name == m.Folders.Archive:
+	case isArchive(m, name):
 		return "archive"
-	case name == m.Folders.Junk:
-		return "junk"
 	case name == m.Folders.Trash:
 		return "trash"
+	case isJunk(m, name):
+		return "junk"
 	}
 	return ""
+}
+
+// isJunk says whether a folder is the mailbox's spam: the one announced or
+// chosen, or one named as every mail program names it («Junk», «Spam») when
+// the server announced none — the rail shows it with the others (s-mailbox-1).
+func isJunk(m sealed.Mailbox, name string) bool {
+	return name == m.Folders.Junk || m.Folders.Junk == "" &&
+		(strings.EqualFold(name, "Junk") || strings.EqualFold(name, "Spam"))
+}
+
+// isArchive is the archive by its name where the server announced none, as
+// isJunk (s-mailbox-1: «Archive»); «Архив» is how the set names it.
+func isArchive(m sealed.Mailbox, name string) bool {
+	return name == m.Folders.Archive || m.Folders.Archive == "" &&
+		(strings.EqualFold(name, "Archive") || strings.EqualFold(name, "Архив"))
 }
 
 func specialOf(role string) (mailSpecial, int) {
@@ -197,6 +212,48 @@ func (s *Server) mailRail(ctx context.Context, sess *session.Session, blob seale
 	return out
 }
 
+// railAddress is the mailbox's own name of a folder the rail shows: the
+// archive and the junk by their configured names where the mailbox keeps
+// them, so that the folder's role and its address agree.
+func railAddress(m sealed.Mailbox, name string) string {
+	switch {
+	case m.Folders.Archive != "" && isArchive(m, name):
+		return m.Folders.Archive
+	case m.Folders.Junk != "" && isJunk(m, name):
+		return m.Folders.Junk
+	}
+	return name
+}
+
+// folderKey is the name under which the mailbox keeps the folder the rail
+// shows, and so the name its address opens.
+func folderKey(m sealed.Mailbox, shown string) string {
+	if names := m.Folders; names.Archive != "" && isArchive(m, shown) {
+		return names.Archive
+	}
+	return railAddress(m, shown)
+}
+
+// announcedRole is the role a server announces for a folder by its
+// attribute (RFC 6154), where the mailbox keeps none for it (M-3).
+func announcedRole(attrs []imap.MailboxAttr) string {
+	for _, a := range attrs {
+		switch a {
+		case imap.MailboxAttrDrafts:
+			return "drafts"
+		case imap.MailboxAttrSent:
+			return "sent"
+		case imap.MailboxAttrArchive:
+			return "archive"
+		case imap.MailboxAttrJunk:
+			return "junk"
+		case imap.MailboxAttrTrash:
+			return "trash"
+		}
+	}
+	return ""
+}
+
 // railFolders are a mailbox's folders in the rail (s-mailbox-1): the special
 // ones first in their order, by their icons; the rest by the server's names
 // in the order it listed them. A folder that cannot be opened is not there.
@@ -210,9 +267,23 @@ func (s *Server) railFolders(m sealed.Mailbox, folders []mailbox.Folder, open *m
 		if f.NoSelect {
 			continue
 		}
-		row := view.MailRailFolder{Action: view.Action{ID: "mail.folder", Label: text(f.Name), Icon: "i-file", Href: s.route(s.folderHref(m, f.Name)), Method: "GET", Enabled: true}}
+		// The address opens the folder the rail names under the name the
+		// mailbox itself keeps for it (folderKey).
+		row := view.MailRailFolder{Action: view.Action{ID: "mail.folder", Label: text(f.Name), Icon: "i-file", Href: s.route(s.folderHref(m, folderKey(m, f.Name))), Method: "GET", Enabled: true}}
+		// A special folder shows by its role, whichever way the role was
+		// found (roleOf: announced, chosen, by its name) — among the
+		// special ones, in their order (s-mailbox-1: Trash, Spam).
+		role := roleOf(m, f.Name)
+		if role == "" {
+			role = announcedRole(f.Attrs)
+		}
 		rank := len(mailSpecials) + i
-		if sp, at := specialOf(roleOf(m, f.Name)); at >= 0 {
+		if sp, at := specialOf(role); at >= 0 {
+			row.Label, row.Icon, rank = text(sp.label), sp.icon, at
+		} else if isArchive(m, f.Name) {
+			// A folder named «Archive» the server announced no attribute
+			// for is one too (isArchive): it goes where the role's would.
+			sp, at := specialOf("archive")
 			row.Label, row.Icon, rank = text(sp.label), sp.icon, at
 		}
 		row.On = open != nil && open.box.ID == m.ID && sameFolder(open.name, f.Name)
@@ -366,8 +437,10 @@ func (s *Server) writeMailFolder(w http.ResponseWriter, r *http.Request, sess *s
 	boxes := s.mailRail(ctx, sess, blob, open, q.Get("retry"), q.Get("refresh") != "")
 	here := s.folderHref(m, name)
 	page := view.MailFolderPage{Shell: s.mailShell(sess, blob, folderLabel(m, name), boxes)}
-	page.Top.Refresh = view.Refresh{Action: view.Action{ID: "mail.refresh", Label: "Refresh", Icon: "i-refresh",
-		Href: s.postQuery(here, url.Values{"shown": shownValue(q), "refresh": {"1"}}), Method: "GET", Enabled: true}}
+	// The answer is the mailbox's own: how long ago it last answered is
+	// the rail's to say, not this section's (Refresh.Answered).
+	page.Top.Refresh.Action = view.Action{ID: "mail.refresh", Label: "Refresh", Icon: "i-refresh",
+		Href: s.postQuery(here, url.Values{"shown": shownValue(q), "refresh": {"1"}}), Method: "GET", Enabled: true}
 	if notice != nil {
 		page.Notices = append(page.Notices, *notice)
 	}
@@ -479,10 +552,16 @@ func (s *Server) selectionOf(page *view.MailFolderPage, sess *session.Session, m
 		}
 		return view.Action{ID: id, Label: text(label), Icon: icon, Href: s.postQuery(here, v), Method: "POST", Enabled: true, Submits: true}
 	}
+	hinted := func(a view.Action, hint string) view.Action {
+		a.Hint = text(hint)
+		return a
+	}
+	// The labels as the bar writes them, the hints as its titles and the
+	// items of its «⋯» (s-mailbox-3).
 	acts := []view.Action{
-		op("mail.read", "Read", "i-mailopen", "read", nil),
-		op("mail.unread", "Unread", "i-mail", "unread", nil),
-		op("mail.flag", "Important", "i-flag", "flag", nil),
+		hinted(op("mail.read", "Read", "i-mailopen", "read", nil), "Mark as read"),
+		hinted(op("mail.unread", "Unread", "i-mail", "unread", nil), "Mark as unread"),
+		hinted(op("mail.flag", "Important", "i-flag", "flag", nil), "Mark as important"),
 	}
 	move := view.Action{ID: "mail.move", Label: "Move to", Icon: "i-move", Method: "POST", Enabled: true}
 	st, _ := s.boxes.StateOf(sess.ID(), m.ID)
@@ -518,7 +597,11 @@ func (s *Server) selectionOf(page *view.MailFolderPage, sess *session.Session, m
 		if sp.folder == "" || openRole == sp.role {
 			continue
 		}
-		acts = append(acts, op(sp.id, sp.label, sp.icon, strings.TrimPrefix(sp.id, "mail."), nil))
+		a := op(sp.id, sp.label, sp.icon, strings.TrimPrefix(sp.id, "mail."), nil)
+		if sp.role == "trash" {
+			a.Hint = "Move to Trash"
+		}
+		acts = append(acts, a)
 	}
 	page.Actions = acts
 	page.MoveNote = mailMoveNote

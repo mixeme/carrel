@@ -796,6 +796,9 @@ func (s *Server) postMailboxFolders(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
+	// The roles are the rail's: the session reads the mailbox again, not
+	// what it kept before (M-4).
+	s.boxes.Forget(m.ID)
 	s.redirect(w, r, "/app/settings/connections")
 }
 
@@ -895,6 +898,9 @@ func (s *Server) postMailboxEdit(w http.ResponseWriter, r *http.Request) {
 	if trace != nil {
 		sess.NoteCheck(m.ID, trace)
 	}
+	// A new password, server or label: the rail and the folder read it
+	// again (M-4).
+	s.boxes.Forget(m.ID)
 	s.redirect(w, r, "/app/settings/connections")
 }
 

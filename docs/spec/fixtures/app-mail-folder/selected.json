@@ -3,6 +3,7 @@
     {
       "csrf": "csrf",
       "enabled": true,
+      "hint": "Mark as read",
       "href": "/app/mail/home/inbox?op=read",
       "icon": "i-mailopen",
       "id": "mail.read",
@@ -13,6 +14,7 @@
     {
       "csrf": "csrf",
       "enabled": true,
+      "hint": "Mark as unread",
       "href": "/app/mail/home/inbox?op=unread",
       "icon": "i-mail",
       "id": "mail.unread",
@@ -23,6 +25,7 @@
     {
       "csrf": "csrf",
       "enabled": true,
+      "hint": "Mark as important",
       "href": "/app/mail/home/inbox?op=flag",
       "icon": "i-flag",
       "id": "mail.flag",
@@ -93,6 +96,7 @@
     {
       "csrf": "csrf",
       "enabled": true,
+      "hint": "Move to Trash",
       "href": "/app/mail/home/inbox?op=trash",
       "icon": "i-trash",
       "id": "mail.trash",
@@ -224,7 +228,8 @@
           }
         ],
         "id": "m-home",
-        "label": "home"
+        "label": "home",
+        "retry": null
       },
       {
         "colour": "#3f6e8c",

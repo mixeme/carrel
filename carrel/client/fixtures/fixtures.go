@@ -92,6 +92,8 @@ var Models = map[string]func() any{
 	"app-settings-backup-report":          func() any { return &view.BackupPage{} },
 	"app-settings-backup-trigger":         func() any { return &view.BackupTriggerSheet{} },
 	"app-settings-connections":            func() any { return &view.ConnectionsPage{} },
+	"app-mail":                            func() any { return &view.MailFolderPage{} },
+	"app-mail-folder":                     func() any { return &view.MailFolderPage{} },
 	"app-settings-mailboxes-new":          func() any { return &view.MailboxPage{} },
 	"app-settings-mailboxes-folders":      func() any { return &view.MailboxFoldersPage{} },
 	"app-settings-mailboxes-edit":         func() any { return &view.MailboxPage{} },

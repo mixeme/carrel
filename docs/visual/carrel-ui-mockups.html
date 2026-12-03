@@ -275,6 +275,7 @@ body[data-tc-root]>.tc-overlay>.tc-shell__body{flex:1 0 auto}
 .tc-num.is-alert{color:var(--tc-danger)}
 .tc-rubric{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--tc-dusty);font-weight:600}
 .tc-rubric:has(> .tc-btn),.tc-rubric:has(> .tc-drop){display:flex;align-items:center;gap:4px}
+.tc-rubric .tc-in{letter-spacing:0;text-transform:none;font-weight:400}
 .tc-railsec{display:flex;flex-direction:column;gap:3px}
 .tc-railsec > .tc-rubric{padding:0 16px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
 /* Три фиксированные колонки, хвост (ro, Retry) раскладывается сам. */
@@ -710,7 +711,9 @@ a.tc-row__title:hover{text-decoration:underline}
 /* Сообщение полосы над страницей в строку с кнопками в конце («2 new letters · Show»,
    задача Carrel 293): значок, слова и кнопка — по одной середине, и на телефоне, где
    кнопка выше строки. Многострочное сообщение с кнопками (desktop-14) — как было. */
-.tc-notices > .tc-msg.is-row:has(> .tc-push){align-items:center}
+.tc-msg.is-row:has(> .tc-push){align-items:center}
+.tc-msg.is-row:has(> .tc-push) > svg{margin-top:0}
+.tc-msg.is-row:has(> .tc-push) .tc-btn{padding-bottom:2px !important}
 .tc-msg.is-alert{border-left-color:var(--tc-danger);color:var(--tc-danger);background:transparent;border:.5px solid var(--tc-danger);border-left-width:2px}
 .tc-msg.is-accent{border-left-color:var(--tc-accent)}
 /* кнопка после слов сообщения — с зазором */
@@ -836,7 +839,8 @@ label.tc-tree__row{cursor:pointer}
 /* Место листа над всей оболочкой (Shell.Sheet, задача Carrel 226): затемнение ложится на полосу, рейл и страницу. */
 .tc-shell:has(> .tc-scrim){position:relative}
 .tc-scrim[hidden]:target{display:flex}
-.tc-scrim{position:absolute;inset:0;z-index:7;background:rgba(23,33,28,.22);display:flex;align-items:flex-start;justify-content:center;padding-top:44px}
+/* Затемнение листа — выше раскрытого рейла (8) при любом его виде (задача Carrel 307). */
+.tc-scrim{position:absolute;inset:0;z-index:9;background:rgba(23,33,28,.22);display:flex;align-items:flex-start;justify-content:center;padding-top:44px}
 [data-tc-theme="dark"] .tc-scrim{background:rgba(0,0,0,.42)}
 .tc-sheet{--tc-page-gutter:var(--tc-page-gutter-narrow);width:560px;max-width:92%;background:var(--tc-surface);border:.5px solid var(--tc-edge);border-radius:5px;display:flex;flex-direction:column;position:relative;container:tcbox / inline-size}
 .tc-sheet__head{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:.5px solid var(--tc-hair);position:relative}
@@ -905,11 +909,11 @@ label.tc-tree__row{cursor:pointer}
 [data-tc-noscript] .tc-menu > .tc-in[type=search]{display:none}
 /* Закрытая выпадашка — details: меню открывается и без сценария (U-8); кнопка — её summary. */
 details.tc-drop,details.tc-drop__anchor{display:inline-block;position:relative}
-/* Выпадашка в шапке листа сжимается, как поле на её месте: выбор подключения не выталкивает строку пути. */
-.tc-sheet__head > .tc-drop{display:flex;min-width:0;flex:0 1 auto}
-.tc-sheet__head > .tc-drop > .tc-in{flex:1 1 auto}
-/* «куда» листа, прижатое вправо, остаётся справа и когда шапка растягивает его */
-.tc-sheet__head > .tc-drop.tc-push{justify-content:flex-end}
+/* Выпадашка в шапке листа и рубрике карточки сжимается, как поле на её месте: выбор подключения не выталкивает соседей. */
+.tc-sheet__head > .tc-drop,.tc-card > .tc-rubric > .tc-drop{display:flex;min-width:0;flex:0 1 auto}
+.tc-sheet__head > .tc-drop > .tc-in,.tc-card > .tc-rubric > .tc-drop > .tc-in{flex:1 1 auto}
+/* «куда» листа и сервер рубрики, прижатые вправо, остаются справа и когда контейнер растягивает их */
+.tc-sheet__head > .tc-drop.tc-push,.tc-card > .tc-rubric > .tc-drop.tc-push{justify-content:flex-end}
 .tc-drop > summary,.tc-drop__anchor > summary{list-style:none;cursor:pointer}
 .tc-drop > summary::-webkit-details-marker,.tc-drop__anchor > summary::-webkit-details-marker{display:none}
 .tc-field:has(> .tc-menu.is-pop){position:relative}
@@ -1420,7 +1424,9 @@ label.tc-menu__item{position:relative;cursor:pointer}
     padding:12px 0 0;align-items:stretch;overflow-y:auto;background:var(--tc-bg);box-shadow:6px 0 18px rgba(31,36,32,.14)}
   .tc-shell__body[data-tc-rail-open] > .tc-shell__rail :is(.tc-railsec,.tc-railfoot){display:flex}
   .tc-shell__body[data-tc-rail-open] > .tc-shell__rail .tc-nav{padding:0 8px;align-items:stretch}
-  .tc-shell__body[data-tc-rail-open] > .tc-shell__rail .tc-nav .tc-nav__item{width:auto;padding:0 8px;justify-content:flex-start;
+  /* Значок раскрытого рейла — на той же оси, что в рейле из значков (28 px от края; задача Carrel 308):
+     8 px списка и 12 px пункта, а не 8 и 8 — иначе значки съезжают на 4 px влево при каждом открытии. */
+  .tc-shell__body[data-tc-rail-open] > .tc-shell__rail .tc-nav .tc-nav__item{width:auto;padding:0 8px 0 12px;justify-content:flex-start;
     overflow:visible;font-size:13.5px;gap:9px}
   .tc-shell__body[data-tc-rail-open] > .tc-shell__rail .tc-nav .tc-num{display:inline}
   /* Крылья brand/actions остаются flex:1 1 0 — поиск по центру, сжимается. */
@@ -1526,8 +1532,8 @@ label.tc-menu__item{position:relative;cursor:pointer}
   .tc-scrim,.tc-sheet,.tc-sheet__head,.tc-sheet__body,.tc-sheet__foot{min-width:0;max-width:100%}
   .tc-sheet{width:100%;margin:0}
   .tc-sheet__head{flex-wrap:wrap}
-  .tc-sheet__head .tc-in{width:auto;max-width:100%;flex:1 1 8em}
-  .tc-sheet__head > .tc-drop{flex:1 1 8em}
+  .tc-sheet__head .tc-in,.tc-card > .tc-rubric > .tc-drop > .tc-in{width:auto;max-width:100%;flex:1 1 8em}
+  .tc-sheet__head > .tc-drop,.tc-card > .tc-rubric > .tc-drop{flex:1 1 8em}
   .tc-scrim{padding:12px var(--tc-page-gutter-narrow);align-items:flex-start}
   .tc-dialog{padding:16px var(--tc-page-gutter-narrow) 20px;min-width:0;max-width:100%}
   label,.tc-msg,.tc-diag,.tc-field__hint,.tc-rubric,.tc-dim--wrap,.tc-sheet__head,.tc-sheet__title{
@@ -1605,8 +1611,8 @@ label.tc-menu__item{position:relative;cursor:pointer}
   .tc-scrim,.tc-sheet,.tc-sheet__head,.tc-sheet__body,.tc-sheet__foot{min-width:0;max-width:100%}
   .tc-sheet{width:100%;max-width:100%;margin:0}
   .tc-sheet__head{flex-wrap:wrap}
-  .tc-sheet__head .tc-in{width:auto;max-width:100%;flex:1 1 8em}
-  .tc-sheet__head > .tc-drop{flex:1 1 8em}
+  .tc-sheet__head .tc-in,.tc-card > .tc-rubric > .tc-drop > .tc-in{width:auto;max-width:100%;flex:1 1 8em}
+  .tc-sheet__head > .tc-drop,.tc-card > .tc-rubric > .tc-drop{flex:1 1 8em}
   .tc-scrim{padding:12px var(--tc-page-gutter-narrow);align-items:flex-start}
   .tc-dialog{padding:16px var(--tc-page-gutter-narrow) 20px;min-width:0;max-width:100%}
   .tc-doc__layout{grid-template-columns:minmax(0,1fr)}
@@ -1640,8 +1646,8 @@ label.tc-menu__item{position:relative;cursor:pointer}
 }
 /* Браузер без запросов style() (Firefox до них, задача Carrel 299) пропускает блок выше целиком.
    Те же правила — по ширине окна, внутри оболочки: окно ≤640 держит корень не шире, и любая
-   оболочка в нём — в drawer; где style() работает, копия повторяет блок. Правится блок выше,
-   копия — следом за ним (gate drawer-fallback держит её равной). */
+   оболочка в нём — в drawer; где style() работает, копия повторяет блок. */
+/* drawer-fallback: генерируется из блока выше — правьте его, затем go generate ./css */
 @media (max-width:640px){
   :where(.tc-shell,.tc-overlay) .tc-row{min-height:52px;gap:10px}
   :where(.tc-shell,.tc-overlay) .tc-main__strip{position:relative}
@@ -1681,8 +1687,8 @@ label.tc-menu__item{position:relative;cursor:pointer}
   :where(.tc-shell,.tc-overlay) .tc-scrim,:where(.tc-shell,.tc-overlay) .tc-sheet,:where(.tc-shell,.tc-overlay) .tc-sheet__head,:where(.tc-shell,.tc-overlay) .tc-sheet__body,:where(.tc-shell,.tc-overlay) .tc-sheet__foot{min-width:0;max-width:100%}
   :where(.tc-shell,.tc-overlay) .tc-sheet{width:100%;max-width:100%;margin:0}
   :where(.tc-shell,.tc-overlay) .tc-sheet__head{flex-wrap:wrap}
-  :where(.tc-shell,.tc-overlay) .tc-sheet__head .tc-in{width:auto;max-width:100%;flex:1 1 8em}
-  :where(.tc-shell,.tc-overlay) .tc-sheet__head > .tc-drop{flex:1 1 8em}
+  :where(.tc-shell,.tc-overlay) .tc-sheet__head .tc-in,:where(.tc-shell,.tc-overlay) .tc-card > .tc-rubric > .tc-drop > .tc-in{width:auto;max-width:100%;flex:1 1 8em}
+  :where(.tc-shell,.tc-overlay) .tc-sheet__head > .tc-drop,:where(.tc-shell,.tc-overlay) .tc-card > .tc-rubric > .tc-drop{flex:1 1 8em}
   :where(.tc-shell,.tc-overlay) .tc-scrim{padding:12px var(--tc-page-gutter-narrow);align-items:flex-start}
   :where(.tc-shell,.tc-overlay) .tc-dialog{padding:16px var(--tc-page-gutter-narrow) 20px;min-width:0;max-width:100%}
   :where(.tc-shell,.tc-overlay) .tc-doc__layout{grid-template-columns:minmax(0,1fr)}
@@ -1704,6 +1710,7 @@ label.tc-menu__item{position:relative;cursor:pointer}
   :where(.tc-shell,.tc-overlay) .tc-sheet__pick .tc-sheet__pick-rail.tc-sheet__pick-rail{width:auto;border-right:0;border-bottom:.5px solid var(--tc-hair)}
   :where(.tc-shell,.tc-overlay) .tc-sheet__foot.tc-sheet__foot > .tc-dim--wrap{order:-1;flex:1 1 100%}
 }
+/* /drawer-fallback */
 
 /* layout glue */
 .tc-line.tc-line{display:flex;align-items:center;flex-wrap:wrap}
@@ -1788,9 +1795,12 @@ label.tc-menu__item{position:relative;cursor:pointer}
 .tc-dialog--max520.tc-dialog--max520{max-width:520px}
 .tc-dialog--max560.tc-dialog--max560{max-width:560px}
 .tc-dialog--max540.tc-dialog--max540{max-width:540px}
-.tc-dialog--step520 > *{max-width:calc(520px - 2*var(--tc-page-gutter))}
+/* Narrow wizard steps and reports share one centered column. */
+.tc-dialog--step560 > *,.tc-dialog--step760 > *{margin-left:auto;margin-right:auto}
 .tc-dialog--step560 > *{max-width:calc(560px - 2*var(--tc-page-gutter))}
 .tc-dialog--step760 > *{max-width:calc(760px - 2*var(--tc-page-gutter))}
+.tc-dialog.tc-dialog--step560 > .tc-msg--mr0-ml0,
+.tc-dialog.tc-dialog--step760 > .tc-msg--mr0-ml0{margin-left:auto;margin-right:auto}
 .tc-dialog--padt0-padb0.tc-dialog--padt0-padb0{padding-top:0;padding-bottom:0}
 .tc-dialog--max440-padt0-padb0.tc-dialog--max440-padt0-padb0{max-width:440px;padding-top:0;padding-bottom:0}
 .tc-zone.tc-zone{text-align:center}
@@ -1930,6 +1940,7 @@ label.tc-menu__item{position:relative;cursor:pointer}
 /* Пояснение поля на странице настроек и администрирования — не шире колонки чтения (владелец, 27.10). */
 .tc-field__hint--max580.tc-field__hint--max580{max-width:580px}
 .tc-msg--max580.tc-msg--max580{max-width:580px}
+.tc-empty--max580.tc-empty--max580{max-width:580px}
 .tc-field--fixauto.tc-field--fixauto{flex:0 1 auto;min-width:0;max-width:100%}
 .tc-field--w100.tc-field--w100{width:100%}
 .tc-field--flex2-280.tc-field--flex2-280{flex:2 1 280px}
@@ -2299,7 +2310,6 @@ label.tc-field__swatch{position:relative;cursor:pointer}
 .tc-tree__row--padl58.tc-tree__row--padl58{padding-left:58px}
 .tc-tree__row--padl76.tc-tree__row--padl76{padding-left:76px}
 .tc-tree__row--padl44.tc-tree__row--padl44{padding-left:44px}
-.tc-tree__row--padl36.tc-tree__row--padl36{padding-left:36px}
 .tc-sec__list.tc-sec__list{font-size:12.5px}
 .tc-doc__list.tc-doc__list{font-size:14px}
 .tc-card__list.tc-card__list{font-size:13px}
@@ -4233,8 +4243,8 @@ label.tc-field__swatch{position:relative;cursor:pointer}
     <div class="tc-root tc-shell">
       <div class="tc-shell__body tc-shell__body--no-rail"><div class="tc-main">
         <div class="tc-list">
-    <div class="tc-row tc-row--cols is-on"><span class="tc-mark" data-tc-colour="#4A6B52"></span><span class="tc-avatar">АК</span><span class="tc-row__title is-strong tc-col--name">Анна Ковалёва</span><span class="tc-row__excerpt tc-col--email">a.kovaleva@example.org</span><span class="tc-row__excerpt tc-mono tc-col--birthday">14.03.1987</span><span class="tc-row__cell tc-row__tags tc-col--tags" title="работа, издательство"><span class="tc-tag">работа</span><span class="tc-row__more">+1</span></span><span class="tc-row__cell tc-col--source">nextcloud · Контакты</span></div>
-    <div class="tc-row tc-row--cols"><span class="tc-mark" data-tc-colour="#6B4E7A"></span><span class="tc-avatar is-photo"></span><span class="tc-row__title tc-col--name">Артём Белов</span><span class="tc-row__excerpt tc-col--email">a.belov@example.org</span><span class="tc-row__excerpt tc-mono tc-col--birthday">02.11</span><span class="tc-row__cell tc-row__tags tc-col--tags"><span class="tc-tag">работа</span></span><span class="tc-row__cell tc-col--source">radicale · vps · Команда</span></div>
+    <div class="tc-row tc-row--cols is-on"><span class="tc-mark" data-tc-colour="#4A6B52"></span><span class="tc-avatar">АК</span><span class="tc-row__title is-strong tc-col--name"><span class="tc-row__words">Анна Ковалёва</span> <span class="tc-badge is-linked">linked ×3</span></span><span class="tc-row__excerpt tc-col--email">a.kovaleva@example.org</span><span class="tc-row__excerpt tc-mono tc-col--birthday">14.03.1987</span><span class="tc-row__cell tc-row__tags tc-col--tags" title="работа, издательство"><span class="tc-tag">работа</span><span class="tc-row__more">+1</span></span><span class="tc-row__cell tc-col--source" title="nextcloud · Контакты, nextcloud · Архив, radicale · vps · Команда">3 sources</span></div>
+    <div class="tc-row tc-row--cols"><span class="tc-mark" data-tc-colour="#6B4E7A"></span><span class="tc-avatar is-photo"></span><span class="tc-row__title tc-col--name"><span class="tc-row__words">Артём Белов</span> <span class="tc-badge is-linked">linked ×2</span></span><span class="tc-row__excerpt tc-col--email">a.belov@example.org</span><span class="tc-row__excerpt tc-mono tc-col--birthday">02.11</span><span class="tc-row__cell tc-row__tags tc-col--tags"><span class="tc-tag">работа</span></span><span class="tc-row__cell tc-col--source" title="nextcloud · Контакты, radicale · vps · Команда">2 sources</span></div>
     <div class="tc-row tc-row--cols"><span class="tc-mark" data-tc-colour="#4A6B52"></span><span class="tc-avatar">АС</span><span class="tc-row__title tc-col--name">Алексей Смирнов</span><span class="tc-row__excerpt tc-col--email">—</span><span class="tc-row__excerpt tc-mono tc-col--birthday">—</span><span class="tc-row__cell tc-row__tags tc-col--tags"></span><span class="tc-row__cell tc-col--source">nextcloud · Контакты</span></div>
         </div>
       </div></div>
@@ -11469,6 +11479,27 @@ Read  2 min ago</div>
   </div>
   <figcaption>Что внутри папки, на экране не видно, поэтому лист говорит: уходит всё. Без числа — его пришлось бы считать обходом всего дерева.</figcaption>
   </figure>
+<figure style="flex:1 1 330px">
+  <div class="frame" data-frame="s-files-28">
+    <div class="frame-label"><span>Перемещение · хранилище без папок</span><span class="frag">фрагмент</span><i>лист Move, в шапке выбран nextcloud</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <form class="tc-sheet tc-sheet--w520" id="move-sheet-empty" action="/app/files/sftpgo/files/op/documents/carrel/attachments/2026-08?op=move&amp;server=nextcloud" method="post">
+        <div class="tc-sheet__head">
+          <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-move"/></svg>
+          <b class="tc-sheet__title">Move 3 items</b>
+          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Server">nextcloud</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="tc-menu__item" href="/app/files/sftpgo/files/op/documents/carrel/attachments/2026-08?op=move&amp;server=sftpgo" data-tc-swap="move-sheet-empty" role="menuitem">sftpgo · vps</a><a class="is-on tc-menu__item" href="/app/files/sftpgo/files/op/documents/carrel/attachments/2026-08?op=move&amp;server=nextcloud" data-tc-swap="move-sheet-empty" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="webdav · nas did not answer." aria-disabled="true">webdav · nas</a></div></details>
+          <span class="tc-dim tc-dim--t11-5 tc-dim--wrap">from Documents / carrel / attachments / 2026-08</span>
+        </div>
+        <div class="tc-sheet__body">
+          <div class="tc-rubric">Where to put it <button class="tc-btn is-sm" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>New folder</button></div>
+          <span class="tc-dim tc-dim--t11-5">No folders on nextcloud yet: the items go into its root.</span>
+        </div>
+        <div class="tc-sheet__foot"><button class="tc-btn is-primary" type="submit">Move</button><kbd class="tc-kbd">Enter</kbd><button class="tc-btn tc-nojs" type="submit" name="open" value="1">Open the folder</button><span class="tc-push tc-line tc-line--normal"><button class="tc-btn" type="button">Cancel</button><kbd class="tc-kbd">Esc</kbd></span></div>
+      </form>
+    </div>
+  </div>
+  <figcaption>Хранилище без папок (задача Carrel 309): дерева нет, строка говорит, куда лягут файлы, Move включена. Корень отдельной строкой не рисуется ни в одном дереве: сервер выбран в шапке, и пока в дереве ничего не отмечено, файл ложится в корень его хранилища.</figcaption>
+</figure>
 
 <figure style="flex:1 1 330px">
   <div class="frame" data-frame="s-files-23">
@@ -15002,13 +15033,12 @@ dav: HTTP 503: the server is busy</div>
         <div class="tc-field__hint tc-field__hint--above-normal"><span class="tc-mono">.md</span> — Markdown, <span class="tc-mono">.zip</span> — any number of them, <span class="tc-mono">.ics</span> — iCalendar journal entries. Several files at once; events and tasks in an <span class="tc-mono">.ics</span> are skipped and named in the report.</div>
       </div>
       <div class="tc-card tc-card--edge-accent">
-        <div class="tc-rubric">From a WebDAV folder</div>
+        <div class="tc-rubric tc-line tc-line--normal">From a WebDAV folder <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Server"><span class="tc-mark" data-tc-colour="#3F6E8C"></span>sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/notes/nextcloud/zapisi/import?server=sftpgo" role="menuitem"><span class="tc-mark" data-tc-colour="#3F6E8C"></span>sftpgo · vps</a><a class="tc-menu__item" href="/app/notes/nextcloud/zapisi/import?server=nextcloud" role="menuitem"><span class="tc-mark" data-tc-colour="#4A6B52"></span>nextcloud</a><a class="tc-menu__item" role="menuitem" title="webdav · nas did not answer." aria-disabled="true">webdav · nas</a></div></details></div>
         <div class="tc-tree">
-          <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Files <span class="tc-push tc-dim tc-dim--t11">sftpgo</span></div>
-          <div class="tc-tree__row tc-tree__row--padl22"><svg><use href="#i-file"/></svg>Documents</div>
-          <div class="is-on tc-tree__row tc-tree__row--padl36" data-part="children"><svg><use href="#i-file"/></svg>notes</div>
-          <div data-part="children" class="tc-tree__row tc-tree__row--padl36"><svg><use href="#i-file"/></svg>carrel</div>
-          <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Files <span class="tc-push tc-dim tc-dim--t11">nextcloud</span></div>
+          <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Documents</div>
+          <div data-part="children" class="tc-tree__row tc-tree__row--padl22"><svg><use href="#i-file"/></svg>carrel</div>
+          <div class="is-on tc-tree__row tc-tree__row--padl22" data-part="children"><svg><use href="#i-file"/></svg>notes</div>
+          <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Public</div>
         </div>
         <div class="tc-line tc-line--normal tc-card__top8">
           <span class="tc-field__hint tc-field__hint--flush-fill">Every <span class="tc-mono">.md</span> directly in that folder, without subfolders. Nothing on the server is moved or deleted.</span>
@@ -15019,7 +15049,7 @@ dav: HTTP 503: the server is busy</div>
     </form></div></div>
   </div>
 </div>
-<figcaption>Единственный род записей, у которого источника два, — потому и шаг у него свой. Второй легко не заметить: заметки можно взять прямо с того WebDAV, что уже подключён, — без скачивания и загрузки обратно. Оба ведут в один и тот же предпросмотр, нарисованный ниже, и запускает его каждый сам: «Preview file» у файла, «Preview folder» у папки.<br><br>Первым на шаге стоит не источник, а <b>назначение</b>: «Into» — то же поле, что на предпросмотре контактов, и по той же причине.<br><br><b>Рейл здесь — выход, не назначение.</b> Подсвечена тетрадь, из которой открыли мастер; нажатие на «Дневник» бросает мастер и открывает ту тетрадь. Куда лягут заметки — только поле Into. Дерево в карточке WebDAV — то же, что в «Move» и в быстрой загрузке: папку выбирают кликом, путь руками не набирают, отдельного диалога операционной системы нет — это уже подключённый сервер, не диск компьютера. <b>Файлов можно несколько</b>: <span class="tc-mono">.md</span>, zip и <span class="tc-mono">.ics</span> — журнальные записи (VJOURNAL) становятся заметками; предпросмотр календаря шлёт их сюда. У набора подзаголовок предпросмотра — «3 files · 12 KB», обычным шрифтом, как «64 files» у zip; zip в наборе — один файл, его члены в таблице — «‹архив›.zip › ‹имя›.md».</figcaption>
+<figcaption>Единственный род записей, у которого источника два, — потому и шаг у него свой. Второй легко не заметить: заметки можно взять прямо с того WebDAV, что уже подключён, — без скачивания и загрузки обратно. Оба ведут в один и тот же предпросмотр, нарисованный ниже, и запускает его каждый сам: «Preview file» у файла, «Preview folder» у папки.<br><br>Первым на шаге стоит не источник, а <b>назначение</b>: «Into» — то же поле, что на предпросмотре контактов, и по той же причине.<br><br><b>Рейл здесь — выход, не назначение.</b> Подсвечена тетрадь, из которой открыли мастер; нажатие на «Дневник» бросает мастер и открывает ту тетрадь. Куда лягут заметки — только поле Into. Дерево в карточке WebDAV — то же, что в «Move» и в быстрой загрузке: сервер выбирают меню над ним, в дереве — папки его хранилища; папку выбирают кликом, путь руками не набирают, отдельного диалога операционной системы нет — это уже подключённый сервер, не диск компьютера. <b>Файлов можно несколько</b>: <span class="tc-mono">.md</span>, zip и <span class="tc-mono">.ics</span> — журнальные записи (VJOURNAL) становятся заметками; предпросмотр календаря шлёт их сюда. У набора подзаголовок предпросмотра — «3 files · 12 KB», обычным шрифтом, как «64 files» у zip; zip в наборе — один файл, его члены в таблице — «‹архив›.zip › ‹имя›.md».</figcaption>
 </figure>
 
 <div class="frames">
@@ -15373,7 +15403,7 @@ dav: HTTP 503: the server is busy</div>
           <div class="tc-railfoot"><svg class="tc-emblem" viewBox="0 0 16 16" role="img"><title>davloom · running · 3 devices</title><use href="#davloom-stroke" class="tc-emblem__stroke"/><use href="#davloom-fill" class="tc-emblem__fill"/><use href="#davloom-accent" class="tc-emblem__accent"/></svg><a class="tc-railfoot__about" href="#rest">Carrel <span class="tc-mono">0.0.1 · 786949a</span></a></div>
         </div>
         <div class="tc-main">
-          <div class="tc-dialog is-wide tc-dialog--step520">
+          <div class="tc-dialog is-wide tc-dialog--step560">
             <div class="tc-steps"><span class="tc-steps__item">1 · Source</span><i class="tc-steps__rule"></i><span class="tc-steps__item">2 · Preview</span><i class="tc-steps__rule"></i><span class="is-on tc-steps__item">3 · Report</span></div>
             <div class="tc-head"><div class="tc-head__titles"><div class="tc-head__title">Import report</div><div class="tc-head__sub"><span class="tc-mark tc-mark--h11" data-tc-colour="#4A6B52"></span>nextcloud · Контакты</div></div></div>
             <div class="tc-card"><div class="tc-rubric">Created</div><div class="tc-card__num">117</div></div>
@@ -15420,7 +15450,7 @@ dav: HTTP 503: the server is busy</div>
           <div class="tc-railfoot"><svg class="tc-emblem" viewBox="0 0 16 16" role="img"><title>davloom · running · 3 devices</title><use href="#davloom-stroke" class="tc-emblem__stroke"/><use href="#davloom-fill" class="tc-emblem__fill"/><use href="#davloom-accent" class="tc-emblem__accent"/></svg><a class="tc-railfoot__about" href="#rest">Carrel <span class="tc-mono">0.0.1 · 786949a</span></a></div>
         </div>
         <div class="tc-main">
-          <div class="tc-dialog is-wide tc-dialog--step520">
+          <div class="tc-dialog is-wide tc-dialog--step560">
             <div class="tc-steps"><span class="tc-steps__item">1 · Source</span><i class="tc-steps__rule"></i><span class="tc-steps__item">2 · Preview</span><i class="tc-steps__rule"></i><span class="is-on tc-steps__item">3 · Report</span></div>
             <div class="tc-head"><div class="tc-head__titles"><div class="tc-head__title">Import report</div><div class="tc-head__sub"><span class="tc-mark tc-mark--h11" data-tc-colour="#4A6B52"></span>nextcloud · Личный</div></div></div>
             <div class="tc-card"><div class="tc-rubric">Created</div><div class="tc-card__num">82</div></div>
@@ -17609,7 +17639,7 @@ dav: HTTP 503: the server is busy</div>
         <div class="tc-sheet__head">
         <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.6" fill="none" class="tc-ico--danger"><use href="#i-trash"/></svg>
         <b class="tc-sheet__title">Delete folder</b>
-        <span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">sftpgo · vps</span>
+        <span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">Documents</span>
         </div>
         <div class="tc-sheet__body">
           <div class="tc-msg is-alert tc-msg--flush">Everything in it goes too. Carrel keeps no copy: this cannot be undone.</div>
@@ -17617,17 +17647,15 @@ dav: HTTP 503: the server is busy</div>
             <div class="tc-rubric tc-rubric--below-normal">What is pointing at it now</div>
             <div class="tc-stack tc-stack--tight tc-line__text">
               <span class="tc-stack__item"><b>Attachments</b> <span class="tc-dim">— the attachment folder is in it; new attachments will have nowhere to go</span></span>
-              <span class="tc-stack__item"><b>Backup job «Личное на домашний диск»</b> <span class="tc-dim">— copies this folder; it will run one short and say so</span></span>
             </div>
           </div>
-          <div class="tc-msg tc-msg--flush">Last archived <span class="tc-mono">2026-08-14</span>; a restore makes a <b>new</b> folder at a new address.</div>
-          <div class="tc-field tc-field--w100"><label>Type the name to confirm</label><input class="tc-in is-focus is-ph" type="text" name="name" placeholder="Documents" aria-label="Type the name to confirm"></div>
+          <div class="tc-msg tc-msg--flush">Notes or events may hold files from it as attachments: Carrel does not look through the records.</div>
         </div>
         <div class="tc-sheet__foot"><button class="tc-btn is-danger-solid" type="submit">Delete</button><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="/app/files/sftpgo/files">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
       </form>
     </div>
   </div>
-  <figcaption>Папку в корне хранилища удаляют в Files, как любую (задача Carrel 304), но лист — как удаление коллекции: на неё смотрят папка вложений и задание копирования, и имя набирают. Папка без таких ссылок — <code>s-files-27</code>. Строка архива — как у коллекции: задание копирования на папку смотрит.</figcaption>
+  <figcaption>Папка в корне хранилища — обычная папка (задача Carrel 306): лист как <code>s-files-27</code>, имени не набирают. Задание копирования и архив смотрят на всё хранилище, не на папку, — их строк нет; ссылка папки вложений — есть: на папку смотрит она.</figcaption>
   </figure>
 
 <figure style="flex:1 1 330px">
@@ -25428,6 +25456,7 @@ Read  2 min ago</div>
       <div class="tc-sheet__head">
         <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-doc"/></svg>
         <b class="tc-sheet__title">Attach a file</b>
+        <details class="tc-drop"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Server">sftpgo · vps</summary><div class="tc-menu is-pop tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/mail/attach?what=file&amp;server=sftpgo" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/mail/attach?what=file&amp;server=nextcloud" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="webdav · nas did not answer." aria-disabled="true">webdav · nas</a></div></details>
         <nav class="tc-crumbs"><a class="tc-crumbs__link" href="/app/mail/attach?what=file&amp;dir=sftpgo/files">Files</a>/<a class="tc-crumbs__link" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents">Documents</a>/<a class="tc-crumbs__link" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents/stroyka">Стройка</a>/<b>Подряд</b></nav>
         <a class="tc-btn tc-close" href="/app/mail/compose" title="Close" aria-label="Close"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-close"/></svg></a>
       </div>
@@ -25435,12 +25464,12 @@ Read  2 min ago</div>
         <div class="tc-line tc-sheet__pick tc-sheet__pick--196">
           <div class="tc-sheet__pick-rail">
             <div class="tc-tree tc-tree--padx">
-              <a class="tc-tree__row" href="/app/mail/attach?what=file&amp;dir=sftpgo/files"><svg><use href="#i-server"/></svg>sftpgo · vps</a>
-              <a class="tc-tree__row tc-tree__row--padl22" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents"><svg><use href="#i-file"/></svg>Documents</a>
-              <a class="tc-tree__row tc-tree__row--padl36" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents/stroyka"><svg><use href="#i-file"/></svg>Стройка</a>
-              <a class="tc-tree__row tc-tree__row--padl44" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents/stroyka/dogovor-podryada"><svg><use href="#i-file"/></svg>Договор подряда</a>
-              <a class="is-on tc-tree__row tc-tree__row--padl44" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents/stroyka/podryad"><svg><use href="#i-file"/></svg>Подряд</a>
-              <a class="tc-tree__row tc-tree__row--padl36" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents/lichnoe"><svg><use href="#i-file"/></svg>Личное</a>
+              <a class="tc-tree__row" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents"><svg><use href="#i-file"/></svg>Documents</a>
+              <a class="tc-tree__row tc-tree__row--padl22" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents/stroyka"><svg><use href="#i-file"/></svg>Стройка</a>
+              <a class="tc-tree__row tc-tree__row--padl40" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents/stroyka/dogovor-podryada"><svg><use href="#i-file"/></svg>Договор подряда</a>
+              <a class="is-on tc-tree__row tc-tree__row--padl40" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents/stroyka/podryad"><svg><use href="#i-file"/></svg>Подряд</a>
+              <a class="tc-tree__row tc-tree__row--padl22" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/documents/lichnoe"><svg><use href="#i-file"/></svg>Личное</a>
+              <a class="tc-tree__row" href="/app/mail/attach?what=file&amp;dir=sftpgo/files/public"><svg><use href="#i-file"/></svg>Public</a>
             </div>
           </div>
           <div class="tc-sheet__pick-list">
@@ -25681,6 +25710,7 @@ Read  2 min ago</div>
       <div class="tc-sheet__head">
         <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-file"/></svg>
         <b class="tc-sheet__title">Attach a folder</b>
+        <details class="tc-drop"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Server">sftpgo · vps</summary><div class="tc-menu is-pop tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/mail/attach?what=folder&amp;server=sftpgo" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/mail/attach?what=folder&amp;server=nextcloud" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="webdav · nas did not answer." aria-disabled="true">webdav · nas</a></div></details>
         <nav class="tc-crumbs"><a class="tc-crumbs__link" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files">Files</a>/<a class="tc-crumbs__link" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents">Documents</a>/<a class="tc-crumbs__link" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents/stroyka">Стройка</a>/<b>Договор подряда</b></nav>
         <a class="tc-btn tc-close" href="/app/mail/compose" title="Close" aria-label="Close"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-close"/></svg></a>
       </div>
@@ -25688,13 +25718,13 @@ Read  2 min ago</div>
         <div class="tc-line tc-sheet__pick tc-sheet__pick--196">
           <div class="tc-sheet__pick-rail">
             <div class="tc-tree tc-tree--padx">
-              <a class="tc-tree__row" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files"><svg><use href="#i-server"/></svg>sftpgo · vps</a>
-              <a class="tc-tree__row tc-tree__row--padl22" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents"><svg><use href="#i-file"/></svg>Documents</a>
-              <a class="tc-tree__row tc-tree__row--padl36" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents/stroyka"><svg><use href="#i-file"/></svg>Стройка</a>
-              <a class="is-on tc-tree__row tc-tree__row--padl44" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents/stroyka/dogovor-podryada"><svg><use href="#i-file"/></svg>Договор подряда</a>
+              <a class="tc-tree__row" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents"><svg><use href="#i-file"/></svg>Documents</a>
+              <a class="tc-tree__row tc-tree__row--padl22" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents/stroyka"><svg><use href="#i-file"/></svg>Стройка</a>
+              <a class="is-on tc-tree__row tc-tree__row--padl40" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents/stroyka/dogovor-podryada"><svg><use href="#i-file"/></svg>Договор подряда</a>
               <a class="tc-tree__row tc-tree__row--padl58" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents/stroyka/dogovor-podryada/skany"><svg><use href="#i-file"/></svg>Сканы</a>
-              <a class="tc-tree__row tc-tree__row--padl44" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents/stroyka/podryad"><svg><use href="#i-file"/></svg>Подряд</a>
-              <a class="tc-tree__row tc-tree__row--padl36" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents/lichnoe"><svg><use href="#i-file"/></svg>Личное</a>
+              <a class="tc-tree__row tc-tree__row--padl40" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents/stroyka/podryad"><svg><use href="#i-file"/></svg>Подряд</a>
+              <a class="tc-tree__row tc-tree__row--padl22" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/documents/lichnoe"><svg><use href="#i-file"/></svg>Личное</a>
+              <a class="tc-tree__row" href="/app/mail/attach?what=folder&amp;dir=sftpgo/files/public"><svg><use href="#i-file"/></svg>Public</a>
             </div>
           </div>
           <div class="tc-sheet__pick-list">
@@ -28319,8 +28349,8 @@ Read  2 min ago · not changed on server</div>
             <div class="tc-tree__row"><svg><use href="#i-archive"/></svg>Archive</div>
             <div class="tc-tree__row"><svg><use href="#i-spam"/></svg>Spam<span class="tc-num">3</span></div>
             <div class="tc-tree__row"><svg><use href="#i-trash"/></svg>Trash</div>
-            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
             <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Рассылки</div>
+            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
           </div>
         </div>
         <div class="tc-railsec">
@@ -28341,6 +28371,27 @@ Read  2 min ago · not changed on server</div>
           </div>
         </div>
 
+        <div class="tc-bar tc-bar--sel tc-nojs">
+          <span class="tc-bar__count">0 selected</span><span class="tc-mono tc-mono--muted">Tick letters to act on them</span>
+          <span class="tc-bar__sep"></span>
+          <button class="tc-btn is-2nd" title="Mark as read" type="button"><svg viewBox="0 0 24 24"><use href="#i-mailopen"/></svg><span class="tc-btn__label">Read</span></button>
+          <button class="tc-btn is-2nd" title="Mark as unread" type="button"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg><span class="tc-btn__label">Unread</span></button>
+          <button class="tc-btn is-2nd" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg><span class="tc-btn__label">Important</span></button>
+          <button class="tc-btn" title="Move to" type="button"><svg viewBox="0 0 24 24"><use href="#i-move"/></svg><span class="tc-btn__label">Move to</span><svg viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+          <button class="tc-btn" title="Archive" type="button"><svg viewBox="0 0 24 24"><use href="#i-archive"/></svg><span class="tc-btn__label">Archive</span></button>
+          <button class="tc-btn is-2nd" title="Spam" type="button"><svg viewBox="0 0 24 24"><use href="#i-spam"/></svg><span class="tc-btn__label">Spam</span></button>
+          <button class="tc-btn" title="Move to Trash" type="button"><svg viewBox="0 0 24 24"><use href="#i-trash"/></svg><span class="tc-btn__label">Trash</span></button>
+          <span class="tc-drop">
+            <button class="tc-btn tc-bar__more" title="More" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button>
+            <div class="tc-menu is-pop is-right tc-menu--w212">
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-mailopen"/></svg>Mark as read</button>
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-mail"/></svg>Mark as unread</button>
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-flag"/></svg>Mark as important</button>
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-spam"/></svg>Spam</button>
+            </div>
+          </span>
+          <span class="tc-bar__right"><button class="tc-btn is-sm tc-js" title="Select all" type="button"><svg viewBox="0 0 24 24"><use href="#i-selectall"/></svg><span class="tc-btn__label">Select all</span></button></span>
+        </div>
         <div class="tc-list" data-part="page">
           <div class="tc-row tc-row--mailcols is-unread">
             <button class="tc-tickrow__tick is-off" type="button"></button>
@@ -28421,7 +28472,10 @@ Read  2 min ago · not changed on server</div>
     </div>
   </div>
 </div>
-<figcaption><b>Раздел Mail стоит в рейле после Files.</b> Он есть у всех, как только администратор включил почту ящиков. Число у раздела — непрочитанные во входящих всех ящиков. Под разделами — ящик за ящиком: подпись ящика, под ней его папки. Специальные папки берут значки по роли и идут первыми, в постоянном порядке: Inbox, Drafts, Sent, Archive, Spam, Trash. Порядок не зависит от того, как их назвал сервер. Остальные папки — по имени с сервера. Число у папки — непрочитанные; счётчики берутся одним <span class="tc-mono">STATUS</span> на ящик при сборке рейла.<br><br><b>Папки — дерево, а не флажки.</b> Открыта всегда одна папка одного ящика: общих входящих нет (M-9). Флажки тут обещали бы единый вид, которого нет. <b>Ящик, который не ответил, остаётся в рейле</b> с причиной и кнопкой Retry прямо под своей подписью: это состояние источника (S-21), а не ошибка экрана. Другой ящик и весь остальной стол работают.<br><br><b>Строка письма</b> — отправитель, тема с началом текста, скрепка, размер, дата прихода. Непрочитанное выделено начертанием, а не цветом: цвет в строке закреплён за источником. Флажок «важное» — кнопка в самой строке: одно нажатие, без открытия письма. Список плоский, без цепочек (M-5). <b>Папка прокручивается дальше, страниц нет</b> (решение 30.09.2026): письма приходят по 50 (<code>CARREL_MAILBOX_PAGE</code>), в конце списка — «Show 50 more». Без сценария это ссылка: папка открывается заново на 50 писем длиннее, и адрес помнит, докуда она раскрыта, так что из письма возвращаются на то же место. Со сценарием ссылка срабатывает сама, когда до конца остаётся экран. Папка не выкачивается целиком никогда; сколько писем на сервере, говорит строка под заголовком. «Select all shown» выбирает показанное, не всю папку. Поля «Filter» у списка нет, в отличие от контактов: фильтр просеивал бы только показанное. Найти письмо — общий поиск в шапке: сегмент Mail и флажки папок сужают выдачу до нужного (кадр «Поиск по всем источникам · с почтой»).</figcaption>
+<figcaption><b>Раздел Mail стоит в рейле после Files.</b> Он есть у всех, как только администратор включил почту ящиков. Число у раздела — непрочитанные во входящих всех ящиков. Под разделами — ящик за ящиком: подпись ящика, под ней его папки. Специальные папки берут значки по роли и идут первыми, в постоянном порядке: Inbox, Drafts, Sent, Archive, Spam, Trash. Порядок не зависит от того, как их назвал сервер. Остальные папки — по имени с сервера. Число у папки — непрочитанные; счётчики берутся одним <span class="tc-mono">STATUS</span> на ящик при сборке рейла.<br><br><b>Папки — дерево, а не флажки.</b> Открыта всегда одна папка одного ящика: общих входящих нет (M-9). Флажки тут обещали бы единый вид, которого нет. <b>Ящик, который не ответил, остаётся в рейле</b> с причиной и кнопкой Retry прямо под своей подписью: это состояние источника (S-21), а не ошибка экрана. Другой ящик и весь остальной стол работают.<br><br><b>Строка письма</b> — отправитель, тема с началом текста, скрепка, размер, дата прихода. Непрочитанное выделено начертанием, а не цветом: цвет в строке закреплён за источником. Флажок «важное» — кнопка в самой строке: одно нажатие, без открытия письма. Список плоский, без цепочек (M-5). <b>Полоса выбора</b> стоит перед списком
+всегда, когда в папке есть письма: без сценария — с самой первой строки
+(решение 09.10.2026), и пока ничего не отмечено, она говорит
+«Tick letters to act on them». <b>Папка прокручивается дальше, страниц нет</b> (решение 30.09.2026): письма приходят по 50 (<code>CARREL_MAILBOX_PAGE</code>), в конце списка — «Show 50 more». Без сценария это ссылка: папка открывается заново на 50 писем длиннее, и адрес помнит, докуда она раскрыта, так что из письма возвращаются на то же место. Со сценарием ссылка срабатывает сама, когда до конца остаётся экран. Папка не выкачивается целиком никогда; сколько писем на сервере, говорит строка под заголовком. «Select all shown» выбирает показанное, не всю папку. Поля «Filter» у списка нет, в отличие от контактов: фильтр просеивал бы только показанное. Найти письмо — общий поиск в шапке: сегмент Mail и флажки папок сужают выдачу до нужного (кадр «Поиск по всем источникам · с почтой»).</figcaption>
 </figure>
 
 
@@ -28458,8 +28512,8 @@ Read  2 min ago · not changed on server</div>
             <div class="tc-tree__row"><svg><use href="#i-archive"/></svg>Archive</div>
             <div class="tc-tree__row"><svg><use href="#i-spam"/></svg>Spam<span class="tc-num">3</span></div>
             <div class="tc-tree__row"><svg><use href="#i-trash"/></svg>Trash</div>
-            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
             <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Рассылки</div>
+            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
           </div>
         </div>
         <div class="tc-railsec">
@@ -28573,7 +28627,6 @@ Read  2 min ago · not changed on server</div>
       <div class="tc-search" role="search"><svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-search"/></svg><input class="tc-q" type="search" placeholder="Search everything…" aria-label="Search everything…"></div>
       <div class="tc-top__actions">
         <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-quill"/></svg>New note</button><button class="tc-btn is-primary" type="button" title="More to create" aria-label="More to create"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
-        <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg>2 min ago</button>
         <button class="tc-usermenu" type="button">mix<svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-chev"/></svg></button>
       </div>
     </div>
@@ -28600,15 +28653,15 @@ Read  2 min ago · not changed on server</div>
       </div>
       <div class="tc-main">
         <div class="tc-head"><div class="tc-head__titles"><div class="tc-head__title">Mail</div><div class="tc-head__sub">No mailbox connected yet</div></div></div>
-        <div class="tc-empty">
-          Carrel opens your own mailbox over IMAP and sends from it over SMTP. It keeps no copy of your mail: letters, folders and flags stay on your mail server, and Carrel only shows them. You need the address and a password — for Gmail, Yandex, Mail.ru and iCloud, an app password made in the account's security settings.
+        <div class="tc-empty tc-empty--max580">
+          Carrel keeps no copy of your mail. You need the address and a password — for Gmail, Yandex, Mail.ru and iCloud an app password from the account's security settings.
           <button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>Connect a mailbox</button>
         </div>
       </div>
     </div>
   </div>
 </div>
-<figcaption><b>Раздел виден и без ящика</b> — как раздел файлов без файловых коллекций. Строка, спрятанная до первого ящика, спрятала бы саму функцию: человек не узнал бы, что она есть. Пустой экран объясняет главное: ящик остаётся на своём сервере, копии Carrel не держит. Про пароль приложения сказано до того, как человек пошёл за паролем, а не после отказа. Кнопка ведёт в тот же диалог, что и кнопка в подвале рейла.</figcaption>
+<figcaption><b>Раздел виден и без ящика</b> — как раздел файлов без файловых коллекций. Строка, спрятанная до первого ящика, спрятала бы саму функцию: человек не узнал бы, что она есть. Пояснение — короткое и в колонке 580, как подписи полей (владелец, 02.12.2026): про пароль приложения сказано до того, как человек пошёл за паролем, а не после отказа. Кнопка ведёт в тот же диалог, что и кнопка в подвале рейла.</figcaption>
 </figure>
 
 <figure>
@@ -28644,8 +28697,8 @@ Read  2 min ago · not changed on server</div>
             <div class="tc-tree__row"><svg><use href="#i-archive"/></svg>Archive</div>
             <div class="tc-tree__row"><svg><use href="#i-spam"/></svg>Spam<span class="tc-num">3</span></div>
             <div class="tc-tree__row"><svg><use href="#i-trash"/></svg>Trash</div>
-            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
             <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Рассылки</div>
+            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
           </div>
         </div>
         <div class="tc-railsec">
@@ -28667,7 +28720,7 @@ Read  2 min ago · not changed on server</div>
         </div>
 
         <div class="tc-bar tc-bar--sel">
-          <span class="tc-bar__count">3 selected</span><span class="tc-mono tc-mono--muted">6.8 MB</span>
+          <span class="tc-bar__count">3 selected</span><span class="tc-mono tc-mono--muted">9.5 MB</span>
           <span class="tc-bar__sep"></span>
           <button class="tc-btn is-2nd" title="Mark as read" type="button"><svg viewBox="0 0 24 24"><use href="#i-mailopen"/></svg><span class="tc-btn__label">Read</span></button>
           <button class="tc-btn is-2nd" title="Mark as unread" type="button"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg><span class="tc-btn__label">Unread</span></button>
@@ -28692,7 +28745,7 @@ Read  2 min ago · not changed on server</div>
             <button class="tc-tickrow__tick" type="button"></button>
             <button class="tc-row__flag is-on" title="Important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
             <span class="tc-row__title">Анна Ковалёва</span>
-            <span class="tc-row__letter"><span class="tc-row__topic">Вёрстка сборника: правки и встреча в четверг</span> — Михаил, добрый день! Прислала правки к третьей вёрстке…</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Вёрстка сборника: правки и встреча в четверг</span> — Михаил, добрый день! Прислала правки к третьей вёрстке, они в PDF и отмечены жёлтым…</span>
             <span class="tc-row__clip" title="3 attachments"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
             <span class="tc-row__cell tc-mono tc-row__size">2.6 MB</span>
             <span class="tc-mono tc-row__date">2026-09-24 10:12</span>
@@ -28701,7 +28754,7 @@ Read  2 min ago · not changed on server</div>
             <button class="tc-tickrow__tick" type="button"></button>
             <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
             <span class="tc-row__title">Пётр Смирнов</span>
-            <span class="tc-row__letter"><span class="tc-row__topic">Смета по второму этапу</span> — Во вложении смета, кровлю пересчитал по новым ценам…</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Смета по второму этапу</span> — Во вложении смета, кровлю пересчитал по новым ценам, фасад без изменений…</span>
             <span class="tc-row__clip" title="1 attachment"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
             <span class="tc-row__cell tc-mono tc-row__size">1.1 MB</span>
             <span class="tc-mono tc-row__date">2026-09-24 08:47</span>
@@ -28724,16 +28777,44 @@ Read  2 min ago · not changed on server</div>
             <span class="tc-row__cell tc-mono tc-row__size">12 KB</span>
             <span class="tc-mono tc-row__date">2026-09-23 16:05</span>
           </div>
+          <div class="tc-row tc-row--mailcols">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Nextcloud</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Your storage is almost full</span> — You are using 91% of your storage quota on cloud.example.org…</span>
+            <span class="tc-row__clip"></span>
+            <span class="tc-row__cell tc-mono tc-row__size">9 KB</span>
+            <span class="tc-mono tc-row__date">2026-09-23 03:00</span>
+          </div>
           <div class="tc-row tc-row--mailcols is-on">
             <button class="tc-tickrow__tick" type="button"></button>
             <button class="tc-row__flag is-on" title="Important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
             <span class="tc-row__title">Артём Белов</span>
-            <span class="tc-row__letter"><span class="tc-row__topic">Скриншоты к релизу</span> — Лови, шесть штук, как договаривались…</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Скриншоты к релизу</span> — Лови, шесть штук, как договаривались. Тёмная тема — отдельно…</span>
             <span class="tc-row__clip" title="6 attachments"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
             <span class="tc-row__cell tc-mono tc-row__size">5.8 MB</span>
             <span class="tc-mono tc-row__date">2026-09-22 14:21</span>
           </div>
+          <div class="tc-row tc-row--mailcols">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Вера Лебедева</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Дача: ключи и счётчики</span> — Ключи оставила у соседки, показания сфотографировала…</span>
+            <span class="tc-row__clip"></span>
+            <span class="tc-row__cell tc-mono tc-row__size">6 KB</span>
+            <span class="tc-mono tc-row__date">2026-09-21 11:40</span>
+          </div>
+          <div class="tc-row tc-row--mailcols">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Банк «Пример»</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Выписка за август</span> — Выписка по счёту во вложении, пароль к файлу — последние четыре цифры…</span>
+            <span class="tc-row__clip" title="1 attachment"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
+            <span class="tc-row__cell tc-mono tc-row__size">240 KB</span>
+            <span class="tc-mono tc-row__date">2026-09-20 09:00</span>
+          </div>
         </div>
+        <div class="tc-empty tc-empty--dusty tc-empty--t12-pad"><a class="tc-dim--accent" href="/app/mail/home/inbox?shown=100">Show 50 more</a></div>
       </div>
     </div>
   </div>
@@ -28748,8 +28829,8 @@ Read  2 min ago · not changed on server</div>
     <div class="tc-root tc-root--on-bg tc-root--pad14">
       <div class="tc-menu">
         <div class="tc-rubric">home</div>
-        <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-file"/></svg>Стройка</button>
         <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-file"/></svg>Рассылки</button>
+        <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-file"/></svg>Стройка</button>
         <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-pencil"/></svg>Drafts</button>
         <span class="tc-menu__sep"></span>
         <button class="tc-menu__item tc-menu__item--note" type="button" role="menuitem">Folders are made and renamed where the mailbox lives</button>
@@ -28763,13 +28844,13 @@ Read  2 min ago · not changed on server</div>
   <div class="frame" data-frame="s-mailbox-5">
   <div class="frame-label"><span>Перенос на сервере без UIDPLUS</span><span class="frag">фрагмент</span><i>тот же список после Move to → Стройка</i></div>
   <div class="tc-root tc-root--on-bg">
-    <div class="tc-msg is-row"><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><use href="#i-move"/></svg><span class="tc-msg__aside">The letters are copied to <b>Стройка</b>. In Inbox they stay struck through until your mail program cleans it: this server cannot remove only these.</span></div>
+    <div class="tc-msg is-row"><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><use href="#i-move"/></svg><span class="tc-msg__aside">The letters are copied to <b>Стройка</b>. In Inbox they stay struck through: this server cannot remove only these — the clean-up also removes letters you deleted in other mail programs.</span> <span class="tc-push"><button class="tc-btn is-sm" type="button" title="Also removes letters you deleted in other mail programs.">Clean up Inbox now</button></span></div>
     <div class="tc-list">
       <div class="tc-row tc-row--mailcols is-done">
         <button class="tc-tickrow__tick is-off" type="button"></button>
         <button class="tc-row__flag is-on" title="Important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
         <span class="tc-row__title">Анна Ковалёва</span>
-        <span class="tc-row__letter"><span class="tc-row__topic">Вёрстка сборника: правки и встреча в четверг</span> — Михаил, добрый день!…</span>
+        <span class="tc-row__letter"><span class="tc-row__topic">Вёрстка сборника: правки и встреча в четверг</span> — Михаил, добрый день! Прислала правки к третьей вёрстке, они в PDF и отмечены жёлтым…</span>
         <span class="tc-row__clip" title="3 attachments"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
         <span class="tc-row__cell tc-mono tc-row__size">2.6 MB</span>
         <span class="tc-mono tc-row__date">2026-09-24 10:12</span>
@@ -28778,24 +28859,69 @@ Read  2 min ago · not changed on server</div>
         <button class="tc-tickrow__tick is-off" type="button"></button>
         <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
         <span class="tc-row__title">Пётр Смирнов</span>
-        <span class="tc-row__letter"><span class="tc-row__topic">Смета по второму этапу</span> — Во вложении смета…</span>
+        <span class="tc-row__letter"><span class="tc-row__topic">Смета по второму этапу</span> — Во вложении смета, кровлю пересчитал по новым ценам, фасад без изменений…</span>
         <span class="tc-row__clip" title="1 attachment"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
         <span class="tc-row__cell tc-mono tc-row__size">1.1 MB</span>
         <span class="tc-mono tc-row__date">2026-09-24 08:47</span>
       </div>
-      <div class="tc-row tc-row--mailcols">
+      <div class="tc-row tc-row--mailcols is-unread">
         <button class="tc-tickrow__tick is-off" type="button"></button>
         <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
         <span class="tc-row__title">Книжная ярмарка</span>
-        <span class="tc-row__letter"><span class="tc-row__topic">Сентябрьская рассылка: сорок новинок осени</span> — Не видите картинки?…</span>
+        <span class="tc-row__letter"><span class="tc-row__topic">Сентябрьская рассылка: сорок новинок осени</span> — Не видите картинки? Откройте письмо в браузере…</span>
         <span class="tc-row__clip"></span>
         <span class="tc-row__cell tc-mono tc-row__size">84 KB</span>
         <span class="tc-mono tc-row__date">2026-09-23 19:30</span>
       </div>
+      <div class="tc-row tc-row--mailcols">
+        <button class="tc-tickrow__tick is-off" type="button"></button>
+        <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+        <span class="tc-row__title">Виктор Гончаров</span>
+        <span class="tc-row__letter"><span class="tc-row__topic">Re: Миграция на копии базы</span> — Прогнал на копии, всё сошлось, кроме вложений старше 2019 года…</span>
+        <span class="tc-row__clip"></span>
+        <span class="tc-row__cell tc-mono tc-row__size">12 KB</span>
+        <span class="tc-mono tc-row__date">2026-09-23 16:05</span>
+      </div>
+      <div class="tc-row tc-row--mailcols">
+        <button class="tc-tickrow__tick is-off" type="button"></button>
+        <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+        <span class="tc-row__title">Nextcloud</span>
+        <span class="tc-row__letter"><span class="tc-row__topic">Your storage is almost full</span> — You are using 91% of your storage quota on cloud.example.org…</span>
+        <span class="tc-row__clip"></span>
+        <span class="tc-row__cell tc-mono tc-row__size">9 KB</span>
+        <span class="tc-mono tc-row__date">2026-09-23 03:00</span>
+      </div>
+      <div class="tc-row tc-row--mailcols">
+        <button class="tc-tickrow__tick is-off" type="button"></button>
+        <button class="tc-row__flag is-on" title="Important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+        <span class="tc-row__title">Артём Белов</span>
+        <span class="tc-row__letter"><span class="tc-row__topic">Скриншоты к релизу</span> — Лови, шесть штук, как договаривались. Тёмная тема — отдельно…</span>
+        <span class="tc-row__clip" title="6 attachments"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
+        <span class="tc-row__cell tc-mono tc-row__size">5.8 MB</span>
+        <span class="tc-mono tc-row__date">2026-09-22 14:21</span>
+      </div>
+      <div class="tc-row tc-row--mailcols">
+        <button class="tc-tickrow__tick is-off" type="button"></button>
+        <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+        <span class="tc-row__title">Вера Лебедева</span>
+        <span class="tc-row__letter"><span class="tc-row__topic">Дача: ключи и счётчики</span> — Ключи оставила у соседки, показания сфотографировала…</span>
+        <span class="tc-row__clip"></span>
+        <span class="tc-row__cell tc-mono tc-row__size">6 KB</span>
+        <span class="tc-mono tc-row__date">2026-09-21 11:40</span>
+      </div>
+      <div class="tc-row tc-row--mailcols">
+        <button class="tc-tickrow__tick is-off" type="button"></button>
+        <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+        <span class="tc-row__title">Банк «Пример»</span>
+        <span class="tc-row__letter"><span class="tc-row__topic">Выписка за август</span> — Выписка по счёту во вложении, пароль к файлу — последние четыре цифры…</span>
+        <span class="tc-row__clip" title="1 attachment"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
+        <span class="tc-row__cell tc-mono tc-row__size">240 KB</span>
+        <span class="tc-mono tc-row__date">2026-09-20 09:00</span>
+      </div>
     </div>
   </div>
 </div>
-<figcaption><b>Редкий, но честный случай.</b> Без <span class="tc-mono">MOVE</span> перенос — это копия и пометка «удалено». Вычистить только эти письма можно лишь с UIDPLUS. Без него общий <span class="tc-mono">EXPUNGE</span> удалил бы и чужие помеченные письма. Поэтому Carrel не вычищает, а говорит об этом. Зачёркнутая строка — готовый вид <span class="tc-mono">is-done</span> у задач, и здесь он значит то же самое: дело сделано, строка ещё видна. На сервере с <span class="tc-mono">MOVE</span> письма просто уходят из списка, и строки над списком нет.</figcaption>
+<figcaption><b>Редкий, но честный случай.</b> Без <span class="tc-mono">MOVE</span> перенос — это копия и пометка «удалено». Вычистить только эти письма можно лишь с UIDPLUS. Без него общий <span class="tc-mono">EXPUNGE</span> удалил бы и чужие помеченные письма, которые другой клиент ещё не собирался удалять. Поэтому Carrel не вычищает молча: плашка зовёт вычистить папку самой кнопкой и называет, что вычистка унесёт и чужие удалённые письма (владелец, 02.12.2026). Зачёркнутая строка — готовый вид <span class="tc-mono">is-done</span> у задач, и здесь он значит то же самое: дело сделано, строка ещё видна. На сервере с <span class="tc-mono">MOVE</span> письма просто уходят из списка, и строки над списком нет.</figcaption>
 </figure>
 </div>
 
@@ -28836,8 +28962,8 @@ Read  2 min ago · not changed on server</div>
             <div class="tc-tree__row"><svg><use href="#i-archive"/></svg>Archive</div>
             <div class="tc-tree__row"><svg><use href="#i-spam"/></svg>Spam<span class="tc-num">3</span></div>
             <div class="tc-tree__row"><svg><use href="#i-trash"/></svg>Trash</div>
-            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
             <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Рассылки</div>
+            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
           </div>
         </div>
         <div class="tc-railsec">
@@ -29011,8 +29137,8 @@ Read    2 min ago</div>
             <div class="tc-tree__row"><svg><use href="#i-archive"/></svg>Archive</div>
             <div class="tc-tree__row"><svg><use href="#i-spam"/></svg>Spam<span class="tc-num">3</span></div>
             <div class="tc-tree__row"><svg><use href="#i-trash"/></svg>Trash</div>
-            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
             <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Рассылки</div>
+            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
           </div>
         </div>
         <div class="tc-railsec">
@@ -29156,16 +29282,16 @@ Read    2 min ago</div>
       <div class="tc-sheet__head">
         <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-file"/></svg>
         <b class="tc-sheet__title">Save to files</b>
-        <span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">правки-сборник-v3.pdf · 2.4 MB</span>
+        <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Server">sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/mail/save?server=sftpgo" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/mail/save?server=nextcloud" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="webdav · nas did not answer." aria-disabled="true">webdav · nas</a></div></details>
+        <span class="tc-dim tc-dim--t11-5 tc-dim--wrap">правки-сборник-v3.pdf · 2.4 MB</span>
         <button class="tc-btn tc-close" title="Close" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
       </div>
       <div class="tc-sheet__body">
         <div class="tc-tree">
-          <div class="tc-tree__row"><svg><use href="#i-server"/></svg>sftpgo · vps</div>
-          <label class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="sftpgo/files/documents"><svg><use href="#i-file"/></svg>Documents</label>
-          <label class="tc-tree__row tc-tree__row--padl36"><input class="tc-tree__box" type="radio" name="to" value="sftpgo/files/documents/stroyka"><svg><use href="#i-file"/></svg>Стройка</label>
-          <label class="tc-tree__row tc-tree__row--padl36"><input class="tc-tree__box" type="radio" name="to" value="sftpgo/files/documents/izdatelstvo"><svg><use href="#i-file"/></svg>Издательство</label>
-          <label class="is-on tc-tree__row tc-tree__row--padl44"><input class="tc-tree__box" type="radio" name="to" value="sftpgo/files/documents/izdatelstvo/sbornik" checked><svg><use href="#i-file"/></svg>Сборник</label>
+          <label class="tc-tree__row"><input class="tc-tree__box" type="radio" name="to" value="sftpgo/files/documents"><svg><use href="#i-file"/></svg>Documents</label>
+          <label class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="sftpgo/files/documents/stroyka"><svg><use href="#i-file"/></svg>Стройка</label>
+          <label class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="sftpgo/files/documents/izdatelstvo"><svg><use href="#i-file"/></svg>Издательство</label>
+          <label class="is-on tc-tree__row tc-tree__row--padl40"><input class="tc-tree__box" type="radio" name="to" value="sftpgo/files/documents/izdatelstvo/sbornik" checked><svg><use href="#i-file"/></svg>Сборник</label>
         </div>
         <div class="tc-field tc-field--w100"><label>Saved as</label><input class="tc-in is-mono" type="text" name="name" value="2026-09-24 Вёрстка сборника — правки-сборник-v3 (2).pdf" aria-label="Saved as" readonly>
           <span class="tc-field__hint"><b>(2)</b>: the name is taken in Сборник; nothing is overwritten.</span></div>
@@ -29245,8 +29371,8 @@ Read    2 min ago</div>
             <div class="tc-tree__row"><svg><use href="#i-archive"/></svg>Archive</div>
             <div class="tc-tree__row"><svg><use href="#i-spam"/></svg>Spam<span class="tc-num">3</span></div>
             <div class="tc-tree__row"><svg><use href="#i-trash"/></svg>Trash</div>
-            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
             <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Рассылки</div>
+            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
           </div>
         </div>
         <div class="tc-railsec">
@@ -29449,8 +29575,8 @@ Read    2 min ago</div>
             <div class="tc-tree__row"><svg><use href="#i-archive"/></svg>Archive</div>
             <div class="tc-tree__row"><svg><use href="#i-spam"/></svg>Spam<span class="tc-num">3</span></div>
             <div class="tc-tree__row"><svg><use href="#i-trash"/></svg>Trash</div>
-            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
             <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Рассылки</div>
+            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
           </div>
         </div>
         <div class="tc-railsec">
@@ -30491,16 +30617,16 @@ SMTP  smtp.yandex.ru:465  TLS
     <div class="frame-label"><span>Отключить ящик</span><span class="frag">фрагмент</span><i>лист из Disconnect у ящика</i></div>
     <div class="tc-root tc-root--on-bg tc-root--pad14">
       <form class="tc-sheet tc-sheet--w480" action="/app/settings/mailboxes/home/disconnect" method="post"><input type="hidden" name="csrf" value="7f3a91de">
-        <div class="tc-sheet__head"><b class="tc-sheet__title">Disconnect</b><span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">home · mix@home.example</span></div>
+        <div class="tc-sheet__head"><svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.6" fill="none" class="tc-ico--danger"><use href="#i-server"/></svg><b class="tc-sheet__title">Disconnect</b><span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">home · mix@home.example</span></div>
         <div class="tc-sheet__body">
-          <div class="tc-msg is-alert tc-msg--flush">Letters stay on mail.home.example. Carrel removes:</div>
+          <div class="tc-msg is-alert tc-msg--flush">Nothing is deleted on mail.home.example. Carrel removes:</div>
           <div class="tc-msg tc-msg--flush">• the saved password, name in From and signature<br>• the folders you chose for 2 roles</div>
         </div>
         <div class="tc-sheet__foot"><button class="tc-btn is-danger-solid" type="submit">Disconnect</button><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="/app/settings/connections">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
       </form>
     </div>
   </div>
-  <figcaption><b>Disconnect у ящика</b> — лист, как у DAV-подключения (<code>s-profile-26</code>; задача Carrel 300): на почтовом сервере не удаляется ничего, лист называет, что Carrel уберёт вместе с ящиком.</figcaption>
+  <figcaption><b>Disconnect у ящика</b> — лист, как у DAV-подключения (<code>s-profile-26</code>; задачи Carrel 300, 310): значок опасности и значок сервера в голове, первая строка — что на сервере не удаляется ничего, как у подключения. Лист называет, что Carrel уберёт вместе с ящиком.</figcaption>
   </figure>
 
 

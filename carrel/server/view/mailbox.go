@@ -253,7 +253,7 @@ type MailRailBox struct {
 	// Why — «mail.office.example:993 did not answer in 8 s. Other
 	// mailboxes and the rest of Carrel work.»
 	Why   Text    `json:"why,omitempty"`
-	Retry *Action `json:"retry,omitempty"`
+	Retry *Action `json:"retry"`
 }
 
 // MailRailFolder — папка в рейле: специальные — значком роли и первыми, в

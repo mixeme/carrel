@@ -197,7 +197,7 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     "app-settings-account": "/app/settings/account",
     "app-settings-connections": "/app/settings/connections",
     "app-mail": "/app/mail",
-    "app-mail-folder": "/app/mail/{mailbox}/{folder…}",
+    "app-mail-folder": "/app/mail/{mailbox}/{folder…}",  # имя ключа — как адрес в C-5, с многоточием
     "app-settings-mailboxes-new": "/app/settings/mailboxes/new",
     "app-settings-mailboxes-folders": "/app/settings/mailboxes/{mailbox}/folders",
     "app-settings-mailboxes-edit": "/app/settings/mailboxes/{mailbox}/edit",
@@ -326,7 +326,10 @@ SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contac
           "admin-reset", "admin-delete", "app-settings-backup-trigger", "app-settings-connections-disconnect",
           "app-settings-davloom-scope", "app-settings-davloom-tree"}
 
-FRAME_TODO = {}
+FRAME_TODO = {
+    "app-mail-folder: папки «home»":
+        "Typecase 311, п. 6: набор сохраняет отсортированный LIST — «Рассылки», затем «Стройка»; кадры s-mailbox-1 и -3 рисуют обратный порядок.",
+}
 
 # Расхождения, где кадр прав, а сервер ещё нет (макет первичен): каждое —
 # записка в from-typecase.md или долг сервера в plan/client.md. Закрылось на
@@ -779,6 +782,42 @@ def canon_frame(route):
                 return mock[m.end():nxt if nxt > 0 else len(mock)]
     return None
 
+def frame_mailboxes(frame):
+    """Ящики раздела Mail (s-mailbox-1): подпись и её папки, как фикстура."""
+    at = frame.find('<div class="tc-main')
+    rail = frame[:at] if at >= 0 else frame
+    boxes = []
+    for sec in re.finditer(r'<div class="tc-railsec">(.*?)(?=<div class="tc-railsec">|<div class="tc-railfoot">|\Z)', rail, re.S):
+        block = sec.group(1)
+        lab = re.search(r'<div class="tc-rubric">.*?<span class="tc-mark[^"]*"[^>]*></span>([^<]*)</span>', block, re.S)
+        if not lab:
+            continue
+        closed = 'class="tc-dim--danger"' in block
+        rows = []
+        for m in re.finditer(r'<div class="((?:[^" ]+ )*tc-tree__row[^"]*)">(.*?)</div>', block, re.S):
+            name = re.search(r'</svg>([^<]*)', m.group(2))
+            num = re.search(r'<span class="tc-num">([^<]*)</span>', m.group(2))
+            rows.append((name.group(1) if name else "",
+                         "—" if num is None else num.group(1),
+                         "on" if "is-on" in m.group(1).split() else "off"))
+        boxes.append((lab.group(1), rows, closed))
+    return boxes
+
+
+def fixture_mailboxes(data):
+    """То же из фикстуры: у не ответившего ящика папок нет — прочерк (не отвечал)."""
+    rail = data.get("rail") or {}
+    boxes = []
+    for b in rail.get("mailboxes") or []:
+        closed = bool(b.get("failed"))
+        rows = [] if closed else [
+            (f.get("label"), "—" if f.get("unread") is None else str(f.get("unread")),
+             "on" if f.get("on") else "off")
+            for f in b.get("folders") or []]
+        boxes.append((b.get("label"), rows, closed))
+    return boxes
+
+
 def frame_rail(frame):
     cols = []
     # Только рейл: он в разметке раньше главной области (tc-main), а строки-отметки
@@ -872,6 +911,34 @@ for p in sorted(glob.glob(os.path.join(SPEC, "fixtures", "*", "*.json"))):
     if ('class="frag"' in frame or 'tc-root--print' in frame) and 'tc-shell' not in frame:
         continue
     if 'class="frag"' in frame and 'tc-shell__body--no-rail' in frame:
+        continue
+    # Ящики почты — своя рубрика рейла со своими папками (s-mailbox-1): рейл
+    # раздела Mail сверяется по ним, счёт папки — как счёт строки: прочерк
+    # значит «не было счёта» (у не ответившего ящика папок нет вовсе).
+    if fixture_mailboxes(data) or frame_mailboxes(frame):
+        fm, xm = frame_mailboxes(frame), fixture_mailboxes(data)
+        if [b[0] for b in fm] != [b[0] for b in xm]:
+            drift.append("%s: ящики рейла: кадр %s, фикстура %s"
+                         % (where, [b[0] for b in fm], [b[0] for b in xm]))
+        else:
+            for (lab, fr, fc), (_, xr, xc) in zip(fm, xm):
+                if fc != xc:
+                    drift.append("%s: ящик «%s»: кадр %s, фикстура %s"
+                                 % (where, lab, "не отвечал" if fc else "папки", "не отвечал" if xc else "папки"))
+                    continue
+                if [r[0] for r in fr] != [r[0] for r in xr]:
+                    drift.append("%s: папки «%s»: кадр %s, фикстура %s"
+                                 % (where, lab, [r[0] for r in fr], [r[0] for r in xr]))
+                    continue
+                if state == "normal":
+                    for (name, num, on), (_, xnum, xon) in zip(fr, xr):
+                        if (num == "—") != (xnum == "—") or on != xon:
+                            drift.append("%s: папка «%s»: кадр %s, фикстура %s"
+                                         % (where, name, ("—" if num == "—" else "число", on),
+                                            ("—" if xnum == "—" else "число", xon)))
+        if [n[0] for n in fn] != [n[0] for n in xn]:
+            drift.append("%s: навигация: кадр %s, фикстура %s"
+                         % (where, [n[0] for n in fn], [n[0] for n in xn]))
         continue
     if sorted(c[0] for c in fc) != sorted(c[0] for c in xc):
         drift.append("%s: коллекции рейла: кадр %s, фикстура %s"
