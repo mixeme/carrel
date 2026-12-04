@@ -913,15 +913,23 @@ func Diag(lines ...DiagLine) w.Diag {
 }
 
 // Notice is a notice of the shell (Shell.Notices, C-6.2) over the page: its
-// message (Msg) and its buttons after the words, small — every frame draws a
-// message's buttons so (states-11, s-agenda-11, s-mail-*) —, an action that
-// posts submitting the form of its ID (NoticeForms).
+// message (Msg) and its buttons — after the words, small (states-11,
+// s-agenda-11, s-mail-*), or, in the row of a message with an icon, at the
+// row's end (Msg.End, s-mailbox-5) —, an action that posts submitting the
+// form of its ID (NoticeForms).
 func Notice(n view.Notice, space w.MsgSpace) w.Msg {
 	m := Msg(n, space)
 	for _, a := range n.Actions {
 		b := Button(a, a.ID)
 		b.Small = true
-		m.Parts = append(m.Parts, w.Text(" "), b)
+		if m.Icon != "" {
+			if m.End == nil {
+				m.End = &w.Push{}
+			}
+			m.End.Items = append(m.End.Items, b)
+		} else {
+			m.Parts = append(m.Parts, w.Text(" "), b)
+		}
 	}
 	return m
 }

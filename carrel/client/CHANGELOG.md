@@ -4,6 +4,20 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.73 — 2026-12-04
+
+Server `v0.4.39`; Typecase `2578d21` (notes 251, 252).
+- **The Mail folder page** (s-mailbox-1, -2, -3, -5): the shell, the rail of
+  mailboxes with their folders and counts, the head, the notices, the bar of
+  the chosen and the letters with «Show 50 more»; the empty section says what
+  a mailbox needs in its 580 column (s-mailbox-2).
+- **A message's row with buttons at its end** (Msg.End, s-mailbox-5): the
+  moved letters' notice carries the icon of the move and its button — «Clean
+  up Inbox now» — at the row's end; the message's icon comes with the notice
+  itself (C-6.2 `Notice.Icon`).
+- The mockup's copy is Typecase `2578d21`: 596 frames; `frameTodo` holds the
+  two differences of the mail rows and the none rail (tasks 313, 314).
+
 ## v0.11.72 — 2026-12-03
 
 - **Upload of a read-only folder is a plain disabled button** (Д-10;

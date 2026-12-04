@@ -552,7 +552,19 @@ func TestScreensMatchTheirFrames(t *testing.T) {
 // frameTodo are fixtures whose frame is wrong, not the screen: each is a
 // task of Carrel's to Typecase, as FRAME_TODO of check.py. Their
 // differences are printed, not red, until the frame is drawn again.
-var frameTodo = map[string]string{}
+var frameTodo = map[string]string{
+	// Typecase's task 313: the frame check lists a row's states — is-on,
+	// is-done, is-overdue — but not its is-unread, so rows with unread marks
+	// are a run of their own and the screen's page of fifty rows cannot
+	// compare against the mockup's eight (Carrel's task 61 says it must).
+	"app-mail-folder/normal":   "Typecase's task 313: the frame check knows not a row's is-unread, and the screen's unread rows do not group with the rest",
+	"app-mail-folder/selected": "Typecase's task 313: the frame check knows not a row's is-unread, and the screen's unread rows do not group with the rest",
+	"app-mail-folder/struck":   "Typecase's task 313: the frame check knows not a row's is-unread, and the screen's unread rows do not group with the rest",
+	// Typecase's task 314: s-mailbox-2's rail carries the Mail count its
+	// sample of a read session has; the state without a mailbox has none —
+	// mailNav says the count only once the session has read (M-4).
+	"app-mail/none": "Typecase's task 314: s-mailbox-2's rail carries the Mail count of a read session, and the state without a mailbox has none",
+}
 
 // heldBack takes out of found the differences of the fixtures frameTodo
 // holds, printing them, and marks in held which holds had one.

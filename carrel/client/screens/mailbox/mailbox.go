@@ -74,7 +74,8 @@ func Screen(p *view.MailFolderPage) w.Shell {
 	main = append(main, bind.Notices(said(p.Notices), w.MsgSpacePage)...)
 	switch {
 	case p.Empty != nil:
-		main = append(main, w.Empty{Parts: bind.EmptyParts(*p.Empty)})
+		// The empty words stand in their 580 column (s-mailbox-2).
+		main = append(main, w.Empty{Parts: bind.EmptyParts(*p.Empty), Column: true})
 	case p.NotRead:
 	default:
 		// Without a script the bar stands whenever the folder has rows:
@@ -103,9 +104,7 @@ func carried(ns []view.Notice) []w.MainPart {
 		if n.Role != view.NoticeInfo {
 			continue
 		}
-		msg := bind.Msg(n, w.MsgSpacePage)
-		msg.Icon = "i-move"
-		out = append(out, msg)
+		out = append(out, bind.Notice(n, w.MsgSpacePage))
 	}
 	return out
 }

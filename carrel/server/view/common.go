@@ -113,6 +113,9 @@ type Notice struct {
 	Role  NoticeRole `json:"role"`
 	Title Text       `json:"title"`
 	Body  Text       `json:"body"`
+	// Icon — значок в строку с текстом (U-4): сообщение о переносе несёт
+	// значок переноса (s-mailbox-5); пусто — сообщение без значка
+	Icon string `json:"icon,omitempty"`
 	// BodyNoScript — Body на странице без сценария, когда Body обещает то,
 	// что делает сценарий: «Upload files into it. Without scripts there is
 	// no drop.» у пустой папки (states-32, записка Typecase 223); пусто —

@@ -483,7 +483,7 @@ func Msg(n view.Notice, space w.MsgSpace) w.Msg {
 			parts = append(parts, p.(w.MsgPart))
 		}
 	}
-	return w.Msg{Parts: parts, Tone: Tone(n.Role), Space: space}
+	return w.Msg{Parts: parts, Tone: Tone(n.Role), Icon: Icon(n.Icon), Space: space}
 }
 
 // Remove is the button that closes a line of a repeating field (InputRemove,

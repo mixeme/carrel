@@ -748,6 +748,7 @@ type Notice struct {
     Role    NoticeRole // C-8
     Title   Text
     Body    Text
+    Icon    string      // значок в строку с текстом (U-4): сообщение о переносе несёт значок переноса (s-mailbox-5); пусто — сообщение без значка; нет — поля нет в JSON
     BodyNoScript Text   // Body на странице без сценария, когда Body обещает сделанное сценарием: «Upload files into it. Without scripts there is no drop.» у пустой папки (states-32, записка Typecase 223); пусто — Body один на оба случая; нет — поля нет в JSON
     Runs    Runs        // Body кусками, когда кадр выделяет часть: адреса моноширинно в сообщении Email (account-9, -10); Body тогда пуст; нет — поля нет в JSON
     Details *Diagnostic // технический блок; nil — его нет, C-9

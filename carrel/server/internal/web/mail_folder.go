@@ -31,7 +31,7 @@ const (
 	mailTitle    = "Mail"
 	mailNoBox    = "No mailbox connected yet"
 	mailRubric   = "Mailboxes"
-	mailAbout    = "Carrel opens your own mailbox over IMAP and sends from it over SMTP. It keeps no copy of your mail: letters, folders and flags stay on your mail server, and Carrel only shows them. You need the address and a password — for Gmail, Yandex, Mail.ru and iCloud, an app password made in the account's security settings. "
+	mailAbout    = "Carrel keeps no copy of your mail. You need the address and a password — for Gmail, Yandex, Mail.ru and iCloud an app password from the account's security settings."
 	mailMoveNote = "Folders are made and renamed where the mailbox lives"
 	mailNewest   = "newest first"
 	// mailNoLetters, mailNoTopic and the refusals of the rail other than «no
@@ -683,12 +683,22 @@ func (s *Server) postMailFolder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if moved == mailbox.MovedStruck {
-		// s-mailbox-5: the letters copied and struck through where they are.
+		// s-mailbox-5: the letters copied and struck through where they are;
+		// the clean-up of the folder is its own button, and its title names
+		// the price — it also removes letters deleted in other mail programs
+		// (the owner, 02.12.2026; note 251).
 		r.URL.RawQuery = url.Values{"shown": shownValue(r.URL.Query())}.Encode()
-		s.writeMailFolder(w, r, sess, blob, m, name, &view.Notice{Role: view.NoticeInfo, Runs: view.Runs{
+		s.writeMailFolder(w, r, sess, blob, m, name, &view.Notice{Role: view.NoticeInfo, Icon: "i-move", Runs: view.Runs{
 			{Text: "The letters are copied to "}, {Text: text(folderLabel(m, to)), Mark: view.RunStrong},
-			{Text: text(". In " + folderLabel(m, name) + " they stay struck through until your mail program cleans it: this server cannot remove only these.")},
-		}})
+			{Text: text(". In " + folderLabel(m, name) + " they stay struck through: this server cannot remove only these — the clean-up also removes letters you deleted in other mail programs.")},
+		}, Actions: []view.Action{{
+			ID:      "mail.clean",
+			Label:   text("Clean up " + folderLabel(m, name) + " now"),
+			Hint:    "Also removes letters you deleted in other mail programs.",
+			Method:  "POST",
+			Enabled: true,
+			Href:    s.postQuery(s.folderHref(m, name), url.Values{"op": {"clean"}, "shown": shownValue(r.URL.Query())}),
+		}}})
 		return
 	}
 	s.redirect(w, r, back)

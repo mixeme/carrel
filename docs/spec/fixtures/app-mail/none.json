@@ -13,7 +13,7 @@
         "primary": true
       }
     ],
-    "body": "Carrel opens your own mailbox over IMAP and sends from it over SMTP. It keeps no copy of your mail: letters, folders and flags stay on your mail server, and Carrel only shows them. You need the address and a password — for Gmail, Yandex, Mail.ru and iCloud, an app password made in the account's security settings. ",
+    "body": "Carrel keeps no copy of your mail. You need the address and a password — for Gmail, Yandex, Mail.ru and iCloud an app password from the account's security settings.",
     "details": null,
     "role": "info",
     "title": ""

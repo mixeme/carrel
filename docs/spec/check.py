@@ -327,8 +327,6 @@ SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contac
           "app-settings-davloom-scope", "app-settings-davloom-tree"}
 
 FRAME_TODO = {
-    "app-mail-folder: папки «home»":
-        "Typecase 311, п. 6: набор сохраняет отсортированный LIST — «Рассылки», затем «Стройка»; кадры s-mailbox-1 и -3 рисуют обратный порядок.",
 }
 
 # Расхождения, где кадр прав, а сервер ещё нет (макет первичен): каждое —
