@@ -1077,8 +1077,11 @@ func (s *Server) navRows(sess *session.Session, blob sealed.Blob, open string) [
 			Count:  count,
 		})
 	}
+	nav = append(nav, view.NavRow{Action: view.Action{ID: "nav.files", Label: "Files", Icon: "i-file", Href: s.route("/app/files"), Method: "GET", Enabled: true, On: open == filesSpec.segment}})
+	if mail, ok := s.mailNav(sess, blob, open == "mail"); ok {
+		nav = append(nav, mail)
+	}
 	return append(nav,
-		view.NavRow{Action: view.Action{ID: "nav.files", Label: "Files", Icon: "i-file", Href: s.route("/app/files"), Method: "GET", Enabled: true, On: open == filesSpec.segment}},
 		view.NavRow{
 			Action: view.Action{ID: "nav.duplicates", Label: "Duplicates", Icon: "i-dup", Href: s.route("/app/duplicates"), Method: "GET", Enabled: true, On: open == "duplicates"},
 			Count:  s.duplicateCount(sess),

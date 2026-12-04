@@ -17,6 +17,23 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.39 — 2026-12-04
+
+The Mail section reads letters: `/app/mail` and a folder under
+`/app/mail/{mailbox}/{folder…}` — the rail of one's mailboxes with their
+folders and unread counts, a folder's list newest first with «Show 50
+more», and the row's actions: read, flag, Move to, Archive, Spam, Trash
+(`MOVE`; where the mailbox has none, a copy and `UID EXPUNGE` strike the
+originals in place — and the notice names the folder's clean-up). The
+connections to the mailboxes close with the session and when a mailbox or
+its special folders change. The empty section says what a mailbox needs
+in its 580 column (s-mailbox-2).
+
+### For consumers
+
+Nothing to do: the section appears where mail is enabled on the instance
+(`CARREL_MAILBOX_ENABLED`, `v0.4.26`).
+
 ## v0.4.38 — 2026-12-03
 
 A record's times and its series are read from the record itself now, and a

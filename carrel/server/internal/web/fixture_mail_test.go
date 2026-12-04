@@ -1,0 +1,207 @@
+package web_test
+
+import (
+	"context"
+	"encoding/base64"
+	"fmt"
+	"net"
+	"net/url"
+	"os"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/emersion/go-imap/v2"
+
+	"carrel.dev/carrel/server/internal/mailbox/mailboxtest"
+	"carrel.dev/carrel/server/view"
+)
+
+// frameLetter is a letter of s-mailbox-1: who sent it, its topic and the
+// beginning of its text, how many attachments, how large it is, when it came,
+// whether it is read and important.
+type frameLetter struct {
+	from, addr, topic, start string
+	attached                 int
+	size                     int64
+	at                       string
+	unread, important        bool
+}
+
+// The eight letters of s-mailbox-1, newest first.
+var inboxLetters = []frameLetter{
+	{"Анна Ковалёва", "anna@example.org", "Вёрстка сборника: правки и встреча в четверг", "Михаил, добрый день! Прислала правки к третьей вёрстке, они в PDF и отмечены жёлтым, а встречу предлагаю перенести на четверг, к обеду.", 3, 2726297, "2026-09-24 10:12", true, true},
+	{"Пётр Смирнов", "petr@example.org", "Смета по второму этапу", "Во вложении смета, кровлю пересчитал по новым ценам, фасад без изменений, а по окнам жду ответа от поставщика до пятницы.", 1, 1153433, "2026-09-24 08:47", true, false},
+	{"Книжная ярмарка", "news@fair.example", "Сентябрьская рассылка: сорок новинок осени", "Не видите картинки? Откройте письмо в браузере, там все сорок обложек и расписание встреч с авторами на ярмарке.", 0, 86016, "2026-09-23 19:30", true, false},
+	{"Виктор Гончаров", "viktor@example.org", "Re: Миграция на копии базы", "Прогнал на копии, всё сошлось, кроме вложений старше 2019 года, там другая кодировка имён, разберу завтра утром.", 0, 12288, "2026-09-23 16:05", false, false},
+	{"Nextcloud", "noreply@cloud.example.org", "Your storage is almost full", "You are using 91% of your storage quota on cloud.example.org. Remove files or ask your administrator for more space.", 0, 9216, "2026-09-23 03:00", false, false},
+	{"Артём Белов", "artem@example.org", "Скриншоты к релизу", "Лови, шесть штук, как договаривались. Тёмная тема — отдельно, в следующем письме, они не влезли по размеру вложений.", 6, 6081741, "2026-09-22 14:21", false, true},
+	{"Вера Лебедева", "vera@example.org", "Дача: ключи и счётчики", "Ключи оставила у соседки, показания сфотографировала и положила в общий альбом, счёт за свет придёт в октябре.", 0, 6144, "2026-09-21 11:40", false, false},
+	{"Банк «Пример»", "statements@bank.example", "Выписка за август", "Выписка по счёту во вложении, пароль к файлу — последние четыре цифры номера телефона, указанного в договоре.", 1, 245760, "2026-09-20 09:00", false, false},
+}
+
+// raw is the letter as it arrives: its text, then its attachments, padded
+// to its size.
+func (l frameLetter) raw() string {
+	var b strings.Builder
+	b.WriteString("From: " + mimeWord(l.from) + " <" + l.addr + ">\r\nTo: mix@home.example\r\n")
+	b.WriteString("Subject: " + mimeWord(l.topic) + "\r\nMIME-Version: 1.0\r\n")
+	b.WriteString("Content-Type: multipart/mixed; boundary=part\r\n\r\n--part\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n" + l.start + "\r\n")
+	if l.attached == 0 {
+		// The rest of its size is its HTML twin, shown inline: no clip.
+		b.WriteString("--part\r\nContent-Type: text/html; charset=utf-8\r\nContent-Disposition: inline\r\nContent-Transfer-Encoding: base64\r\n\r\n")
+		pad(&b, l.size-int64(len("--part--\r\n")), "")
+	}
+	for i := 0; i < l.attached; i++ {
+		b.WriteString(fmt.Sprintf("--part\r\nContent-Type: application/octet-stream\r\nContent-Disposition: attachment; filename=file-%d.bin\r\nContent-Transfer-Encoding: base64\r\n\r\n", i+1))
+		if i < l.attached-1 {
+			b.WriteString("AAAA\r\n")
+			continue
+		}
+		pad(&b, l.size-int64(len("--part--\r\n")), "")
+	}
+	b.WriteString("--part--\r\n")
+	return b.String()
+}
+
+// pad fills b with lines of base64 to n bytes exactly.
+func pad(b *strings.Builder, n int64, end string) {
+	line := strings.Repeat("A", 74) + "\r\n"
+	for int64(b.Len()+len(line)+len(end)) <= n {
+		b.WriteString(line)
+	}
+	if rest := n - int64(b.Len()+len(end)) - 2; rest > 0 {
+		b.WriteString(strings.Repeat("A", int(rest)) + "\r\n")
+	}
+	b.WriteString(end)
+}
+
+func mimeWord(s string) string {
+	for _, r := range s {
+		if r > 127 {
+			return "=?utf-8?B?" + base64.StdEncoding.EncodeToString([]byte(s)) + "?="
+		}
+	}
+	return s
+}
+
+// homeServer is home's IMAP server as the frames draw it (s-mailbox-1): 1 284
+// letters in Inbox, 12 of them unread, the newest eight those of the frame;
+// one unread draft, three letters of spam, two unread in «Стройка».
+func homeServer(t *testing.T, caps imap.CapSet) *mailboxtest.Servers {
+	t.Helper()
+	folders := map[string][]imap.MailboxAttr{}
+	for _, f := range []string{"Sent", "Drafts", "Trash", "Архив", "Junk", "Стройка", "Рассылки"} {
+		folders[f] = nil
+	}
+	s := mailboxtest.StartCaps(t, "mix@home.example", "secret", folders, caps)
+	old := mockupDayAt(t, "2026-01-05 09:00")
+	for i := 0; i < 1284-len(inboxLetters); i++ {
+		flags := []imap.Flag{imap.FlagSeen}
+		if i >= 1284-len(inboxLetters)-9 {
+			flags = nil // nine older ones unread: twelve with the frame's three
+		}
+		s.Append(t, "INBOX", fmt.Sprintf("From: Рассылка <list@example.org>\r\nSubject: Выпуск %d\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nВыпуск номер %d.\r\n", i+1, i+1), old.Add(time.Duration(i)*time.Hour), flags...)
+	}
+	for i := len(inboxLetters) - 1; i >= 0; i-- {
+		l := inboxLetters[i]
+		var flags []imap.Flag
+		if !l.unread {
+			flags = append(flags, imap.FlagSeen)
+		}
+		if l.important {
+			flags = append(flags, imap.FlagFlagged)
+		}
+		s.Append(t, "INBOX", l.raw(), mockupDayAt(t, l.at), flags...)
+	}
+	day := mockupDayAt(t, "2026-09-20 12:00")
+	s.Append(t, "Drafts", "From: mix@home.example\r\nSubject: Черновик\r\n\r\nПишу.\r\n", day)
+	for i := 0; i < 3; i++ {
+		s.Append(t, "Junk", fmt.Sprintf("From: win@spam.example\r\nSubject: Приз %d\r\n\r\nВы выиграли.\r\n", i), day)
+	}
+	for i := 0; i < 2; i++ {
+		s.Append(t, "Стройка", fmt.Sprintf("From: petr@example.org\r\nSubject: Этап %d\r\n\r\nСмета.\r\n", i), day)
+	}
+	s.Append(t, "Рассылки", "From: news@fair.example\r\nSubject: Август\r\n\r\nНовинки.\r\n", day, imap.FlagSeen)
+	return s
+}
+
+// mailSection is the frames' world of Mail: home and office connected as
+// s-mailbox-26 has them, home's server holding the letters of the frames,
+// office's not answering in 8 s until answer is called.
+func mailSection(t *testing.T, app *mockupApp, caps imap.CapSet) (letters *mailboxtest.Servers, answer func()) {
+	t.Helper()
+	home, _ := mailboxWorld(t, app)
+	// The frames' letters are home's before it is connected: the asking of
+	// the folders happens on this server, not on the announcement.
+	letters = homeServer(t, caps)
+	home.IMAP = letters.IMAP
+	for _, f := range []url.Values{
+		{"address": {"mix@home.example"}, "label": {"home"}, "colour": {"#a05a2c"}, "password": {"secret"}},
+		{"address": {"m.yenuchenko@office.example"}, "label": {"office"}, "colour": {"#3f6e8c"}, "password": {"secret"}},
+	} {
+		// home answers with its folders' question, office with «reading
+		// works, sending does not» (s-mailbox-25): both are saved.
+		if rec := app.h.do(postForm("/app/settings/mailboxes/new", app.sess, f)); rec.Code != 303 && rec.Code != 200 {
+			t.Fatalf("connect %s: %d %s", f.Get("label"), rec.Code, rec.Body)
+		}
+	}
+	mailboxID(t, app, "office") // its ID in the answer is «m-office»
+	// The memory IMAP server does not retain SPECIAL-USE attributes, so the
+	// set chooses the roles through the same form as a person would.
+	if rec := app.h.do(postForm("/app/settings/mailboxes/"+mailboxID(t, app, "home")+"/folders", app.sess,
+		url.Values{"sent": {"Sent"}, "drafts": {"Drafts"}, "trash": {"Trash"}, "archive": {"Архив"}, "spam": {"Junk"}})); rec.Code != 303 {
+		t.Fatalf("folders: %d", rec.Code)
+	}
+	app.h.cfg.ProgressSourceTimeout = 8 * time.Second
+	p := app.h.srv.MailProber()
+	dial := p.Dial
+	var answers atomic.Bool
+	p.Dial = func(ctx context.Context, host string, port int, implicitTLS bool, pin string) (net.Conn, error) {
+		if !answers.Load() && strings.HasSuffix(host, "office.example") && (port == 993 || port == 143) {
+			return nil, fmt.Errorf("dial tcp %s:%d: %w", host, port, os.ErrDeadlineExceeded)
+		}
+		return dial(ctx, host, port, implicitTLS, pin)
+	}
+	return letters, func() { answers.Store(true) }
+}
+
+// The section Mail (s-mailbox-1…5) on the set of the frames.
+func TestFixtureMail(t *testing.T) {
+	app := newMockupApp(t)
+	seedMockupWhole(t, app)
+	openSections(t, app)
+	ownMailboxes(t, app, true)
+	// No mailbox yet (s-mailbox-2): what the mail of a mailbox is, and
+	// Connect a mailbox.
+	app.compare(t, "app-mail/none.json", app.h.do(get("/app/mail", app.sess)))
+
+	_, _ = mailSection(t, app, imap.CapSet{imap.CapIMAP4rev2: {}})
+	// The section leads to the first mailbox's inbox.
+	if rec := app.h.do(get("/app/mail", app.sess)); rec.Code != 303 || !strings.HasSuffix(rec.Header().Get("Location"), "/app/mail/home/inbox") {
+		t.Fatalf("/app/mail: %d %s", rec.Code, rec.Header().Get("Location"))
+	}
+	// Inbox (s-mailbox-1): home's folders and counts, office not answering.
+	app.compare(t, "app-mail-folder/normal.json", app.h.do(get("/app/mail/home/inbox", app.sess)))
+	page := decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
+	// Three chosen (s-mailbox-3): Анна's, Пётр's and Артём's letters.
+	q := url.Values{}
+	for _, i := range []int{0, 1, 5} {
+		q.Add("letter", page.Rows[i].UID)
+	}
+	app.compare(t, "app-mail-folder/selected.json", app.h.do(get("/app/mail/home/inbox?"+q.Encode(), app.sess)))
+
+	// A server without MOVE and UIDPLUS (s-mailbox-5): the two moved to
+	// «Стройка» stay struck through.
+	t.Run("struck", func(t *testing.T) {
+		app := newMockupApp(t)
+		seedMockupWhole(t, app)
+		openSections(t, app)
+		ownMailboxes(t, app, true)
+		_, _ = mailSection(t, app, imap.CapSet{imap.CapIMAP4rev1: {}})
+		page := decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
+		form := url.Values{"letter": {page.Rows[0].UID, page.Rows[1].UID}, "to": {"Стройка"}}
+		app.compare(t, "app-mail-folder/struck.json", app.h.do(postForm("/app/mail/home/inbox?op=move", app.sess, form)))
+	})
+}

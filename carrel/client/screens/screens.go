@@ -28,6 +28,7 @@ import (
 	"carrel.dev/carrel/client/screens/invite"
 	"carrel.dev/carrel/client/screens/login"
 	"carrel.dev/carrel/client/screens/mail"
+	"carrel.dev/carrel/client/screens/mailbox"
 	"carrel.dev/carrel/client/screens/move"
 	"carrel.dev/carrel/client/screens/note"
 	"carrel.dev/carrel/client/screens/notes"
@@ -636,6 +637,13 @@ var All = []Screen{
 		Draw:   func(model any) Root { return settings.Attachments(model.(*view.AttachmentsPage)) },
 		Title:  func(model any) string { return string(model.(*view.AttachmentsPage).Title) },
 		Forms:  func(model any) []widget.PostForm { return settings.AttachmentsForms(model.(*view.AttachmentsPage)) },
+	},
+	{
+		Model:  func() any { return new(view.MailFolderPage) },
+		Frames: []string{"s-mailbox-1", "s-mailbox-2", "s-mailbox-3", "s-mailbox-5"},
+		Draw:   func(model any) Root { return mailbox.Screen(model.(*view.MailFolderPage)) },
+		Title:  func(model any) string { return string(model.(*view.MailFolderPage).Title) },
+		Forms:  func(model any) []widget.PostForm { return mailbox.Forms(model.(*view.MailFolderPage)) },
 	},
 	{
 		Model:  func() any { return new(view.MailboxPage) },

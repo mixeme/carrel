@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/emersion/go-imap/v2"
 	"github.com/emersion/go-imap/v2/imapserver"
@@ -28,6 +29,7 @@ type Servers struct {
 	Login, Password string
 	refuseSMTP      atomic.Bool
 	size            atomic.Int64
+	user            *imapmemserver.User
 }
 
 // Start runs the servers for login and password: the IMAP server holds
@@ -36,19 +38,32 @@ type Servers struct {
 // says SIZE 10485760.
 func Start(t testing.TB, login, password string, folders map[string][]imap.MailboxAttr, specialUse bool) *Servers {
 	t.Helper()
+	caps := imap.CapSet{imap.CapIMAP4rev1: {}}
+	if specialUse {
+		caps[imap.CapSpecialUse] = struct{}{}
+		caps[imap.CapCreateSpecialUse] = struct{}{}
+	}
+	return StartCaps(t, login, password, folders, caps)
+}
+
+// StartCaps is Start with what the IMAP server says it can: IMAP4rev1 alone
+// has neither MOVE nor UIDPLUS (s-mailbox-5); with IMAP4rev2 it has MOVE,
+// UIDPLUS and LIST-STATUS.
+func StartCaps(t testing.TB, login, password string, folders map[string][]imap.MailboxAttr, caps imap.CapSet) *Servers {
+	t.Helper()
 	mem := imapmemserver.New()
 	u := imapmemserver.NewUser(login, password)
+	if _, ok := folders["INBOX"]; !ok {
+		if err := u.Create("INBOX", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
 	for name, attrs := range folders {
 		if err := u.Create(name, &imap.CreateOptions{SpecialUse: attrs}); err != nil {
 			t.Fatal(err)
 		}
 	}
 	mem.AddUser(u)
-	caps := imap.CapSet{imap.CapIMAP4rev1: {}}
-	if specialUse {
-		caps[imap.CapSpecialUse] = struct{}{}
-		caps[imap.CapCreateSpecialUse] = struct{}{}
-	}
 	srv := imapserver.New(&imapserver.Options{
 		NewSession: func(*imapserver.Conn) (imapserver.Session, *imapserver.GreetingData, error) {
 			return mem.NewSession(), nil, nil
@@ -64,7 +79,7 @@ func Start(t testing.TB, login, password string, folders map[string][]imap.Mailb
 	go func() { _ = srv.Serve(imapLn) }()
 	t.Cleanup(func() { _ = srv.Close() })
 
-	s := &Servers{IMAP: imapLn.Addr().String(), Login: login, Password: password}
+	s := &Servers{IMAP: imapLn.Addr().String(), Login: login, Password: password, user: u}
 	s.size.Store(10485760)
 	smtpLn, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -75,6 +90,24 @@ func Start(t testing.TB, login, password string, folders map[string][]imap.Mailb
 	go s.serveSMTP(smtpLn)
 	return s
 }
+
+// Append puts a letter into a folder of the IMAP server in memory: its text
+// as it would arrive (headers, an empty line, the body; lines end in CRLF or
+// LF), when it arrived and its flags.
+func (s *Servers) Append(t testing.TB, folder, letter string, at time.Time, flags ...imap.Flag) {
+	t.Helper()
+	letter = strings.ReplaceAll(strings.ReplaceAll(letter, "\r\n", "\n"), "\n", "\r\n")
+	if _, err := s.user.Append(folder, literal{strings.NewReader(letter), int64(len(letter))}, &imap.AppendOptions{Flags: flags, Time: at}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+type literal struct {
+	*strings.Reader
+	n int64
+}
+
+func (l literal) Size() int64 { return l.n }
 
 // RefuseSMTP makes the SMTP server refuse the password, as a server that
 // keeps a separate one for sending (s-mailbox-25), or take it again.

@@ -235,6 +235,10 @@ func tickRow(c control) string {
 const (
 	buttonDisabled = 2
 	inputSearch    = 3
+	// menuToneAside is widget.MenuToneAside: a small note row of a menu,
+	// what the items above mean — «Folders are made and renamed where the
+	// mailbox lives» under Move to (s-mailbox-4).
+	menuToneAside = 5
 )
 
 // liveQueuePart says whether the field of a Queue is what its live layer
@@ -430,6 +434,8 @@ var contract = map[string]rule{
 		switch {
 		case c.str("Reason") != "": // switched off, says why
 			return ""
+		case c.v.FieldByName("Tone").Int() == menuToneAside: // a note row: words of the menu, not a control (s-mailbox-4)
+			return ""
 		case picksFile(c): // the label of a file input, judged as its FileField
 			return ""
 		case c.str("Href") != "":
@@ -575,6 +581,20 @@ var contract = map[string]rule{
 	"TableFile": func(control) string { return "" },
 	// A tile's name (Tile, s-files-5): a link, as a row's is.
 	"Tile": needs("Href"),
+	// A letter's row in a folder (MailRow, s-mailbox-1): its tick picks it
+	// for the bar of the chosen (Send — a field of the form it names, as a
+	// file's pick), its flag is the submit button of a form of its own
+	// (Flag.Form) that acts at once; its sender leads to the letter where
+	// the letter opens (Href), words until then.
+	"MailRow": func(c control) string {
+		if msg := ticks(c); msg != "" {
+			return msg
+		}
+		if c.v.FieldByName("Flag").FieldByName("Form").String() == "" {
+			return "a letter's flag that sends nothing (Flag.Form)"
+		}
+		return ""
+	},
 }
 
 // picksFile says whether a button or a menu's item is the label of a file

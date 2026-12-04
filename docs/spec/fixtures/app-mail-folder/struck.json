@@ -1,0 +1,1686 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "hint": "Mark as read",
+      "href": "/app/mail/home/inbox?op=read",
+      "icon": "i-mailopen",
+      "id": "mail.read",
+      "label": "Read",
+      "method": "POST",
+      "submits": true
+    },
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "hint": "Mark as unread",
+      "href": "/app/mail/home/inbox?op=unread",
+      "icon": "i-mail",
+      "id": "mail.unread",
+      "label": "Unread",
+      "method": "POST",
+      "submits": true
+    },
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "hint": "Mark as important",
+      "href": "/app/mail/home/inbox?op=flag",
+      "icon": "i-flag",
+      "id": "mail.flag",
+      "label": "Important",
+      "method": "POST",
+      "submits": true
+    },
+    {
+      "arrow": [
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "href": "/app/mail/home/inbox?op=move\u0026to=%D0%A0%D0%B0%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B8",
+          "icon": "i-file",
+          "id": "mail.move.to",
+          "label": "Рассылки",
+          "method": "POST",
+          "submits": true
+        },
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "href": "/app/mail/home/inbox?op=move\u0026to=%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0",
+          "icon": "i-file",
+          "id": "mail.move.to",
+          "label": "Стройка",
+          "method": "POST",
+          "submits": true
+        },
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "href": "/app/mail/home/inbox?op=move\u0026to=Drafts",
+          "icon": "i-pencil",
+          "id": "mail.move.to",
+          "label": "Drafts",
+          "method": "POST",
+          "submits": true
+        }
+      ],
+      "csrf": "csrf",
+      "enabled": true,
+      "icon": "i-move",
+      "id": "mail.move",
+      "label": "Move to",
+      "method": "POST"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "href": "/app/mail/home/inbox?op=archive",
+      "icon": "i-archive",
+      "id": "mail.archive",
+      "label": "Archive",
+      "method": "POST",
+      "submits": true
+    },
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "href": "/app/mail/home/inbox?op=spam",
+      "icon": "i-spam",
+      "id": "mail.spam",
+      "label": "Spam",
+      "method": "POST",
+      "submits": true
+    },
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "hint": "Move to Trash",
+      "href": "/app/mail/home/inbox?op=trash",
+      "icon": "i-trash",
+      "id": "mail.trash",
+      "label": "Trash",
+      "method": "POST",
+      "submits": true
+    }
+  ],
+  "details": null,
+  "empty": null,
+  "look": {
+    "compact": false,
+    "panel": true,
+    "source": true,
+    "theme": "auto",
+    "wide": false
+  },
+  "more": {
+    "enabled": true,
+    "href": "/app/mail/home/inbox?shown=100",
+    "id": "mail.more",
+    "label": "Show 50 more",
+    "method": "GET"
+  },
+  "moveNote": "Folders are made and renamed where the mailbox lives",
+  "notRead": false,
+  "notices": [
+    {
+      "actions": [
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "hint": "Also removes letters you deleted in other mail programs.",
+          "href": "/app/mail/home/inbox?op=clean",
+          "id": "mail.clean",
+          "label": "Clean up Inbox now",
+          "method": "POST"
+        }
+      ],
+      "body": "",
+      "details": null,
+      "icon": "i-move",
+      "role": "info",
+      "runs": [
+        {
+          "text": "The letters are copied to "
+        },
+        {
+          "mark": "strong",
+          "text": "Стройка"
+        },
+        {
+          "text": ". In Inbox they stay struck through: this server cannot remove only these — the clean-up also removes letters you deleted in other mail programs."
+        }
+      ],
+      "title": ""
+    }
+  ],
+  "print": {
+    "range": "",
+    "taken": "",
+    "title": "Inbox"
+  },
+  "rail": {
+    "about": {
+      "build": "0.0.1 · 786949a",
+      "enabled": true,
+      "href": "/about",
+      "id": "about",
+      "label": "Carrel",
+      "method": "GET"
+    },
+    "davloom": "davloom · running · 0 devices",
+    "foot": [
+      {
+        "enabled": true,
+        "href": "/app/settings/mailboxes/new",
+        "icon": "i-mail",
+        "id": "mailbox.connect",
+        "label": "Connect a mailbox",
+        "method": "GET"
+      }
+    ],
+    "mailboxes": [
+      {
+        "colour": "#a05a2c",
+        "folders": [
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox",
+            "icon": "i-inbox",
+            "id": "mail.folder",
+            "label": "Inbox",
+            "method": "GET",
+            "on": true,
+            "unread": 12
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/Drafts",
+            "icon": "i-pencil",
+            "id": "mail.folder",
+            "label": "Drafts",
+            "method": "GET",
+            "unread": 1
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/Sent",
+            "icon": "i-send",
+            "id": "mail.folder",
+            "label": "Sent",
+            "method": "GET",
+            "unread": null
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/%D0%90%D1%80%D1%85%D0%B8%D0%B2",
+            "icon": "i-archive",
+            "id": "mail.folder",
+            "label": "Archive",
+            "method": "GET",
+            "unread": null
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/Junk",
+            "icon": "i-spam",
+            "id": "mail.folder",
+            "label": "Spam",
+            "method": "GET",
+            "unread": 3
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/Trash",
+            "icon": "i-trash",
+            "id": "mail.folder",
+            "label": "Trash",
+            "method": "GET",
+            "unread": null
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/%D0%A0%D0%B0%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B8",
+            "icon": "i-file",
+            "id": "mail.folder",
+            "label": "Рассылки",
+            "method": "GET",
+            "unread": null
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0",
+            "icon": "i-file",
+            "id": "mail.folder",
+            "label": "Стройка",
+            "method": "GET",
+            "unread": 4
+          }
+        ],
+        "id": "m-home",
+        "label": "home",
+        "retry": null
+      },
+      {
+        "colour": "#3f6e8c",
+        "failed": "no reply · 8 s",
+        "folders": [],
+        "id": "m-office",
+        "label": "office",
+        "retry": {
+          "enabled": true,
+          "href": "?retry=office",
+          "id": "mailbox.retry",
+          "label": "Retry",
+          "method": "GET"
+        },
+        "why": "mail.office.example:993 did not answer in 8 s. Other mailboxes and the rest of Carrel work."
+      }
+    ],
+    "nav": [
+      {
+        "count": 10,
+        "enabled": true,
+        "href": "/app/contacts",
+        "icon": "i-con",
+        "id": "nav.contacts",
+        "label": "Contacts",
+        "method": "GET"
+      },
+      {
+        "count": 10,
+        "enabled": true,
+        "href": "/app/calendar",
+        "icon": "i-cal",
+        "id": "nav.calendar",
+        "label": "Calendar",
+        "method": "GET"
+      },
+      {
+        "count": 2,
+        "enabled": true,
+        "href": "/app/tasks",
+        "icon": "i-task",
+        "id": "nav.tasks",
+        "label": "Tasks",
+        "method": "GET"
+      },
+      {
+        "count": 19,
+        "enabled": true,
+        "href": "/app/notes",
+        "icon": "i-note",
+        "id": "nav.notes",
+        "label": "Notes",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/files",
+        "icon": "i-file",
+        "id": "nav.files",
+        "label": "Files",
+        "method": "GET"
+      },
+      {
+        "count": 12,
+        "enabled": true,
+        "href": "/app/mail",
+        "icon": "i-mail",
+        "id": "nav.mail",
+        "label": "Mail",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "count": 3,
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "nav.duplicates",
+        "label": "Duplicates",
+        "method": "GET"
+      }
+    ],
+    "neighbours": [],
+    "note": "",
+    "sections": [],
+    "shortcuts": [],
+    "tags": [],
+    "ticks": null
+  },
+  "rows": [
+    {
+      "attached": 3,
+      "date": "2026-09-24 10:12",
+      "done": true,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1284\u0026op=unflag",
+        "icon": "i-flag",
+        "id": "mail.flag.1284",
+        "label": "Important",
+        "method": "POST",
+        "on": true
+      },
+      "from": "Анна Ковалёва",
+      "href": "",
+      "important": true,
+      "selected": false,
+      "size": "2.6 MB",
+      "start": "Михаил, добрый день! Прислала правки к третьей вёрстке, они в PDF и отмечены жёлтым, а встречу…",
+      "topic": "Вёрстка сборника: правки и встреча в четверг",
+      "uid": "1284",
+      "unread": true
+    },
+    {
+      "attached": 1,
+      "date": "2026-09-24 08:47",
+      "done": true,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1283\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1283",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Пётр Смирнов",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "1.1 MB",
+      "start": "Во вложении смета, кровлю пересчитал по новым ценам, фасад без изменений, а по окнам жду ответа от…",
+      "topic": "Смета по второму этапу",
+      "uid": "1283",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-09-23 19:30",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1282\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1282",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Книжная ярмарка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "84 KB",
+      "start": "Не видите картинки? Откройте письмо в браузере, там все сорок обложек и расписание встреч с…",
+      "topic": "Сентябрьская рассылка: сорок новинок осени",
+      "uid": "1282",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-09-23 16:05",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1281\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1281",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Виктор Гончаров",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "12 KB",
+      "start": "Прогнал на копии, всё сошлось, кроме вложений старше 2019 года, там другая кодировка имён, разберу…",
+      "topic": "Re: Миграция на копии базы",
+      "uid": "1281",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-09-23 03:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1280\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1280",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Nextcloud",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "9 KB",
+      "start": "You are using 91% of your storage quota on cloud.example.org. Remove files or ask your…",
+      "topic": "Your storage is almost full",
+      "uid": "1280",
+      "unread": false
+    },
+    {
+      "attached": 6,
+      "date": "2026-09-22 14:21",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1279\u0026op=unflag",
+        "icon": "i-flag",
+        "id": "mail.flag.1279",
+        "label": "Important",
+        "method": "POST",
+        "on": true
+      },
+      "from": "Артём Белов",
+      "href": "",
+      "important": true,
+      "selected": false,
+      "size": "5.8 MB",
+      "start": "Лови, шесть штук, как договаривались. Тёмная тема — отдельно, в следующем письме, они не влезли по…",
+      "topic": "Скриншоты к релизу",
+      "uid": "1279",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-09-21 11:40",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1278\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1278",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Вера Лебедева",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "6 KB",
+      "start": "Ключи оставила у соседки, показания сфотографировала и положила в общий альбом, счёт за свет придёт…",
+      "topic": "Дача: ключи и счётчики",
+      "uid": "1278",
+      "unread": false
+    },
+    {
+      "attached": 1,
+      "date": "2026-09-20 09:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1277\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1277",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Банк «Пример»",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "240 KB",
+      "start": "Выписка по счёту во вложении, пароль к файлу — последние четыре цифры номера телефона, указанного в…",
+      "topic": "Выписка за август",
+      "uid": "1277",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 12:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1276\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1276",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1276.",
+      "topic": "Выпуск 1276",
+      "uid": "1276",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 11:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1275\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1275",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1275.",
+      "topic": "Выпуск 1275",
+      "uid": "1275",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 10:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1274\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1274",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1274.",
+      "topic": "Выпуск 1274",
+      "uid": "1274",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 09:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1273\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1273",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1273.",
+      "topic": "Выпуск 1273",
+      "uid": "1273",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 08:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1272\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1272",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1272.",
+      "topic": "Выпуск 1272",
+      "uid": "1272",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 07:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1271\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1271",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1271.",
+      "topic": "Выпуск 1271",
+      "uid": "1271",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 06:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1270\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1270",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1270.",
+      "topic": "Выпуск 1270",
+      "uid": "1270",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 05:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1269\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1269",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1269.",
+      "topic": "Выпуск 1269",
+      "uid": "1269",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 04:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1268\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1268",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1268.",
+      "topic": "Выпуск 1268",
+      "uid": "1268",
+      "unread": true
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 03:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1267\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1267",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1267.",
+      "topic": "Выпуск 1267",
+      "uid": "1267",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 02:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1266\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1266",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1266.",
+      "topic": "Выпуск 1266",
+      "uid": "1266",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 01:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1265\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1265",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1265.",
+      "topic": "Выпуск 1265",
+      "uid": "1265",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-27 00:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1264\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1264",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1264.",
+      "topic": "Выпуск 1264",
+      "uid": "1264",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 23:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1263\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1263",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1263.",
+      "topic": "Выпуск 1263",
+      "uid": "1263",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 22:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1262\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1262",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1262.",
+      "topic": "Выпуск 1262",
+      "uid": "1262",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 21:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1261\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1261",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1261.",
+      "topic": "Выпуск 1261",
+      "uid": "1261",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 20:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1260\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1260",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1260.",
+      "topic": "Выпуск 1260",
+      "uid": "1260",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 19:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1259\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1259",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1259.",
+      "topic": "Выпуск 1259",
+      "uid": "1259",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 18:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1258\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1258",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1258.",
+      "topic": "Выпуск 1258",
+      "uid": "1258",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 17:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1257\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1257",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1257.",
+      "topic": "Выпуск 1257",
+      "uid": "1257",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 16:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1256\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1256",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1256.",
+      "topic": "Выпуск 1256",
+      "uid": "1256",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 15:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1255\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1255",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1255.",
+      "topic": "Выпуск 1255",
+      "uid": "1255",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 14:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1254\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1254",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1254.",
+      "topic": "Выпуск 1254",
+      "uid": "1254",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 13:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1253\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1253",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1253.",
+      "topic": "Выпуск 1253",
+      "uid": "1253",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 12:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1252\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1252",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1252.",
+      "topic": "Выпуск 1252",
+      "uid": "1252",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 11:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1251\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1251",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1251.",
+      "topic": "Выпуск 1251",
+      "uid": "1251",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 10:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1250\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1250",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1250.",
+      "topic": "Выпуск 1250",
+      "uid": "1250",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 09:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1249\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1249",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1249.",
+      "topic": "Выпуск 1249",
+      "uid": "1249",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 08:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1248\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1248",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1248.",
+      "topic": "Выпуск 1248",
+      "uid": "1248",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 07:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1247\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1247",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1247.",
+      "topic": "Выпуск 1247",
+      "uid": "1247",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 06:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1246\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1246",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1246.",
+      "topic": "Выпуск 1246",
+      "uid": "1246",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 05:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1245\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1245",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1245.",
+      "topic": "Выпуск 1245",
+      "uid": "1245",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 04:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1244\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1244",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1244.",
+      "topic": "Выпуск 1244",
+      "uid": "1244",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 03:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1243\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1243",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1243.",
+      "topic": "Выпуск 1243",
+      "uid": "1243",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 02:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1242\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1242",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1242.",
+      "topic": "Выпуск 1242",
+      "uid": "1242",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 01:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1241\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1241",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1241.",
+      "topic": "Выпуск 1241",
+      "uid": "1241",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-26 00:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1240\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1240",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1240.",
+      "topic": "Выпуск 1240",
+      "uid": "1240",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-25 23:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1239\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1239",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1239.",
+      "topic": "Выпуск 1239",
+      "uid": "1239",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-25 22:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1238\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1238",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1238.",
+      "topic": "Выпуск 1238",
+      "uid": "1238",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-25 21:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1237\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1237",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1237.",
+      "topic": "Выпуск 1237",
+      "uid": "1237",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-25 20:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1236\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1236",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1236.",
+      "topic": "Выпуск 1236",
+      "uid": "1236",
+      "unread": false
+    },
+    {
+      "attached": 0,
+      "date": "2026-02-25 19:00",
+      "done": false,
+      "flag": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1235\u0026op=flag",
+        "icon": "i-flag",
+        "id": "mail.flag.1235",
+        "label": "Mark as important",
+        "method": "POST"
+      },
+      "from": "Рассылка",
+      "href": "",
+      "important": false,
+      "selected": false,
+      "size": "145 B",
+      "start": "Выпуск номер 1235.",
+      "topic": "Выпуск 1235",
+      "uid": "1235",
+      "unread": false
+    }
+  ],
+  "select": {
+    "action": "/app/mail/home/inbox",
+    "actions": [
+      {
+        "enabled": true,
+        "href": "/app/mail/home/inbox?letter=1284\u0026letter=1283\u0026letter=1282\u0026letter=1281\u0026letter=1280\u0026letter=1279\u0026letter=1278\u0026letter=1277\u0026letter=1276\u0026letter=1275\u0026letter=1274\u0026letter=1273\u0026letter=1272\u0026letter=1271\u0026letter=1270\u0026letter=1269\u0026letter=1268\u0026letter=1267\u0026letter=1266\u0026letter=1265\u0026letter=1264\u0026letter=1263\u0026letter=1262\u0026letter=1261\u0026letter=1260\u0026letter=1259\u0026letter=1258\u0026letter=1257\u0026letter=1256\u0026letter=1255\u0026letter=1254\u0026letter=1253\u0026letter=1252\u0026letter=1251\u0026letter=1250\u0026letter=1249\u0026letter=1248\u0026letter=1247\u0026letter=1246\u0026letter=1245\u0026letter=1244\u0026letter=1243\u0026letter=1242\u0026letter=1241\u0026letter=1240\u0026letter=1239\u0026letter=1238\u0026letter=1237\u0026letter=1236\u0026letter=1235",
+        "icon": "i-selectall",
+        "id": "mail.select.all",
+        "label": "Select all",
+        "method": "GET"
+      }
+    ],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          }
+        ],
+        "unfold": null
+      }
+    ]
+  },
+  "selectField": "letter",
+  "selected": 0,
+  "selectedSize": "",
+  "subtitle": [
+    {
+      "text": "home · "
+    },
+    {
+      "mark": "mono",
+      "text": "mix@home.example"
+    },
+    {
+      "text": " · 1 284 letters · 12 unread · newest first"
+    }
+  ],
+  "title": "Inbox",
+  "top": {
+    "lock": null,
+    "new": {
+      "arrow": [
+        {
+          "enabled": true,
+          "href": "/app/contacts/quick",
+          "icon": "i-con",
+          "id": "new.contacts",
+          "label": "Contact",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/calendar/quick",
+          "icon": "i-cal",
+          "id": "new.calendar",
+          "label": "Event",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/tasks/quick",
+          "icon": "i-task",
+          "id": "new.tasks",
+          "label": "Task",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/files/picker?for=upload",
+          "icon": "i-upload",
+          "id": "new.upload",
+          "label": "Upload file",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/compose",
+          "icon": "i-mail",
+          "id": "new.letter",
+          "label": "Letter",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        }
+      ],
+      "enabled": true,
+      "href": "/app/notes/quick",
+      "icon": "i-quill",
+      "id": "new.notes",
+      "label": "New note",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    "refresh": {
+      "action": {
+        "enabled": true,
+        "href": "/app/mail/home/inbox?refresh=1",
+        "icon": "i-refresh",
+        "id": "mail.refresh",
+        "label": "Refresh",
+        "method": "GET"
+      },
+      "answered": "",
+      "running": false
+    },
+    "search": {
+      "action": "/app/search",
+      "history": [],
+      "jump": [],
+      "name": "q",
+      "query": "",
+      "whole": []
+    },
+    "signed": {
+      "instance": "carrel.example",
+      "local": true,
+      "login": "mix"
+    },
+    "unlocked": null,
+    "user": [
+      {
+        "enabled": true,
+        "href": "/app/settings/account",
+        "icon": "i-gear",
+        "id": "user.settings",
+        "label": "Settings",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/admin/",
+        "icon": "i-adm",
+        "id": "user.admin",
+        "label": "Administration",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/logout",
+        "id": "user.logout",
+        "label": "Sign out",
+        "method": "POST",
+        "separator": true
+      }
+    ],
+    "userHref": "/app/settings/account"
+  },
+  "write": {
+    "enabled": true,
+    "href": "/app/mail/compose",
+    "icon": "i-pencil",
+    "id": "mail.write",
+    "label": "Write",
+    "method": "GET",
+    "primary": true,
+    "target": "sheet"
+  }
+}

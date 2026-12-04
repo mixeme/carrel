@@ -389,6 +389,9 @@ spec/fixtures/<screen>/<state>.json
 | `/app/duplicates/merge` | GET, POST | вход | страница | `DuplicatesMergePage`; `group=` — группа, `into=` — место оставляемой в группе (`Keep … instead`), `choice.<свойство>=` — номер варианта ответа (`MergeRow.Name`); `pick.<свойство>=` — место в группе записи, выбранной на карточке (`do=merge`), поверх ответов связанной группы; POST — ещё `v.<место>=` — версия каждой записи, показанная GET: изменившаяся с тех пор не сливается |
 | `/app/sources/{kind}` | POST | вход | фрагмент, редирект | `Rail`; `{kind}` — четыре рода и `files`; форма рейла (`Rail.Ticks`): `toggle` — одна строка, `tick` — весь выбор, `back` — страница раздела, куда вернуться без сценариев |
 | `/app/publish` | GET, POST | вход | лист | `PublishSheet`; у контакта и книги (s-publish-3) форма несёт набор «What the visitor sees» — отметки `name` (стоит; снятая — гость получает одно имя, без организации и должности), `phones`, `emails`, `photo`, `note` — и `download` («Allow .vcf download and subscription»), все, кроме первой, сняты; `lives` — 7 дней, у папки (s-publish-5) — 14, у прочего 30; POST без `lives` даёт срок, на котором лист его рода стоит. POST без отметок публикует имя с организацией и без файла: снять `name` может только POST листа — тот, что несёт `lives`. У календаря, события, списка задач и задачи (s-publish-2, -19) — набор «What the visitor sees»: `time` (стоит, только для чтения), `title` (стоит; снятая — запись видна как «Busy»), `location`, `description`, `attendees`, `attachments`, `tags` (сняты); `download` («Allow .ics download and subscription»; снята, как у всякого рода — решение владельца 23.10.2026: файл и подписка — только отмеченные); у календаря целиком ещё `how` — `range` (дни `from`, `to`, оба в нём) или `whole`: дни стоят при обоих и открываются с сегодняшнего до последнего дня месяца, `whole` их выключает (`Option.Disables`) и при нём сервер их не читает; `range` без одного из дней — тот же лист и «Give both days, or choose The whole calendar.» под пустым полем; POST без отметок у календарных родов даёт время и название. Цели: `k` (род), `a`, `c`, у записи `uid`; файлы и папки — `k=files`, `f` (путь в коллекции), у папки `dir=1`. Лист стоит над страницей, откуда открыт (записка Typecase 105): коллекция — над Connections, запись — над своей страницей, файл и папка — над папкой; туда же ведут Cancel и крестик Close готового листа; `back` — иная страница. Ответ POST — тот же лист с готовой ссылкой (s-publish-13): «Send by letter» — `/app/mail/link?id=` (письмо этой ссылки), у бессрочной — «No expiry. …» (s-publish-22). `?op=revoke` (POST, поле `id` — `PublishedRow.ID`; общая форма списка, записка Typecase 110 п. 2) отзывает ссылку списка «Published links» и ведёт на `/app/files/published` |
+| `/app/mail` | GET | вход, почта ящиков включена | страница, редирект | `MailFolderPage` — раздел Mail (carrel-mailbox.md M-5): без ящика, без папки — что такое почта ящика и Connect a mailbox (s-mailbox-2); есть ящик — редирект на входящие первого (`/app/mail/{mailbox}/inbox`). Почта ящиков выключена — как несуществующий адрес (M-2) |
+| `/app/mail/{mailbox}/{folder…}` | GET | вход, почта ящиков включена | страница | `MailFolderPage` — папка ящика (s-mailbox-1, -3, -5); `{mailbox}` — подпись ящика, `{folder…}` — имя папки на сервере, входящие — `inbox`; `?shown=` — сколько писем раскрыто («Show 50 more», страница — `CARREL_MAILBOX_PAGE`, не больше двадцати страниц); `?letter=` — выбранные письма (UID, несколько); `?retry=` — подпись ящика, которого рейл не дождался: спросить снова; `?refresh=1` — перечитать рейл и папку. Рейл — `Rail.Mailboxes`, счёт папок из того, что сеанс прочитал за `CARREL_CACHE_COLLECTION_TTL`. Один сегмент после `/app/mail` — письмо релея (`compose`, `send`, `attach`…), ящик и папка — два |
+| `/app/mail/{mailbox}/{folder…}` | POST | вход, почта ящиков включена | редирект, страница | `MailFolderPage` — действие над письмами папки: `op=read`, `unread`, `flag`, `unflag`, `move` (поле `to` — папка), `archive`, `spam`, `trash`; поля `letter` — UID писем (флажок строки — одно письмо, полоса выбора — выбранные); `?shown=` сохраняется. Сделано — редирект на папку; перенос на сервере без UIDPLUS — та же папка, письма зачёркнуты и уведомление «The letters are copied to **Стройка**…» (s-mailbox-5); отказ — папка с уведомлением тревогой |
 | `/app/mail/compose` | GET | вход | лист | `MailSheet` — письмо одной формой (s-mail-1); `back` — страница под письмом и куда ведут Cancel и крестик (иначе `/app/contacts`), письмо помнит её черновиком; `to=refused` — «Send again to the refused» итога `s-mail-18`: то же письмо с теми же текстом, вложениями и ссылками, в To — только отвергнутые; письмо, ушедшее не всем, открытое иначе, — новое. Готовая ссылка в письмо не вкладывается (решение владельца 21.10.2026): её шлёт «Send this link», `/app/mail/link` |
 | `/app/mail/link` | GET | вход | лист | `MailLinkSheet` — «Send this link» (s-mail-4): `?id=` — ссылка человека (её Send в «Published links», «Send by letter» готовой ссылки), `back` — страница под листом, иначе «Published links»; отозванная или чужая ссылка, экземпляр без почты — 404. Письмо, которое пишется, ждёт черновиком и не меняется |
 | `/app/mail/send` | POST | вход | редирект, лист | `MailLinkSheet`, `MailSheet`, `MailPreviewSheet`, `MailCloseSheet`, `MailSentSheet` — форма письма. С `id` — письмо одной ссылки: поля `to` (адреса через запятую), `line` («A line from you»); тема — название ссылки, как в списке; уходит та же ссылка, а не новая, и считается в письма дня; ответ — переход на `back` (иначе `/app/files/published`) с `sent=N`, отказ — тот же лист с причиной у `to`; `op=link` («Copy link instead») ничего не шлёт: ответ — готовый лист этой ссылки (`PublishSheet`, s-publish-13: поле «Link» с адресом целиком, Copy, Close на `back`; записка Typecase 110 п. 5). Без `id` — форма письма (`MailSheet.Form`, пакет 3 скана publish-mail): поля `to` (выбранные, адрес каждое), `to.add` («Name or address»), `subject`, `text` едут с каждым нажатием и сохраняются черновиком; без `op` — отправка (набранное в `to.add` сначала становится получателем) адресат за адресатом (записка Typecase 140): релей принял всех — редирект на `back` письма, и экран под ним один раз говорит «The letter went to N recipients.» (`Notices`, `s-mail-16`); не принял никого или письмо не ушло — лист письма как был, причина словами релея первой фразой под To тревогой (`HintRuns`, `s-mail-17`), ссылки вложений не делаются; отверг часть на RCPT TO — лист итога `MailSentSheet` (`s-mail-18`): строка на адресата, «sent» или «refused: ‹слова релея›», «Send again to the refused» (`/app/mail/compose?to=refused`) и Close на `back`; `op=preview` — `MailPreviewSheet`, письмо глазами получателя (`s-mail-14`): ничего не делает и не шлёт; `op=close` — Cancel письма и просмотра (записка Typecase 139): без текста — редирект на `back`, письмо забыто, с текстом — `MailCloseSheet` «Close the letter?» (`s-mail-15`); `op=add` — Enter в `to.add` без сценария (записка Typecase 110 п. 3): адрес — в получатели, имя одного человека книг с одним адресом — его адрес, иначе лист с подсказками набранного (`Suggest`, `NotAsked`); `op=attach&what=…` — лист вложения; `op=remove&i=N` — убрать вложение; `op=change&i=N` — лист публикации над письмом с условиями ссылки (`/app/publish?…&mail=N`); `op=terms&i=N` — Apply этого листа; `op=discard` — «Close and lose the text»: письмо выброшено, редирект на `back`. Дни календаря сверх предела письма уходят ссылкой на эти дни (решение владельца 21.10.2026) |
@@ -745,6 +748,7 @@ type Notice struct {
     Role    NoticeRole // C-8
     Title   Text
     Body    Text
+    Icon    string      // значок в строку с текстом (U-4): сообщение о переносе несёт значок переноса (s-mailbox-5); пусто — сообщение без значка; нет — поля нет в JSON
     BodyNoScript Text   // Body на странице без сценария, когда Body обещает сделанное сценарием: «Upload files into it. Without scripts there is no drop.» у пустой папки (states-32, записка Typecase 223); пусто — Body один на оба случая; нет — поля нет в JSON
     Runs    Runs        // Body кусками, когда кадр выделяет часть: адреса моноширинно в сообщении Email (account-9, -10); Body тогда пуст; нет — поля нет в JSON
     Details *Diagnostic // технический блок; nil — его нет, C-9
@@ -865,6 +869,10 @@ type Rail struct {
     // Рубрика «Shortcuts» рейла файлов (s-files-1, s-files-6), на каждом
     // экране файлов: Attachments и Published; у прочих разделов пусто
     Shortcuts []Shortcut
+    // Ящики раздела Mail с их папками (s-mailbox-1); у прочих разделов пусто.
+    // Без ящика — секция «Mailboxes» с Note «No mailbox connected yet» в
+    // Sections (s-mailbox-2); подвал — «Connect a mailbox»
+    Mailboxes []MailRailBox
     Foot     []Action  // New collection, Connect account, Subscribe to a feed;
                        // у файлов New folder (в открытой папке), Connect
                        // account, Subscribe to a feed (s-files-1)
@@ -3409,6 +3417,70 @@ type MailFolderRow struct {
     Folder Text   // папка на сервере, «Архив»; пусто — нет
     How    Text   // «announced by the server», «you chose it», «suggested by the name»
     Change Action // Change: вопрос о папках (s-mailbox-24) с этой ролью
+}
+
+// Папка своего ящика (carrel-mailbox.md M-5; s-mailbox-1…5),
+// /app/mail/{mailbox}/{folder…}; без единого ящика — раздел Mail, /app/mail
+// (s-mailbox-2). Рейл — Rail.Mailboxes. Список плоский, без цепочек; страница
+// — CARREL_MAILBOX_PAGE писем новыми сверху. Поля Filter у папки нет: найти
+// письмо — общий поиск.
+type MailFolderPage struct {
+    Shell
+    // Shell.Title — у специальной папки роль словами экрана («Inbox», «Drafts», «Sent», «Archive», «Spam», «Trash»), у прочей — имя с сервера; без ящика «Mail»
+    Subtitle Runs    // «home · ‹mix@home.example› · 1 284 letters · 12 unread · newest first», адрес моноширинно; без ящика «No mailbox connected yet»
+    Write    *Action // «Write»; nil — без ящика
+    Rows     []MailRow // письма страницы, новыми сверху
+    More     *Action // «Show 50 more»: та же папка на страницу длиннее (GET ?shown=100); nil — показано всё
+    Empty    *Notice // без ящика — что такое почта ящика и Connect a mailbox (s-mailbox-2); у пустой папки — «No letters in this folder.»; nil — письма есть
+    NotRead  bool    // ящик не ответил: строк и полосы нет, почему — в Notices и у ящика в рейле
+    // Форма выбора (s-mailbox-3): POST на адрес папки со скрытым _csrf; галка
+    // строки — поле SelectField («letter») со значением MailRow.UID; кнопки
+    // полосы — её кнопки (Submits, операция в адресе). Actions формы — «Select
+    // all» (только со сценарием) и «Clear selection», пока выбрано адресом
+    Select       *Form
+    SelectField  string
+    Selected     int  // «3 selected»
+    SelectedSize Size // «6.8 MB»
+    // Действия над выбором в порядке кадра: Read, Unread, Important, Move to,
+    // Archive, Spam, Trash (mail.read … mail.trash); нет папки у ящика — нет и
+    // кнопки (M-3). Move to — меню Arrow: папки этого ящика, кроме открытой и
+    // тех, у кого своя кнопка (s-mailbox-4), кнопки формы выбора с полем to
+    Actions  []Action
+    MoveNote Text // последняя строка меню Move to: «Folders are made and renamed where the mailbox lives» (s-mailbox-4)
+}
+type MailRow struct {
+    UID       string // IMAP UID: значение галки в форме выбора
+    Href      string // письмо; пусто, пока письма не открываются
+    From      Text   // имя отправителя, без имени — адрес
+    Topic     Text
+    Start     Text   // начало текста: без цитат и подписи, пробелы одним, «…», где текст идёт дальше
+    Attached  int    // вложений: скрепка и подсказка «3 attachments»
+    Size      Size
+    Date      When   // приход числами: «2026-09-24 10:12»
+    Unread    bool   // выделено начертанием
+    Important bool   // флажок «важное» (\Flagged)
+    Flag      Action // нажатие флажка строки: «Mark as important» или «Important» — POST op=flag или unflag с этим письмом, сразу
+    Selected  bool
+    Done      bool   // скопировано и помечено к удалению на сервере без UIDPLUS: зачёркнуто, пока ящик не вычистит почтовая программа (s-mailbox-5)
+}
+// Ящик в рейле раздела Mail (s-mailbox-1): подпись с меткой цвета, под ней
+// папки. Не ответивший — без папок: Failed у подписи, Why подсказкой, Retry
+// (S-21: состояние источника, а не ошибка экрана).
+type MailRailBox struct {
+    ID      string
+    Label   Text
+    Colour  Colour
+    Folders []MailRailFolder
+    Failed  Text    // «no reply · 8 s»; пусто — ответил
+    Why     Text    // «mail.office.example:993 did not answer in 8 s. Other mailboxes and the rest of Carrel work.»
+    Retry   *Action // «Retry»: та же страница с ?retry=office
+}
+// Папка в рейле: специальные — значком роли и первыми, в порядке Inbox,
+// Drafts, Sent, Archive, Spam, Trash; остальные — i-file, именем и в порядке
+// сервера. Action.On — открытая.
+type MailRailFolder struct {
+    Action
+    Unread *int // непрочитанных; nil — ноль или счёт не прочитан
 }
 
 // Строка «Lands in» (s-profile-1): род словом экрана, отмечен ли он в своём

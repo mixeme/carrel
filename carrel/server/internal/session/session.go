@@ -48,6 +48,7 @@ type Session struct {
 	refusals    map[string]bool                  // what a server refused in a collection (refusals.go)
 	filesCounts map[string]string                // files of a storage at every depth (filescount.go)
 	checks      map[string]*view.DiagnosticTrace // last check of each connection (C-6)
+	onEnd       map[string]func()                // what the end of the session closes: its mailboxes' connections (OnEnd)
 	agent       string                           // the browser, as the account page names it
 	address     string                           // the client address at sign-in
 
@@ -382,8 +383,13 @@ func (s *Session) end() {
 	s.ticks = nil
 	s.refusals = nil
 	s.filesCounts = nil
+	ends := s.onEnd
+	s.onEnd = nil
 	s.mu.Unlock()
 
+	for _, f := range ends {
+		f()
+	}
 	for _, t := range tasks {
 		t.Cancel()
 	}
@@ -391,4 +397,22 @@ func (s *Session) end() {
 		t.Discard()
 	}
 	s.cache.markEnded()
+}
+
+// OnEnd runs f when the session ends — sign-out, expiry, the end of every
+// session of the account —, once for key however many times it is asked:
+// the connections to the person's mailboxes close with it (M-4). A session
+// that has ended already runs f at once.
+func (s *Session) OnEnd(key string, f func()) {
+	s.mu.Lock()
+	if s.ended {
+		s.mu.Unlock()
+		f()
+		return
+	}
+	if s.onEnd == nil {
+		s.onEnd = map[string]func(){}
+	}
+	s.onEnd[key] = f
+	s.mu.Unlock()
 }
