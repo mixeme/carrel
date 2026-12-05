@@ -86,6 +86,7 @@ type ConnectAnswer struct {
 var sheets = map[reflect.Type]bool{
 	reflect.TypeFor[view.PublishSheet]():          true,
 	reflect.TypeFor[view.MailSheet]():             true,
+	reflect.TypeFor[view.MailCleanSheet]():        true,
 	reflect.TypeFor[view.MailAttachSheet]():       true,
 	reflect.TypeFor[view.MailLinkSheet]():         true,
 	reflect.TypeFor[view.MailPreviewSheet]():      true,

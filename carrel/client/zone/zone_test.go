@@ -176,7 +176,7 @@ func TestSheetsAreTheSheetsOfC5(t *testing.T) {
 // sees a sheet zone forgot as well as one it invented.
 func allSheets() []any {
 	return []any{
-		view.PublishSheet{}, view.MailSheet{}, view.MailAttachSheet{}, view.MailLinkSheet{}, view.MailPreviewSheet{}, view.MailCloseSheet{}, view.MailSentSheet{}, view.MoveSheet{}, view.CopiesSheet{},
+		view.PublishSheet{}, view.MailSheet{}, view.MailCleanSheet{}, view.MailAttachSheet{}, view.MailLinkSheet{}, view.MailPreviewSheet{}, view.MailCloseSheet{}, view.MailSentSheet{}, view.MoveSheet{}, view.CopiesSheet{},
 		view.AskSheet{}, view.RecordDeleteSheet{},
 		view.RewriteSheet{}, view.ExportSheet{}, view.NewSheet{}, view.FileOpSheet{},
 		view.FilePickerSheet{}, view.CollectionNewSheet{}, view.CollectionRenameSheet{},

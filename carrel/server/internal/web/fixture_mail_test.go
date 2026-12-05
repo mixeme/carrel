@@ -203,5 +203,19 @@ func TestFixtureMail(t *testing.T) {
 		page := decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
 		form := url.Values{"letter": {page.Rows[0].UID, page.Rows[1].UID}, "to": {"Стройка"}}
 		app.compare(t, "app-mail-folder/struck.json", app.h.do(postForm("/app/mail/home/inbox?op=move", app.sess, form)))
+
+		// «Clean up Inbox now» opens the sheet of confirmation
+		// (записка Typecase 251; s-mailbox-31), and the sheet's button
+		// expunges the folder.
+		app.compare(t, "app-mail-clean/normal.json", app.h.do(get("/app/mail/clean?mailbox=home&folder=inbox", app.sess)))
+		if rec := app.h.do(postForm("/app/mail/clean?mailbox=home&folder=inbox", app.sess, url.Values{})); rec.Code != 303 {
+			t.Fatalf("clean up: %d %s", rec.Code, rec.Body)
+		}
+		page = decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
+		for _, row := range page.Rows {
+			if row.Done {
+				t.Errorf("letter %s is still struck through after the clean-up", row.UID)
+			}
+		}
 	})
 }

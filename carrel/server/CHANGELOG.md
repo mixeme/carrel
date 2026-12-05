@@ -17,6 +17,19 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.40 — 2026-12-05
+
+The clean-up of a mailbox's folder has its own address, `/app/mail/clean`
+(`?mailbox=`, `?folder=`, `?shown=`). The «Clean up Inbox now» button of the
+notice that strikes moved letters (a server without UIDPLUS) opens it (GET):
+the sheet of confirmation in the shape of «Delete forever» — without its
+download line, the copies were made by the move — «Carrel keeps no copy:
+this cannot be undone.» and the price of the clean-up: it also removes
+letters deleted in other mail programs. The sheet's button (POST of the
+same address) expunges the folder — the struck-through letters and those
+other programs marked go with it. Under carries the folder under the sheet
+(`Under.Mail`, C-6).
+
 ## v0.4.39 — 2026-12-04
 
 The Mail section reads letters: `/app/mail` and a folder under

@@ -695,9 +695,9 @@ func (s *Server) postMailFolder(w http.ResponseWriter, r *http.Request) {
 			ID:      "mail.clean",
 			Label:   text("Clean up " + folderLabel(m, name) + " now"),
 			Hint:    "Also removes letters you deleted in other mail programs.",
-			Method:  "POST",
+			Method:  "GET",
 			Enabled: true,
-			Href:    s.postQuery(s.folderHref(m, name), url.Values{"op": {"clean"}, "shown": shownValue(r.URL.Query())}),
+			Href:    s.mailCleanHref(m, name, shownValue(r.URL.Query())),
 		}}})
 		return
 	}

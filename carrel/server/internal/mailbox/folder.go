@@ -308,6 +308,17 @@ func (c *Conn) Move(folder string, uids []imap.UID, to string) (Moved, error) {
 	return MovedAway, c.c.UIDExpunge(set).Close()
 }
 
+// Expunge removes the letters a folder has marked \Deleted — the clean-up of
+// a server that cannot remove only the moved letters (no UIDPLUS). It takes
+// the letters another mail program marked too: the sheet names this price
+// before it is paid (s-mailbox-5, записка Typecase 251).
+func (c *Conn) Expunge(folder string) error {
+	if _, err := c.selectFolder(folder); err != nil {
+		return err
+	}
+	return c.c.Expunge().Close()
+}
+
 // attachments counts a letter's attachments: the parts said to be
 // attachments, and the files that are not the letter's text or a picture
 // shown in it.
