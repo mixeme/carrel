@@ -534,6 +534,8 @@ type Under struct {
 	Published *PublishedLinksPage `json:"published"`
 	// Files — папка под листом публикации файла и папки (s-publish-5)
 	Files *FilesPage `json:"files"`
+	// Mail — папка ящика под листом чистки (s-mailbox-31: лист поверх Trash)
+	Mail *MailFolderPage `json:"mail"`
 }
 
 type MoveSheet struct {
@@ -942,6 +944,31 @@ type PublishSheet struct {
 	// Typecase 105): у календаря, книги, списка задач и тетради —
 	// Connections (s-publish-2, -13, -22), у записи — её страница (-3, -4,
 	// -19), у файла и папки — папка (-5); nil у фрагмента
+	Under *Under `json:"under"`
+}
+
+// MailCleanSheet — лист подтверждения чистки папки ящика (записка Typecase
+// 251, владелец 02.12.2026): плашка переноса на сервере без UIDPLUS зовёт
+// «Clean up Inbox now» адресом `/app/mail/clean` (GET), кнопка листа делает
+// `EXPUNGE` папки (POST того же адреса). Лист — как «удалить навсегда»
+// (s-mailbox-31): без строки выгрузки — копии уже сделаны переносом.
+type MailCleanSheet struct {
+	// Title — что нажато: «Clean up Inbox now» (s-mailbox-31: «Delete»)
+	Title Text `json:"title"`
+	// Subject — ящик и папка, прижато к концу шапки: «home · Inbox»
+	// (s-mailbox-31: «office · Inbox · 1 letter»)
+	Subject Text `json:"subject"`
+	// Warning — тревога: «**Carrel keeps no copy:** this cannot be undone.
+	// The clean-up also removes letters you deleted in other mail programs.»
+	Warning Runs `json:"warning"`
+	// Form — POST на `/app/mail/clean` с теми же `?mailbox=`, `?folder=`,
+	// `?shown=`: тот же адрес листа, его кнопка и есть подтверждение
+	Form Form `json:"form"`
+	// Actions — «Clean up Inbox now» (тревожная заливка, кнопка формы) ·
+	// Cancel (s-mailbox-31)
+	Actions []Action `json:"actions"`
+	// Under — экран под листом, пришедшим страницей: папка ящика (s-mailbox-31:
+	// лист поверх Trash); nil у фрагмента
 	Under *Under `json:"under"`
 }
 

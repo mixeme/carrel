@@ -127,13 +127,13 @@
     {
       "actions": [
         {
-          "csrf": "csrf",
           "enabled": true,
           "hint": "Also removes letters you deleted in other mail programs.",
-          "href": "/app/mail/home/inbox?op=clean",
+          "href": "/app/mail/clean?folder=inbox\u0026mailbox=home",
           "id": "mail.clean",
           "label": "Clean up Inbox now",
-          "method": "POST"
+          "method": "GET",
+          "target": "sheet"
         }
       ],
       "body": "",

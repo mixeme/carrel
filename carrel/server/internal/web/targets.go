@@ -32,6 +32,9 @@ var fragmentRoutes = []fragmentRoute{
 	{"", "/app/mail/compose", render.TargetSheet},
 	{"POST", "/app/mail/send", render.TargetSheet},
 	{"", "/app/mail/attach", render.TargetSheet},
+	// The clean-up of a folder opens its sheet (записка 251); its POST
+	// expunges and moves to the folder's page.
+	{"GET", "/app/mail/clean", render.TargetSheet},
 	// C-5.4
 	{"", "/app/{kind}/{account}/{col}/{uid}/move", render.TargetSheet},
 	{"GET", "/app/{kind}/{account}/{col}/{uid}/copies", render.TargetSheet},

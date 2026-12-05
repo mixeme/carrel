@@ -198,6 +198,8 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     "app-settings-connections": "/app/settings/connections",
     "app-mail": "/app/mail",
     "app-mail-folder": "/app/mail/{mailbox}/{folder…}",  # имя ключа — как адрес в C-5, с многоточием
+    # Лист чистки папки — свой адрес (записка 251).
+    "app-mail-clean": "/app/mail/clean",
     "app-settings-mailboxes-new": "/app/settings/mailboxes/new",
     "app-settings-mailboxes-folders": "/app/settings/mailboxes/{mailbox}/folders",
     "app-settings-mailboxes-edit": "/app/settings/mailboxes/{mailbox}/edit",
@@ -324,7 +326,7 @@ SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contac
           "app-contact-rewrite", "app-record-copies", "app-task-done", "app-event-ask",
           "app-settings-escrow-deposit", "app-settings-escrow-withdraw", "app-record-delete",
           "admin-reset", "admin-delete", "app-settings-backup-trigger", "app-settings-connections-disconnect",
-          "app-settings-davloom-scope", "app-settings-davloom-tree"}
+          "app-settings-davloom-scope", "app-settings-davloom-tree", "app-mail-clean"}
 
 FRAME_TODO = {
 }
@@ -706,6 +708,9 @@ STATE_FRAME = {
     "app-mail-folder/normal": "s-mailbox-1",
     "app-mail-folder/selected": "s-mailbox-3",
     "app-mail-folder/struck": "s-mailbox-5",
+    # Лист чистки папки — как «удалить навсегда» без строки выгрузки
+    # (записка 251).
+    "app-mail-clean/normal": "s-mailbox-31",
     "app-settings-mailboxes-new/normal": "s-mailbox-22",
     "app-settings-mailboxes-new/closed": "s-mailbox-23",
     "app-settings-mailboxes-new/saved": "s-mailbox-25",

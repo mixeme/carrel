@@ -180,6 +180,38 @@ func TestLettersMoveWithoutRemovingOthers(t *testing.T) {
 	}
 }
 
+// The clean-up of a folder (записка Typecase 251): EXPUNGE takes the letters
+// the move struck and the letters another program marked too — the price the
+// sheet names before it is paid (s-mailbox-31).
+func TestExpungeTakesTheOthersMarkedToo(t *testing.T) {
+	s := mailboxtest.StartCaps(t, "mix@home.example", "secret", map[string][]imap.MailboxAttr{"Стройка": nil}, imap.CapSet{imap.CapIMAP4rev1: {}})
+	s.Append(t, "INBOX", mixedLetter, day.Add(-2*time.Hour))
+	s.Append(t, "INBOX", koiLetter, day.Add(-time.Hour), imap.FlagDeleted) // another program's mark
+	s.Append(t, "INBOX", plainLetter, day)
+	p, m := poolOver(t, s, 4)
+	use(t, p, "s1", m, func(c *Conn) error {
+		page, err := c.Page("INBOX", 50)
+		if err != nil {
+			return err
+		}
+		moved, err := c.Move("INBOX", []imap.UID{page.Letters[0].UID}, "Стройка")
+		if err != nil {
+			return err
+		}
+		if moved != MovedStruck {
+			t.Errorf("move = %v, want struck", moved)
+		}
+		if err := c.Expunge("INBOX"); err != nil {
+			return err
+		}
+		page, _ = c.Page("INBOX", 50)
+		if page.Total != 1 || page.Letters[0].Deleted {
+			t.Errorf("after the clean-up: %d, %+v", page.Total, page.Letters)
+		}
+		return nil
+	})
+}
+
 // The process's ceiling: a second session waits for the first one's
 // connection to close, then refuses as a mailbox that did not answer; a
 // refused password is said as such; the end of a session frees its place.

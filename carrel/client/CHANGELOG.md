@@ -4,6 +4,18 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.74 — 2026-12-05
+
+Server `v0.4.40`; Typecase `2578d21` (note 251).
+- **The clean-up sheet** (s-mailbox-31; note 251): «Clean up Inbox now» of
+  the move notice opens the sheet over the folder — the bin in alarm, the
+  mailbox and the folder pushed right in the head, «Carrel keeps no copy:»
+  in alarm with the price of the clean-up, «Clean up Inbox now» the solid
+  danger of the form, Cancel with Esc (`MailCleanSheet`).
+- The notice's button is a link — GET `/app/mail/clean` (C-5), aimed at the
+  sheet zone (C-7.1); without scripts the sheet comes as the page over the
+  folder.
+
 ## v0.11.73 — 2026-12-04
 
 Server `v0.4.39`; Typecase `2578d21` (notes 251, 252).

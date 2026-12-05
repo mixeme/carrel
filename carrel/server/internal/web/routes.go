@@ -60,6 +60,8 @@ func (s *Server) registerRoutes() {
 	s.handle("GET /app/mail/link", (*Server).getMailLink)
 	s.handle("GET /app/mail/attach", (*Server).getMailAttach)
 	s.handle("POST /app/mail/attach", (*Server).postMailAttach)
+	s.handle("GET /app/mail/clean", (*Server).getMailClean)
+	s.handle("POST /app/mail/clean", (*Server).postMailClean)
 	s.handle("GET /app/password", (*Server).getPassword)
 	s.handle("POST /app/password", (*Server).postPassword)
 
