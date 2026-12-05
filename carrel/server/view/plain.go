@@ -221,10 +221,14 @@ type PublishedFolder struct {
 // выделение, ссылки, код, цитаты, таблицы.
 // Сырой HTML исходника экранируется и блоком не становится.
 type Block struct {
-	Kind     BlockKind `json:"kind"`
-	Level    int       `json:"level"`
-	Text     Text      `json:"text"`
-	Href     string    `json:"href"`
+	Kind  BlockKind `json:"kind"`
+	Level int       `json:"level"`
+	Text  Text      `json:"text"`
+	Href  string    `json:"href"`
+	// Address — куда ведёт ссылка, показанное рядом с её словами: у письма
+	// адрес виден до нажатия, потому что ссылка — главный способ обмана
+	// (carrel-mailbox.md M-5, s-mailbox-6); у заметки пусто
+	Address  string    `json:"address,omitempty"`
 	Checked  bool      `json:"checked"`          // задача отмечена; только у BlockTask
 	Header   bool      `json:"header,omitempty"` // строка заголовка таблицы; только у BlockRow
 	Align    CellAlign `json:"align,omitempty"`  // выравнивание столбца; только у BlockCell, пусто — не задано

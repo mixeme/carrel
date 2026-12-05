@@ -490,7 +490,7 @@ func (s *Server) writeMailFolder(w http.ResponseWriter, r *http.Request, sess *s
 	var size int64
 	for _, l := range got.Letters {
 		uid := strconv.FormatUint(uint64(l.UID), 10)
-		row := view.MailRow{UID: uid, From: text(l.From), Topic: text(l.Topic), Start: text(l.Start), Attached: l.Attached,
+		row := view.MailRow{UID: uid, Href: s.route(s.letterHref(m, name, l.UID)), From: text(l.From), Topic: text(l.Topic), Start: text(l.Start), Attached: l.Attached,
 			Size: formatSize(l.Size), Date: tf.numStamp(l.Arrived), Unread: !l.Seen, Important: l.Flagged, Done: l.Deleted,
 			Selected: chosen[uid]}
 		if row.Topic == "" {

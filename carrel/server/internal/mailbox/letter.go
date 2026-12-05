@@ -1,0 +1,303 @@
+package mailbox
+
+import (
+	"errors"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/emersion/go-imap/v2"
+
+	"carrel.dev/carrel/server/view"
+)
+
+// ErrNoLetter is a UID the folder does not hold: the letter was removed or
+// the address is stale — a missing page, not a failure of the mailbox.
+var ErrNoLetter = errors.New("mailbox: no such letter in the folder")
+
+// Reading one letter (carrel-mailbox.md M-5, s-mailbox-6…13): its headers,
+// its text as the blocks of a note, its parts listed. The list, the search
+// and the fan read a letter without touching it — BODY.PEEK everywhere;
+// \Seen is the opening's own command, one, sent by the screen of the letter
+// (MarkSeen).
+
+// One is a letter read far enough to show (M-5): the envelope fields the
+// page names, its text as blocks, and the parts it carries.
+type One struct {
+	UID   imap.UID
+	From  string // «Анна Ковалёва <a.kovaleva@example.org>», as the header says it
+	To    string
+	CC    string
+	Reply string // Reply-To, where it differs from From; empty — none
+	Topic string
+	Date  time.Time
+	Size  int64
+	Seen  bool
+
+	// Blocks is the letter's text as a note's text (C-6.9): paragraphs,
+	// lists, quotations, links with their address. An HTML-only letter is
+	// turned into these blocks (M-5).
+	Blocks []view.Block
+	// HTML — the text part the blocks came from was text/html: «Shown as»
+	// says so, and the original may be opened (s-mailbox-6).
+	HTML bool
+	// HasHTML — the letter carries a text/html part at all: a letter shown
+	// by its text part that «also has HTML» still opens the original
+	// (s-mailbox-6: «The letter's text part · it also has HTML»).
+	HasHTML bool
+	// Cut — the text is longer than CARREL_MAILBOX_MAX_TEXT_BYTES: it ends
+	// where the ceiling ends and says so (s-mailbox-8).
+	Cut bool
+	// BadCharset is the charset the text part declares and Carrel does not
+	// know: the text is shown as it is, the mark names the charset
+	// (s-mailbox-8). Empty — the charset was read or none was declared.
+	BadCharset string
+	// Parts are the letter's attachments in the order they come (M-5:
+	// «Вложения — список: имя, тип, размер»).
+	Parts []Part
+}
+
+// Part is one attachment of a letter: its path in the message's structure
+// (the IMAP part number, RFC 3501 §6.4.5), its name, its media type and its
+// size, and whether it is a picture the letter shows rather than a file it
+// carries (an inline part with a Content-ID — a cid: of the original).
+type Part struct {
+	Path     []int // «2.1»
+	Name     string
+	Media    string
+	Encoding string // base64, quoted-printable, 7bit…: how it is coded on the server
+	Charset  string
+	Size     int64
+	Inline   bool
+}
+
+// Key is the path as the download address carries it: «2.1».
+func (p Part) Key() string {
+	var b strings.Builder
+	for i, n := range p.Path {
+		if i > 0 {
+			b.WriteByte('.')
+		}
+		b.WriteString(strconv.Itoa(n))
+	}
+	return b.String()
+}
+
+// readPart is the part the letter's text is read from: the path in the
+// message's structure, how it is encoded and in which charset, and whether
+// it is HTML.
+type readPart struct {
+	path     []int
+	html     bool
+	encoding string
+	charset  string
+	size     uint32
+}
+
+// Read reads one letter of a folder (M-5) for its page: the envelope, the
+// flags, the size and the structure first, then the text part alone, and no
+// more of it than maxText bytes of source. Nothing is marked read.
+func (c *Conn) Read(folder string, uid imap.UID, maxText int64) (One, error) {
+	if _, err := c.selectFolder(folder); err != nil {
+		return One{}, err
+	}
+	msgs, err := c.c.Fetch(imap.UIDSetNum(uid), &imap.FetchOptions{
+		UID: true, Flags: true, Envelope: true, RFC822Size: true, InternalDate: true,
+		BodyStructure: &imap.FetchItemBodyStructure{Extended: true},
+	}).Collect()
+	if err != nil {
+		return One{}, err
+	}
+	if len(msgs) == 0 {
+		return One{}, ErrNoLetter
+	}
+	m := msgs[0]
+	one := One{UID: uid, Size: m.RFC822Size, Date: m.InternalDate}
+	for _, f := range m.Flags {
+		if f == imap.FlagSeen {
+			one.Seen = true
+		}
+	}
+	if e := m.Envelope; e != nil {
+		one.Topic = strings.TrimSpace(e.Subject)
+		one.From = addrs(e.From)
+		one.To = addrs(e.To)
+		one.CC = addrs(e.Cc)
+		one.Reply = addrs(e.ReplyTo)
+		if len(e.ReplyTo) > 0 && one.Reply == one.From {
+			one.Reply = ""
+		}
+	}
+	if m.BodyStructure == nil {
+		return one, nil
+	}
+	text, parts, hasHTML := structureOf(m.BodyStructure)
+	one.Parts, one.HasHTML = parts, hasHTML
+	if text == nil {
+		return one, nil
+	}
+	// The text part alone, and no more of its source than the ceiling plus
+	// a little: what is cut is named (s-mailbox-8), not fetched.
+	limit := maxText
+	if limit <= 0 {
+		limit = 1 << 20
+	}
+	section := &imap.FetchItemBodySection{Part: text.path, Peek: true, Partial: &imap.SectionPartial{Size: limit + 4096}}
+	got, err := c.c.Fetch(imap.UIDSetNum(uid), &imap.FetchOptions{UID: true, BodySection: []*imap.FetchItemBodySection{section}}).Collect()
+	if err != nil {
+		return one, err
+	}
+	if len(got) == 0 || len(got[0].BodySection) == 0 {
+		return one, nil
+	}
+	src := got[0].BodySection[0].Bytes
+	one.HTML = text.html
+	body, unknown := decodeText(src, text.encoding, text.charset)
+	if unknown != "" {
+		one.BadCharset = unknown
+	}
+	var cut bool
+	body, cut = cutBytes(body, limit)
+	// The source was cut by the fetch, or the part is longer than what came:
+	// the letter goes on past what is shown (s-mailbox-8).
+	one.Cut = cut || int64(text.size) > int64(len(src))
+	if text.html {
+		one.Blocks = htmlBlocks(body)
+	} else {
+		one.Blocks = plainBlocks(string(unflow(body)))
+	}
+	return one, nil
+}
+
+// MarkSeen sets \Seen of one letter of a folder: the opening of its page,
+// one command (M-5). A letter already read is not written to again.
+func (c *Conn) MarkSeen(folder string, uid imap.UID) error {
+	return c.Flag(folder, []imap.UID{uid}, imap.FlagSeen, true)
+}
+
+// addrList writes the envelope addresses of a header the way the page names
+// them: «Имя <адрес>», a second one after a comma.
+func addrs(list []imap.Address) string {
+	var out []string
+	for _, a := range list {
+		name := strings.TrimSpace(a.Name)
+		addr := a.Addr()
+		switch {
+		case name != "" && addr != "":
+			out = append(out, name+" <"+addr+">")
+		case addr != "":
+			out = append(out, addr)
+		case name != "":
+			out = append(out, name)
+		}
+	}
+	return strings.Join(out, ", ")
+}
+
+// structureOf walks the letter's structure: the part its text is read from
+// (the first text/plain that is not an attachment, else the first text/html)
+// and the parts that are attachments — files with a name, inline pictures
+// with a Content-ID, and attached letters (message/rfc822).
+func structureOf(bs imap.BodyStructure) (*readPart, []Part, bool) {
+	var text *readPart
+	var plain, rich *readPart
+	var parts []Part
+	bs.Walk(func(path []int, part imap.BodyStructure) bool {
+		sp, ok := part.(*imap.BodyStructureSinglePart)
+		if !ok {
+			return true // a multipart: its parts come after it
+		}
+		d := sp.Disposition()
+		attached := d != nil && strings.EqualFold(d.Value, "attachment")
+		name := sp.Filename()
+		id := sp.ID
+		switch {
+		case sp.MediaType() == "message/rfc822":
+			parts = append(parts, Part{Path: slices.Clone(path), Name: name, Media: "message/rfc822", Encoding: strings.ToLower(sp.Encoding), Size: int64(sp.Size)})
+			return false // its own parts are not this letter's attachments
+		case attached || name != "" && (d == nil || !strings.EqualFold(d.Value, "inline")):
+			parts = append(parts, Part{Path: slices.Clone(path), Name: name, Media: sp.MediaType(), Encoding: strings.ToLower(sp.Encoding), Charset: sp.Params["charset"], Size: int64(sp.Size)})
+		case d != nil && strings.EqualFold(d.Value, "inline") && id != "" && !strings.HasPrefix(sp.MediaType(), "text/"):
+			parts = append(parts, Part{Path: slices.Clone(path), Name: name, Media: sp.MediaType(), Encoding: strings.ToLower(sp.Encoding), Charset: sp.Params["charset"], Size: int64(sp.Size), Inline: true})
+		}
+		if attached {
+			return true
+		}
+		switch sp.MediaType() {
+		case "text/plain":
+			if plain == nil {
+				plain = &readPart{path: slices.Clone(path), encoding: strings.ToLower(sp.Encoding), charset: sp.Params["charset"], size: sp.Size}
+			}
+		case "text/html":
+			if rich == nil {
+				rich = &readPart{path: slices.Clone(path), html: true, encoding: strings.ToLower(sp.Encoding), charset: sp.Params["charset"], size: sp.Size}
+			}
+		}
+		return true
+	})
+	switch {
+	case plain != nil:
+		text = plain
+	case rich != nil:
+		text = rich
+	}
+	return text, parts, rich != nil
+}
+
+// cutBytes cuts s at the ceiling, on a rune's boundary, and says whether it
+// did: what the page marks at the end (s-mailbox-8).
+func cutBytes(s []byte, limit int64) ([]byte, bool) {
+	if int64(len(s)) <= limit {
+		return s, false
+	}
+	s = s[:limit]
+	for len(s) > 0 && !utf8OK(s[len(s)-1:]) {
+		s = s[:len(s)-1]
+	}
+	return s, true
+}
+
+// utf8OK says whether b begins a whole UTF-8 rune (not a continuation byte
+// left alone at the cut).
+func utf8OK(b []byte) bool {
+	return len(b) > 0 && b[0]&0xC0 != 0x80
+}
+
+// Neighbours are the letters beside one in its folder: the younger and the
+// older by the order of their numbers — the order of arrival, which is the
+// order the list shows them in without SORT (M-5; s-mailbox-6's ↑ and ↓).
+// 0 — there is no such neighbour.
+func (c *Conn) Neighbours(folder string, uid imap.UID) (younger, older imap.UID, err error) {
+	if _, err := c.selectFolder(folder); err != nil {
+		return 0, 0, err
+	}
+	// Everything under this number, the largest of them the younger; and
+	// everything above, the smallest the older.
+	if uid > 1 {
+		var set imap.UIDSet
+		set.AddRange(1, uid-1)
+		res, err := c.c.UIDSearch(&imap.SearchCriteria{UID: []imap.UIDSet{set}}, nil).Wait()
+		if err != nil {
+			return 0, 0, err
+		}
+		for _, u := range res.AllUIDs() {
+			if u < uid && u > younger {
+				younger = u
+			}
+		}
+	}
+	var set imap.UIDSet
+	set.AddRange(uid+1, imap.UID(math.MaxUint32))
+	res, err := c.c.UIDSearch(&imap.SearchCriteria{UID: []imap.UIDSet{set}}, nil).Wait()
+	if err != nil {
+		return 0, 0, err
+	}
+	for _, u := range res.AllUIDs() {
+		if u > uid && (older == 0 || u < older) {
+			older = u
+		}
+	}
+	return younger, older, nil
+}

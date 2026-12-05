@@ -17,6 +17,43 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.41 — 2026-12-05
+
+A letter is read: `/app/mail/{mailbox}/{folder}/{uid}` (s-mailbox-6…8, -11) —
+the headers as the frame names them (From, To, Cc, Date), the text as the
+blocks of a note (C-6.9): paragraphs, quotations of any depth, links that
+carry their address beside their words (`Block.Address`, so that the reader
+sees where a link goes before pressing it). A letter that came only as HTML
+is translated into those blocks — paragraphs, headings, lists, quotations,
+emphasis, links — with its styles, scripts, titles and pictures left out;
+`format=flowed` is unflown; koi8-r, windows-1251 and the rest of
+go-message's charsets are read, and a charset Carrel does not know is no
+refusal: the text comes as it is with the charset named above it
+(s-mailbox-8). A text longer than `CARREL_MAILBOX_MAX_TEXT_BYTES` is cut at
+the ceiling with the mark and the words where the rest stays.
+
+The text is fetched with `BODY.PEEK` and the letter is marked `\Seen` by one
+command of its own when its page opens — the folder's list, the search and
+the fan still mark nothing (M-5). The page lists the letter's attachments
+with their kinds and streams each on the fly — decoded from base64 or
+quoted-printable as it is written, never held whole (S-29.4, M-11). The
+letter whole goes as `.eml` (`/eml`: the export of mail, M-8), and its HTML
+original as a separate answer in a sandbox of its own (`/original`):
+`Content-Security-Policy: sandbox; default-src 'none'; style-src
+'unsafe-inline'; img-src data:`, `Referrer-Policy: no-referrer`, and
+`?pictures=1` opens `img-src data: https:` — the browser fetches those
+pictures itself and only after the person asked (s-mailbox-13). A UID the
+folder no longer holds is a missing page, not a failure of the mailbox.
+
+### For consumers
+
+Nothing to change: the letter's page answers with `MailLetterPage` (C-6);
+until the client draws it, the page answers its JSON view model as any screen
+without a screen of the client does. The mail plan's step 5 — «письмо и
+стол»: the card of the sender, «Add to address book», `.ics` into a
+calendar, `.vcf` into a book, an attachment into a folder — is not in this
+step.
+
 ## v0.4.40 — 2026-12-05
 
 The clean-up of a mailbox's folder has its own address, `/app/mail/clean`

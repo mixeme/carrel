@@ -1,0 +1,436 @@
+package web
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"path"
+	"strconv"
+	"strings"
+
+	"github.com/emersion/go-imap/v2"
+
+	"carrel.dev/carrel/server/internal/mailbox"
+	"carrel.dev/carrel/server/internal/sealed"
+	"carrel.dev/carrel/server/internal/session"
+	"carrel.dev/carrel/server/view"
+)
+
+// One letter (carrel-mailbox.md M-5; s-mailbox-6…8, -11, -12): its page,
+// its text as blocks of a note, its attachments streamed, the letter whole
+// as .eml, the HTML original in a sandbox. Reading the page sets \Seen by
+// one command of its own: the list, the search and the fan read letters
+// with BODY.PEEK and mark nothing (M-5, M-11).
+
+// The words of the letter's page that no frame draws yet (to-typecase).
+const (
+	mailLetterNoTopic = "(no topic)"
+	mailLetterCut     = "The text is cut at %s: the rest of the letter is still on the server."
+	mailBadCharset    = "Carrel does not know the charset %s: some characters may be wrong."
+	mailTextPart      = "The letter's text part"
+	mailAlsoHTML      = "· it also has HTML"
+	mailOnlyHTML      = "Shown as text: the letter came only as HTML, without its styles and pictures."
+	mailNoAddress     = "This letter has no sender."
+)
+
+// mailLetterOf is the letter an address names: the mailbox, its folder and
+// the UID.
+func (s *Server) mailLetterOf(r *http.Request, sess *session.Session) (sealed.Mailbox, string, imap.UID, bool) {
+	blob := s.catalogOf(sess)
+	m, ok := mailboxByLabel(blob, r.PathValue("mailbox"))
+	if !ok {
+		return sealed.Mailbox{}, "", 0, false
+	}
+	n, err := strconv.ParseUint(r.PathValue("uid"), 10, 32)
+	if err != nil || n == 0 {
+		return sealed.Mailbox{}, "", 0, false
+	}
+	return m, folderOf(r.PathValue("folder")), imap.UID(n), true
+}
+
+// letterHref is the page of a letter.
+func (s *Server) letterHref(m sealed.Mailbox, folder string, uid imap.UID) string {
+	return s.folderHref(m, folder) + "/" + strconv.FormatUint(uint64(uid), 10)
+}
+
+// getMailLetter answers the page of one letter (s-mailbox-6): the rail, the
+// letter read (BODY.PEEK) and then marked read by its own command, its
+// headers, its text as blocks, its attachments listed, the sender, and the
+// neighbours to go on to.
+func (s *Server) getMailLetter(w http.ResponseWriter, r *http.Request) {
+	sess, ok := s.mailboxesGate(w, r)
+	if !ok {
+		return
+	}
+	blob := s.catalogOf(sess)
+	m, name, uid, ok := s.mailLetterOf(r, sess)
+	if !ok {
+		s.notFound(w, r)
+		return
+	}
+	var one mailbox.One
+	var younger, older imap.UID
+	var readErr error
+	open := &mailOpen{box: m, name: name}
+	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.ProgressSourceTimeout)
+	defer cancel()
+	markSeen := r.URL.Query().Get("unread") == ""
+	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
+		var err error
+		if one, err = c.Read(name, uid, s.cfg.MailboxMaxTextBytes); err != nil {
+			readErr = err
+			return err
+		}
+		younger, older, _ = c.Neighbours(name, uid)
+		if markSeen && !one.Seen {
+			// The opening marks it read: one command, after the text was
+			// read without touching it (M-5).
+			if err := c.MarkSeen(name, uid); err != nil {
+				return err
+			}
+			one.Seen = true
+			// The counts of the rail change with it: read them now.
+			folders, ferr := c.Folders()
+			c.Note(folders, ferr)
+		}
+		return nil
+	})
+	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
+	if errors.Is(err, mailbox.ErrNoLetter) || errors.Is(readErr, mailbox.ErrNoLetter) {
+		s.notFound(w, r)
+		return
+	}
+	boxes := s.mailRail(ctx, sess, blob, open, "", false)
+	page := view.MailLetterPage{Shell: s.mailShell(sess, blob, titleOr(one.Topic, mailLetterNoTopic), boxes)}
+	if err != nil {
+		short, why := s.mailFailure(m, readErr)
+		page.Notices = append(page.Notices, view.Notice{Role: view.NoticeAlert, Title: text(m.Name() + ": " + string(short)), Body: why})
+		page.Subtitle = view.Runs{{Text: text(m.Name() + " · ")}, {Text: text(folderLabel(m, name))}}
+		s.writePage(w, r, http.StatusOK, page)
+		return
+	}
+	s.letterPage(&page, sess, m, name, uid, one, younger, older)
+	s.writePage(w, r, http.StatusOK, page)
+}
+
+// letterPage fills the page of a letter read: its head, its headers, its
+// text, its attachments, the sender and the source.
+func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m sealed.Mailbox, name string, uid imap.UID, one mailbox.One, younger, older imap.UID) {
+	tf := s.timeFor(sess)
+	page.Subtitle = view.Runs{{Text: text(m.Name() + " · " + folderLabel(m, name) + " · ")}, {Text: view.Text(tf.numStamp(one.Date)), Mark: view.RunMono}}
+	back := s.folderHref(m, name)
+	page.Back = &view.Action{ID: "mail.back", Label: text("← " + folderLabel(m, name)), Href: s.route(back), Method: "GET", Enabled: true}
+	if younger != 0 {
+		page.Prev = &view.Action{ID: "mail.prev", Label: "Newer letter", Icon: "i-arrowup", Href: s.route(s.letterHref(m, name, younger)), Method: "GET", Enabled: true}
+	}
+	if older != 0 {
+		page.Next = &view.Action{ID: "mail.next", Label: "Older letter", Icon: "i-arrowdown", Href: s.route(s.letterHref(m, name, older)), Method: "GET", Enabled: true}
+	}
+	page.Fields = letterFields(one, tf)
+	page.Doc = view.MailLetterDoc{Title: text(one.Topic), Rendered: one.Blocks}
+	if one.BadCharset != "" {
+		page.BadCharset = text(strings.Replace(mailBadCharset, "%s", one.BadCharset, 1))
+	}
+	page.Cut = one.Cut
+	if one.Cut {
+		page.Rest = view.Runs{{Text: view.Text(strings.Replace(mailLetterCut, "%s", string(formatSize(s.cfg.MailboxMaxTextBytes)), 1))}}
+	}
+	if len(one.Parts) > 0 {
+		page.Attachments = s.letterAttachments(m, name, uid, one.Parts)
+	}
+	page.Sender = s.letterSender(one)
+	// «Shown as»: what stands before the person, and the way to the original
+	// (s-mailbox-6, -11; M-5).
+	original := &view.Action{ID: "mail.original", Label: "Show original", Href: s.route(s.letterHref(m, name, uid) + "/original"), Method: "GET", Enabled: true}
+	switch {
+	case one.HTML:
+		page.ShownAs = view.Runs{{Text: mailOnlyHTML}}
+		page.Original = original
+	case one.HasHTML:
+		page.ShownAs = view.Runs{{Text: mailTextPart}, {Text: " " + mailAlsoHTML}}
+		page.Original = original
+	default:
+		page.ShownAs = view.Runs{{Text: mailTextPart}}
+	}
+	read := ""
+	if one.Seen {
+		read = "just now"
+	}
+	page.Source = view.MailLetterSource{UID: text(strconv.FormatUint(uint64(uid), 10)), Folder: view.Text(folderLabel(m, name)), Size: view.Text(formatSize(one.Size)), Read: view.Text(read)}
+}
+
+// letterFields are the letter's headers as the page draws them (s-mailbox-6):
+// From, To, Cc — each a person or a list — and the arrival's day.
+func letterFields(one mailbox.One, tf timeFmt) []view.MailLetterField {
+	out := []view.MailLetterField{{Label: "From", Name: text(one.From), Address: text(addrOf(one.From)), Href: mailto(addrOf(one.From))}}
+	if one.To != "" {
+		out = append(out, view.MailLetterField{Label: "To", Name: text(one.To), Address: text(addrOf(one.To)), Href: mailto(addrOf(one.To))})
+	}
+	if one.CC != "" {
+		out = append(out, view.MailLetterField{Label: "Cc", Name: text(one.CC), Address: text(addrOf(one.CC)), Href: mailto(addrOf(one.CC))})
+	}
+	out = append(out, view.MailLetterField{Label: "Date", Address: view.Text(tf.numStamp(one.Date))})
+	return out
+}
+
+// addrOf is the address inside a header value written «Имя <адрес>»; a value
+// without the brackets is its own address.
+func addrOf(header string) string {
+	if i := strings.LastIndexByte(header, '<'); i >= 0 {
+		if j := strings.IndexByte(header[i:], '>'); j > 0 {
+			return header[i+1 : i+j]
+		}
+	}
+	if strings.Contains(header, "@") {
+		return strings.TrimSpace(header)
+	}
+	return ""
+}
+
+// mailto is a header's address as a link that writes to it; "" — none.
+func mailto(addr string) string {
+	if addr == "" || !strings.Contains(addr, "@") {
+		return ""
+	}
+	return "mailto:" + addr
+}
+
+// letterAttachments lists the letter's attachments (s-mailbox-6): each its
+// name, its type and size, the icon of its kind, and the way to take it —
+// streamed.
+func (s *Server) letterAttachments(m sealed.Mailbox, name string, uid imap.UID, parts []mailbox.Part) *view.MailLetterFiles {
+	out := &view.MailLetterFiles{Count: len(parts)}
+	base := s.letterHref(m, name, uid) + "/part/"
+	for _, p := range parts {
+		kind := attachmentKind(p)
+		out.Rows = append(out.Rows, view.MailAttachmentRow{
+			Name:   text(attachmentName(p)),
+			Kind:   text(kind),
+			Icon:   attachmentIcon(p),
+			Href:   s.route(base + p.Key()),
+			Inline: p.Inline,
+		})
+	}
+	return out
+}
+
+// partName is an attachment's name as the page writes it: its file name, a
+// part without one named by its media type.
+func attachmentName(p mailbox.Part) string {
+	if p.Name != "" {
+		return p.Name
+	}
+	return p.Media
+}
+
+// attachmentKind is the line under an attachment's name: its extension and
+// size — «.ics · 2 KB», «2.4 MB» (s-mailbox-6).
+func attachmentKind(p mailbox.Part) string {
+	ext := strings.ToLower(path.Ext(p.Name))
+	size := string(formatSize(p.Size))
+	if ext != "" {
+		return ext + " · " + size
+	}
+	return size
+}
+
+// attachmentIcon is the icon of an attachment by the file it is: a calendar,
+// a card, or any other file (s-mailbox-6).
+func attachmentIcon(p mailbox.Part) string {
+	switch strings.ToLower(path.Ext(p.Name)) {
+	case ".ics", ".ical":
+		return "i-cal"
+	case ".vcf":
+		return "i-con"
+	}
+	if p.Inline {
+		return "i-image"
+	}
+	return "i-doc"
+}
+
+// letterSender is who sent the letter as the right column names it
+// (s-mailbox-6): the name as the header writes it, the address monospaced.
+// The card it is in, «Add to address book» and the person's timeline are the
+// letter's ties to the rest of the desk — step 5 of the mail plan (M-8), and
+// until then the sender stands plain, as the address it is.
+func (s *Server) letterSender(one mailbox.One) view.MailLetterSender {
+	addr := addrOf(one.From)
+	name := one.From
+	if addr != "" && strings.Contains(name, "<") {
+		name = strings.TrimSpace(name[:strings.LastIndexByte(name, '<')])
+	}
+	if name == "" {
+		name = addr
+	}
+	if addr == "" {
+		name = mailNoAddress
+	}
+	return view.MailLetterSender{Name: text(name), Email: text(addr)}
+}
+
+// streamLetterPart writes one attachment of a letter to the browser (M-5,
+// S-29.4): decoded on the way, always an attachment, never shown on Carrel's
+// origin.
+func (s *Server) getMailLetterPart(w http.ResponseWriter, r *http.Request) {
+	sess, ok := s.mailboxesGate(w, r)
+	if !ok {
+		return
+	}
+	m, name, uid, ok := s.mailLetterOf(r, sess)
+	if !ok {
+		s.notFound(w, r)
+		return
+	}
+	key := r.PathValue("part")
+	var part mailbox.Part
+	var readErr error
+	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.ProgressSourceTimeout)
+	defer cancel()
+	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
+		one, err := c.Read(name, uid, 0)
+		if err != nil {
+			return err
+		}
+		for _, p := range one.Parts {
+			if p.Key() == key {
+				part = p
+				return nil
+			}
+		}
+		readErr = mailbox.ErrNoPart
+		return readErr
+	})
+	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
+	if err != nil {
+		s.mailStreamFailure(w, r, m, readErr, err)
+		return
+	}
+	h := w.Header()
+	downloadHeaders(h, attachmentName(part), part.Media, false)
+	h.Set("Cache-Control", "private, no-cache")
+	// The part is written as the mailbox hands it, out of its own
+	// connection: one more Use, so that the first one is free when the
+	// copy begins.
+	ctx2, cancel2 := context.WithTimeout(context.WithoutCancel(r.Context()), s.cfg.ProgressSourceTimeout)
+	defer cancel2()
+	err = s.boxes.Use(ctx2, sess.ID(), m, func(c *mailbox.Conn) error {
+		_, err := c.Stream(name, uid, part, w)
+		return err
+	})
+	if err != nil {
+		// Nothing to do about a cut answer but stop: the headers are out.
+		s.mailStreamFailure(w, r, m, mailbox.ErrNoPart, err)
+	}
+}
+
+// getMailLetterEml writes the letter whole as .eml (M-8): the export of mail.
+func (s *Server) getMailLetterEml(w http.ResponseWriter, r *http.Request) {
+	sess, ok := s.mailboxesGate(w, r)
+	if !ok {
+		return
+	}
+	m, name, uid, ok := s.mailLetterOf(r, sess)
+	if !ok {
+		s.notFound(w, r)
+		return
+	}
+	h := w.Header()
+	downloadHeaders(h, letterFileName(""), "message/rfc822", false)
+	h.Set("Cache-Control", "private, no-cache")
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), s.cfg.ProgressSourceTimeout)
+	defer cancel()
+	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
+		_, err := c.StreamWhole(name, uid, w)
+		return err
+	})
+	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
+	if err != nil {
+		s.mailStreamFailure(w, r, m, nil, err)
+	}
+}
+
+// letterFileName is the name of a letter's .eml: the topic, or «letter».
+func letterFileName(topic string) string {
+	stem := strings.TrimSpace(topic)
+	if stem == "" {
+		stem = "letter"
+	}
+	if len(stem) > 60 {
+		stem = stem[:60]
+	}
+	return stem + ".eml"
+}
+
+// getMailLetterOriginal answers the letter's HTML original — a foreign
+// document in a sandbox of its own (C-11, M-5; s-mailbox-12, -13). Without
+// ?pictures=1 the pictures of the letter itself (cid:) are data: and no
+// other is loaded; with it the browser fetches https: pictures itself, and
+// the person has been told the sender will see them.
+func (s *Server) getMailLetterOriginal(w http.ResponseWriter, r *http.Request) {
+	sess, ok := s.mailboxesGate(w, r)
+	if !ok {
+		return
+	}
+	m, name, uid, ok := s.mailLetterOf(r, sess)
+	if !ok {
+		s.notFound(w, r)
+		return
+	}
+	pictures := r.URL.Query().Get("pictures") == "1"
+	h := w.Header()
+	h.Set("Content-Type", "text/html; charset=utf-8")
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Referrer-Policy", referrerPolicyNoReferrer)
+	h.Set("Cache-Control", "private, no-cache")
+	imgSrc := "img-src data:"
+	if pictures {
+		imgSrc = "img-src data: https:"
+	}
+	h.Set("Content-Security-Policy", "sandbox; default-src 'none'; style-src 'unsafe-inline'; "+imgSrc)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), s.cfg.ProgressSourceTimeout)
+	defer cancel()
+	var wrote bool
+	var streamErr error
+	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
+		_, n, err := c.Original(name, uid, writerFunc(func(p []byte) (int, error) {
+			if !wrote {
+				wrote = true
+				w.WriteHeader(http.StatusOK)
+			}
+			return w.Write(p)
+		}))
+		if err != nil {
+			streamErr = err
+			return err
+		}
+		if n == 0 && !wrote {
+			return mailbox.ErrNoPart
+		}
+		return nil
+	})
+	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
+	if err != nil {
+		if errors.Is(streamErr, mailbox.ErrNoPart) || errors.Is(streamErr, mailbox.ErrNoLetter) || !wrote {
+			h.Del("Content-Security-Policy")
+			s.notFound(w, r)
+		}
+	}
+}
+
+// writerFunc is a writer of a function.
+type writerFunc func([]byte) (int, error)
+
+func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
+
+// mailStreamFailure answers a stream that failed before its body began: the
+// mailbox's refusal as the section answers it, the missing part as 404.
+func (s *Server) mailStreamFailure(w http.ResponseWriter, r *http.Request, m sealed.Mailbox, notFound, err error) {
+	if errors.Is(notFound, mailbox.ErrNoPart) || errors.Is(err, mailbox.ErrNoPart) ||
+		errors.Is(notFound, mailbox.ErrNoLetter) || errors.Is(err, mailbox.ErrNoLetter) {
+		s.notFound(w, r)
+		return
+	}
+	short, _ := s.mailFailure(m, err)
+	http.Error(w, string(short), http.StatusBadGateway)
+}

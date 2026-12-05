@@ -392,6 +392,10 @@ spec/fixtures/<screen>/<state>.json
 | `/app/mail` | GET | вход, почта ящиков включена | страница, редирект | `MailFolderPage` — раздел Mail (carrel-mailbox.md M-5): без ящика, без папки — что такое почта ящика и Connect a mailbox (s-mailbox-2); есть ящик — редирект на входящие первого (`/app/mail/{mailbox}/inbox`). Почта ящиков выключена — как несуществующий адрес (M-2) |
 | `/app/mail/{mailbox}/{folder…}` | GET | вход, почта ящиков включена | страница | `MailFolderPage` — папка ящика (s-mailbox-1, -3, -5); `{mailbox}` — подпись ящика, `{folder…}` — имя папки на сервере, входящие — `inbox`; `?shown=` — сколько писем раскрыто («Show 50 more», страница — `CARREL_MAILBOX_PAGE`, не больше двадцати страниц); `?letter=` — выбранные письма (UID, несколько); `?retry=` — подпись ящика, которого рейл не дождался: спросить снова; `?refresh=1` — перечитать рейл и папку. Рейл — `Rail.Mailboxes`, счёт папок из того, что сеанс прочитал за `CARREL_CACHE_COLLECTION_TTL`. Один сегмент после `/app/mail` — письмо релея (`compose`, `send`, `attach`…), ящик и папка — два |
 | `/app/mail/{mailbox}/{folder…}` | POST | вход, почта ящиков включена | редирект, страница | `MailFolderPage` — действие над письмами папки: `op=read`, `unread`, `flag`, `unflag`, `move` (поле `to` — папка), `archive`, `spam`, `trash`; поля `letter` — UID писем (флажок строки — одно письмо, полоса выбора — выбранные); `?shown=` сохраняется. Сделано — редирект на папку; перенос на сервере без UIDPLUS — та же папка, письма зачёркнуты и уведомление «The letters are copied to **Стройка**…» (s-mailbox-5), его кнопка чистки зовёт `/app/mail/clean`; отказ — папка с уведомлением тревогой |
+| `/app/mail/{mailbox}/{folder}/{uid}` | GET | вход, почта ящиков включена | страница | `MailLetterPage` — письмо ящика (carrel-mailbox.md M-5; s-mailbox-6, -8, -11): заголовки From, To, Cc, Date, текст блоками заметки (C-6.9), ссылка несёт свой адрес рядом со словами (`Block.Address`); `{uid}` — IMAP UID письма; открытие ставит `\Seen` одной командой (тело прочитано `BODY.PEEK`); текст длиннее `CARREL_MAILBOX_MAX_TEXT_BYTES` обрезан с пометкой, неизвестная кодировка названа пометкой над текстом; вложения списком, справа отправитель и «Shown as» с оригиналом и источником. Два сегмента после `/app/mail` — ящик и папка, третий — письмо |
+| `/app/mail/{mailbox}/{folder}/{uid}/part/{n}` | GET | вход, почта ящиков включена | поток | — ; вложение письма частью `n` — номер части IMAP (`MailAttachmentRow.Href`): декодируется на лету, без буфера в памяти, всегда `Content-Disposition: attachment` (M-5, S-29.4). Части нет — 404 |
+| `/app/mail/{mailbox}/{folder}/{uid}/eml` | GET | вход, почта ящиков включена | поток | — ; письмо целиком, как лежит на сервере, — `.eml` (M-8: «это и есть экспорт почты»); потоком, `Content-Disposition: attachment` |
+| `/app/mail/{mailbox}/{folder}/{uid}/original` | GET | вход, почта ящиков включена | поток | — ; HTML-часть письма без переделки, отдельным ответом в песочнице (C-11, M-5): `Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`; `?pictures=1` — `img-src data: https:` (кнопка картинок s-mailbox-13: браузер грузит их сам). Картинки `cid:` подставлены `data:` в пределах потолка; служба за внешними ресурсами письма не ходит. HTML-части нет — 404 |
 | `/app/mail/compose` | GET | вход | лист | `MailSheet` — письмо одной формой (s-mail-1); `back` — страница под письмом и куда ведут Cancel и крестик (иначе `/app/contacts`), письмо помнит её черновиком; `to=refused` — «Send again to the refused» итога `s-mail-18`: то же письмо с теми же текстом, вложениями и ссылками, в To — только отвергнутые; письмо, ушедшее не всем, открытое иначе, — новое. Готовая ссылка в письмо не вкладывается (решение владельца 21.10.2026): её шлёт «Send this link», `/app/mail/link` |
 | `/app/mail/link` | GET | вход | лист | `MailLinkSheet` — «Send this link» (s-mail-4): `?id=` — ссылка человека (её Send в «Published links», «Send by letter» готовой ссылки), `back` — страница под листом, иначе «Published links»; отозванная или чужая ссылка, экземпляр без почты — 404. Письмо, которое пишется, ждёт черновиком и не меняется |
 | `/app/mail/send` | POST | вход | редирект, лист | `MailLinkSheet`, `MailSheet`, `MailPreviewSheet`, `MailCloseSheet`, `MailSentSheet` — форма письма. С `id` — письмо одной ссылки: поля `to` (адреса через запятую), `line` («A line from you»); тема — название ссылки, как в списке; уходит та же ссылка, а не новая, и считается в письма дня; ответ — переход на `back` (иначе `/app/files/published`) с `sent=N`, отказ — тот же лист с причиной у `to`; `op=link` («Copy link instead») ничего не шлёт: ответ — готовый лист этой ссылки (`PublishSheet`, s-publish-13: поле «Link» с адресом целиком, Copy, Close на `back`; записка Typecase 110 п. 5). Без `id` — форма письма (`MailSheet.Form`, пакет 3 скана publish-mail): поля `to` (выбранные, адрес каждое), `to.add` («Name or address»), `subject`, `text` едут с каждым нажатием и сохраняются черновиком; без `op` — отправка (набранное в `to.add` сначала становится получателем) адресат за адресатом (записка Typecase 140): релей принял всех — редирект на `back` письма, и экран под ним один раз говорит «The letter went to N recipients.» (`Notices`, `s-mail-16`); не принял никого или письмо не ушло — лист письма как был, причина словами релея первой фразой под To тревогой (`HintRuns`, `s-mail-17`), ссылки вложений не делаются; отверг часть на RCPT TO — лист итога `MailSentSheet` (`s-mail-18`): строка на адресата, «sent» или «refused: ‹слова релея›», «Send again to the refused» (`/app/mail/compose?to=refused`) и Close на `back`; `op=preview` — `MailPreviewSheet`, письмо глазами получателя (`s-mail-14`): ничего не делает и не шлёт; `op=close` — Cancel письма и просмотра (записка Typecase 139): без текста — редирект на `back`, письмо забыто, с текстом — `MailCloseSheet` «Close the letter?» (`s-mail-15`); `op=add` — Enter в `to.add` без сценария (записка Typecase 110 п. 3): адрес — в получатели, имя одного человека книг с одним адресом — его адрес, иначе лист с подсказками набранного (`Suggest`, `NotAsked`); `op=attach&what=…` — лист вложения; `op=remove&i=N` — убрать вложение; `op=change&i=N` — лист публикации над письмом с условиями ссылки (`/app/publish?…&mail=N`); `op=terms&i=N` — Apply этого листа; `op=discard` — «Close and lose the text»: письмо выброшено, редирект на `back`. Дни календаря сверх предела письма уходят ссылкой на эти дни (решение владельца 21.10.2026) |
@@ -3499,6 +3503,66 @@ type MailRailFolder struct {
     Unread *int // непрочитанных; nil — ноль или счёт не прочитан
 }
 
+// Письмо своего ящика (carrel-mailbox.md M-5; s-mailbox-6…8),
+// /app/mail/{mailbox}/{folder}/{uid}. Читается как заметка (C-6.9): строки
+// From, To, Cc, Date над документом, текст блоками, справа — отправитель,
+// «Shown as» с оригиналом и источник. Шапка — «← Inbox» первым и соседи ↑↓;
+// ответить и переслать — шаг 4, здесь их нет.
+type MailLetterPage struct {
+    Shell
+    // Shell.Title — тема письма; без темы «(no topic)»; Subtitle — «home · Inbox · 2026-09-24 10:12», адрес моноширинно
+    Subtitle Runs    // дата прихода
+    Back     *Action // «← Inbox»: к списку папки на том же месте
+    Prev     *Action // сосед-письмо помоложе, в конце шапки; выключен, когда соседа нет
+    Next     *Action // сосед постарше
+    Fields   []MailLetterField // From, To, Cc, Date
+    Doc      MailLetterDoc     // текст письма блоками
+    BadCharset Text    // текст как есть, кодировку Carrel не знает (s-mailbox-8); пусто — знает
+    Cut        bool    // текст обрезан на CARREL_MAILBOX_MAX_TEXT_BYTES (s-mailbox-8)
+    Rest       Runs    // «The text is cut at 1 MB: the rest of the letter is still on the server.»; пусто — не обрезан
+    Attachments *MailLetterFiles // вложения; nil — их нет
+    Sender      MailLetterSender // отправитель в правой колонке
+    ShownAs     Runs    // «The letter's text part · it also has HTML» (s-mailbox-6, -11)
+    Original    *Action // «Show original»: /original (s-mailbox-12)
+    Source      MailLetterSource // UID, папка, размер, прочитано
+}
+type MailLetterField struct {
+    Label   Text   // «From», «To», «Cc», «Date»
+    Name    Text   // имя; у Date пусто; несколько адресов — все здесь
+    Address Text   // адрес моноширинно; у Date само время
+    Href    string // почта — mailto:; пусто — не ссылка
+}
+type MailLetterDoc struct {
+    Title    Text    // тема
+    Rendered []Block // блоки текста (C-6.9); ссылка несёт Block.Address
+}
+type MailLetterFiles struct {
+    Count int                 // «Attachments · 3»
+    Rows  []MailAttachmentRow
+}
+type MailAttachmentRow struct {
+    Name   Text   // имя файла
+    Kind   Text   // «.ics · 2 KB», «2.4 MB»
+    Icon   string // «i-cal», «i-con», «i-doc»
+    Href   string // скачать: /app/mail/{mailbox}/{folder}/{uid}/part/{n}
+    Inline bool   // картинка самого письма, а не вложенный файл
+}
+type MailLetterSender struct {
+    Name     Text    // имя отправителя
+    Href     string  // карточка книги, если адрес нашёлся
+    Colour   Colour  // метка книги
+    What     Text    // «· nextcloud · Контакты»
+    Timeline *Action // «Timeline»: хронология человека; nil — адреса нет в книге
+    Add      *Action // «Add to address book»; nil — адрес есть в книге
+    Email    Text    // адрес отправителя моноширинно
+}
+type MailLetterSource struct {
+    UID    Text // UID письма
+    Folder Text // папка на сервере
+    Size   Text // «2.6 MB»
+    Read   Text // «2 min ago»; пусто — не прочитано
+}
+
 // Строка «Lands in» (s-profile-1): род словом экрана, отмечен ли он в своём
 // разделе, сколько записей рода при последнем чтении (nil — не читалась),
 // флажок — кнопка общей формы страницы, POST /app/settings/connections?op=pick
@@ -4163,6 +4227,10 @@ type Block struct {
     Level    int
     Text     Text
     Href     string
+    // Address — куда ведёт ссылка, показанное рядом с её словами: у письма
+    // адрес виден до нажатия, потому что ссылка — главный способ обмана
+    // (carrel-mailbox.md M-5, s-mailbox-6); у заметки пусто
+    Address  string    // omitempty
     Checked  bool      // задача отмечена; только у BlockTask
     Header   bool      // строка заголовка таблицы; только у BlockRow
     Align    CellAlign // C-8; только у BlockCell, пусто — не задано

@@ -263,3 +263,110 @@ type MailRailFolder struct {
 	Action
 	Unread *int `json:"unread"` // непрочитанных; nil — счёт не прочитан или ноль
 }
+
+// MailLetterPage — письмо своего ящика (carrel-mailbox.md M-5; s-mailbox-6…8),
+// /app/mail/{mailbox}/{folder}/{uid}. Читается как заметка (C-6.9): строки
+// From, To, Cc, Date над документом, текст блоками, справа — отправитель,
+// «Shown as» с оригиналом и источник. Шапка — «← Inbox» первым и соседи ↑↓
+// (решение владельца 30.09.2026); ответить и переслать — шаг 4, здесь их нет.
+type MailLetterPage struct {
+	Shell
+	// Shell.Title — тема письма; без темы — «(no topic)»
+	//
+	// Subtitle — «home · Inbox · 2026-09-24 10:12», адрес моноширинно, дата
+	// прихода
+	Subtitle Runs `json:"subtitle"`
+	// Back — «← Inbox» первым в шапке: к списку папки на том же месте;
+	// Prev и Next — соседи письма в папке (письма помоложе и постарше), в
+	// конце шапки, выключены, когда соседа нет
+	Back *Action `json:"back"`
+	Prev *Action `json:"prev"`
+	Next *Action `json:"next"`
+	// Fields — From, To, Cc, Date письма: имя и адрес, адрес моноширинно
+	Fields []MailLetterField `json:"fields"`
+	// Doc — текст письма блоками, как у заметки (C-6.9): абзацы, список,
+	// цитата, подпись; ссылка несёт свой адрес рядом со словами (Block.Address)
+	Doc MailLetterDoc `json:"doc"`
+	// BadCharset — текст показан как есть, кодировку Carrel не знает
+	// (s-mailbox-8): пометка над текстом, «Carrel does not know the charset
+	// x-mac-ukrainian: some characters may be wrong.»; пусто — знает
+	BadCharset Text `json:"badCharset"`
+	// Cut — текст обрезан на CARREL_MAILBOX_MAX_TEXT_BYTES (s-mailbox-8):
+	// пометка в конце, «The text is cut at 1 MB: the rest of the letter is
+	// still on the server.»; Rest — эти слова, Cut их несёт
+	Cut  bool `json:"cut"`
+	Rest Runs `json:"rest,omitempty"`
+	// Attachments — вложения списком (s-mailbox-6): имя, тип, размер, и что
+	// с ними можно сделать; nil — вложений нет
+	Attachments *MailLetterFiles `json:"attachments"`
+	// Sender — отправитель в правой колонке: карточка книги, если адрес
+	// нашёлся, иначе «Add to address book» с именем и адресом из заголовка
+	Sender MailLetterSender `json:"sender"`
+	// ShownAs — что перед человеком: «The letter's text part · it also has
+	// HTML» или «Shown as text: the letter came only as HTML…» (s-mailbox-6,
+	// -11); Original — «Show original», открыть /original (s-mailbox-12)
+	ShownAs  Runs    `json:"shownAs"`
+	Original *Action `json:"original"`
+	// Source — источник письма: UID, папка, размер, прочитано
+	Source MailLetterSource `json:"source"`
+}
+
+// MailLetterField — одна строка заголовков письма: From, To, Cc, Date.
+type MailLetterField struct {
+	Label Text `json:"label"` // «From», «To», «Cc», «Date»
+	Name  Text `json:"name"`  // «Анна Ковалёва»; у Date пусто
+	// Address — адрес моноширинно; у Date само время; у From, Cc и To по
+	// одному адресу, несколько — Name несёт их все, Address пуст
+	Address Text   `json:"address"`
+	Href    string `json:"href"` // почта — mailto:; пусто — не ссылка
+}
+
+// MailLetterDoc — текст письма: заголовок (тема), строки-поля, блоки.
+type MailLetterDoc struct {
+	Title    Text    `json:"title"`
+	Rendered []Block `json:"rendered"`
+}
+
+// MailLetterFiles — вложения письма (s-mailbox-6): сколько и какие.
+type MailLetterFiles struct {
+	Count int                 `json:"count"` // «Attachments · 3»
+	Rows  []MailAttachmentRow `json:"rows"`
+}
+
+// MailAttachmentRow — одно вложение: значок по роду, имя, «.ics · 2 KB»,
+// скачать и что стол делает с ним (.ics — в календарь, .vcf — в книгу,
+// прочее — в файлы). Действия — шаг 5; здесь только имя, тип и размер и
+// скачивание потоком.
+type MailAttachmentRow struct {
+	Name   Text   `json:"name"`
+	Kind   Text   `json:"kind"`   // «.ics · 2 KB», «2.4 MB»
+	Icon   string `json:"icon"`   // «i-cal», «i-con», «i-doc»
+	Href   string `json:"href"`   // скачать: /app/mail/{mailbox}/{folder}/{uid}/part/{n}
+	Inline bool   `json:"inline"` // картинка самого письма, а не вложенный файл
+}
+
+// MailLetterSender — отправитель в правой колонке (s-mailbox-6).
+type MailLetterSender struct {
+	// Name — имя отправителя; Href — карточка книги, если адрес нашёлся;
+	// What — «· nextcloud · Контакты» моноширинно (метка книги и её имя)
+	Name   Text   `json:"name"`
+	Href   string `json:"href"`
+	Colour Colour `json:"colour"` // метка книги
+	What   Text   `json:"what"`
+	// Timeline — «Timeline»: хронология человека, когда он в книге; nil —
+	// адрес не в книге
+	Timeline *Action `json:"timeline"`
+	// Add — «Add to address book» с именем и адресом из заголовка, когда
+	// адреса в книгах нет; nil — он есть
+	Add   *Action `json:"add"`
+	Email Text    `json:"email"` // адрес отправителя моноширинно
+}
+
+// MailLetterSource — источник письма в правой колонке (s-mailbox-6):
+// UID, папка, размер, когда прочитано.
+type MailLetterSource struct {
+	UID    Text `json:"uid"`
+	Folder Text `json:"folder"`
+	Size   Text `json:"size"`
+	Read   Text `json:"read"` // «2 min ago»; пусто — не прочитано
+}

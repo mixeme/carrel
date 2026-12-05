@@ -142,6 +142,14 @@ func (s *Server) registerRoutes() {
 	// /app/mail is the relay's letter (compose, send, attach…); a mailbox
 	// and a folder are two.
 	s.handle("GET /app/mail", (*Server).getMail)
+	// One letter of a folder and the streams it carries (s-mailbox-6, -8,
+	// -11, -12): the letter, its attachment part, the whole letter as .eml,
+	// the HTML original in its sandbox. The more specific patterns win over
+	// the greedy {folder...} of the folder above.
+	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}", (*Server).getMailLetter)
+	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/part/{part}", (*Server).getMailLetterPart)
+	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/eml", (*Server).getMailLetterEml)
+	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/original", (*Server).getMailLetterOriginal)
 	s.handle("GET /app/mail/{mailbox}/{folder...}", (*Server).getMailFolder)
 	s.handle("POST /app/mail/{mailbox}/{folder...}", (*Server).postMailFolder)
 	// People's own mailboxes (carrel-mailbox.md M-3, s-mailbox-22…28).
