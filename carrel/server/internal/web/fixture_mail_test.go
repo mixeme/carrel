@@ -311,6 +311,70 @@ func TestFixtureMail(t *testing.T) {
 		app.compare(t, "app-mail-calendar/normal.json", app.h.do(get(href, app.sess)))
 	})
 
+	// «Save to files» у вложения (s-mailbox-10): хранилища и папки, имя по
+	// правилу S-20 и подсказка о занятом имени.
+	t.Run("files", func(t *testing.T) {
+		app := newMockupApp(t)
+		seedMockupWhole(t, app)
+		openSections(t, app)
+		ownMailboxes(t, app, true)
+		letters, _ := mailSection(t, app, imap.CapSet{imap.CapIMAP4rev2: {}})
+		letters.Append(t, "INBOX", letterWithFile(), mockupDayAt(t, "2026-09-24 10:00"), imap.FlagSeen)
+		page := decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
+		letterPage := decode[view.MailLetterPage](t, app.h.do(get(page.Rows[0].Href, app.sess)))
+		href := attachmentAction(letterPage.Attachments.Rows[0], "mail.attach.files")
+		if href == "" {
+			t.Fatal("the file has no «Save to files»")
+		}
+		// Into the file server's storage, under the folders the frame draws
+		// in its order: two folders, and «Сборник» in the second. The name
+		// the rule gives the file is taken there: the sheet numbers it and
+		// says why.
+		sftp := app.servers["sftpgo · vps"]
+		root := app.realPath(t, "files")
+		sftp.RemoveFolder(root + "Documents/")
+		sftp.RemoveFolder(root + "Public/")
+		sftp.SeedFolder(root + "Стройка/")
+		sftp.SeedFolder(root + "Шрифты/Сборник/")
+		var find func(nodes []view.FileTreeNode, label string) string
+		find = func(nodes []view.FileTreeNode, label string) string {
+			for _, n := range nodes {
+				if n.Label == label {
+					return n.ID
+				}
+				if id := find(n.Children, label); id != "" {
+					return id
+				}
+			}
+			return ""
+		}
+		// The file server's storage by its own address: the folder of
+		// attachments the set uses is gone with the folders above.
+		key, _ := app.sess.DataKey()
+		blob, _ := app.h.users.Catalog(app.sess.AccountID(), key)
+		storage := ""
+		for _, c := range blob.Connections {
+			if connLabelOf(c) == "sftpgo · vps" {
+				storage = c.ID + "/" + url.PathEscape(root)
+			}
+		}
+		if storage == "" {
+			t.Fatalf("no file server among the connections: %+v", blob.Connections)
+		}
+		// Down the tree: the storage, then «Издательство», then «Сборник».
+		at := storage
+		for _, label := range []string{"Шрифты", "Сборник"} {
+			asked := decode[view.MailFilesSheet](t, app.h.do(get(href+"?to="+url.QueryEscape(at), app.sess)))
+			if at = find(asked.Tree.Nodes, label); at == "" {
+				t.Fatalf("no %s under %s: %+v", label, at, asked.Tree.Nodes)
+			}
+		}
+		here := href + "?to=" + url.QueryEscape(at)
+		chosen := decode[view.MailFilesSheet](t, app.h.do(get(here, app.sess)))
+		sftp.SeedFile(root+"Шрифты/Сборник/"+string(formRow(chosen.Form, "name").Value), "%PDF-1.4")
+		app.compare(t, "app-mail-files/normal.json", app.h.do(get(here, app.sess)))
+	})
+
 	// A server without MOVE and UIDPLUS (s-mailbox-5): the two moved to
 	// «Стройка» stay struck through.
 	t.Run("struck", func(t *testing.T) {

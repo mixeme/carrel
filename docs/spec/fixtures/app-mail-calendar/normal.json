@@ -191,6 +191,15 @@
                 "label": "Add to calendar",
                 "method": "GET",
                 "target": "sheet"
+              },
+              {
+                "enabled": true,
+                "href": "/app/mail/home/inbox/1285/attachments/2/files",
+                "icon": "i-file",
+                "id": "mail.attach.files",
+                "label": "Save to files",
+                "method": "GET",
+                "target": "sheet"
               }
             ],
             "href": "/app/mail/home/inbox/1285/part/2",

@@ -151,6 +151,8 @@ func (s *Server) registerRoutes() {
 	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/calendar", (*Server).getMailAttachmentCalendar)
 	s.handle("POST /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/calendar", (*Server).postMailAttachmentCalendar)
 	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/book", (*Server).getMailAttachmentBook)
+	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/files", (*Server).getMailAttachmentFiles)
+	s.handle("POST /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/files", (*Server).postMailAttachmentFiles)
 	s.handle("POST /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/book", (*Server).postMailAttachmentBook)
 	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/eml", (*Server).getMailLetterEml)
 	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/original", (*Server).getMailLetterOriginal)

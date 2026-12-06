@@ -17,7 +17,24 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
-## v0.4.47 — 2026-12-06
+## v0.4.48 — 2026-12-07
+
+An attachment of a letter now goes into the files (carrel-mailbox.md M-8).
+«Save to files» opens a sheet with the storages of the person in its head and
+the folders of one as a tree; the name the file will take stands under it, by
+the rule of S-20 — the letter's day, its subject and the file's own name —,
+numbered when that name is taken in the folder, and nothing is overwritten.
+The press streams the part from the mailbox into the storage, never holding
+it in memory (S-17), and the letter says where it went.
+
+### For consumers
+
+`MailFilesSheet` is the sheet, at `GET`/`POST`
+`/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/files`; the row of an
+attachment carries `mail.attach.files` in `MailAttachmentRow.Actions` when a
+storage can take it. Fixtures: `app-mail-files` (s-mailbox-10) is new and
+matches its frame; `app-mail-letter/*` are reshot.
+
 
 A letter's attachments now go into the desk (carrel-mailbox.md M-8). The row
 of an `.ics` offers «Add to calendar» and the row of a `.vcf` «Add to address

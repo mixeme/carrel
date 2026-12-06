@@ -395,6 +395,7 @@ spec/fixtures/<screen>/<state>.json
 | `/app/mail/{mailbox}/{folder}/{uid}` | GET | вход, почта ящиков включена | страница, редирект | `MailLetterPage` — письмо ящика (carrel-mailbox.md M-5; s-mailbox-6, -8, -11): заголовки From, To, Cc, Date, текст блоками заметки (C-6.9), ссылка несёт свой адрес рядом со словами (`Block.Address`); `{uid}` — IMAP UID письма; открытие ставит `\Seen` одной командой (тело прочитано `BODY.PEEK`); текст длиннее `CARREL_MAILBOX_MAX_TEXT_BYTES` обрезан с пометкой, неизвестная кодировка названа пометкой над текстом; вложения списком, справа отправитель и «Shown as» с оригиналом и источником. Два сегмента после `/app/mail` — ящик и папка, третий — письмо. Письмо в папке черновиков ящика — редирект на лист письма (`/app/mail/compose?draft=1&…`): черновик открывается в листе (M-7). Отправитель (M-8): адрес, который есть в отмеченных книгах, — карточка (`Sender.Href`), метка и имя книги (`Colour`, `What`) и «Timeline» (`Sender.Timeline`, хронология человека); адреса нет в книгах — имя и адрес из заголовка и «Add to address book» (`Sender.Add`): `/app/contacts/{account}/{col}/new?fn=…&email=…` первой отмеченной книги, и форма новой карточки приходит с ними |
 | `/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/calendar` | GET, POST | вход, почта ящиков включена | лист (GET); страница (POST) | `MailImportSheet` — «Add to calendar» у вложения `.ics` (s-mailbox-9; M-8): импорт S-19 со всеми его проверками, источник — вложение; поля Event, When, Where, Organiser, дерево коллекций «Into» (поле `into` — «подключение/коллекция»), строка «… gets no answer from Carrel…» (C-1: не iTIP), «Add to ‹коллекция›». POST — импорт в выбранную коллекцию: ответ — страница отчёта импорта (`ImportPage`): что создано, что уже было, что пропущено. `METHOD` снимается: коллекция хранит событие, а не приглашение |
 | `/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/book` | GET, POST | вход, почта ящиков включена | лист (GET); страница (POST) | `MailImportSheet` — «Add to address book» у вложения `.vcf` (M-8): тот же лист, поля Name, Address, Organisation, дерево книг «Into»; POST — импорт в выбранную книгу, ответ — страница отчёта импорта (`ImportPage`) |
+| `/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/files` | GET, POST | вход, почта ящиков включена | лист (GET); редирект (POST) | `MailFilesSheet` — «Save to files» у вложения (s-mailbox-10; M-8): хранилища в шапке (`?to=`), дерево папок с отмеченной строкой (поле `to`), строка `name` «Saved as» — имя по правилу S-20 (дата письма, тема, имя файла), занятое получает номер и ничего не перезаписывается; «Save to ‹папка›». POST — вложение потоком из ящика в хранилище (S-17), ответ — редирект на письмо с сообщением «Saved «…» to ‹папка›» |
 | `/app/mail/{mailbox}/{folder}/{uid}/part/{n}` | GET | вход, почта ящиков включена | поток | — ; вложение письма частью `n` — номер части IMAP (`MailAttachmentRow.Href`): декодируется на лету, без буфера в памяти, всегда `Content-Disposition: attachment` (M-5, S-29.4). Части нет — 404 |
 | `/app/mail/{mailbox}/{folder}/{uid}/eml` | GET | вход, почта ящиков включена | поток | — ; письмо целиком, как лежит на сервере, — `.eml` (M-8: «это и есть экспорт почты»); потоком, `Content-Disposition: attachment` |
 | `/app/mail/{mailbox}/{folder}/{uid}/original` | GET | вход, почта ящиков включена | поток | — ; HTML-часть письма без переделки, отдельным ответом в песочнице (C-11, M-5): `Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`; `?pictures=1` — `img-src data: https:` (кнопка картинок s-mailbox-13: браузер грузит их сам). Картинки `cid:` подставлены `data:` в пределах потолка; служба за внешними ресурсами письма не ходит. HTML-части нет — 404 |
@@ -3592,6 +3593,23 @@ type MailImportSheet struct {
     Fields []Field
     Into   TargetPicker
     Note   Runs
+    Form   Form
+    Back   string
+    Under  *Under
+}
+// «Save to files» у вложения письма (s-mailbox-10): папка хранилища, куда
+// ляжет файл, и имя, под которым он ляжет. Title — «Save to files», Icon —
+// «i-file», Server — хранилища в шапке (выбранное открывает лист на нём,
+// ?to=), Aside — «правки-сборник-v3.pdf · 2.4 MB», Tree — хранилище и его
+// папки с отмеченной строкой (поле формы to), Form — POST на тот же адрес:
+// строка name («Saved as», моноширинно, только для чтения), «Save to
+// ‹папка›» и Cancel, Back — письмо, Under — письмо под листом.
+type MailFilesSheet struct {
+    Title  Text
+    Icon   string
+    Server TargetPicker
+    Aside  Text
+    Tree   FileTree
     Form   Form
     Back   string
     Under  *Under

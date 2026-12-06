@@ -23,6 +23,15 @@
             "label": "Add to calendar",
             "method": "GET",
             "target": "sheet"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1285/attachments/3/files",
+            "icon": "i-file",
+            "id": "mail.attach.files",
+            "label": "Save to files",
+            "method": "GET",
+            "target": "sheet"
           }
         ],
         "href": "/app/mail/home/inbox/1285/part/3",
@@ -32,7 +41,17 @@
         "name": "meeting.ics"
       },
       {
-        "actions": [],
+        "actions": [
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1285/attachments/4/files",
+            "icon": "i-file",
+            "id": "mail.attach.files",
+            "label": "Save to files",
+            "method": "GET",
+            "target": "sheet"
+          }
+        ],
         "href": "/app/mail/home/inbox/1285/part/4",
         "icon": "i-doc",
         "inline": false,

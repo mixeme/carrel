@@ -55,6 +55,17 @@ func (s *Server) attachmentActions(sess *session.Session, m sealed.Mailbox, name
 				Href: s.route(base + "/" + what), Method: "GET", Target: "sheet", Enabled: true})
 		}
 	}
+	// Any attachment goes into the files, when there is a storage to take it.
+	blob := s.catalogOf(sess)
+	for _, conn := range blob.Connections {
+		for _, col := range blob.CollectionsOf(conn.ID) {
+			if !col.Gone && !col.ReadOnly && col.Has(view.KindFile) {
+				out = append(out, view.Action{ID: "mail.attach.files", Label: "Save to files", Icon: "i-file",
+					Href: s.route(base + "/files"), Method: "GET", Target: "sheet", Enabled: true})
+				return out
+			}
+		}
+	}
 	return out
 }
 

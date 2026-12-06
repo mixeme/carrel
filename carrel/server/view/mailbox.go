@@ -394,6 +394,27 @@ type MailImportSheet struct {
 	Under *Under `json:"under"`
 }
 
+// MailFilesSheet — «Save to files» у вложения письма (s-mailbox-10): папка
+// хранилища, куда ляжет файл, и имя, под которым он ляжет.
+type MailFilesSheet struct {
+	Title Text   `json:"title"` // «Save to files»
+	Icon  string `json:"icon"`  // «i-file»
+	// Server — хранилища в шапке: выбранное открывает лист на нём (?to=)
+	Server TargetPicker `json:"server"`
+	// Aside — что сохраняется: «правки-сборник-v3.pdf · 2.4 MB»
+	Aside Text `json:"aside"`
+	// Tree — хранилище и его папки с отмеченной строкой; поле формы — to
+	Tree FileTree `json:"tree"`
+	// Form — POST на тот же адрес: строка name («Saved as», моноширинно,
+	// только для чтения, с подсказкой о занятом имени), «Save to ‹папка›»
+	// (основная) и Cancel (ссылка на письмо)
+	Form Form `json:"form"`
+	// Back — куда ведёт крестик: письмо
+	Back string `json:"back"`
+	// Under — письмо под листом, пришедшим страницей; nil у фрагмента
+	Under *Under `json:"under"`
+}
+
 // MailLetterSender — отправитель в правой колонке (s-mailbox-6).
 type MailLetterSender struct {
 	// Name — имя отправителя; Href — карточка книги, если адрес нашёлся;
