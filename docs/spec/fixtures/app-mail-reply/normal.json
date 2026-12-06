@@ -817,12 +817,18 @@
       },
       "sender": {
         "add": null,
-        "colour": "",
-        "email": "a.kovaleva@example.org",
-        "href": "",
+        "colour": "#4a6b52",
+        "email": "",
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7",
         "name": "Анна Ковалёва",
-        "timeline": null,
-        "what": ""
+        "timeline": {
+          "enabled": true,
+          "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline",
+          "id": "mail.sender.timeline",
+          "label": "Timeline",
+          "method": "GET"
+        },
+        "what": "· nextcloud · Контакты"
       },
       "shownAs": [
         {

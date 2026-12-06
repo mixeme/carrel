@@ -428,7 +428,13 @@
     "target": "sheet"
   },
   "sender": {
-    "add": null,
+    "add": {
+      "enabled": true,
+      "href": "/app/contacts/a-nc-home/kontakty/new?email=news%40bookfair.example\u0026fn=%D0%9A%D0%BD%D0%B8%D0%B6%D0%BD%D0%B0%D1%8F+%D1%8F%D1%80%D0%BC%D0%B0%D1%80%D0%BA%D0%B0",
+      "id": "mail.sender.add",
+      "label": "Add to address book",
+      "method": "GET"
+    },
     "colour": "",
     "email": "news@bookfair.example",
     "href": "",

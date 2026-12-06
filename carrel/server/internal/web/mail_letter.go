@@ -164,7 +164,7 @@ func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m 
 	if len(one.Parts) > 0 {
 		page.Attachments = s.letterAttachments(m, name, uid, one.Parts)
 	}
-	page.Sender = s.letterSender(one)
+	page.Sender = s.letterSender(sess, one)
 	// «Shown as»: what stands before the person, and the way to the original
 	// (s-mailbox-6, -11; M-5).
 	original := &view.Action{ID: "mail.original", Label: "Show original", Href: s.route(s.letterHref(m, name, uid) + "/original"), Method: "GET", Enabled: true}
@@ -412,11 +412,11 @@ func attachmentIcon(p mailbox.Part) string {
 }
 
 // letterSender is who sent the letter as the right column names it
-// (s-mailbox-6): the name as the header writes it, the address monospaced.
-// The card it is in, «Add to address book» and the person's timeline are the
-// letter's ties to the rest of the desk — step 5 of the mail plan (M-8), and
-// until then the sender stands plain, as the address it is.
-func (s *Server) letterSender(one mailbox.One) view.MailLetterSender {
+// (s-mailbox-6; M-8): the person of the ticked books the address belongs to —
+// the card, the book's mark and its name, the timeline —, or, when no book
+// knows the address, the name and the address as the header writes them and
+// «Add to address book», which opens a new card with both.
+func (s *Server) letterSender(sess *session.Session, one mailbox.One) view.MailLetterSender {
 	addr := addrOf(one.From)
 	name := headerName(one.From)
 	if name == "" {
@@ -425,7 +425,34 @@ func (s *Server) letterSender(one mailbox.One) view.MailLetterSender {
 	if addr == "" {
 		name = mailNoAddress
 	}
-	return view.MailLetterSender{Name: text(name), Email: text(addr)}
+	out := view.MailLetterSender{Name: text(name), Email: text(addr)}
+	if addr == "" {
+		return out
+	}
+	for _, p := range s.bookPeople(sess) {
+		if !strings.EqualFold(p.email, addr) {
+			continue
+		}
+		out.Name, out.Href, out.Colour = text(p.name), p.href, p.colour
+		out.What, out.Email = text("· "+p.source+" · "+p.book), ""
+		out.Timeline = &view.Action{ID: "mail.sender.timeline", Label: "Timeline", Href: p.href + "/timeline", Method: "GET", Enabled: true}
+		return out
+	}
+	// No book knows the address: the first ticked book of contacts takes a
+	// new card with the header's name and address.
+	blob := s.catalogOf(sess)
+	for _, pick := range blob.Selected {
+		conn, hasConn := blob.Connection(pick.AccountID)
+		col, hasCol := blob.Collection(pick.AccountID, pick.Path)
+		if pick.Kind != view.KindContact || !hasConn || !hasCol || col.Gone || col.ReadOnly {
+			continue
+		}
+		q := url.Values{"fn": {name}, "email": {addr}}
+		out.Add = &view.Action{ID: "mail.sender.add", Label: "Add to address book",
+			Href: s.route(origin{conn: conn, col: col}.listPath(segmentOf(view.KindContact)) + "/new?" + q.Encode()), Method: "GET", Enabled: true}
+		break
+	}
+	return out
 }
 
 // streamLetterPart writes one attachment of a letter to the browser (M-5,

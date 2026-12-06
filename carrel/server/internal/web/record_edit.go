@@ -274,8 +274,9 @@ func zoneOffered(z, held string) (*time.Location, bool) {
 }
 
 // carriedFields are what a sheet or a new form may be opened with, by the
-// address: a relation and an attendee.
-var carriedFields = []string{"related", "attendee"}
+// address: a relation, an attendee, and — for a card made from a letter's
+// sender (carrel-mailbox.md M-8) — the name and the address.
+var carriedFields = []string{"related", "attendee", "fn", "email"}
 
 func hasField(k view.Kind, name string) bool {
 	for _, f := range editFields[k] {
@@ -287,11 +288,22 @@ func hasField(k view.Kind, name string) bool {
 }
 
 // carried puts into values what the address brings for the fields this kind
-// has.
+// has. A field of several rows keeps the empty row a new one is typed in.
 func carried(c *collectionCtx, r *http.Request, values formValues) {
 	for _, name := range carriedFields {
-		if v := strings.TrimSpace(r.URL.Query().Get(name)); v != "" && hasField(c.spec.kind, name) {
-			values[name] = []string{v}
+		v := strings.TrimSpace(r.URL.Query().Get(name))
+		if v == "" {
+			continue
+		}
+		for _, f := range editFields[c.spec.kind] {
+			if f.name != name {
+				continue
+			}
+			if f.typ == fieldMulti {
+				values[name] = []string{v, ""}
+			} else {
+				values[name] = []string{v}
+			}
 		}
 	}
 }

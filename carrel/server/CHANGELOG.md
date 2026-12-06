@@ -17,7 +17,25 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
-## v0.4.45 — 2026-12-06
+## v0.4.46 — 2026-12-06
+
+The sender of a letter is now a person of the desk (carrel-mailbox.md M-8).
+An address the ticked address books know opens the person's card, with the
+book's mark and name beside it and a link to their timeline; an address no
+book knows stands as the header writes it, and «Add to address book» opens
+a new card's form with that name and address already in it. The form of a
+new record takes `fn` and `email` from its address, beside the relation and
+the attendee it took before.
+
+### For consumers
+
+`MailLetterSender.Timeline` and `MailLetterSender.Add` are filled; `Add`
+leads to `/app/contacts/{account}/{col}/new?fn=…&email=…` of the first
+ticked book of contacts. A field of several rows keeps its empty row when
+the address brings a value. Fixtures `app-mail-letter/*` and
+`app-mail-reply` are reshot: the letter page now differs from s-mailbox-6
+only by the More menu Typecase's task 316 names.
+
 
 A draft of a letter from a connected mailbox now lives in that mailbox's
 Drafts folder, not only in the session. «Save draft» appends the letter —

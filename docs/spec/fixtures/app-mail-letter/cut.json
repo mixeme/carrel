@@ -339,7 +339,13 @@
     }
   ],
   "sender": {
-    "add": null,
+    "add": {
+      "enabled": true,
+      "href": "/app/contacts/a-nc-home/kontakty/new?email=reports%40example.org\u0026fn=%D0%92%D1%96%D0%B4%D0%B4%D1%96%D0%BB+%D0%B7%D0%B2%D1%96%D1%82%D1%96%D0%B2",
+      "id": "mail.sender.add",
+      "label": "Add to address book",
+      "method": "GET"
+    },
     "colour": "",
     "email": "reports@example.org",
     "href": "",

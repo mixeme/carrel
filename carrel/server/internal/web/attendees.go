@@ -32,7 +32,10 @@ const attendeeName = "attendee"
 // bookPerson is one address of a card in a ticked address book.
 type bookPerson struct {
 	name, email, href, book string
-	colour                  view.Colour
+	// source is the label of the connection the book lies on: «nextcloud»
+	// in «· nextcloud · Контакты».
+	source string
+	colour view.Colour
 }
 
 // bookPeople are the addresses of the cards of the ticked address books the
@@ -51,7 +54,7 @@ func (s *Server) bookPeople(sess *session.Session) []bookPerson {
 				continue
 			}
 			for _, mail := range e.Keys.Emails {
-				out = append(out, bookPerson{name: e.Title, email: mail, book: collectionLabel(col), colour: catalogColour(col),
+				out = append(out, bookPerson{name: e.Title, email: mail, book: collectionLabel(col), source: connLabel(conn), colour: catalogColour(col),
 					href: s.route(from.recordPath(segmentOf(view.KindContact), e.UID))})
 			}
 		}
