@@ -134,9 +134,9 @@ func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m 
 	if one.Reply != "" {
 		senders = headerAddresses(one.Reply)
 	}
-	page.Reply = s.letterCompose(sess, "mail.reply", "Reply", "i-reply", "reply", replySubject(one.Topic, "Re: "), senders, here, true)
-	page.ReplyAll = s.letterCompose(sess, "mail.replyall", "Reply all", "i-replyall", "reply", replySubject(one.Topic, "Re: "), replyAll(m, one, senders), here, false)
-	page.Forward = s.letterCompose(sess, "mail.forward", "Forward", "i-forward", "forward", replySubject(one.Topic, "Fwd: "), nil, here, false)
+	page.Reply = s.letterCompose(sess, "mail.reply", "Reply", "i-reply", "reply", replySubject(one.Topic, "Re: "), senders, here, true, m.ID)
+	page.ReplyAll = s.letterCompose(sess, "mail.replyall", "Reply all", "i-replyall", "reply", replySubject(one.Topic, "Re: "), replyAll(m, one, senders), here, false, m.ID)
+	page.Forward = s.letterCompose(sess, "mail.forward", "Forward", "i-forward", "forward", replySubject(one.Topic, "Fwd: "), nil, here, false, m.ID)
 	page.Archive = s.letterMove(sess, m, name, uid, "archive", m.Folders.Archive)
 	page.Trash = s.letterMove(sess, m, name, uid, "trash", m.Folders.Trash)
 	page.Download = &view.Action{ID: "mail.download", Label: "Download .eml", Icon: "i-download", Href: s.route(here + "/eml"), Method: "GET", Enabled: true}
@@ -177,11 +177,10 @@ func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m 
 }
 
 // letterCompose opens the existing compose sheet as a reply or a forward:
-// the recipients and topic are filled, and Cancel returns to the letter.
-// Choosing the mailbox's own From is the mail plan's step 4; the sheet's
-// existing sender and sending path are unchanged here.
-func (s *Server) letterCompose(sess *session.Session, id, label, icon, mode, subject string, to []string, back string, primary bool) *view.Action {
-	q := url.Values{"reply": {mode}, "subject": {subject}, "back": {back}}
+// the recipients, topic and source mailbox are filled, and Cancel returns to
+// the letter (M-7: the reply starts from the mailbox it came to).
+func (s *Server) letterCompose(sess *session.Session, id, label, icon, mode, subject string, to []string, back string, primary bool, from string) *view.Action {
+	q := url.Values{"reply": {mode}, "subject": {subject}, "back": {back}, "from": {from}}
 	var addresses []string
 	for _, a := range to {
 		if a != "" {

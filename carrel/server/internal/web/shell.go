@@ -67,6 +67,10 @@ func (s *Server) buildShell(sess *session.Session, title string) view.Shell {
 			sess.SetDraft(session.DraftPageNotice, nil)
 			sh.Notices = append(sh.Notices, view.Notice{Role: view.NoticeAccent, Body: text(string(said))})
 		}
+		if said := sess.Draft(session.DraftPageWarning); said != nil {
+			sess.SetDraft(session.DraftPageWarning, nil)
+			sh.Notices = append(sh.Notices, view.Notice{Role: view.NoticeAlert, Body: text(string(said))})
+		}
 	}
 	return sh
 }
@@ -75,6 +79,12 @@ func (s *Server) buildShell(sess *session.Session, title string) view.Shell {
 // a sheet that closed did (s-mail-16).
 func sayOnNextPage(sess *session.Session, said string) {
 	sess.SetDraft(session.DraftPageNotice, []byte(said))
+}
+
+// warnOnNextPage is a warning of its own beside that line: a letter that
+// went but whose Sent copy could not be saved (M-7).
+func warnOnNextPage(sess *session.Session, said string) {
+	sess.SetDraft(session.DraftPageWarning, []byte(said))
 }
 
 // aboutAction is the rail's last line: the name, and the build behind it when

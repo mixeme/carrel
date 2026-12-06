@@ -26,6 +26,9 @@ type letterSender struct {
 	// (Пб17; s-mail-1: «from mix@carrel.example»)
 	FromName, Address string
 	ReplyTo           string
+	// Signature is a connected mailbox's own signature, below «-- » (M-7);
+	// the relay has none.
+	Signature string
 }
 
 func (s *Server) senderOf(u *store.User) letterSender {

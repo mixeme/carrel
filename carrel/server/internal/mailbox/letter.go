@@ -173,6 +173,21 @@ func (c *Conn) Read(folder string, uid imap.UID, maxText int64) (One, error) {
 	return one, nil
 }
 
+// Append puts a sent letter into a folder with \Seen: the copy in the
+// mailbox's Sent when its server keeps none itself (M-7).
+func (c *Conn) Append(folder string, data []byte) error {
+	cmd := c.c.Append(folder, int64(len(data)), &imap.AppendOptions{Flags: []imap.Flag{imap.FlagSeen}})
+	if _, err := cmd.Write(data); err != nil {
+		_ = cmd.Close()
+		return err
+	}
+	if err := cmd.Close(); err != nil {
+		return err
+	}
+	_, err := cmd.Wait()
+	return err
+}
+
 // MarkSeen sets \Seen of one letter of a folder: the opening of its page,
 // one command (M-5). A letter already read is not written to again.
 func (c *Conn) MarkSeen(folder string, uid imap.UID) error {

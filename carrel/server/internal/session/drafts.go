@@ -58,6 +58,9 @@ const (
 	// DraftPageNotice is a line the next page says once (s-mail-16: «The
 	// letter went to 2 recipients.» over the screen the letter closed to).
 	DraftPageNotice
+	// DraftPageWarning is a warning the next page shows once beside its
+	// notice: a sent letter whose copy could not be kept (M-7).
+	DraftPageWarning
 	// DraftLostAttach is what the new forms pushed out of DraftNewAttach
 	// held — names, types and sizes, not the files (s-agenda-32): their
 	// Save names the files it no longer has, once.

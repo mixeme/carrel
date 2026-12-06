@@ -12,7 +12,9 @@ import (
 	"encoding/base64"
 	"fmt"
 	"net"
+	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -30,6 +32,23 @@ type Servers struct {
 	refuseSMTP      atomic.Bool
 	size            atomic.Int64
 	user            *imapmemserver.User
+
+	mu     sync.Mutex
+	letter []SentLetter
+}
+
+// SentLetter is a letter the SMTP server took: its envelope and DATA.
+type SentLetter struct {
+	From string
+	To   []string
+	Data string
+}
+
+// Sent returns the letters this SMTP server took, in order.
+func (s *Servers) Sent() []SentLetter {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.letter)
 }
 
 // Start runs the servers for login and password: the IMAP server holds
@@ -128,7 +147,7 @@ func (s *Servers) Dial(ctx context.Context, host string, port int, implicitTLS b
 }
 
 // serveSMTP answers EHLO, AUTH PLAIN — the login and password, unless
-// refused — and QUIT; nothing else.
+// refused — MAIL, RCPT, DATA and QUIT. A taken letter is kept for Sent().
 func (s *Servers) serveSMTP(ln net.Listener) {
 	for {
 		conn, err := ln.Accept()
@@ -139,6 +158,8 @@ func (s *Servers) serveSMTP(ln net.Listener) {
 			defer conn.Close()
 			r := bufio.NewReader(conn)
 			fmt.Fprintf(conn, "220 smtp.test ESMTP\r\n")
+			var from string
+			var to []string
 			for {
 				line, err := r.ReadString('\n')
 				if err != nil {
@@ -156,6 +177,27 @@ func (s *Servers) serveSMTP(ln net.Listener) {
 					} else {
 						fmt.Fprintf(conn, "535 5.7.8 Error: authentication failed\r\n")
 					}
+				case strings.HasPrefix(cmd, "MAIL FROM:"):
+					from = envelopeAddress(line, len("MAIL FROM:"))
+					to = nil
+					fmt.Fprintf(conn, "250 2.1.0 Ok\r\n")
+				case strings.HasPrefix(cmd, "RCPT TO:"):
+					to = append(to, envelopeAddress(line, len("RCPT TO:")))
+					fmt.Fprintf(conn, "250 2.1.5 Ok\r\n")
+				case cmd == "DATA":
+					fmt.Fprintf(conn, "354 End data with <CR><LF>.<CR><LF>\r\n")
+					data, err := readSMTPData(r)
+					if err != nil {
+						return
+					}
+					s.mu.Lock()
+					s.letter = append(s.letter, SentLetter{From: from, To: slices.Clone(to), Data: data})
+					s.mu.Unlock()
+					fmt.Fprintf(conn, "250 2.0.0 Ok: queued\r\n")
+					from, to = "", nil
+				case cmd == "RSET":
+					from, to = "", nil
+					fmt.Fprintf(conn, "250 2.0.0 Ok\r\n")
 				case strings.HasPrefix(cmd, "QUIT"):
 					fmt.Fprintf(conn, "221 bye\r\n")
 					return
@@ -164,6 +206,35 @@ func (s *Servers) serveSMTP(ln net.Listener) {
 				}
 			}
 		}(conn)
+	}
+}
+
+// envelopeAddress takes the address out of MAIL FROM:<…> or RCPT TO:<…>.
+func envelopeAddress(line string, prefix int) string {
+	rest := strings.TrimSpace(line[prefix:])
+	start := strings.IndexByte(rest, '<')
+	end := strings.LastIndexByte(rest, '>')
+	if start >= 0 && end > start {
+		return rest[start+1 : end]
+	}
+	if i := strings.IndexAny(rest, " \r\n"); i >= 0 {
+		return rest[:i]
+	}
+	return rest
+}
+
+// readSMTPData reads a DATA body up to the dot line, un-stuffing dots.
+func readSMTPData(r *bufio.Reader) (string, error) {
+	var b strings.Builder
+	for {
+		line, err := r.ReadString('\n')
+		if err != nil {
+			return "", err
+		}
+		if line == ".\r\n" || line == ".\n" {
+			return b.String(), nil
+		}
+		b.WriteString(strings.TrimPrefix(line, "."))
 	}
 }
 

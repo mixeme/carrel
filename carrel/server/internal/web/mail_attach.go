@@ -92,7 +92,7 @@ func (s *Server) postMailAttach(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	d := loadMailDraft(sess)
-	d.Parts = s.reckonLinks(append(d.Parts, part))
+	d.Parts = s.reckonMailLinks(sess, append(d.Parts, part), s.composeChoice(sess, s.letterUser(sess), d.From))
 	if p := s.sheetBack(r, r.FormValue("back"), false); p != "" {
 		// Send of a record (С21): the letter stands over its page.
 		d.Back = p
@@ -392,6 +392,13 @@ func (s *Server) attachFiles(r *http.Request, sess *session.Session, k attachKin
 	if !ok || fc.col.Feed {
 		return
 	}
+	proto := loadMailDraft(sess)
+	choice := s.composeChoice(sess, s.letterUser(sess), proto.From)
+	attach, letterMax := s.mailPolicy().Attach, s.mailPolicy().Letter
+	if choice.own() {
+		attach, letterMax = choice.Box.MaxLetter, choice.Box.MaxLetter
+	}
+	tf := s.timeFor(sess)
 	dir, okDir := relSegs(r.FormValue("dir"))
 	if !okDir {
 		dir = nil
@@ -424,8 +431,6 @@ func (s *Server) attachFiles(r *http.Request, sess *session.Session, k attachKin
 		}
 		return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
 	})
-	d := loadMailDraft(sess)
-	tf := s.timeFor(sess)
 	chosen := r.FormValue("path")
 	folders, files := 0, 0
 	for _, e := range entries {
@@ -453,12 +458,12 @@ func (s *Server) attachFiles(r *http.Request, sess *session.Session, k attachKin
 			row.On = rel == chosen
 			// Before the choice, whether it would go as a file or a link
 			// (s-mail-6): the ceiling named where it is passed.
-			parts := s.reckonLinks(append(slices.Clone(d.Parts), mailPart{Kind: view.KindFile, Size: e.Size}))
+			parts := s.reckonLinksMax(append(slices.Clone(proto.Parts), mailPart{Kind: view.KindFile, Size: e.Size}), attach, letterMax)
 			switch {
-			case e.Size > s.mailPolicy().Attach:
-				row.Goes = text("over " + string(formatSize(s.mailPolicy().Attach)) + " · as a link")
-			case parts[len(parts)-1].AsLink:
-				row.Goes = text("over the letter's " + string(formatSize(s.mailPolicy().Letter)) + " · as a link")
+			case letterMax > 0 && e.Size > attach:
+				row.Goes = text("over " + string(formatSize(attach)) + " · as a link")
+			case letterMax > 0 && parts[len(parts)-1].AsLink:
+				row.Goes = text("over the letter's " + string(formatSize(letterMax)) + " · as a link")
 			default:
 				row.Goes = "as a file"
 			}
@@ -702,7 +707,7 @@ func (s *Server) chosenPart(r *http.Request, sess *session.Session, k attachKind
 			p.Name, p.Media = collectionSlug(p.Title)+".ics", cal.MediaType
 		}
 	}
-	data, err := s.partContent(ctx, sess, p)
+	data, err := s.partContent(ctx, sess, p, s.composeChoice(sess, s.letterUser(sess), ""))
 	if err != nil {
 		return mailPart{}, errors.New("It could not be read: " + sentence(err.Error()))
 	}

@@ -51,10 +51,33 @@ type Relay struct {
 	FromName string
 }
 
+// Mailbox is a person's own outgoing server (carrel-mailbox.md M-7). Dial
+// opens its guarded connection; implicit TLS is already on that connection,
+// while STARTTLS is done here with TLSConfig. MaxLetter is SIZE of EHLO, 0
+// when the server announced none.
+type Mailbox struct {
+	Host      string
+	Port      int
+	Security  string
+	Username  string
+	Password  string
+	From      string
+	FromName  string
+	MaxLetter int64
+	Dial      func(ctx context.Context, host string, port int, implicitTLS bool) (net.Conn, error)
+	TLSConfig func() *tls.Config
+}
+
 // Configured reports whether a letter can be sent at all.
 func (r Relay) Configured() bool {
 	_, err := mail.ParseAddress(r.From)
 	return r.Host != "" && r.Port > 0 && err == nil
+}
+
+// Configured reports whether the mailbox has an SMTP server and a sender.
+func (m Mailbox) Configured() bool {
+	_, err := mail.ParseAddress(m.From)
+	return m.Host != "" && m.Port > 0 && m.Dial != nil && err == nil
 }
 
 // Attachment is one file of a letter, in its exchange format.
@@ -78,6 +101,9 @@ type Message struct {
 	Subject     string
 	Text        string
 	Attachments []Attachment
+	// Flowed marks the plain-text parts format=flowed (RFC 3676), as a
+	// person's own mailbox sends them. Lines that need it are space-stuffed.
+	Flowed bool
 }
 
 // ErrHeader is a header value that would break the letter's headers.
@@ -120,6 +146,21 @@ func Build(relay Relay, m Message, now time.Time) ([]byte, error) {
 		return nil, err
 	}
 	return write(from, m, now)
+}
+
+// BuildMailbox writes a letter from the person's own mailbox: its address and
+// name directly, without the relay's «via Carrel», and flowed plain text.
+func BuildMailbox(box Mailbox, m Message, now time.Time) ([]byte, error) {
+	address, err := mail.ParseAddress(box.From)
+	if err != nil || address.Address != box.From {
+		return nil, errors.New("mail: the mailbox address is not an address")
+	}
+	name, err := clean(box.FromName)
+	if err != nil {
+		return nil, err
+	}
+	m.Flowed = true
+	return write(mail.Address{Name: name, Address: address.Address}, m, now)
 }
 
 // relayFrom is the From of a letter the relay sends (S-26.1): the instance's
@@ -198,11 +239,19 @@ func write(from mail.Address, m Message, now time.Time) ([]byte, error) {
 
 	body := func(w *bytes.Buffer) {
 		qp := quotedprintable.NewWriter(w)
-		_, _ = qp.Write([]byte(strings.ReplaceAll(m.Text, "\n", "\r\n")))
+		text := m.Text
+		if m.Flowed {
+			text = flow(text)
+		}
+		_, _ = qp.Write([]byte(strings.ReplaceAll(text, "\n", "\r\n")))
 		_ = qp.Close()
 	}
+	contentType := "text/plain; charset=utf-8"
+	if m.Flowed {
+		contentType += "; format=flowed"
+	}
 	if len(m.Attachments) == 0 {
-		header("Content-Type", "text/plain; charset=utf-8")
+		header("Content-Type", contentType)
 		header("Content-Transfer-Encoding", "quoted-printable")
 		b.WriteString("\r\n")
 		body(&b)
@@ -211,7 +260,7 @@ func write(from mail.Address, m Message, now time.Time) ([]byte, error) {
 	boundary := "carrel-" + hex.EncodeToString(id)
 	header("Content-Type", `multipart/mixed; boundary="`+boundary+`"`)
 	b.WriteString("\r\n--" + boundary + "\r\n")
-	b.WriteString("Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
+	b.WriteString("Content-Type: " + contentType + "\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
 	body(&b)
 	for _, a := range m.Attachments {
 		n, err := clean(a.Name)
@@ -235,6 +284,17 @@ func write(from mail.Address, m Message, now time.Time) ([]byte, error) {
 	}
 	b.WriteString("\r\n--" + boundary + "--\r\n")
 	return b.Bytes(), nil
+}
+
+// flow space-stuffs the lines RFC 3676 reserves, except the signature mark.
+func flow(text string) string {
+	lines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
+	for i, line := range lines {
+		if line != "-- " && (strings.HasPrefix(line, " ") || strings.HasPrefix(line, ">") || strings.HasPrefix(line, "From ")) {
+			lines[i] = " " + line
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 
 // Send hands the letter to the relay and returns what it last said. STARTTLS
@@ -273,10 +333,41 @@ func SendEach(ctx context.Context, relay Relay, to []string, letter func() ([]by
 	return submit(ctx, relaySubmission(relay), to, letter, true)
 }
 
+// SendMailbox hands a person's letter to their own SMTP server, recipient by
+// recipient as SendEach does. SIZE is checked against the letter actually
+// written, before DATA; the server's refusal keeps its complete reply.
+func SendMailbox(ctx context.Context, box Mailbox, to []string, letter func() ([]byte, error)) (Outcome, error) {
+	if !box.Configured() {
+		return Outcome{}, errors.New("mail: the mailbox SMTP is not configured")
+	}
+	checked := letter
+	if box.MaxLetter > 0 {
+		checked = func() ([]byte, error) {
+			data, err := letter()
+			if err != nil {
+				return nil, err
+			}
+			if int64(len(data)) > box.MaxLetter {
+				return nil, fmt.Errorf("mail: the letter is %d bytes; the mail server accepts at most %d", len(data), box.MaxLetter)
+			}
+			return data, nil
+		}
+	}
+	return submit(ctx, mailboxSubmission(box), to, checked, true)
+}
+
 func relaySubmission(relay Relay) submission {
 	return submission{
 		host: relay.Host, port: relay.Port, security: relay.Security,
 		username: relay.Username, password: relay.Password, envelope: relay.From,
+	}
+}
+
+func mailboxSubmission(box Mailbox) submission {
+	return submission{
+		host: box.Host, port: box.Port, security: box.Security,
+		username: box.Username, password: box.Password, envelope: box.From,
+		dial: box.Dial, tlsConfig: box.TLSConfig, own: true,
 	}
 }
 
@@ -296,13 +387,15 @@ func Reply(err error) string {
 }
 
 // submission is one outgoing server and the envelope sender a letter goes
-// under: the relay's today, a mailbox's SMTP (carrel-mailbox.md M-7) with its
-// own address later.
+// under: the instance relay's, or a mailbox's SMTP with its own address.
 type submission struct {
 	host, security     string
 	port               int
 	username, password string
 	envelope           string
+	dial               func(ctx context.Context, host string, port int, implicitTLS bool) (net.Conn, error)
+	tlsConfig          func() *tls.Config
+	own                bool
 }
 
 // submit sends the letter over one session; each — a recipient refused is
@@ -312,9 +405,15 @@ func submit(ctx context.Context, sub submission, to []string, letter func() ([]b
 	d := net.Dialer{Timeout: 15 * time.Second}
 	var conn net.Conn
 	tlsConf := &tls.Config{ServerName: sub.host, MinVersion: tls.VersionTLS12}
-	if sub.security == TLS {
+	if sub.tlsConfig != nil {
+		tlsConf = sub.tlsConfig()
+	}
+	switch {
+	case sub.dial != nil:
+		conn, err = sub.dial(ctx, sub.host, sub.port, sub.security == TLS)
+	case sub.security == TLS:
 		conn, err = (&tls.Dialer{NetDialer: &d, Config: tlsConf}).DialContext(ctx, "tcp", addr)
-	} else {
+	default:
 		conn, err = d.DialContext(ctx, "tcp", addr)
 	}
 	if err != nil {
@@ -343,7 +442,14 @@ func submit(ctx context.Context, sub submission, to []string, letter func() ([]b
 		}
 	}
 	if sub.username != "" {
-		if err := c.Auth(smtp.PlainAuth("", sub.username, sub.password, sub.host)); err != nil {
+		var auth smtp.Auth = smtp.PlainAuth("", sub.username, sub.password, sub.host)
+		if sub.own {
+			// The mailbox guard, not net/smtp's host-name heuristic, decides
+			// where a password may travel (S-5.1); a test's guarded host need
+			// not be named localhost.
+			auth = mailboxAuth{username: sub.username, password: sub.password}
+		}
+		if err := c.Auth(auth); err != nil {
 			return Outcome{}, err
 		}
 	}
@@ -385,4 +491,19 @@ func submit(ctx context.Context, sub submission, to []string, letter func() ([]b
 	_ = c.Quit()
 	out.Reply = fmt.Sprintf("250 accepted for %d recipient(s)", taken)
 	return out, nil
+}
+
+// mailboxAuth is AUTH PLAIN for a mailbox's SMTP; the guarded connection is
+// the reason a password leaves at all (S-5.1).
+type mailboxAuth struct{ username, password string }
+
+func (a mailboxAuth) Start(*smtp.ServerInfo) (string, []byte, error) {
+	return "PLAIN", []byte("\x00" + a.username + "\x00" + a.password), nil
+}
+
+func (a mailboxAuth) Next(fromServer []byte, more bool) ([]byte, error) {
+	if more {
+		return nil, errors.New("mail: the SMTP server asked more of AUTH PLAIN")
+	}
+	return nil, nil
 }

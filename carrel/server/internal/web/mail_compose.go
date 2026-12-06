@@ -17,10 +17,12 @@ import (
 
 	"carrel.dev/carrel/server/internal/fanout"
 	cmail "carrel.dev/carrel/server/internal/mail"
+	"carrel.dev/carrel/server/internal/mailbox"
 	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/internal/provider/cal"
 	"carrel.dev/carrel/server/internal/provider/card"
 	"carrel.dev/carrel/server/internal/publish"
+	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/internal/session"
 	"carrel.dev/carrel/server/internal/store"
 	"carrel.dev/carrel/server/internal/user"
@@ -55,6 +57,8 @@ type mailDraft struct {
 	// its words (s-mail-18): the letter is kept for «Send again to the
 	// refused», and is gone once anything else is opened.
 	Refused []cmail.Refusal
+	// From is the chosen sender: a mailbox ID, or mailFromRelay (M-7).
+	From string
 }
 
 // knownRecipient is who an address is, as a suggestion said it.
@@ -147,12 +151,19 @@ func (s *Server) relayOn() bool {
 	return s.mailPolicy().People && s.mailConfigured()
 }
 
-// canSendLetters reports whether this person can send a letter at all. Off,
-// the sheet is not there — sharing a link by hand still is. Only the relay
-// sends today; a mailbox that sends (carrel-mailbox.md M-7) is the second way,
-// and every place that offers a letter asks this, not the relay.
+// canSendLetters reports whether this person can send a letter at all: the
+// relay, or a connected mailbox whose sending works (carrel-mailbox.md M-7).
+// Every place that offers a letter asks this, not the relay alone.
 func (s *Server) canSendLetters(sess *session.Session) bool {
-	return s.relayOn()
+	if s.relayOn() {
+		return true
+	}
+	if !s.mailboxesOn() {
+		return false
+	}
+	// A connected mailbox that cannot send keeps the sheet reachable: its
+	// line stands disabled with the server's reason (M-7).
+	return len(s.catalogOf(sess).Mailboxes) > 0
 }
 
 func (s *Server) writeMailSheet(w http.ResponseWriter, r *http.Request, sheet any) {
@@ -181,9 +192,14 @@ func (s *Server) getMailCompose(w http.ResponseWriter, r *http.Request) {
 	d := loadMailDraft(sess)
 	if r.URL.Query().Get("reply") != "" {
 		// Reply, Reply all and Forward of a mailbox letter start a new draft
-		// in the existing compose sheet (s-mailbox-6). The query carries only
-		// the addresses and topic; the person writes the body as usual.
-		d = &mailDraft{Back: d.Back, To: splitRecipients(r.URL.Query()["to"]), Subject: r.URL.Query().Get("subject")}
+		// in the existing compose sheet (s-mailbox-6). The query carries the
+		// addresses, topic and the mailbox replied from (M-7); the person
+		// writes the body as usual.
+		from := d.From
+		if id := r.URL.Query().Get("from"); id != "" {
+			from = id
+		}
+		d = &mailDraft{Back: d.Back, To: splitRecipients(r.URL.Query()["to"]), Subject: r.URL.Query().Get("subject"), From: from}
 		saveMailDraft(sess, d)
 	}
 	if len(d.Refused) > 0 {
@@ -196,7 +212,7 @@ func (s *Server) getMailCompose(w http.ResponseWriter, r *http.Request) {
 			}
 			d.Refused = nil
 		} else {
-			d = &mailDraft{Back: d.Back}
+			d = &mailDraft{Back: d.Back, From: d.From}
 		}
 		saveMailDraft(sess, d)
 	}
@@ -226,10 +242,13 @@ func (s *Server) postMailCompose(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	d := loadMailDraft(sess)
+	if r.Form.Has("from") {
+		d.From = r.FormValue("from")
+	}
 	op := r.FormValue("op")
 	if op == "discard" {
 		// «Close and lose the text» (s-mail-15): Carrel keeps no drafts.
-		saveMailDraft(sess, &mailDraft{})
+		saveMailDraft(sess, &mailDraft{From: d.From})
 		s.redirect(w, r, mailBack(d))
 		return
 	}
@@ -299,7 +318,7 @@ func (s *Server) postMailCompose(w http.ResponseWriter, r *http.Request) {
 		// Cancel sends the form (s-mail-1, -14): nothing typed, the letter
 		// closes and is forgotten; typed, it asks first (s-mail-15).
 		if strings.TrimSpace(d.Body) == "" {
-			saveMailDraft(sess, &mailDraft{})
+			saveMailDraft(sess, &mailDraft{From: d.From})
 			s.redirect(w, r, mailBack(d))
 			return
 		}
@@ -323,7 +342,7 @@ func (s *Server) postMailCompose(w http.ResponseWriter, r *http.Request) {
 			s.writeMailSheet(w, r, s.mailPreviewSheet(r, sess, d))
 			return
 		}
-		taken, refused, err := s.sendLetter(r, sess, d)
+		taken, refused, err, copyErr := s.sendLetter(r, sess, d)
 		switch {
 		case err != nil:
 			// It did not go (s-mail-17): the letter as it was, why first
@@ -338,9 +357,12 @@ func (s *Server) postMailCompose(w http.ResponseWriter, r *http.Request) {
 			s.writeMailSheet(w, r, s.mailSentSheet(r, sess, d, taken))
 		default:
 			// It went (s-mail-16): the sheet closes, the screen under it
-			// says so once.
-			saveMailDraft(sess, &mailDraft{})
+			// says so once. A missing Sent copy is said separately (M-7).
+			saveMailDraft(sess, &mailDraft{From: d.From})
 			sayOnNextPage(sess, fmt.Sprintf("The letter went to %s.", plural(len(taken), "recipient")))
+			if copyErr != nil {
+				warnOnNextPage(sess, copyErr.Error())
+			}
 			s.redirect(w, r, mailBack(d))
 		}
 		return
@@ -421,9 +443,29 @@ func (s *Server) mailSheet(r *http.Request, sess *session.Session, d *mailDraft,
 	if u == nil {
 		return view.MailSheet{}
 	}
-	ls := s.senderOf(u)
+	choice := s.chooseFrom(sess, u, d)
+	ls := choice.Sender
 	sheet := view.MailSheet{
 		From: text(ls.Address), FromName: text(ls.FromName), ReplyTo: text(ls.ReplyTo), ReplyNote: ls.replyNote(),
+	}
+	from := view.FormRow{Name: "from", Label: "From", Kind: view.InputSelect, Value: text(d.From)}
+	for _, m := range s.composeChoices(sess, u) {
+		o := view.Option{Value: m.ID, Label: text(m.Address), Meta: text(m.Name())}
+		o.Selected = m.ID == d.From
+		if !m.CanSend() {
+			o.Disabled = true
+			o.Reason = text(m.SendRefused)
+			if o.Reason == "" {
+				o.Reason = "Sending is not configured."
+			}
+		}
+		from.Options = append(from.Options, o)
+	}
+	if s.relayOn() {
+		from.Options = append(from.Options, view.Option{Value: mailFromRelay, Label: text(s.relay().From), Meta: "relay", Selected: d.From == mailFromRelay})
+	}
+	if choice.own() && choice.Box.MaxLetter > 0 {
+		from.Hint = text(fmt.Sprintf("This mail server accepts letters up to %s.", formatSize(choice.Box.MaxLetter)))
 	}
 	if d.Typed != "" {
 		// A name typed without a script (op=add): its addresses offered.
@@ -467,6 +509,12 @@ func (s *Server) mailSheet(r *http.Request, sess *session.Session, d *mailDraft,
 	sheet.Form = s.plainForm("/app/mail/send", "POST", csrfField(sess), to,
 		view.FormRow{Name: "subject", Label: "Subject", Kind: view.InputText, Value: text(d.Subject)},
 		view.FormRow{Name: "text", Label: "Text", Kind: view.InputArea, Value: text(d.Body)})
+	if len(s.composeChoices(sess, u)) > 0 {
+		// With no connected mailbox the sheet keeps the frame's shape: one
+		// sender is named by the head's tag. A mailbox adds the choice, even
+		// when it is the only one and cannot send, so its reason is read.
+		sheet.Form.Sets[0].Rows = append([]view.FormRow{from}, sheet.Form.Sets[0].Rows...)
+	}
 	submit := func(q url.Values) string { return s.postQuery("/app/mail/send", q) }
 
 	var why []string
@@ -511,9 +559,9 @@ func (s *Server) mailSheet(r *http.Request, sess *session.Session, d *mailDraft,
 	switch {
 	case len(d.To) == 0 && d.Typed == "":
 		send.Enabled, send.Reason = false, "Add a recipient."
-	case len(d.To) > s.mailPolicy().Recipients:
+	case !choice.own() && len(d.To) > s.mailPolicy().Recipients:
 		send.Enabled, send.Reason = false, text(fmt.Sprintf("A letter goes to %d recipients at most.", s.mailPolicy().Recipients))
-	case left == 0:
+	case !choice.own() && left == 0:
 		send.Enabled, send.Reason = false, text(user.ErrLetterLimit.Error())
 	}
 	sheet.Form.Actions = []view.Action{send,
@@ -538,13 +586,16 @@ func (s *Server) mailPreviewSheet(r *http.Request, sess *session.Session, d *mai
 	if u == nil {
 		return view.MailPreviewSheet{}
 	}
-	ls := s.senderOf(u)
+	choice := s.composeChoice(sess, u, d.From)
+	ls := choice.Sender
 	address := func(a string) view.Run { return view.Run{Text: text("<" + a + ">"), Mark: view.RunMono} }
 	sheet := view.MailPreviewSheet{
 		From:    view.Runs{{Text: text(ls.FromName), Mark: view.RunStrong}, {Text: " "}, address(ls.Address)},
 		Subject: text(d.Subject),
 	}
-	if ls.ReplyTo != "" {
+	if choice.own() {
+		// Own mailbox: its address is the reply address, no instance line.
+	} else if ls.ReplyTo != "" {
 		sheet.ReplyTo = view.Runs{{Text: text(ls.Name + " ")}, address(ls.ReplyTo)}
 	} else {
 		sheet.NoReply = text(s.noReplyLine(r))
@@ -591,7 +642,7 @@ func (s *Server) mailCloseSheet(r *http.Request, sess *session.Session, d *mailD
 		Form:    s.plainForm("/app/mail/send?op=discard", "POST", csrfField(sess)),
 	}
 	if u := s.letterUser(sess); u != nil {
-		sheet.From = text(s.senderOf(u).Address)
+		sheet.From = text(s.composeChoice(sess, u, d.From).Sender.Address)
 	}
 	sheet.Form.Actions = []view.Action{
 		{ID: "mail.discard", Label: "Close and lose the text", Method: "POST", Danger: true, Enabled: true, Href: s.postQuery("/app/mail/send", url.Values{"op": {"discard"}})},
@@ -607,7 +658,7 @@ func (s *Server) mailCloseSheet(r *http.Request, sess *session.Session, d *mailD
 func (s *Server) mailSentSheet(r *http.Request, sess *session.Session, d *mailDraft, taken []string) view.MailSentSheet {
 	sheet := view.MailSentSheet{Notice: "The letter went, but not to everyone. Sending again goes only to the refused."}
 	if u := s.letterUser(sess); u != nil {
-		sheet.From = text(s.senderOf(u).Address)
+		sheet.From = text(s.composeChoice(sess, u, d.From).Sender.Address)
 	}
 	row := func(a string) view.MailSentRow {
 		out := view.MailSentRow{Address: text(a)}
@@ -762,6 +813,12 @@ func (s *Server) getMailSuggest(w http.ResponseWriter, r *http.Request) {
 // over its own. Run on every change, so the sheet shows the letter that
 // will go.
 func (s *Server) reckonLinks(parts []mailPart) []mailPart {
+	return s.reckonLinksMax(parts, s.mailPolicy().Attach, s.mailPolicy().Letter)
+}
+
+// reckonLinksMax decides links under the limits of the way the letter goes:
+// the relay's own, or the SIZE a mailbox's server announced (0 — none).
+func (s *Server) reckonLinksMax(parts []mailPart, attach, letter int64) []mailPart {
 	var total int64
 	for i := range parts {
 		p := &parts[i]
@@ -769,7 +826,7 @@ func (s *Server) reckonLinks(parts []mailPart) []mailPart {
 			p.AsLink = true
 			continue
 		}
-		p.AsLink = p.Size > s.mailPolicy().Attach || total+p.Size > s.mailPolicy().Letter
+		p.AsLink = letter > 0 && (p.Size > attach || total+p.Size > letter)
 		if !p.AsLink {
 			total += p.Size
 		}
@@ -777,9 +834,18 @@ func (s *Server) reckonLinks(parts []mailPart) []mailPart {
 	return parts
 }
 
+// reckonMailLinks is the attachment policy of the chosen sender (M-7): no
+// Carrel ceilings for a mailbox, only its announced SIZE.
+func (s *Server) reckonMailLinks(_ *session.Session, parts []mailPart, choice mailChoice) []mailPart {
+	if choice.own() {
+		return s.reckonLinksMax(parts, choice.Box.MaxLetter, choice.Box.MaxLetter)
+	}
+	return s.reckonLinks(parts)
+}
+
 // partContent is what an attached thing is as a file: its exchange format,
 // read now.
-func (s *Server) partContent(ctx context.Context, sess *session.Session, p mailPart) ([]byte, error) {
+func (s *Server) partContent(ctx context.Context, sess *session.Session, p mailPart, choice mailChoice) ([]byte, error) {
 	k, ok := attachKindOf(p.What)
 	if !ok {
 		return nil, errors.New("nothing to read")
@@ -802,7 +868,17 @@ func (s *Server) partContent(ctx context.Context, sess *session.Session, p mailP
 			return nil, err
 		}
 		defer body.Close()
-		return io.ReadAll(io.LimitReader(body, s.mailPolicy().Attach+1))
+		limit := s.mailPolicy().Attach
+		if choice.own() {
+			if choice.Box.MaxLetter > 0 {
+				limit = choice.Box.MaxLetter
+			} else {
+				// The mailbox announced no SIZE: its server sets no ceiling
+				// either (M-7), so nothing of Carrel's applies here.
+				return io.ReadAll(body)
+			}
+		}
+		return io.ReadAll(io.LimitReader(body, limit+1))
 	}
 	c, ok := s.collectionOf(sess, recordKinds[k.Segment], p.Account, p.Col)
 	if !ok || c.col.Gone {
@@ -874,22 +950,26 @@ func (s *Server) partContent(ctx context.Context, sess *session.Session, p mailP
 // files, and hands it to the relay recipient by recipient (s-mail-18). It
 // returns those the relay took and those it refused; the error is what the
 // sheet says first under To when the letter did not go (s-mail-17).
-func (s *Server) sendLetter(r *http.Request, sess *session.Session, d *mailDraft) ([]string, []cmail.Refusal, error) {
+func (s *Server) sendLetter(r *http.Request, sess *session.Session, d *mailDraft) ([]string, []cmail.Refusal, error, error) {
 	ctx := r.Context()
 	u := s.letterUser(sess)
 	if u == nil {
-		return nil, nil, errors.New("no account")
+		return nil, nil, errors.New("no account"), nil
+	}
+	choice, err := s.composeChoiceStrict(sess, u, d.From)
+	if err != nil {
+		return nil, nil, err, nil
 	}
 	to, err := cmail.Addresses(d.To)
 	switch {
 	case err != nil:
-		return nil, nil, errors.New("A recipient is not an address: " + strings.TrimPrefix(err.Error(), "mail: "))
+		return nil, nil, errors.New("A recipient is not an address: " + strings.TrimPrefix(err.Error(), "mail: ")), nil
 	case len(to) == 0:
-		return nil, nil, errors.New("Add a recipient.")
-	case len(to) > s.mailPolicy().Recipients:
-		return nil, nil, fmt.Errorf("A letter goes to %d recipients at most.", s.mailPolicy().Recipients)
+		return nil, nil, errors.New("Add a recipient."), nil
+	case !choice.own() && len(to) > s.mailPolicy().Recipients:
+		return nil, nil, fmt.Errorf("A letter goes to %d recipients at most.", s.mailPolicy().Recipients), nil
 	}
-	d.Parts = s.reckonLinks(d.Parts)
+	d.Parts = s.reckonMailLinks(sess, d.Parts, choice)
 
 	var files []cmail.Attachment
 	kinds := map[string]int{}
@@ -898,28 +978,30 @@ func (s *Server) sendLetter(r *http.Request, sess *session.Session, d *mailDraft
 		if p.AsLink {
 			continue
 		}
-		data, err := s.partContent(ctx, sess, p)
+		data, err := s.partContent(ctx, sess, p, choice)
 		if err != nil {
-			return nil, nil, fmt.Errorf("«%s» could not be read: %s. Remove it or try again.", p.Title, sentence(err.Error()))
+			return nil, nil, fmt.Errorf("«%s» could not be read: %s. Remove it or try again.", p.Title, sentence(err.Error())), nil
 		}
-		if int64(len(data)) > s.mailPolicy().Attach || total+int64(len(data)) > s.mailPolicy().Letter {
-			return nil, nil, fmt.Errorf("«%s» has grown since it was attached and no longer fits the letter. Attach it again: it will go as a link.", p.Title)
+		if !choice.own() && (int64(len(data)) > s.mailPolicy().Attach || total+int64(len(data)) > s.mailPolicy().Letter) {
+			return nil, nil, fmt.Errorf("«%s» has grown since it was attached and no longer fits the letter. Attach it again: it will go as a link.", p.Title), nil
 		}
 		total += int64(len(data))
 		files = append(files, cmail.Attachment{Name: p.Name, Type: p.Media, Data: data})
 		kinds[string(p.Kind)]++
 	}
 
-	if err := s.users.ReserveLetter(u.ID, s.mailPolicy().PerDay); err != nil {
-		return nil, nil, err
+	if !choice.own() {
+		if err := s.users.ReserveLetter(u.ID, s.mailPolicy().PerDay); err != nil {
+			return nil, nil, err, nil
+		}
 	}
 	sent := false
 	defer func() {
-		if !sent {
+		if !sent && !choice.own() {
 			s.users.ReleaseLetter(u.ID)
 		}
 	}()
-	ls := s.senderOf(u)
+	ls := choice.Sender
 	// The links are made once the relay has taken someone: a letter that
 	// does not go leaves no link behind it (s-mail-17), save the ones
 	// already asked for when one cannot be made. Sent again to the refused,
@@ -941,13 +1023,29 @@ func (s *Server) sendLetter(r *http.Request, sess *session.Session, d *mailDraft
 			links = append(links, linkTitle(*p)+" — "+s.absURL(r, "/p/"+p.Token))
 			kinds[string(p.Kind)+" link"]++
 		}
-		return s.writeLetter(r, ls, to, d.Subject, d.Body, links, files)
+		return s.writeLetter(r, ls, to, d.Subject, d.Body, links, files, choice)
 	}
 	sendCtx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
-	out, err := cmail.SendEach(sendCtx, s.relay(), to, letter)
+	var out cmail.Outcome
+	var sentData []byte
+	letterOut := func() ([]byte, error) {
+		data, err := letter()
+		if err == nil {
+			sentData = data
+		}
+		return data, err
+	}
+	if choice.own() {
+		out, err = cmail.SendMailbox(sendCtx, s.mailboxRelay(*choice.Box), to, letterOut)
+	} else {
+		out, err = cmail.SendEach(sendCtx, s.relay(), to, letterOut)
+	}
 	if err != nil {
-		return nil, out.Refused, relayRefused(err)
+		if !choice.own() {
+			return nil, out.Refused, relayRefused(err), nil
+		}
+		return nil, out.Refused, mailboxRefused(err), nil
 	}
 	s.markSent()
 	sent = true
@@ -966,8 +1064,37 @@ func (s *Server) sendLetter(r *http.Request, sess *session.Session, d *mailDraft
 			}
 		}
 	}
+	if choice.own() {
+		s.users.Journal(u.ID, "mail.send", fmt.Sprintf("own mailbox; %d recipient(s); %s", len(taken), strings.Join(attached, ", ")))
+		return taken, out.Refused, nil, s.keepSentCopy(sendCtx, sess, *choice.Box, sentData)
+	}
 	s.users.LetterSent(u.ID, taken, strings.Join(attached, ", "))
-	return taken, out.Refused, nil
+	return taken, out.Refused, nil, nil
+}
+
+// keepSentCopy puts the sent letter into the mailbox's Sent unless its
+// server keeps one itself. Its failure is separate from the send (M-7).
+func (s *Server) keepSentCopy(ctx context.Context, sess *session.Session, m sealed.Mailbox, data []byte) error {
+	if m.ServerKeepsSent || m.Folders.Sent == "" || len(data) == 0 {
+		return nil
+	}
+	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
+		return c.Append(m.Folders.Sent, data)
+	})
+	if err != nil {
+		return fmt.Errorf("The Sent copy was not saved: %s.", sentence(err.Error()))
+	}
+	return nil
+}
+
+// mailboxRefused is the mailbox server's answer as it is (M-7): the code
+// and its words, not a summary of them.
+func mailboxRefused(err error) error {
+	var tp *textproto.Error
+	if !errors.As(err, &tp) {
+		return err
+	}
+	return errors.New("The letter did not go: the mail server answered «" + cmail.Reply(err) + "».")
 }
 
 // relayRefused is a letter that did not go as the sheet says it (s-mail-17):
@@ -1006,24 +1133,46 @@ func (s *Server) noReplyLine(r *http.Request) string {
 // writeLetter writes a letter as it goes: what the person wrote, the links
 // each on a line of its own, the signature, and — without an address to
 // answer — a line after it that says a reply reaches nobody (s-mail-8).
-func (s *Server) writeLetter(r *http.Request, ls letterSender, to []string, subject, typed string, links []string, files []cmail.Attachment) ([]byte, error) {
+func (s *Server) writeLetter(r *http.Request, ls letterSender, to []string, subject, typed string, links []string, files []cmail.Attachment, choice mailChoice) ([]byte, error) {
 	if len(links) > 0 {
 		// Before the signature: a mail program greys what follows «-- » and
 		// drops it from a reply.
 		typed = strings.TrimRight(strings.ReplaceAll(typed, "\r\n", "\n"), "\n") + "\n\n" + strings.Join(links, "\n")
 	}
 	body := letterText(typed, ls.Name)
-	if ls.ReplyTo == "" {
+	if choice.own() {
+		body = letterTextOwn(typed, ls.Signature)
+	} else if ls.ReplyTo == "" {
 		body += "\n" + s.noReplyLine(r) + "\n"
 	}
-	data, err := cmail.Build(s.relay(), cmail.Message{
+	m := cmail.Message{
 		To: to, ReplyTo: ls.ReplyTo, Sender: ls.Name, FromLogin: ls.FromLogin,
 		Subject: subject, Text: body, Attachments: files,
-	}, time.Now())
+	}
+	var data []byte
+	var err error
+	if choice.own() {
+		box := s.mailboxRelay(*choice.Box)
+		box.FromName = ls.FromName
+		data, err = cmail.BuildMailbox(box, m, time.Now())
+	} else {
+		data, err = cmail.Build(s.relay(), m, time.Now())
+	}
 	if err != nil {
 		return nil, errors.New("The letter could not be written: " + strings.TrimPrefix(err.Error(), "mail: "))
 	}
 	return data, nil
+}
+
+// letterTextOwn is the owner's text and the mailbox's signature below
+// «-- » (M-7); a mailbox without one gets no signature mark.
+func letterTextOwn(typed, signature string) string {
+	text := strings.TrimRight(strings.ReplaceAll(typed, "\r\n", "\n"), "\n")
+	signature = strings.TrimRight(strings.ReplaceAll(signature, "\r\n", "\n"), "\n ")
+	if signature == "" {
+		return text + "\n"
+	}
+	return text + "\n\n-- \n" + signature + "\n"
 }
 
 // relayLetter writes a letter and hands it to the relay whole: one
@@ -1032,7 +1181,7 @@ func (s *Server) relayLetter(r *http.Request, ls letterSender, to []string, subj
 	if s.cfg.PublicURL == "" {
 		return errNoPublicAddress // А4-6
 	}
-	data, err := s.writeLetter(r, ls, to, subject, typed, links, files)
+	data, err := s.writeLetter(r, ls, to, subject, typed, links, files, mailChoice{Sender: ls, Relay: s.relay()})
 	if err != nil {
 		return err
 	}

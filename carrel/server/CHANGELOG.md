@@ -17,6 +17,33 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.43 — 2026-12-06
+
+Letters can now go from a connected mailbox. The compose sheet has a `from`
+select: every connected mailbox is listed, a working one is chosen by default
+(and the mailbox a reply started from), a broken one stands disabled with its
+SMTP refusal, and the instance relay remains the last option. Sending through
+a mailbox uses its address and From name, its signature below `-- `, plain
+text as `format=flowed`, and the SMTP server's own recipient limits; Carrel's
+per-day and recipient ceilings apply only to the relay. An attachment turns
+into a published link only when the server's announced `SIZE` requires it.
+The server's refusal is shown with its full code and words. A sent copy is
+appended to Sent with `\Seen` unless the server keeps one itself; if that fails
+the next page says so in a separate warning while the letter remains sent.
+The journal records an own-mailbox send as a fact, with the number of
+recipients and attachments only — no addresses, subject or text.
+
+### For consumers
+
+`MailSheet.Form` gains a `from` select (`relay` or a mailbox ID); POST
+`/app/mail/send` honours the same field. `MailSheet.From`/`FromName` and the
+preview, close and sent sheets show the chosen sender. Reply, Reply all and
+Forward links carry `from=<mailbox ID>`. C-6 and C-5 describe the field.
+
+Still open in mail plan step 4: quoting a reply and its `In-Reply-To`/`References`,
+Forward as `message/rfc822` with `$Forwarded`, Cc/Bcc, and drafts in Drafts.
+There is no timer autosave: M-7 overrides the old once-a-minute note.
+
 ## v0.4.42 — 2026-12-06
 
 The letter page is ready for its client screen and its actions work. Reply,
