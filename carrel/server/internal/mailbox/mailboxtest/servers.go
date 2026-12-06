@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/emersion/go-imap/v2"
+	"github.com/emersion/go-imap/v2/imapclient"
 	"github.com/emersion/go-imap/v2/imapserver"
 	"github.com/emersion/go-imap/v2/imapserver/imapmemserver"
 )
@@ -119,6 +120,44 @@ func (s *Servers) Append(t testing.TB, folder, letter string, at time.Time, flag
 	if _, err := s.user.Append(folder, literal{strings.NewReader(letter), int64(len(letter))}, &imap.AppendOptions{Flags: flags, Time: at}); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// Flags are the flags a letter of a folder carries now, as the IMAP server
+// has them.
+func (s *Servers) Flags(t testing.TB, folder string, uid uint32) []imap.Flag {
+	t.Helper()
+	return s.fetch(t, folder, uid, &imap.FetchOptions{UID: true, Flags: true})[0].Flags
+}
+
+// Raw is a letter of a folder as it lies on the server.
+func (s *Servers) Raw(t testing.TB, folder string, uid uint32) string {
+	t.Helper()
+	whole := &imap.FetchItemBodySection{}
+	return string(s.fetch(t, folder, uid, &imap.FetchOptions{UID: true, BodySection: []*imap.FetchItemBodySection{whole}})[0].FindBodySection(whole))
+}
+
+// fetch asks the IMAP server for one letter with what the test wants of it.
+func (s *Servers) fetch(t testing.TB, folder string, uid uint32, options *imap.FetchOptions) []*imapclient.FetchMessageBuffer {
+	t.Helper()
+	c, err := imapclient.DialInsecure(s.IMAP, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	if err := c.Login(s.Login, s.Password).Wait(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Select(folder, nil).Wait(); err != nil {
+		t.Fatal(err)
+	}
+	msgs, err := c.Fetch(imap.UIDSetNum(imap.UID(uid)), options).Collect()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(msgs) == 0 {
+		t.Fatalf("mailboxtest: no letter %d in %s", uid, folder)
+	}
+	return msgs
 }
 
 type literal struct {

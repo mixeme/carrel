@@ -80,16 +80,25 @@ func (m Mailbox) Configured() bool {
 	return m.Host != "" && m.Port > 0 && m.Dial != nil && err == nil
 }
 
-// Attachment is one file of a letter, in its exchange format.
+// Attachment is one file of a letter, in its exchange format. Raw marks a
+// part that goes as it stands, without base64: an enclosed letter
+// (message/rfc822, which RFC 2046 §5.2.1 allows only as 7bit, 8bit or
+// binary), forwarded as it came (carrel-mailbox.md M-7).
 type Attachment struct {
 	Name string
 	Type string
 	Data []byte
+	Raw  bool
 }
 
 // Message is a letter before it is written.
 type Message struct {
-	To      []string
+	To []string
+	// Cc are the copies: the header carries them. Bcc are the blind copies:
+	// they go in the envelope only, and the letter that goes has no Bcc
+	// header — the copy kept in Sent does (carrel-mailbox.md M-7).
+	Cc      []string
+	Bcc     []string
 	ReplyTo string // a confirmed address, or empty; it goes with Sender's name
 	// Sender is the person's name for the From line: "Ann (via Carrel)".
 	// Empty for the instance's own letters.
@@ -104,6 +113,42 @@ type Message struct {
 	// Flowed marks the plain-text parts format=flowed (RFC 3676), as a
 	// person's own mailbox sends them. Lines that need it are space-stuffed.
 	Flowed bool
+	// InReplyTo is the Message-ID of the letter this one answers, with its
+	// angle brackets; References are the ids of the thread before it, the
+	// answered letter's own last (M-7). Empty — a letter that answers none.
+	InReplyTo  string
+	References []string
+	// MessageID is this letter's own id when it is written twice: the letter
+	// that goes and the copy in Sent, which differ by Bcc alone. Empty — a
+	// new id is made.
+	MessageID string
+}
+
+// NewMessageID is a Message-ID for a letter from address: twelve random
+// bytes on the address's domain.
+func NewMessageID(address string) string {
+	id := make([]byte, 12)
+	if _, err := rand.Read(id); err != nil {
+		// crypto/rand does not fail on the systems Carrel runs on; a letter
+		// without an id would be worse than one with a predictable one.
+		id = []byte(strconv.FormatInt(time.Now().UnixNano(), 16))
+	}
+	return "<" + hex.EncodeToString(id) + "@" + domainOf(address) + ">"
+}
+
+// messageIDs are the ids of a thread's headers that may go into a letter:
+// each in angle brackets, nothing else in the value. A malformed one is left
+// out rather than breaking the letter.
+func messageIDs(list []string) []string {
+	var out []string
+	for _, id := range list {
+		id = strings.TrimSpace(id)
+		if len(id) > 2 && strings.HasPrefix(id, "<") && strings.HasSuffix(id, ">") &&
+			!strings.ContainsAny(id[1:len(id)-1], "<> \t\r\n") {
+			out = append(out, id)
+		}
+	}
+	return out
 }
 
 // ErrHeader is a header value that would break the letter's headers.
@@ -205,20 +250,36 @@ func write(from mail.Address, m Message, now time.Time) ([]byte, error) {
 	if len(to) == 0 {
 		return nil, errors.New("mail: no recipient")
 	}
+	cc, err := Addresses(m.Cc)
+	if err != nil {
+		return nil, err
+	}
+	bcc, err := Addresses(m.Bcc)
+	if err != nil {
+		return nil, err
+	}
 	subject, err := clean(m.Subject)
 	if err != nil {
 		return nil, err
 	}
-	domain := domainOf(from.Address)
-	id := make([]byte, 12)
-	if _, err := rand.Read(id); err != nil {
-		return nil, err
+	id := m.MessageID
+	if len(messageIDs([]string{id})) == 0 {
+		id = NewMessageID(from.Address)
 	}
+	refs := messageIDs(m.References)
 
 	var b bytes.Buffer
 	header := func(k, v string) { b.WriteString(k + ": " + v + "\r\n") }
 	header("From", from.String())
 	header("To", strings.Join(to, ", "))
+	if len(cc) > 0 {
+		header("Cc", strings.Join(cc, ", "))
+	}
+	if len(bcc) > 0 {
+		// Only the copy the person keeps in Sent is written with it; the
+		// letter that goes is built without Bcc (carrel-mailbox.md M-7).
+		header("Bcc", strings.Join(bcc, ", "))
+	}
 	if m.ReplyTo != "" {
 		rt, err := Addresses([]string{m.ReplyTo})
 		if err != nil || len(rt) != 1 {
@@ -234,7 +295,13 @@ func write(from mail.Address, m Message, now time.Time) ([]byte, error) {
 	}
 	header("Subject", mime.QEncoding.Encode("utf-8", subject))
 	header("Date", now.Format(time.RFC1123Z))
-	header("Message-ID", "<"+hex.EncodeToString(id)+"@"+domain+">")
+	header("Message-ID", id)
+	if inReplyTo := messageIDs([]string{m.InReplyTo}); len(inReplyTo) > 0 {
+		header("In-Reply-To", inReplyTo[0])
+	}
+	if len(refs) > 0 {
+		header("References", strings.Join(refs, " "))
+	}
 	header("MIME-Version", "1.0")
 
 	body := func(w *bytes.Buffer) {
@@ -257,7 +324,7 @@ func write(from mail.Address, m Message, now time.Time) ([]byte, error) {
 		body(&b)
 		return b.Bytes(), nil
 	}
-	boundary := "carrel-" + hex.EncodeToString(id)
+	boundary := "carrel-" + strings.Trim(id, "<>")
 	header("Content-Type", `multipart/mixed; boundary="`+boundary+`"`)
 	b.WriteString("\r\n--" + boundary + "\r\n")
 	b.WriteString("Content-Type: " + contentType + "\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
@@ -274,6 +341,13 @@ func write(from mail.Address, m Message, now time.Time) ([]byte, error) {
 		b.WriteString("\r\n--" + boundary + "\r\n")
 		b.WriteString("Content-Type: " + mime.FormatMediaType(t, map[string]string{"name": n}) + "\r\n")
 		b.WriteString("Content-Disposition: " + mime.FormatMediaType("attachment", map[string]string{"filename": n}) + "\r\n")
+		if a.Raw {
+			// As it came: nothing is re-coded, so the boundary must not
+			// occur in it — it is made of the letter's own id.
+			b.WriteString("Content-Transfer-Encoding: " + transferOf(a.Data) + "\r\n\r\n")
+			b.Write(asLines(a.Data))
+			continue
+		}
 		b.WriteString("Content-Transfer-Encoding: base64\r\n\r\n")
 		enc := base64.StdEncoding.EncodeToString(a.Data)
 		for len(enc) > 76 {
@@ -284,6 +358,29 @@ func write(from mail.Address, m Message, now time.Time) ([]byte, error) {
 	}
 	b.WriteString("\r\n--" + boundary + "--\r\n")
 	return b.Bytes(), nil
+}
+
+// transferOf is how a raw part is coded: 7bit while every byte is ASCII,
+// 8bit once one is not. An enclosed letter keeps the lines it came with,
+// long ones included: re-coding it would change what was written.
+func transferOf(data []byte) string {
+	for _, c := range data {
+		if c > 127 || c == 0 {
+			return "8bit"
+		}
+	}
+	return "7bit"
+}
+
+// asLines is a raw part with the line ends a letter carries: CRLF, and one
+// after the last line.
+func asLines(data []byte) []byte {
+	text := strings.ReplaceAll(string(data), "\r\n", "\n")
+	text = strings.ReplaceAll(text, "\r", "\n")
+	if text == "" {
+		return []byte("\r\n")
+	}
+	return []byte(strings.ReplaceAll(strings.TrimSuffix(text, "\n"), "\n", "\r\n") + "\r\n")
 }
 
 // flow space-stuffs the lines RFC 3676 reserves, except the signature mark.
@@ -333,6 +430,14 @@ func SendEach(ctx context.Context, relay Relay, to []string, letter func() ([]by
 	return submit(ctx, relaySubmission(relay), to, letter, true)
 }
 
+// TooLarge is a letter the mail server's announced SIZE would not take
+// (carrel-mailbox.md M-7).
+type TooLarge struct{ Size, Max int64 }
+
+func (e TooLarge) Error() string {
+	return fmt.Sprintf("mail: the letter is %d bytes; the mail server accepts at most %d", e.Size, e.Max)
+}
+
 // SendMailbox hands a person's letter to their own SMTP server, recipient by
 // recipient as SendEach does. SIZE is checked against the letter actually
 // written, before DATA; the server's refusal keeps its complete reply.
@@ -348,7 +453,7 @@ func SendMailbox(ctx context.Context, box Mailbox, to []string, letter func() ([
 				return nil, err
 			}
 			if int64(len(data)) > box.MaxLetter {
-				return nil, fmt.Errorf("mail: the letter is %d bytes; the mail server accepts at most %d", len(data), box.MaxLetter)
+				return nil, TooLarge{Size: int64(len(data)), Max: box.MaxLetter}
 			}
 			return data, nil
 		}

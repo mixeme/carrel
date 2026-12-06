@@ -624,3 +624,126 @@ func flatText(in []view.Block) string {
 	}
 	return b.String()
 }
+
+// The text view of a letter written out as lines (carrel-mailbox.md M-7: a
+// reply quotes the text view of the letter it answers). It is what the page
+// shows, in words: a paragraph a line, an item of a list «— text», a
+// quotation one level deeper, a link «words (address)», a blank line
+// between blocks.
+
+// textLine is one line of the text view and how deep it is quoted.
+type textLine struct {
+	depth int
+	text  string
+}
+
+// TextLines is a letter's text view as lines, quotations marked with «> ».
+func TextLines(blocks []view.Block) []string {
+	var out []string
+	for _, l := range linesOf(blocks, 0) {
+		mark := strings.Repeat("> ", l.depth)
+		out = append(out, strings.TrimRight(mark+l.text, " "))
+	}
+	// The blank lines at both ends are not part of the text.
+	for len(out) > 0 && out[0] == "" {
+		out = out[1:]
+	}
+	for len(out) > 0 && out[len(out)-1] == "" {
+		out = out[:len(out)-1]
+	}
+	return out
+}
+
+// linesOf is a run of blocks as lines, a blank one between neighbours.
+func linesOf(blocks []view.Block, depth int) []textLine {
+	var out []textLine
+	for i, b := range blocks {
+		if i > 0 {
+			out = append(out, textLine{depth: depth})
+		}
+		out = append(out, linesOfBlock(b, depth)...)
+	}
+	return out
+}
+
+// linesOfBlock is one block as lines.
+func linesOfBlock(b view.Block, depth int) []textLine {
+	switch b.Kind {
+	case view.BlockQuote:
+		return linesOf(b.Children, depth+1)
+	case view.BlockList:
+		var out []textLine
+		for i, item := range b.Children {
+			if i > 0 {
+				out = append(out, textLine{depth: depth})
+			}
+			out = append(out, itemLines(item, depth)...)
+		}
+		return out
+	case view.BlockItem:
+		return itemLines(b, depth)
+	default:
+		return wordsOf(b, depth)
+	}
+}
+
+// itemLines is an item of a list: «— » before its first line.
+func itemLines(b view.Block, depth int) []textLine {
+	var lines []textLine
+	if b.Kind == view.BlockItem {
+		lines = linesOf(b.Children, depth)
+	} else {
+		lines = wordsOf(b, depth)
+	}
+	if len(lines) > 0 {
+		lines[0].text = "— " + lines[0].text
+	}
+	return lines
+}
+
+// wordsOf is a block's own words: its inline parts joined, each line of
+// them a line.
+func wordsOf(b view.Block, depth int) []textLine {
+	var out []textLine
+	for _, ln := range strings.Split(inlineWords(b), "\n") {
+		out = append(out, textLine{depth: depth, text: ln})
+	}
+	return out
+}
+
+// inlineWords is what a block says in one run: its words and the words of
+// its inline parts.
+func inlineWords(b view.Block) string {
+	switch b.Kind {
+	case view.BlockLink:
+		words := string(b.Text)
+		switch {
+		case b.Address == "" || strings.Contains(words, b.Address):
+			if words != "" {
+				return words
+			}
+			return b.Href
+		case words == "":
+			return b.Address
+		}
+		return words + " (" + b.Address + ")"
+	case view.BlockRow:
+		var cells []string
+		for _, c := range b.Children {
+			cells = append(cells, inlineWords(c))
+		}
+		return strings.Join(cells, " | ")
+	case view.BlockTask:
+		box := "[ ]"
+		if b.Checked {
+			box = "[x]"
+		}
+		return box + " " + flatText(b.Children)
+	}
+	var s strings.Builder
+	s.WriteString(string(b.Text))
+	for _, c := range b.Children {
+		s.WriteString(inlineWords(c))
+	}
+	return s.String()
+}

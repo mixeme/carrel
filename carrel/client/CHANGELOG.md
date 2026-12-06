@@ -4,6 +4,19 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.76 — 2026-12-06
+
+Server `v0.4.44`; Typecase `2578d21`.
+- **The letter sheet** (`MailSheet`): Cc and Bcc are drawn as the To line is
+  — tags, the line «Name or address», the hint under them — and, while a
+  copy line is hidden, the buttons that open it stand beside To, in one line
+  with the field (s-mailbox-15, -16). Under the text, the line of whose
+  signature it carries when the sender is a mailbox; the area alone stays as
+  the relay frames draw it.
+- **Preview** (`MailPreviewSheet`): the Cc header, when there are copies.
+- **Fixtures:** `app-mail-compose`, `app-mail-preview` and `app-mail-letter`
+  reshot for the server's fields.
+
 ## v0.11.75 — 2026-12-06
 
 Server `v0.4.42`; Typecase `2578d21` (notes 251, 252).

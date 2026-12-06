@@ -134,9 +134,10 @@ func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m 
 	if one.Reply != "" {
 		senders = headerAddresses(one.Reply)
 	}
-	page.Reply = s.letterCompose(sess, "mail.reply", "Reply", "i-reply", "reply", replySubject(one.Topic, "Re: "), senders, here, true, m.ID)
-	page.ReplyAll = s.letterCompose(sess, "mail.replyall", "Reply all", "i-replyall", "reply", replySubject(one.Topic, "Re: "), replyAll(m, one, senders), here, false, m.ID)
-	page.Forward = s.letterCompose(sess, "mail.forward", "Forward", "i-forward", "forward", replySubject(one.Topic, "Fwd: "), nil, here, false, m.ID)
+	page.Reply = s.letterCompose(sess, m, name, uid, "mail.reply", "Reply", "i-reply", mailReply, replySubject(one.Topic, "Re: "), senders, nil, here, true)
+	allTo, allCc := replyAll(m, one, senders)
+	page.ReplyAll = s.letterCompose(sess, m, name, uid, "mail.replyall", "Reply all", "i-replyall", mailReply, replySubject(one.Topic, "Re: "), allTo, allCc, here, false)
+	page.Forward = s.letterCompose(sess, m, name, uid, "mail.forward", "Forward", "i-forward", mailForward, replySubject(one.Topic, "Fwd: "), nil, nil, here, false)
 	page.Archive = s.letterMove(sess, m, name, uid, "archive", m.Folders.Archive)
 	page.Trash = s.letterMove(sess, m, name, uid, "trash", m.Folders.Trash)
 	page.Download = &view.Action{ID: "mail.download", Label: "Download .eml", Icon: "i-download", Href: s.route(here + "/eml"), Method: "GET", Enabled: true}
@@ -177,18 +178,27 @@ func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m 
 }
 
 // letterCompose opens the existing compose sheet as a reply or a forward:
-// the recipients, topic and source mailbox are filled, and Cancel returns to
-// the letter (M-7: the reply starts from the mailbox it came to).
-func (s *Server) letterCompose(sess *session.Session, id, label, icon, mode, subject string, to []string, back string, primary bool, from string) *view.Action {
-	q := url.Values{"reply": {mode}, "subject": {subject}, "back": {back}, "from": {from}}
-	var addresses []string
-	for _, a := range to {
-		if a != "" {
-			addresses = append(addresses, a)
+// the recipients, the topic and the source mailbox are filled, Cancel
+// returns to the letter, and the address names the letter itself — its
+// text is quoted, its ids go into the reply's headers, its flags are set
+// when the letter goes (M-7).
+func (s *Server) letterCompose(sess *session.Session, m sealed.Mailbox, name string, uid imap.UID, id, label, icon, mode, subject string, to, cc []string, back string, primary bool) *view.Action {
+	q := url.Values{"reply": {mode}, "subject": {subject}, "back": {back}, "from": {m.ID},
+		"mailbox": {m.Name()}, "folder": {name}, "uid": {strconv.FormatUint(uint64(uid), 10)}}
+	joined := func(list []string) string {
+		var addresses []string
+		for _, a := range list {
+			if a != "" {
+				addresses = append(addresses, a)
+			}
 		}
+		return strings.Join(addresses, ",")
 	}
-	if len(addresses) > 0 {
-		q.Set("to", strings.Join(addresses, ","))
+	if v := joined(to); v != "" {
+		q.Set("to", v)
+	}
+	if v := joined(cc); v != "" {
+		q.Set("cc", v)
 	}
 	a := &view.Action{ID: id, Label: text(label), Icon: icon, Href: s.route("/app/mail/compose?" + q.Encode()),
 		Method: "GET", Target: "sheet", Primary: primary, Enabled: s.canSendLetters(sess)}
@@ -210,23 +220,28 @@ func replySubject(topic, prefix string) string {
 	return prefix + topic
 }
 
-// replyAll is the senders and every other address of the letter except the
-// mailbox's own, each once.
-func replyAll(m sealed.Mailbox, one mailbox.One, senders []string) []string {
-	addresses := append([]string(nil), senders...)
-	for _, header := range []string{one.To, one.CC} {
-		addresses = append(addresses, headerAddresses(header)...)
-	}
-	var out []string
+// replyAll is who a reply to all goes to: the sender in To, every other
+// address of the letter — its To and its Cc — in Cc, the mailbox's own
+// address left out, each once (M-7).
+func replyAll(m sealed.Mailbox, one mailbox.One, senders []string) (to, cc []string) {
 	seen := map[string]bool{strings.ToLower(m.Address): true}
-	for _, a := range addresses {
+	add := func(list []string, a string) []string {
 		key := strings.ToLower(a)
-		if a != "" && !seen[key] {
-			seen[key] = true
-			out = append(out, a)
+		if a == "" || seen[key] {
+			return list
+		}
+		seen[key] = true
+		return append(list, a)
+	}
+	for _, a := range senders {
+		to = add(to, a)
+	}
+	for _, header := range []string{one.To, one.CC} {
+		for _, a := range headerAddresses(header) {
+			cc = add(cc, a)
 		}
 	}
-	return out
+	return to, cc
 }
 
 // letterMove is Archive or Trash of the open letter through the folder's
@@ -486,14 +501,16 @@ func (s *Server) getMailLetterEml(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// letterFileName is the name of a letter's .eml: the topic, or «letter».
+// letterFileName is the name of a letter's .eml — the download, and the
+// enclosure of a forward: the topic, or «letter». A long topic is cut at
+// sixty characters, not bytes: a name must stay whole letters.
 func letterFileName(topic string) string {
 	stem := strings.TrimSpace(topic)
 	if stem == "" {
 		stem = "letter"
 	}
-	if len(stem) > 60 {
-		stem = stem[:60]
+	if runes := []rune(stem); len(runes) > 60 {
+		stem = string(runes[:60])
 	}
 	return stem + ".eml"
 }

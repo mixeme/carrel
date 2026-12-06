@@ -34,6 +34,8 @@ const (
 // form, its buttons, the attach menu's items by what they attach.
 const (
 	toField     = "to"
+	ccField     = "cc"
+	bccField    = "bcc"
 	textField   = "text"
 	previewID   = "mail.preview"
 	attachMenu  = "mail.attach."
@@ -55,13 +57,16 @@ const LetterTitle = letterTitle
 //
 //   - The head: the icon, «Letter», the address it goes from as a tag
 //     pushed right, the cross back where it was opened from.
-//   - To: the recipients as tags — the book's mark, the name and the
-//     address after it muted, the address its hint; one typed by hand its
-//     address — each the cross takes off; the line «Name or address» after
-//     them, its suggestions where the model says, its Enter sending the
-//     form with op=add; the line under it (how many, that all see all),
-//     why the letter did not go first in alarm (s-mail-17).
-//   - Subject, the text.
+//   - To, and the copies Cc and Bcc when they stand (s-mailbox-15, -16): the
+//     recipients as tags — the book's mark, the name and the address after
+//     it muted, the address its hint; one typed by hand its address — each
+//     the cross takes off; the line «Name or address» after them, its
+//     suggestions where the model says, its Enter sending the form with
+//     op=add; the line under it (how many, that all see all), why the letter
+//     did not go first in alarm (s-mail-17). Beside To, the buttons that
+//     open a copy line while it is hidden.
+//   - Subject, the text; under the text, whose signature it carries when
+//     the sender is a mailbox.
 //   - «Attached» with how many and Attach, its menu what can be attached,
 //     each sending the form to its own address, a rule before the files;
 //     a row a part — its icon, its title, its format and size or «folder»,
@@ -76,10 +81,10 @@ func Letter(p *view.MailSheet) w.Sheet {
 		for _, r := range set.Rows {
 			switch {
 			case r.Kind == view.InputHidden:
-			case r.Name == toField:
+			case r.Name == toField, r.Name == ccField, r.Name == bccField:
 				body = append(body, recipients(r))
 			case r.Name == textField:
-				body = append(body, w.Area{Text: string(r.Value), Variant: w.AreaLetter, Name: r.Name, Label: string(r.Label)})
+				body = append(body, letterText(r))
 			default:
 				body = append(body, bind.Field(r, w.FieldW100))
 			}
@@ -122,8 +127,9 @@ func Letter(p *view.MailSheet) w.Sheet {
 	}
 }
 
-// recipients is To (s-mail-1, -3): the tags of those chosen, the line a
-// name or an address is typed into, the line under them.
+// recipients is To, Cc or Bcc (s-mail-1, -3; s-mailbox-15, -16): the tags of
+// those chosen, the line a name or an address is typed into, the buttons
+// that open a copy line while it is hidden, the line under them.
 func recipients(r view.FormRow) w.Field {
 	in := w.TagInput{Name: r.Name, Focus: true}
 	for _, o := range r.Options {
@@ -143,7 +149,17 @@ func recipients(r view.FormRow) w.Field {
 		in.Add = &w.TagAdd{Name: a.Name, Placeholder: string(a.Placeholder), Label: string(a.Label), Suggest: r.Suggest,
 			Enter: &w.TagEnter{Name: enterName, Value: enterValue, Label: enterWord, Of: letterID}}
 	}
-	f := w.Field{Label: string(r.Label), Parts: []w.FieldPart{w.Drop{Trigger: in, Menu: w.Menu{Items: []w.MenuPart{}, Width: w.MenuWidth420, Pop: w.MenuUnder}}}, Width: w.FieldW100}
+	drop := w.Drop{Trigger: in, Menu: w.Menu{Items: []w.MenuPart{}, Width: w.MenuWidth420, Pop: w.MenuUnder}}
+	f := w.Field{Label: string(r.Label), Parts: []w.FieldPart{drop}, Width: w.FieldW100}
+	if len(r.Extras) > 0 {
+		// Beside the field, the same way as Browse and Copy: a button of the
+		// letter's own form, each sending it to its own address.
+		items := []w.LinePart{drop}
+		for _, a := range r.Extras {
+			items = append(items, bind.Button(a, letterID))
+		}
+		f.Parts = []w.FieldPart{w.Line{Items: items, Gap: w.LineGapNormal}}
+	}
 	switch {
 	case len(r.HintRuns) > 0:
 		f.Parts = append(f.Parts, w.FieldHint{Parts: bind.Inlines(r.HintRuns)})
@@ -151,6 +167,18 @@ func recipients(r view.FormRow) w.Field {
 		f.Parts = append(f.Parts, w.FieldHint{Parts: []w.Inline{w.Text(r.Hint)}})
 	}
 	return f
+}
+
+// letterText is the text of the letter: the area alone, as the frame of a
+// letter through the relay draws it; with the line under it when the sender
+// is a mailbox and the text carries its signature (s-mailbox-15).
+func letterText(r view.FormRow) w.SheetPart {
+	area := w.Area{Text: string(r.Value), Variant: w.AreaLetter, Name: r.Name, Label: string(r.Label)}
+	hint := bind.Hint(r)
+	if len(hint) == 0 {
+		return area
+	}
+	return w.Field{Label: string(r.Label), Parts: append([]w.FieldPart{area}, hint...), Width: w.FieldW100}
 }
 
 // attachments is «Attached» (s-mail-1): the rubric with the count and

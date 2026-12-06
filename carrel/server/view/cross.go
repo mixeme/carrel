@@ -976,14 +976,22 @@ type MailCleanSheet struct {
 
 type MailSheet struct {
 	// Form — письмо одной формой (s-mail-1, записка Typecase 105, пакет 3
-	// скана publish-mail): POST /app/mail/send; строки — To (to: выбранные
-	// метками, InputSelect с Multiple, значение — адрес, Label — имя, Meta —
-	// адрес после имени, Colour — метка книги, Typed — набранное рукой; Add
-	// — строка to.add «Name or address» с подсказками Suggest; Hint — «Up to
-	// 10 recipients. Each sees the others' addresses.», что сделало
-	// последнее нажатие — первой фразой там же; письмо не ушло — HintRuns:
-	// причина словами релея тревогой первой фразой, за ней обычная строка,
-	// s-mail-17), Subject (subject), текст (text); кнопки — Send (основная,
+	// скана publish-mail): POST /app/mail/send; строки — From (from: ящики и
+	// relay, M-7), To (to), Cc (cc) и Bcc (bcc): выбранные метками,
+	// InputSelect с Multiple, значение — адрес, Label — имя, Meta — адрес
+	// после имени, Colour — метка книги, Typed — набранное рукой; Add —
+	// строка to.add (у копий cc.add, bcc.add) «Name or address» с подсказками
+	// Suggest. Копии — у письма со своего ящика (M-7): спрятаны, пока пусты,
+	// и открываются кнопками Extras у строки To (?op=cc, ?op=bcc;
+	// s-mailbox-16); поле, в котором кто-то есть, стоит всегда. Через релей
+	// письмо идёт одним To (S-26.2): кнопок нет, а с заполненными копиями
+	// Send выключен. Hint — «Up to 10 recipients. Each sees the others'
+	// addresses.» (у своего ящика потолков Carrel нет, и строки нет), что
+	// сделало последнее нажатие — первой фразой там же; письмо не ушло —
+	// HintRuns: причина словами сервера тревогой первой фразой, за ней
+	// обычная строка, s-mail-17), Subject (subject), текст (text) с подписью
+	// ящика и цитатой ответа, под ним HintRuns «Signature of **home**: it
+	// follows the mailbox in From.» (s-mailbox-15); кнопки — Send (основная,
 	// без op), Preview (?op=preview), Cancel — отправка формы ?op=close:
 	// без текста лист закрывается, с текстом — MailCloseSheet (s-mail-15)
 	Form Form `json:"form"`
@@ -1022,13 +1030,15 @@ type MailSheet struct {
 // Preview листа письма (POST /app/mail/send?op=preview), письмо, каким его
 // получат. Черновик у сервера: форма несёт только csrf.
 type MailPreviewSheet struct {
-	// From, ReplyTo, To — заголовки кусками: имя (у From жирным) и адрес в
-	// угловых скобках моноширинно, адресаты через запятую; набранный рукой
+	// From, ReplyTo, To, Cc — заголовки кусками: имя (у From жирным) и адрес
+	// в угловых скобках моноширинно, адресаты через запятую; набранный рукой
 	// адресат — один адрес. ReplyTo пуст — заголовка нет, и письмо скажет
-	// это строкой NoReply
+	// это строкой NoReply. Cc пуст — копий нет; Bcc в просмотре нет: тот,
+	// кто получает письмо, его не видит
 	From    Runs `json:"from"`
 	ReplyTo Runs `json:"replyTo"`
 	To      Runs `json:"to"`
+	Cc      Runs `json:"cc"`
 	Subject Text `json:"subject"`
 	// Text — текст с подписью после строки «-- », как он уйдёт
 	Text  Text              `json:"text"`

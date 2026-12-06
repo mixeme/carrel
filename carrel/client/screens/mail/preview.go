@@ -16,6 +16,7 @@ const (
 	fromSlot     = "From"
 	replySlot    = "Reply-To"
 	toSlot       = "To"
+	ccSlot       = "Cc"
 	subjectSlot  = "Subject"
 	linkDash     = " — "
 	editID       = "mail.edit"
@@ -28,11 +29,12 @@ const PreviewTitle = previewTitle
 // sheet's form posts to /app/mail/send, the draft the server's.
 //
 //   - The head: the eye, «Preview», «as the recipients get it» pushed.
-//   - One card: the headers — From, Reply-To when there is one, To,
-//     Subject — each its name in the slot, a name and the address after
-//     it in muted mono; the text with the signature after «-- », and the
-//     line of a letter nobody can answer after it; the files as tags with
-//     their icons; the links, a line each, the address in the accent.
+//   - One card: the headers — From, Reply-To when there is one, To, Cc
+//     when there are copies, Subject — each its name in the slot, a name
+//     and the address after it in muted mono; the text with the signature
+//     after «-- », and the line of a letter nobody can answer after it; the
+//     files as tags with their icons; the links, a line each, the address
+//     in the accent.
 //   - The foot: Send with Enter, Edit, Cancel with Esc pushed, sending the
 //     form: with text the server asks first (s-mail-15).
 func Preview(p *view.MailPreviewSheet) w.Sheet {
@@ -40,7 +42,11 @@ func Preview(p *view.MailPreviewSheet) w.Sheet {
 	if len(p.ReplyTo) > 0 {
 		lines = append(lines, w.CardHeadLine{Slot: replySlot, Parts: headParts(p.ReplyTo)})
 	}
-	lines = append(lines, w.CardHeadLine{Slot: toSlot, Parts: headParts(p.To)}, w.CardHeadLine{Slot: subjectSlot, Parts: []w.CardTextPart{w.Text(p.Subject)}})
+	lines = append(lines, w.CardHeadLine{Slot: toSlot, Parts: headParts(p.To)})
+	if len(p.Cc) > 0 {
+		lines = append(lines, w.CardHeadLine{Slot: ccSlot, Parts: headParts(p.Cc)})
+	}
+	lines = append(lines, w.CardHeadLine{Slot: subjectSlot, Parts: []w.CardTextPart{w.Text(p.Subject)}})
 	text := string(p.Text)
 	if p.NoReply != "" {
 		text += "\n\n" + string(p.NoReply)

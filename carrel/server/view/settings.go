@@ -98,10 +98,14 @@ type FormRow struct {
 	// Reason — строка выключена сейчас и почему: «Let users send letters»
 	// без настроенной почты — «Mail is not configured: there is nothing to
 	// send through yet.» (s-admin-3, записка Typecase 88); у прочих пусто
-	Reason   Text    `json:"reason,omitempty"`
-	Extra    *Action `json:"extra"` // кнопка, принадлежащая полю
-	ReadOnly bool    `json:"readOnly"`
-	Required bool    `json:"required"`
+	Reason Text    `json:"reason,omitempty"`
+	Extra  *Action `json:"extra"` // кнопка, принадлежащая полю
+	// Extras — несколько кнопок рядом с полем, когда их больше одной: Cc и
+	// Bcc у строки To листа письма, пока поля копий пусты (s-mailbox-16);
+	// пусто у прочих полей
+	Extras   []Action `json:"extras,omitempty"`
+	ReadOnly bool     `json:"readOnly"`
+	Required bool     `json:"required"`
 	// Образец в пустом поле, как его рисует кадр: «DD.MM.YYYY» у дня
 	// рождения (s-contacts-4); у прочих полей пусто
 	Placeholder Text `json:"placeholder,omitempty"`

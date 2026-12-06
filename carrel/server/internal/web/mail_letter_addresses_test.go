@@ -22,9 +22,10 @@ func TestLetterAddressLists(t *testing.T) {
 	if want := []string{"one@example.org", "two@example.org"}; !reflect.DeepEqual(senders, want) {
 		t.Errorf("Reply-To addresses = %v, want %v", senders, want)
 	}
-	wantAll := []string{"one@example.org", "two@example.org", "alice@example.org", "bob@example.org", "carol@example.org"}
-	if got := replyAll(sealed.Mailbox{Address: "mix@home.example"}, one, senders); !reflect.DeepEqual(got, wantAll) {
-		t.Errorf("Reply all = %v, want %v", got, wantAll)
+	wantTo := []string{"one@example.org", "two@example.org"}
+	wantCc := []string{"alice@example.org", "bob@example.org", "carol@example.org"}
+	if to, cc := replyAll(sealed.Mailbox{Address: "mix@home.example"}, one, senders); !reflect.DeepEqual(to, wantTo) || !reflect.DeepEqual(cc, wantCc) {
+		t.Errorf("Reply all = %v / %v, want %v / %v", to, cc, wantTo, wantCc)
 	}
 	if got := headerAddresses("Broken <not an address>, Good <good@example.org>"); !reflect.DeepEqual(got, []string{"good@example.org"}) {
 		t.Errorf("a malformed neighbour hid the valid address: %v", got)

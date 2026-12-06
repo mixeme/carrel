@@ -114,12 +114,15 @@ func TestALetterPage(t *testing.T) {
 	if q := query(page.Reply); q.Get("to") != "a.kovaleva@example.org" || q.Get("subject") != "Re: Вёрстка сборника" {
 		t.Errorf("reply query = %v", q)
 	}
-	if q := query(page.ReplyAll).Get("to"); !strings.Contains(q, "a.kovaleva@example.org") ||
-		!strings.Contains(q, "p.smirnov@example.org") || strings.Contains(q, "mix@home.example") {
-		t.Errorf("reply all to = %q", q)
+	if q := query(page.ReplyAll); q.Get("to") != "a.kovaleva@example.org" || q.Get("cc") != "p.smirnov@example.org" ||
+		strings.Contains(q.Get("to")+q.Get("cc"), "mix@home.example") {
+		t.Errorf("reply all to = %q, cc = %q", q.Get("to"), q.Get("cc"))
 	}
 	if q := query(page.Forward); q.Get("subject") != "Fwd: Вёрстка сборника" || q.Get("to") != "" {
 		t.Errorf("forward query = %v", q)
+	}
+	if q := query(page.Reply); q.Get("mailbox") != "home" || q.Get("folder") != "INBOX" || q.Get("uid") == "" || q.Get("reply") != "reply" {
+		t.Errorf("the letter a reply answers: %v", q)
 	}
 	if page.Archive == nil {
 		t.Fatal("Archive is missing although the mailbox has an archive folder")

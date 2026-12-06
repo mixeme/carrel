@@ -17,6 +17,45 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.44 — 2026-12-06
+
+Reply, Reply all and Forward of a letter in a connected mailbox now carry the
+letter with them. A reply opens the compose sheet from the mailbox the letter
+came to, with the sender in To — Reply all puts every other address of the
+letter in Cc and leaves the mailbox's own out —, the mailbox's signature in
+the text and the letter's text view quoted under it, a line under `> ` each.
+The letter that goes carries `In-Reply-To` and `References`, and the original
+is marked `\Answered`; a flag the mailbox would not take is said beside the
+send, not as its failure. A forward encloses the original whole as
+`message/rfc822`, as it came and without re-coding, HTML included, and marks
+it `$Forwarded`; the sheet shows the enclosure with its size, and its cross
+takes it off — the letter then goes on as one of its own. The signature block
+follows the mailbox chosen in From, unless the person has edited it: an
+edited block stays. Cc and Bcc are hidden while empty and open from buttons
+beside To; Bcc goes in the envelope and in the copy kept in Sent, never in
+the letter the recipients get. A letter through the relay goes to To alone,
+as before. A letter the mail server's announced `SIZE` would not take is said
+in Carrel's words: what it weighs with everything in it, and what the server
+takes.
+
+### For consumers
+
+`/app/mail/compose` gains `reply=reply|forward` with `mailbox`, `folder`,
+`uid` (the letter answered or forwarded), `to`, `cc` and `subject`. The sheet
+gains rows `cc` and `bcc` (`cc.add`, `bcc.add`) and `FormRow.Extras` — the
+buttons beside To; POST `/app/mail/send` gains `op=cc`, `op=bcc`,
+`op=remove&forward=1`, and the fields `cc`, `bcc`. `MailPreviewSheet` gains
+`Cc`. `internal/mailbox`: `One.MessageID` and `One.References`,
+`Conn.MarkAnswered`, `Conn.MarkForwarded`, `TextLines` (the text view of a
+letter as lines). `internal/mail`: `Message.Cc`, `Message.Bcc`,
+`Message.InReplyTo`, `Message.References`, `Message.MessageID`,
+`Attachment.Raw`, `NewMessageID`, `TooLarge`. C-5 and C-6 describe the fields.
+
+Still open in mail plan step 4: drafts in Drafts (saved by the button and on
+closing, a new version before the old one goes) and the close sheet of a
+mailbox without Drafts. There is no timer autosave: M-7 overrides the old
+once-a-minute note.
+
 ## v0.4.43 — 2026-12-06
 
 Letters can now go from a connected mailbox. The compose sheet has a `from`

@@ -92,7 +92,7 @@ func (s *Server) postMailAttach(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	d := loadMailDraft(sess)
-	d.Parts = s.reckonMailLinks(sess, append(d.Parts, part), s.composeChoice(sess, s.letterUser(sess), d.From))
+	d.Parts = s.reckonDraftLinks(sess, &mailDraft{Parts: append(d.Parts, part), From: d.From, Source: d.Source})
 	if p := s.sheetBack(r, r.FormValue("back"), false); p != "" {
 		// Send of a record (С21): the letter stands over its page.
 		d.Back = p

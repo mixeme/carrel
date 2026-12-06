@@ -419,3 +419,53 @@ func TestFlowedTextIsUnflown(t *testing.T) {
 		t.Errorf("the space-stuffing was not taken off: %q", got)
 	}
 }
+
+// M-7: the text view of a letter written out for a reply to quote — a
+// paragraph a line, a list item under «— », a quotation a level deeper, a
+// link with its address, a blank line between blocks.
+func TestTextLinesOfALetter(t *testing.T) {
+	blocks := plainBlocks("Главное:\n\n- одно\n- два\n\nСхема: https://slovo.example/contacts\n\n> цитата\n> вторая")
+	want := []string{"Главное:", "", "— одно", "", "— два", "", "Схема: https://slovo.example/contacts", "", "> цитата", "> вторая"}
+	if got := TextLines(blocks); strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("lines = %q, want %q", got, want)
+	}
+	// A link under other words keeps the address beside them.
+	words := []view.Block{{Kind: view.BlockPara, Children: []view.Block{
+		{Kind: view.BlockPara, Text: "Как нас найти"},
+		{Kind: view.BlockLink, Text: "здесь", Href: "https://slovo.example/contacts", Address: "slovo.example/contacts"},
+	}}}
+	if got := TextLines(words); len(got) != 1 || got[0] != "Как нас найтиздесь (slovo.example/contacts)" {
+		t.Errorf("link line = %q", got)
+	}
+	// An HTML letter's blocks are quoted the same way.
+	rich, _ := htmlBlocks([]byte("<p>Раз</p><ul><li>два</li></ul><blockquote><p>три</p></blockquote>"))
+	if got := TextLines(rich); strings.Join(got, "|") != "Раз||— два||> три" {
+		t.Errorf("html lines = %q", got)
+	}
+}
+
+// M-7: a letter read for a reply carries its own Message-ID in angle
+// brackets and the ids of the thread before it; a malformed id is left out.
+func TestALetterCarriesItsThread(t *testing.T) {
+	s := mailboxtest.StartCaps(t, "mix@home.example", "secret", nil, imap.CapSet{imap.CapIMAP4rev2: {}})
+	s.Append(t, "INBOX", "From: ann@example.org\r\nSubject: Re: Тема\r\nMessage-ID: <second@example.org>\r\n"+
+		"References: <first@example.org>\r\n <third@example.org>\r\n broken\r\n\r\nТекст.\r\n", day)
+	p, m := poolOver(t, s, 4)
+	use(t, p, "s1", m, func(c *Conn) error {
+		page, err := c.Page("INBOX", 50)
+		if err != nil {
+			return err
+		}
+		one, err := c.Read("INBOX", page.Letters[0].UID, 1<<20)
+		if err != nil {
+			return err
+		}
+		if one.MessageID != "<second@example.org>" {
+			t.Errorf("MessageID = %q", one.MessageID)
+		}
+		if strings.Join(one.References, " ") != "<first@example.org> <third@example.org>" {
+			t.Errorf("References = %q", one.References)
+		}
+		return nil
+	})
+}

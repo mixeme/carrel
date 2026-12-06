@@ -1,8 +1,11 @@
 package mailbox
 
 import (
+	"bufio"
+	"bytes"
 	"errors"
 	"math"
+	"net/textproto"
 	"slices"
 	"strconv"
 	"strings"
@@ -35,6 +38,11 @@ type One struct {
 	Date  time.Time
 	Size  int64
 	Seen  bool
+	// MessageID is the letter's own id in angle brackets, and References the
+	// ids of the letters before it in the thread: what a reply quotes in its
+	// headers (carrel-mailbox.md M-7). Empty when the letter carries none.
+	MessageID  string
+	References []string
 
 	// Blocks is the letter's text as a note's text (C-6.9): paragraphs,
 	// lists, quotations, links with their address. An HTML-only letter is
@@ -131,6 +139,10 @@ func (c *Conn) Read(folder string, uid imap.UID, maxText int64) (One, error) {
 		if len(e.ReplyTo) > 0 && one.Reply == one.From {
 			one.Reply = ""
 		}
+		// The envelope carries the id without its angle brackets.
+		if e.MessageID != "" {
+			one.MessageID = "<" + strings.TrimSpace(e.MessageID) + ">"
+		}
 	}
 	if m.BodyStructure == nil {
 		return one, nil
@@ -141,20 +153,27 @@ func (c *Conn) Read(folder string, uid imap.UID, maxText int64) (One, error) {
 		return one, nil
 	}
 	// The text part alone, and no more of its source than the ceiling plus
-	// a little: what is cut is named (s-mailbox-8), not fetched.
+	// a little: what is cut is named (s-mailbox-8), not fetched. With it the
+	// References header, which the envelope does not carry: a reply needs
+	// the thread's ids (M-7).
 	limit := maxText
 	if limit <= 0 {
 		limit = 1 << 20
 	}
 	section := &imap.FetchItemBodySection{Part: text.path, Peek: true, Partial: &imap.SectionPartial{Size: limit + 4096}}
-	got, err := c.c.Fetch(imap.UIDSetNum(uid), &imap.FetchOptions{UID: true, BodySection: []*imap.FetchItemBodySection{section}}).Collect()
+	refs := &imap.FetchItemBodySection{Specifier: imap.PartSpecifierHeader, HeaderFields: []string{"References"}, Peek: true}
+	got, err := c.c.Fetch(imap.UIDSetNum(uid), &imap.FetchOptions{UID: true, BodySection: []*imap.FetchItemBodySection{section, refs}}).Collect()
 	if err != nil {
 		return one, err
 	}
-	if len(got) == 0 || len(got[0].BodySection) == 0 {
+	if len(got) == 0 {
 		return one, nil
 	}
-	src := got[0].BodySection[0].Bytes
+	one.References = referenceIDs(got[0].FindBodySection(refs))
+	if len(got[0].BodySection) == 0 {
+		return one, nil
+	}
+	src := got[0].FindBodySection(section)
 	one.HTML = text.html
 	body, unknown := decodeText(src, text.encoding, text.charset)
 	if unknown != "" {
@@ -192,6 +211,39 @@ func (c *Conn) Append(folder string, data []byte) error {
 // one command (M-5). A letter already read is not written to again.
 func (c *Conn) MarkSeen(folder string, uid imap.UID) error {
 	return c.Flag(folder, []imap.UID{uid}, imap.FlagSeen, true)
+}
+
+// MarkAnswered sets \Answered of the letter a reply answered (M-7).
+func (c *Conn) MarkAnswered(folder string, uid imap.UID) error {
+	return c.Flag(folder, []imap.UID{uid}, imap.FlagAnswered, true)
+}
+
+// MarkForwarded sets $Forwarded of the letter a forward carried (M-7).
+func (c *Conn) MarkForwarded(folder string, uid imap.UID) error {
+	return c.Flag(folder, []imap.UID{uid}, imap.Flag("$Forwarded"), true)
+}
+
+// referenceIDs are the message ids of a References header, each in angle
+// brackets. A malformed one is left out: it would only break the reply's
+// own header.
+func referenceIDs(header []byte) []string {
+	if len(header) == 0 {
+		return nil
+	}
+	h, err := textproto.NewReader(bufio.NewReader(bytes.NewReader(header))).ReadMIMEHeader()
+	if len(h) == 0 && err != nil {
+		return nil
+	}
+	var out []string
+	for _, v := range h.Values("References") {
+		for _, id := range strings.Fields(v) {
+			if len(id) > 2 && strings.HasPrefix(id, "<") && strings.HasSuffix(id, ">") &&
+				!strings.ContainsAny(id[1:len(id)-1], "<> \t\r\n") {
+				out = append(out, id)
+			}
+		}
+	}
+	return out
 }
 
 // addrList writes the envelope addresses of a header the way the page names
