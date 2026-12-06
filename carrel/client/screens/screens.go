@@ -299,12 +299,12 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.MailSheet) },
-		Frames: []string{"s-mail-1", "s-mail-17"},
+		Frames: []string{"s-mail-1", "s-mail-17", "s-mailbox-15"},
 		Draw: func(model any) Root {
 			p := model.(*view.MailSheet)
 			return over(p.Under, mail.Letter(p))
 		},
-		Title: func(model any) string { return mail.LetterTitle },
+		Title: func(model any) string { return mail.SheetTitle(model.(*view.MailSheet)) },
 		Forms: func(model any) []widget.PostForm { return underForms(model.(*view.MailSheet).Under) },
 	},
 	{

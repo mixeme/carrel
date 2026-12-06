@@ -237,6 +237,57 @@ func TestFixtureMail(t *testing.T) {
 	app.h.cfg.MailboxMaxTextBytes = 96
 	app.compare(t, "app-mail-letter/cut.json", app.h.do(get(letter, app.sess)))
 
+	// The reply from the mailbox (s-mailbox-15), on a set of its own: Reply
+	// all on a letter whose sender and copy are people of the books — the
+	// tags carry their names and marks —, the mailbox's signature and the
+	// quotation in the text, a file attached, a draft saved in Drafts, and
+	// the size the mail server takes under the list.
+	t.Run("reply", func(t *testing.T) {
+		app := newMockupApp(t)
+		seedMockupWhole(t, app)
+		openSections(t, app)
+		ownMailboxes(t, app, true)
+		letters, _ := mailSection(t, app, imap.CapSet{imap.CapIMAP4rev2: {}})
+		if rec := app.h.do(postForm("/app/settings/mailboxes/"+mailboxID(t, app, "home")+"/edit", app.sess, url.Values{
+			"address": {"mix@home.example"}, "label": {"home"}, "colour": {"#a05a2c"},
+			"signature": {"Михаил Енученко\nвёрстка и допечатная подготовка"},
+		})); rec.Code != 303 {
+			t.Fatalf("signature: %d %s", rec.Code, rec.Body)
+		}
+		letters.Append(t, "INBOX", "From: Анна Ковалёва <a.kovaleva@example.org>\r\nTo: mix@home.example\r\n"+
+			"Cc: Артём Белов <a.belov@example.org>\r\nSubject: Вёрстка сборника: правки и встреча в четверг\r\n"+
+			"Date: Fri, 25 Sep 2026 10:00:00 +0300\r\n\r\n"+
+			"Михаил, добрый день!\r\n\r\nПрислала правки к третьей вёрстке — они в PDF, отмечены жёлтым. Главное:\r\n\r\n"+
+			"- на с. 14 и 37 съехали подписи к иллюстрациям;\r\n- в оглавлении не тот номер у главы «Переплёт»;\r\n"+
+			"- обложку оставляем, как на прошлой неделе.\r\n\r\n"+
+			"В четверг в 11:00 жду вас в издательстве. Схема проезда — на сайте: https://slovo.example/contacts.\r\n",
+			mockupDayAt(t, "2026-09-25 10:00"), imap.FlagSeen)
+		// The books read: the people of the letter are named and marked by them.
+		combined(t, app.h, app.sess, "/app/contacts", contactsPoll)
+		page := decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
+		letterPage := decode[view.MailLetterPage](t, app.h.do(get(page.Rows[0].Href, app.sess)))
+		reply := decode[view.MailSheet](t, app.h.do(get(letterPage.ReplyAll.Href, app.sess)))
+		docs := url.Values{"a": {app.realAccount(t, "Documents")}, "c": {app.realPath(t, "Documents")}}
+		attach := decode[view.MailAttachSheet](t, app.h.do(get("/app/mail/attach?"+url.Values{"what": {"file"}, "a": docs["a"], "c": docs["c"],
+			"dir": {"Documents/carrel/attachments/2026-08"}, "path": {"Documents/carrel/attachments/2026-08/смета-подрядчик.pdf"}}.Encode(), app.sess)))
+		if rec := app.h.do(postForm(actionHref(t, attach.Actions, "mail.attach.add"), app.sess, formFields(attach.Form))); rec.Code != 303 {
+			t.Fatalf("attach: %d %s", rec.Code, rec.Body)
+		}
+		// Typed above the signature and the quotation, then saved as a draft.
+		form := url.Values{"from": {string(formRow(reply.Form, "from").Value)}, "to": letterToValues(reply),
+			"subject": {letterValue(reply, "subject")},
+			"text":    {"Анна, спасибо! Подписи поправлю к пятнице, исправленная вёрстка во вложении. В четверг буду.\n\n" + letterValue(reply, "text")}}
+		if cc := formRow(reply.Form, "cc"); cc != nil {
+			for _, o := range cc.Options {
+				form.Add("cc", o.Value)
+			}
+		}
+		if rec := app.h.do(postForm("/app/mail/send?op=draft", app.sess, form)); rec.Code != 200 {
+			t.Fatalf("draft: %d %s", rec.Code, rec.Body)
+		}
+		app.compare(t, "app-mail-reply/normal.json", app.h.do(get("/app/mail/compose", app.sess)))
+	})
+
 	// A server without MOVE and UIDPLUS (s-mailbox-5): the two moved to
 	// «Стройка» stay struck through.
 	t.Run("struck", func(t *testing.T) {

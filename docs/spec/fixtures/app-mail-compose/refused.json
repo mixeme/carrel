@@ -238,6 +238,7 @@
             },
             "error": "",
             "extra": null,
+            "focus": true,
             "hint": "The letter did not go: the relay answered «451 4.7.0 Try again later». Up to 20 recipients. Each sees the others' addresses.",
             "hintRuns": [
               {
@@ -334,6 +335,7 @@
   ],
   "replyTo": "mix@example.org",
   "suggest": [],
+  "title": "Letter",
   "under": {
     "account": null,
     "adminUsers": null,

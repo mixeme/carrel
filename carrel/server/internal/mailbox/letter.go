@@ -43,6 +43,9 @@ type One struct {
 	// headers (carrel-mailbox.md M-7). Empty when the letter carries none.
 	MessageID  string
 	References []string
+	// Bcc is the blind copies a draft was saved with, as the header says
+	// them: the envelope of a draft in Drafts does not carry them (M-7).
+	Bcc string
 
 	// Blocks is the letter's text as a note's text (C-6.9): paragraphs,
 	// lists, quotations, links with their address. An HTML-only letter is
@@ -161,7 +164,7 @@ func (c *Conn) Read(folder string, uid imap.UID, maxText int64) (One, error) {
 		limit = 1 << 20
 	}
 	section := &imap.FetchItemBodySection{Part: text.path, Peek: true, Partial: &imap.SectionPartial{Size: limit + 4096}}
-	refs := &imap.FetchItemBodySection{Specifier: imap.PartSpecifierHeader, HeaderFields: []string{"References"}, Peek: true}
+	refs := &imap.FetchItemBodySection{Specifier: imap.PartSpecifierHeader, HeaderFields: []string{"References", "Bcc"}, Peek: true}
 	got, err := c.c.Fetch(imap.UIDSetNum(uid), &imap.FetchOptions{UID: true, BodySection: []*imap.FetchItemBodySection{section, refs}}).Collect()
 	if err != nil {
 		return one, err
@@ -169,7 +172,7 @@ func (c *Conn) Read(folder string, uid imap.UID, maxText int64) (One, error) {
 	if len(got) == 0 {
 		return one, nil
 	}
-	one.References = referenceIDs(got[0].FindBodySection(refs))
+	one.References, one.Bcc = threadOf(got[0].FindBodySection(refs))
 	if len(got[0].BodySection) == 0 {
 		return one, nil
 	}
@@ -195,22 +198,54 @@ func (c *Conn) Read(folder string, uid imap.UID, maxText int64) (One, error) {
 // Append puts a sent letter into a folder with \Seen: the copy in the
 // mailbox's Sent when its server keeps none itself (M-7).
 func (c *Conn) Append(folder string, data []byte) error {
-	cmd := c.c.Append(folder, int64(len(data)), &imap.AppendOptions{Flags: []imap.Flag{imap.FlagSeen}})
+	_, err := c.append(folder, data, []imap.Flag{imap.FlagSeen})
+	return err
+}
+
+// AppendDraft puts a letter into a folder as a draft — \Draft, unread — and
+// answers the UID the server gave it: the next version of a draft replaces
+// this one (M-7).
+func (c *Conn) AppendDraft(folder string, data []byte) (imap.UID, error) {
+	return c.append(folder, data, []imap.Flag{imap.FlagDraft})
+}
+
+func (c *Conn) append(folder string, data []byte, flags []imap.Flag) (imap.UID, error) {
+	cmd := c.c.Append(folder, int64(len(data)), &imap.AppendOptions{Flags: flags})
 	if _, err := cmd.Write(data); err != nil {
 		_ = cmd.Close()
-		return err
+		return 0, err
 	}
 	if err := cmd.Close(); err != nil {
-		return err
+		return 0, err
 	}
-	_, err := cmd.Wait()
-	return err
+	data2, err := cmd.Wait()
+	if err != nil {
+		return 0, err
+	}
+	return data2.UID, nil
 }
 
 // MarkSeen sets \Seen of one letter of a folder: the opening of its page,
 // one command (M-5). A letter already read is not written to again.
 func (c *Conn) MarkSeen(folder string, uid imap.UID) error {
 	return c.Flag(folder, []imap.UID{uid}, imap.FlagSeen, true)
+}
+
+// Remove deletes one letter of a folder: \Deleted and UID EXPUNGE where the
+// server has UIDPLUS; without it the letter stays marked, and the folder's
+// clean-up takes it (M-5). The new version of a draft is appended before
+// the old one is removed (M-7).
+func (c *Conn) Remove(folder string, uid imap.UID) error {
+	if err := c.Flag(folder, []imap.UID{uid}, imap.FlagDeleted, true); err != nil {
+		return err
+	}
+	if !c.c.Caps().Has(imap.CapUIDPlus) {
+		return nil
+	}
+	if _, err := c.selectFolder(folder); err != nil {
+		return err
+	}
+	return c.c.UIDExpunge(imap.UIDSetNum(uid)).Close()
 }
 
 // MarkAnswered sets \Answered of the letter a reply answered (M-7).
@@ -223,27 +258,27 @@ func (c *Conn) MarkForwarded(folder string, uid imap.UID) error {
 	return c.Flag(folder, []imap.UID{uid}, imap.Flag("$Forwarded"), true)
 }
 
-// referenceIDs are the message ids of a References header, each in angle
-// brackets. A malformed one is left out: it would only break the reply's
-// own header.
-func referenceIDs(header []byte) []string {
+// threadOf reads the two headers a reply and a draft need and the envelope
+// does not carry: the message ids of References, each in angle brackets —
+// a malformed one is left out, it would only break the reply's own header —,
+// and the Bcc a draft was saved with (M-7).
+func threadOf(header []byte) (references []string, bcc string) {
 	if len(header) == 0 {
-		return nil
+		return nil, ""
 	}
 	h, err := textproto.NewReader(bufio.NewReader(bytes.NewReader(header))).ReadMIMEHeader()
 	if len(h) == 0 && err != nil {
-		return nil
+		return nil, ""
 	}
-	var out []string
 	for _, v := range h.Values("References") {
 		for _, id := range strings.Fields(v) {
 			if len(id) > 2 && strings.HasPrefix(id, "<") && strings.HasSuffix(id, ">") &&
 				!strings.ContainsAny(id[1:len(id)-1], "<> \t\r\n") {
-				out = append(out, id)
+				references = append(references, id)
 			}
 		}
 	}
-	return out
+	return references, strings.Join(h.Values("Bcc"), ", ")
 }
 
 // addrList writes the envelope addresses of a header the way the page names

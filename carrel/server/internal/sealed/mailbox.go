@@ -50,9 +50,6 @@ type Mailbox struct {
 	// ServerKeepsSent: the server puts the copy of a sent letter into Sent
 	// itself (Gmail and the like); Carrel then puts none (M-3, M-7).
 	ServerKeepsSent bool `json:"serverKeepsSent,omitempty"`
-	// Autosave: the draft of a letter goes to Drafts by itself every minute
-	// (Typecase's note 226, s-mailbox-27); off by default.
-	Autosave bool `json:"autosave,omitempty"`
 	// CertFingerprint is the accepted leaf certificate of a server the
 	// system does not trust, as at a DAV connection (F-13).
 	CertFingerprint string `json:"certFingerprint,omitempty"`

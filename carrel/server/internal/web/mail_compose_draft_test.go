@@ -1,6 +1,10 @@
 package web
 
-import "testing"
+import (
+	"testing"
+
+	"carrel.dev/carrel/server/view"
+)
 
 // M-7: the signature block of the text follows the sender chosen — a
 // mailbox's own block, none for a mailbox without a signature —, and a
@@ -60,4 +64,28 @@ func TestKeepTextTellsTheQuotationFromTheText(t *testing.T) {
 	if got := withLinks("Ответ.", "", []string{"a — http://x/1"}); got != "Ответ.\n\na — http://x/1" {
 		t.Errorf("links without a block = %q", got)
 	}
+}
+
+// M-7, s-mailbox-18: the line under the list of a mailbox letter names the
+// mailbox and what it takes, then what does not fit and how long its link
+// lives. Without a link there is no line.
+func TestLinksLineOfAMailboxLetter(t *testing.T) {
+	video := mailPart{What: "file", Kind: view.KindFile, Title: "Съёмка обложки", Name: "съёмка-обложки.mov", Media: "video/quicktime", Size: 38 << 20, AsLink: true}
+	pdf := mailPart{What: "file", Kind: view.KindFile, Title: "Правки", Name: "правки.pdf", Media: "application/pdf", Size: 1 << 20}
+	want := "home takes letters up to 25 MB, and the video alone is 38 MB. It goes as a link for 30 days; revoke it in Published links."
+	if got := wordsOf(linksLineOwn("home", 25<<20, []mailPart{video, pdf})); got != want {
+		t.Errorf("line = %q, want %q", got, want)
+	}
+	if linksLineOwn("home", 25<<20, []mailPart{pdf}) != nil {
+		t.Error("a line without a link")
+	}
+}
+
+// wordsOf is the words of runs, one after another.
+func wordsOf(r view.Runs) string {
+	out := ""
+	for _, run := range r {
+		out += string(run.Text)
+	}
+	return out
 }

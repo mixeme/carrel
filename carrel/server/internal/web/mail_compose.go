@@ -70,6 +70,9 @@ type mailDraft struct {
 	// in it is open whatever this says.
 	CcOpen  bool
 	BccOpen bool
+	// Opened is the copy line a button has just opened: the cursor stands
+	// in it until the next press (s-mailbox-16). Empty — the cursor is in To.
+	Opened string
 	// Refused are those the relay would not take when the letter went, with
 	// its words (s-mail-18): the letter is kept for «Send again to the
 	// refused», and is gone once anything else is opened.
@@ -85,6 +88,12 @@ type mailDraft struct {
 	// as it is when the sender changes (M-7).
 	Sig       string
 	SigEdited bool
+	// DraftUID is the letter in the mailbox's Drafts this draft was last
+	// saved as, DraftBox the mailbox it lies in, DraftAt when: what the
+	// foot says, and what the next version replaces (M-7). 0 — none yet.
+	DraftUID uint32
+	DraftBox string
+	DraftAt  time.Time
 }
 
 // mailSource is the letter a reply or a forward is written from.
@@ -250,6 +259,16 @@ func (s *Server) getMailCompose(w http.ResponseWriter, r *http.Request) {
 	if len(d.Bcc) == 0 {
 		d.BccOpen = false
 	}
+	if r.URL.Query().Get("draft") != "" {
+		// A letter of the Drafts folder opens in the sheet (M-7): it is the
+		// letter being written, not a letter read.
+		if s.openDraft(r, sess, d) != "" {
+			s.notFound(w, r)
+			return
+		}
+		s.knowRecipients(sess, d)
+		saveMailDraft(sess, d)
+	}
 	if mode := r.URL.Query().Get("reply"); mode != "" {
 		// Reply, Reply all and Forward of a mailbox letter start a new draft
 		// in the existing compose sheet (s-mailbox-6, -15). The query carries
@@ -262,6 +281,7 @@ func (s *Server) getMailCompose(w http.ResponseWriter, r *http.Request) {
 		d = &mailDraft{Back: d.Back, To: splitRecipients(r.URL.Query()["to"]), Cc: splitRecipients(r.URL.Query()["cc"]),
 			Subject: r.URL.Query().Get("subject"), From: from}
 		note := s.startFromLetter(r, sess, d, mode)
+		s.knowRecipients(sess, d)
 		saveMailDraft(sess, d)
 		if note != "" {
 			s.writeMailSheet(w, r, s.mailSheet(r, sess, d, note, ""))
@@ -313,7 +333,11 @@ func (s *Server) postMailCompose(w http.ResponseWriter, r *http.Request) {
 	}
 	op := r.FormValue("op")
 	if op == "discard" {
-		// «Close and lose the text» (s-mail-15): Carrel keeps no drafts.
+		// «Close and lose the text» (s-mail-15): the letter is thrown away,
+		// and a version saved in Drafts goes with it (M-7).
+		if err := s.dropLetterDraft(r.Context(), sess, d.DraftBox, d.DraftUID); err != nil {
+			warnOnNextPage(sess, "The saved draft stayed in Drafts: "+sentence(err.Error()))
+		}
 		saveMailDraft(sess, &mailDraft{From: d.From})
 		s.redirect(w, r, mailBack(d))
 		return
@@ -330,6 +354,9 @@ func (s *Server) postMailCompose(w http.ResponseWriter, r *http.Request) {
 		d.Typed = strings.TrimSpace(r.FormValue("to.add"))
 		d.TypedCc = strings.TrimSpace(r.FormValue("cc.add"))
 		d.TypedBcc = strings.TrimSpace(r.FormValue("bcc.add"))
+	}
+	if op != "cc" && op != "bcc" {
+		d.Opened = ""
 	}
 	switch op {
 	case "add":
@@ -354,9 +381,9 @@ func (s *Server) postMailCompose(w http.ResponseWriter, r *http.Request) {
 		// The buttons beside To open a copy line (s-mailbox-16): what was
 		// typed is kept, and the line stands under To.
 		if op == "cc" {
-			d.CcOpen = true
+			d.CcOpen, d.Opened = true, ccField
 		} else {
-			d.BccOpen = true
+			d.BccOpen, d.Opened = true, bccField
 		}
 	case "attach":
 		saveMailDraft(sess, d)
@@ -404,16 +431,40 @@ func (s *Server) postMailCompose(w http.ResponseWriter, r *http.Request) {
 			d.Parts = append(d.Parts[:i], d.Parts[i+1:]...)
 			d.Parts = s.reckonDraftLinks(sess, d)
 		}
+	case "draft":
+		// «Save draft» (s-mailbox-15): the letter goes into the Drafts of
+		// its sender, and the foot says when (M-7).
+		if err := s.saveLetterDraft(r, sess, d); err != nil {
+			saveMailDraft(sess, d)
+			s.writeMailSheet(w, r, s.mailSheet(r, sess, d, "", "The draft was not saved: "+sentence(err.Error())))
+			return
+		}
+		saveMailDraft(sess, d)
+		s.writeMailSheet(w, r, s.mailSheet(r, sess, d, "", ""))
+		return
 	case "close":
 		// Cancel sends the form (s-mail-1, -14): nothing typed, the letter
-		// closes and is forgotten; typed, it asks first (s-mail-15).
+		// closes and is forgotten; typed, it goes into Drafts where there
+		// is one (M-7), and asks first where there is none (s-mail-15, -32).
 		if d.written() == "" {
 			saveMailDraft(sess, &mailDraft{From: d.From})
 			s.redirect(w, r, mailBack(d))
 			return
 		}
+		if box, folder := s.draftsOf(sess, d); folder != "" {
+			if err := s.saveLetterDraft(r, sess, d); err != nil {
+				// The text would be lost: ask, as without Drafts.
+				saveMailDraft(sess, d)
+				s.writeMailSheet(w, r, s.mailCloseSheet(r, sess, d, "The draft could not be saved in "+box.Name()+" · "+folder+": "+sentence(err.Error())))
+				return
+			}
+			saveMailDraft(sess, &mailDraft{From: d.From})
+			sayOnNextPage(sess, "The draft is saved in "+box.Name()+" · "+folder+".")
+			s.redirect(w, r, mailBack(d))
+			return
+		}
 		saveMailDraft(sess, d)
-		s.writeMailSheet(w, r, s.mailCloseSheet(r, sess, d))
+		s.writeMailSheet(w, r, s.mailCloseSheet(r, sess, d, ""))
 		return
 	case "preview", "", "send":
 		// Send is the form's own button, no op (s-mail-1).
@@ -458,6 +509,26 @@ func (s *Server) postMailCompose(w http.ResponseWriter, r *http.Request) {
 	}
 	saveMailDraft(sess, d)
 	s.writeMailSheet(w, r, s.mailSheet(r, sess, d, "", ""))
+}
+
+// knowRecipients marks the addresses a reply or a draft brings with the
+// people the ticked books know: the tag then shows the name and the book's
+// mark, as one chosen from the suggestions does (s-mailbox-15; M-7).
+func (s *Server) knowRecipients(sess *session.Session, d *mailDraft) {
+	people := s.bookPeople(sess)
+	for _, list := range [][]string{d.To, d.Cc, d.Bcc} {
+		for _, a := range list {
+			for _, p := range people {
+				if strings.EqualFold(p.email, a) {
+					if d.Known == nil {
+						d.Known = map[string]knownRecipient{}
+					}
+					d.Known[strings.ToLower(a)] = knownRecipient{Name: p.name, Colour: string(p.colour)}
+					break
+				}
+			}
+		}
+	}
 }
 
 // startFromLetter reads the letter a reply or a forward is written from:
@@ -644,6 +715,153 @@ func (d *mailDraft) keepText(sent string) {
 	d.Body = strings.TrimRight(strings.TrimSuffix(sent, quote), "\n")
 }
 
+// draftsOf is the mailbox and the folder a draft of this letter goes into,
+// or none: a letter through the relay has no drafts, and a mailbox without
+// a Drafts folder neither (M-7).
+func (s *Server) draftsOf(sess *session.Session, d *mailDraft) (sealed.Mailbox, string) {
+	u := s.letterUser(sess)
+	if u == nil {
+		return sealed.Mailbox{}, ""
+	}
+	c := s.composeChoice(sess, u, d.From)
+	if !c.own() || c.Box.Folders.Drafts == "" {
+		return sealed.Mailbox{}, ""
+	}
+	return *c.Box, c.Box.Folders.Drafts
+}
+
+// saveLetterDraft puts the letter into the Drafts folder of its sender
+// (M-7): its recipients, topic and text as they would go; what is attached
+// stays in the session. The new version is appended before the old one is
+// removed, so a failure between the two leaves an extra version and never
+// none.
+func (s *Server) saveLetterDraft(r *http.Request, sess *session.Session, d *mailDraft) error {
+	u := s.letterUser(sess)
+	if u == nil {
+		return errors.New("no account")
+	}
+	choice := s.composeChoice(sess, u, d.From)
+	if !choice.own() || choice.Box.Folders.Drafts == "" {
+		return errors.New("this sender has no Drafts folder")
+	}
+	d.followSender(signatureBlock(choice))
+	to, err := cmail.Addresses(d.To)
+	if err != nil {
+		return notAnAddress(err)
+	}
+	cc, err := cmail.Addresses(d.Cc)
+	if err != nil {
+		return notAnAddress(err)
+	}
+	bcc, err := cmail.Addresses(d.Bcc)
+	if err != nil {
+		return notAnAddress(err)
+	}
+	now := s.now()
+	// The blind copies are written into the draft: it is the person's own
+	// copy, as the one in Sent (M-7).
+	data, err := s.writeLetter(r, choice.Sender, choice, d, letterGoing{
+		To: to, Cc: cc, Bcc: bcc, WithBcc: true, ID: cmail.NewMessageID(choice.Sender.Address),
+	}, now)
+	if err != nil {
+		return err
+	}
+	box, folder := *choice.Box, choice.Box.Folders.Drafts
+	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.ProgressSourceTimeout)
+	defer cancel()
+	var uid imap.UID
+	err = s.boxes.Use(ctx, sess.ID(), box, func(c *mailbox.Conn) error {
+		got, err := c.AppendDraft(folder, data)
+		if err != nil {
+			return err
+		}
+		uid = got
+		if d.DraftUID == 0 || d.DraftBox != box.Name() {
+			return nil
+		}
+		return c.Remove(folder, imap.UID(d.DraftUID))
+	})
+	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
+	if err != nil {
+		return err
+	}
+	// A version saved in another mailbox's Drafts goes with it.
+	if d.DraftUID != 0 && d.DraftBox != box.Name() {
+		_ = s.dropLetterDraft(ctx, sess, d.DraftBox, d.DraftUID)
+	}
+	d.DraftUID, d.DraftBox, d.DraftAt = uint32(uid), box.Name(), now
+	return nil
+}
+
+// dropLetterDraft removes a saved draft from the Drafts of a mailbox: the
+// letter went, or the person threw it away (M-7). Nothing to do when none
+// was saved, or the mailbox is gone.
+func (s *Server) dropLetterDraft(ctx context.Context, sess *session.Session, label string, uid uint32) error {
+	if uid == 0 {
+		return nil
+	}
+	m, ok := mailboxByLabel(s.catalogOf(sess), label)
+	if !ok || m.Folders.Drafts == "" {
+		return nil
+	}
+	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
+		return c.Remove(m.Folders.Drafts, imap.UID(uid))
+	})
+	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
+	if err != nil {
+		return fmt.Errorf("the draft in %s was not removed: %s", m.Name(), err.Error())
+	}
+	return nil
+}
+
+// openDraft is a letter of the Drafts folder opened in the sheet (M-7):
+// its recipients, topic and text, under the sender it was saved with. What
+// was attached to it is not brought back. It answers what the sheet says
+// under To when the draft could not be read.
+func (s *Server) openDraft(r *http.Request, sess *session.Session, d *mailDraft) string {
+	q := r.URL.Query()
+	m, ok := mailboxByLabel(s.catalogOf(sess), q.Get("mailbox"))
+	if !ok {
+		return "The draft was not found: its mailbox is not connected."
+	}
+	n, err := strconv.ParseUint(q.Get("uid"), 10, 32)
+	if err != nil || n == 0 {
+		return "The draft was not found."
+	}
+	folder := q.Get("folder")
+	var one mailbox.One
+	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.ProgressSourceTimeout)
+	defer cancel()
+	err = s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
+		var err error
+		one, err = c.Read(folder, imap.UID(n), s.cfg.MailboxMaxTextBytes)
+		return err
+	})
+	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
+	if err != nil {
+		short, _ := s.mailFailure(m, err)
+		return sentence(string(short)) + ": the draft was not read."
+	}
+	from := m.ID
+	if id := q.Get("from"); id != "" {
+		from = id
+	}
+	*d = mailDraft{
+		Back: d.Back, From: from,
+		To: headerAddresses(one.To), Cc: headerAddresses(one.CC), Bcc: headerAddresses(one.Bcc),
+		Subject: one.Topic, Body: strings.Join(mailbox.TextLines(one.Blocks), "\n"),
+		DraftUID: uint32(n), DraftBox: m.Name(), DraftAt: one.Date,
+	}
+	// The signature block stands in the text as this sender's: the service
+	// may still swap it when the sender changes.
+	if u := s.letterUser(sess); u != nil {
+		if block := signatureBlock(s.ownChoice(u, m)); blockAt(d.Body, block) >= 0 {
+			d.Sig = block
+		}
+	}
+	return ""
+}
+
 // mailBack is where the letter closes to: the page it was opened over, the
 // contacts without one (s-mail-1).
 func mailBack(d *mailDraft) string {
@@ -814,8 +1032,14 @@ func (s *Server) mailSheet(r *http.Request, sess *session.Session, d *mailDraft,
 	d.Parts = s.reckonMailLinks(d.Parts, choice, d.enclosedSize())
 	ls := choice.Sender
 	submit := func(q url.Values) string { return s.postQuery("/app/mail/send", q) }
+	foot := ls.replyNote()
+	if choice.own() {
+		// The mailbox's own address is where replies go: no instance line
+		// in the foot (M-7; s-mailbox-15).
+		foot = nil
+	}
 	sheet := view.MailSheet{
-		From: text(ls.Address), FromName: text(ls.FromName), ReplyTo: text(ls.ReplyTo), ReplyNote: ls.replyNote(),
+		Title: text(letterSheetTitle(d)), From: text(ls.Address), FromName: text(ls.FromName), ReplyTo: text(ls.ReplyTo), ReplyNote: foot,
 	}
 	from := view.FormRow{Name: "from", Label: "From", Kind: view.InputSelect, Value: text(d.From)}
 	for _, m := range s.composeChoices(sess, u) {
@@ -833,7 +1057,9 @@ func (s *Server) mailSheet(r *http.Request, sess *session.Session, d *mailDraft,
 	if s.relayOn() {
 		from.Options = append(from.Options, view.Option{Value: mailFromRelay, Label: text(s.relay().From), Meta: "relay", Selected: d.From == mailFromRelay})
 	}
-	if choice.own() && choice.Box.MaxLetter > 0 {
+	if choice.own() && choice.Box.MaxLetter > 0 && len(d.Parts) == 0 {
+		// With something attached, the note under the list says what the
+		// letter takes (s-mailbox-15).
 		from.Hint = text(fmt.Sprintf("This mail server accepts letters up to %s.", formatSize(choice.Box.MaxLetter)))
 	}
 	if _, typed := d.pendingTyped(); typed != "" {
@@ -855,6 +1081,9 @@ func (s *Server) mailSheet(r *http.Request, sess *session.Session, d *mailDraft,
 	recipients := func(field, label string) view.FormRow {
 		row := view.FormRow{Name: field, Label: text(label), Kind: view.InputSelect, Multiple: true, Suggest: s.route("/app/mail/suggest"),
 			Add: &view.FormRow{Name: field + ".add", Label: "Add a recipient", Kind: view.InputText, Placeholder: "Name or address", Value: text(d.typedIn(field))}}
+		// The cursor is in To, or in the copy line just opened
+		// (s-mailbox-15, -16).
+		row.Focus = field == toField || d.Opened == field
 		for _, a := range *d.listOf(field) {
 			o := view.Option{Value: a, Label: text(a), Selected: true, Typed: true}
 			if k, ok := d.Known[strings.ToLower(a)]; ok && k.Name != "" {
@@ -962,6 +1191,21 @@ func (s *Server) mailSheet(r *http.Request, sess *session.Session, d *mailDraft,
 		sheet.Attach = append(sheet.Attach, row)
 	}
 	sheet.Links = linksLine(why)
+	if choice.own() && choice.Box.MaxLetter > 0 {
+		// The ceiling is the mail server's own (s-mailbox-18).
+		sheet.Links = linksLineOwn(choice.Box.Name(), choice.Box.MaxLetter, d.Parts)
+		if len(d.Parts) > 0 || d.enclosedSize() > 0 {
+			// What the letter takes of what the server accepts
+			// (s-mailbox-15).
+			total := int64(len(d.text())) + d.enclosedSize()
+			for _, p := range d.Parts {
+				if !p.AsLink {
+					total += p.Size
+				}
+			}
+			sheet.SizeNote = text(fmt.Sprintf("%s of the %s %s takes.", formatSize(total), formatSize(choice.Box.MaxLetter), choice.Box.Name()))
+		}
+	}
 
 	for _, k := range attachKinds {
 		sheet.Actions = append(sheet.Actions, view.Action{ID: "mail.attach." + k.What, Label: text(k.Label), Method: "POST", Enabled: true, Submits: true,
@@ -981,17 +1225,47 @@ func (s *Server) mailSheet(r *http.Request, sess *session.Session, d *mailDraft,
 	case !choice.own() && left == 0:
 		send.Enabled, send.Reason = false, text(user.ErrLetterLimit.Error())
 	}
-	sheet.Form.Actions = []view.Action{send,
+	sheet.Form.Actions = []view.Action{send}
+	if !choice.own() {
 		// Preview keeps what was typed and shows the letter as the
-		// recipients get it (s-mail-14).
-		{ID: "mail.preview", Label: "Preview", Method: "POST", Enabled: true, Submits: true, Href: submit(url.Values{"op": {"preview"}})},
-		// Cancel sends what was typed (s-mail-1): with text, the sheet asks
-		// before it closes (s-mail-15).
-		{ID: "mail.cancel", Label: "Cancel", Method: "POST", Enabled: true, Submits: true, Href: submit(url.Values{"op": {"close"}})},
+		// recipients get it (s-mail-14). A letter from a mailbox is plain
+		// text, and its sheet has no Preview (s-mailbox-15).
+		sheet.Form.Actions = append(sheet.Form.Actions, view.Action{ID: "mail.preview", Label: "Preview", Method: "POST", Enabled: true, Submits: true,
+			Href: submit(url.Values{"op": {"preview"}})})
 	}
+	if box, folder := s.draftsOf(sess, d); folder != "" {
+		// «Save draft» — only where a draft has somewhere to lie (M-7).
+		sheet.Form.Actions = append(sheet.Form.Actions, view.Action{ID: "mail.draft", Label: "Save draft", Method: "POST", Enabled: true, Submits: true,
+			Href: submit(url.Values{"op": {"draft"}})})
+		if d.DraftUID != 0 && d.DraftBox == box.Name() && !d.DraftAt.IsZero() {
+			sheet.DraftNote = view.Runs{{Text: text("Draft saved in " + box.Name() + " · " + folder + " at ")},
+				{Text: text(s.timeFor(sess).clock(d.DraftAt)), Mark: view.RunMono}}
+		}
+	}
+	// Cancel sends what was typed (s-mail-1): with text, the letter goes
+	// into Drafts where there is one, and the sheet asks before it closes
+	// where there is none (s-mail-15, s-mailbox-32).
+	sheet.Form.Actions = append(sheet.Form.Actions, view.Action{ID: "mail.cancel", Label: "Cancel", Method: "POST", Enabled: true, Submits: true,
+		Href: submit(url.Values{"op": {"close"}})})
 	sheet.Back = s.route(mailBack(d))
 	sheet.Under = s.underOf(r, d.Back, "/app/contacts")
 	return sheet
+}
+
+// letterSheetTitle is what the sheet's head calls the letter: «Reply»,
+// «Reply all» or «Forward» for a letter written from a mailbox's letter,
+// «Letter» for one of its own (s-mailbox-15).
+func letterSheetTitle(d *mailDraft) string {
+	if d.Source == nil {
+		return "Letter"
+	}
+	if d.Source.Mode == mailForward {
+		return "Forward"
+	}
+	if len(d.Cc) > 0 {
+		return "Reply all"
+	}
+	return "Reply"
 }
 
 // mailPreviewSheet is the letter as the recipients get it (s-mail-14): the
@@ -1063,11 +1337,22 @@ func (s *Server) mailPreviewSheet(r *http.Request, sess *session.Session, d *mai
 	return sheet
 }
 
-// mailCloseSheet asks before a letter with text closes (s-mail-15): Carrel
-// keeps no drafts, so closing loses the text.
-func (s *Server) mailCloseSheet(r *http.Request, sess *session.Session, d *mailDraft) view.MailCloseSheet {
+// mailCloseSheet asks before a letter with text closes (s-mail-15): the
+// sender has nowhere to keep a draft — the relay, or a mailbox without a
+// Drafts folder (s-mailbox-32) —, so closing loses the text. why is what
+// went wrong when a draft could not be saved.
+func (s *Server) mailCloseSheet(r *http.Request, sess *session.Session, d *mailDraft, why string) view.MailCloseSheet {
+	head := "Carrel keeps no drafts: "
+	if u := s.letterUser(sess); u != nil {
+		if c := s.composeChoice(sess, u, d.From); c.own() {
+			head = c.Box.Name() + " has no Drafts folder: "
+		}
+	}
+	if why != "" {
+		head = why + " "
+	}
 	sheet := view.MailCloseSheet{
-		Warning: view.Runs{{Text: "Carrel keeps no drafts: "}, {Text: "closing loses the text", Mark: view.RunStrong}, {Text: "."}},
+		Warning: view.Runs{{Text: text(head)}, {Text: "closing loses the text", Mark: view.RunStrong}, {Text: "."}},
 		Form:    s.plainForm("/app/mail/send?op=discard", "POST", csrfField(sess)),
 	}
 	if u := s.letterUser(sess); u != nil {
@@ -1548,7 +1833,8 @@ func (s *Server) sendLetter(r *http.Request, sess *session.Session, d *mailDraft
 	// The letter answered or forwarded is marked in its mailbox (M-7): the
 	// letter has gone by then, and a flag the mailbox would not take is said
 	// beside the send, not as the send's failure.
-	beside := s.markSource(sendCtx, sess, d.Source)
+	// The saved draft goes when the letter went (M-7).
+	beside := joinWarnings(s.markSource(sendCtx, sess, d.Source), s.dropLetterDraft(sendCtx, sess, d.DraftBox, d.DraftUID))
 	if choice.own() {
 		s.users.Journal(u.ID, "mail.send", fmt.Sprintf("own mailbox; %d recipient(s); %s", len(taken), strings.Join(attached, ", ")))
 		copyData := sentData
@@ -1876,6 +2162,64 @@ func (s *Server) linkReason(p mailPart) string {
 		return what + " (over " + string(formatSize(s.mailPolicy().Attach)) + ")"
 	}
 	return what + " (the letter would be over " + string(formatSize(s.mailPolicy().Letter)) + ")"
+}
+
+// linksLineOwn is the line under the list of a mailbox letter when
+// something goes as a link (s-mailbox-18): the ceiling is the mail
+// server's, so the line names the mailbox and what it takes, then what
+// does not fit and how long its link lives. Nil without links.
+func linksLineOwn(name string, max int64, parts []mailPart) view.Runs {
+	var said []string
+	lives, same := "", true
+	links := 0
+	for _, p := range parts {
+		if !p.AsLink {
+			continue
+		}
+		links++
+		switch {
+		case p.Folder:
+			said = append(said, linkFolder)
+		case p.Size > max:
+			said = append(said, partNoun(p)+" alone is "+string(formatSize(p.Size)))
+		default:
+			said = append(said, "«"+p.Title+"» would take the letter over "+string(formatSize(max)))
+		}
+		if l := partLives(p); lives == "" {
+			lives = l
+		} else if lives != l {
+			same = false
+		}
+	}
+	if links == 0 {
+		return nil
+	}
+	what, it := "It goes as a link", "it"
+	if links > 1 {
+		what, it = "They go as links", "one"
+	}
+	if same && lives != "" {
+		what += " for " + livesWords(lives)
+	}
+	return join(name+" takes letters up to ", strongRun(string(formatSize(max))), ", and "+strings.Join(said, ", and ")+". "+what+"; revoke "+it+" in ",
+		strongRun("Published links"), ".")
+}
+
+// partNoun is what the line under the list calls a part that goes as a
+// link: the video, the picture, the PDF — or its title in quotes.
+func partNoun(p mailPart) string {
+	switch strings.ToLower(strings.SplitN(p.Media, "/", 2)[0]) {
+	case "video":
+		return "the video"
+	case "image":
+		return "the picture"
+	case "audio":
+		return "the audio"
+	}
+	if i := strings.LastIndex(p.Name, "."); i >= 0 && i < len(p.Name)-1 {
+		return "the " + strings.ToUpper(p.Name[i+1:])
+	}
+	return "«" + p.Title + "»"
 }
 
 // linksLine is the line under the list when something goes as a link

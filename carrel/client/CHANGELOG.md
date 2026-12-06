@@ -4,7 +4,19 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
-## v0.11.76 — 2026-12-06
+## v0.11.77 — 2026-12-06
+
+Server `v0.4.45`; Typecase `2578d21`.
+- **The letter sheet** (`MailSheet`): its title is what the server calls the
+  letter — «Letter», «Reply», «Reply all», «Forward» —, the head of a letter
+  from a mailbox says «plain text» instead of the sender's address, the foot
+  carries «Save draft» and the line of when the draft was saved, and the
+  cursor stands where the row says. The text has no label over it, as the
+  frames draw it.
+- **Fixtures:** `app-mail-reply` (s-mailbox-15) is registered and matches its
+  frame; `app-mail-compose` is reshot. `app-settings-mailboxes-edit` waits
+  for the frame to drop the autosave switch (Typecase's task 318).
+
 
 Server `v0.4.44`; Typecase `2578d21`.
 - **The letter sheet** (`MailSheet`): Cc and Bcc are drawn as the To line is

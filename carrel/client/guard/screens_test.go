@@ -568,6 +568,10 @@ var frameTodo = map[string]string{
 	// head's actions, with the details/summary pair a closed menu needs. The
 	// frame draws a bare button there and its menu outside the action run.
 	"app-mail-letter/normal": "Typecase's task 316: the working More Drop is details/summary, while the frame draws a bare button in the action run",
+	// Typecase's task 318: s-mailbox-27 still draws the autosave switch of
+	// a mailbox's drafts. M-7 cancelled it — a draft is saved by its button
+	// and on closing — and the server's form has no such row.
+	"app-settings-mailboxes-edit/normal": "Typecase's task 318: the frame draws the autosave switch, which M-7 cancelled, and the screen's form has no such row",
 }
 
 // heldBack takes out of found the differences of the fixtures frameTodo

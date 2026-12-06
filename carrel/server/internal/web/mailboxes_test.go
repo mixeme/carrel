@@ -229,8 +229,9 @@ func TestMailboxesOffKeepTheCards(t *testing.T) {
 }
 
 // The edit (s-mailbox-27): name in From by default the profile's, the
-// signature, the autosave of drafts into its Drafts; kept without a check
-// when neither the password nor the servers changed.
+// signature; kept without a check when neither the password nor the servers
+// changed. There is no autosave switch: a draft is saved by its button and
+// on closing (M-7).
 func TestAMailboxIsEdited(t *testing.T) {
 	h, alice, _ := mailboxHarness(t)
 	h.do(postForm("/app/settings/mailboxes/new", alice, url.Values{"address": {"mix@home.example"}, "password": {"secret"}}))
@@ -239,17 +240,17 @@ func TestAMailboxIsEdited(t *testing.T) {
 	id := blob.Mailboxes[0].ID
 	page := decode[view.MailboxPage](t, h.do(get("/app/settings/mailboxes/"+id+"/edit", alice)))
 	if page.Title != "home" || runsText(page.Subtitle) != "mix@home.example · mailbox" || mbRow(page.Form, "fromName") == nil ||
-		mbRow(page.Form, "autosave").Hint != "Into home · Drafts, the new version replacing the last." ||
+		mbRow(page.Form, "autosave") != nil ||
 		page.Servers == nil || page.Servers.From != "found by SRV" || page.Actions[0].Label != "Save" {
 		t.Fatalf("edit = %+v", page)
 	}
 	rec := h.do(postForm("/app/settings/mailboxes/"+id+"/edit", alice, url.Values{"label": {"дом"}, "fromName": {"Михаил Енученко"},
-		"signature": {"Михаил Енученко\r\nвёрстка"}, "autosave": {"on"}}))
+		"signature": {"Михаил Енученко\r\nвёрстка"}}))
 	if rec.Code != 303 {
 		t.Fatalf("save: %d %s", rec.Code, rec.Body)
 	}
 	blob, _ = h.users.Catalog(alice.AccountID(), key)
-	if m := blob.Mailboxes[0]; m.Label != "дом" || m.FromName != "Михаил Енученко" || m.Signature != "Михаил Енученко\nвёрстка" || !m.Autosave ||
+	if m := blob.Mailboxes[0]; m.Label != "дом" || m.FromName != "Михаил Енученко" || m.Signature != "Михаил Енученко\nвёрстка" ||
 		m.Credentials.Password != "secret" {
 		t.Errorf("stored = %+v", m)
 	}

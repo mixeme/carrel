@@ -2,6 +2,7 @@ package mailbox
 
 import (
 	"bytes"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -468,4 +469,50 @@ func TestALetterCarriesItsThread(t *testing.T) {
 		}
 		return nil
 	})
+}
+
+// M-7: a draft is appended with \Draft and unread, and the server gives it a
+// UID — the next version replaces this one. Removing a letter takes it out
+// of the folder for good where the server has UIDPLUS, and leaves it marked
+// where it has not.
+func TestAppendDraftAndRemove(t *testing.T) {
+	letter := []byte("From: mix@home.example\r\nSubject: Тема\r\n\r\nТекст.\r\n")
+	for _, caps := range []imap.CapSet{{imap.CapIMAP4rev2: {}}, {imap.CapIMAP4rev1: {}}} {
+		s := mailboxtest.StartCaps(t, "mix@home.example", "secret", map[string][]imap.MailboxAttr{"Drafts": nil}, caps)
+		p, m := poolOver(t, s, 4)
+		use(t, p, "s1", m, func(c *Conn) error {
+			uid, err := c.AppendDraft("Drafts", letter)
+			if err != nil {
+				return err
+			}
+			if uid == 0 {
+				t.Error("the server gave the draft no UID")
+			}
+			if !slices.Contains(s.Flags(t, "Drafts", uint32(uid)), imap.FlagDraft) {
+				t.Errorf("the draft is not marked: %v", s.Flags(t, "Drafts", uint32(uid)))
+			}
+			one, err := c.Read("Drafts", uid, 1<<20)
+			if err != nil {
+				return err
+			}
+			if one.Seen || one.Topic != "Тема" {
+				t.Errorf("the draft = %+v", one)
+			}
+			if err := c.Remove("Drafts", uid); err != nil {
+				return err
+			}
+			page, err := c.Page("Drafts", 50)
+			if err != nil {
+				return err
+			}
+			want := 0
+			if !caps.Has(imap.CapUIDPlus) {
+				want = 1 // marked, and the folder's clean-up takes it
+			}
+			if len(page.Letters) != want {
+				t.Errorf("after Remove the folder holds %d letters, want %d", len(page.Letters), want)
+			}
+			return nil
+		})
+	}
 }

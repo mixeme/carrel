@@ -86,7 +86,6 @@ type mailboxForm struct {
 	Editing                       string
 	Address, Label, Colour        string
 	FromName, Signature           string
-	Autosave                      bool
 	Manual                        bool
 	IMAPHost, IMAPPort            string
 	SMTPHost, SMTPPort            string
@@ -132,7 +131,6 @@ func readMailboxForm(r *http.Request) mailboxForm {
 		Colour:    strings.ToLower(strings.TrimSpace(r.FormValue("colour"))),
 		FromName:  strings.TrimSpace(r.FormValue("fromName")),
 		Signature: strings.TrimRight(strings.ReplaceAll(r.FormValue("signature"), "\r\n", "\n"), "\n "),
-		Autosave:  r.FormValue("autosave") == "on",
 		Manual:    r.FormValue("servers") == "manual" || r.FormValue("imap.host") != "",
 		IMAPHost:  strings.TrimSpace(r.FormValue("imap.host")), IMAPPort: strings.TrimSpace(r.FormValue("imap.port")),
 		SMTPHost: strings.TrimSpace(r.FormValue("smtp.host")), SMTPPort: strings.TrimSpace(r.FormValue("smtp.port")),
@@ -265,13 +263,6 @@ func (s *Server) mailboxPage(sess *session.Session, f mailboxForm, stored *seale
 				Hint: text("Recipients see «" + name + " <" + stored.Address + ">».")},
 			view.FormRow{Name: "signature", Label: "Signature", Kind: view.InputArea, Value: text(f.Signature),
 				Hint: "Under your text, above the quote. Plain text."})
-		auto := view.FormRow{Name: "autosave", Label: "Save the draft by itself every minute", Kind: view.InputCheck, Value: text(boolStr(f.Autosave))}
-		if stored.Folders.Drafts != "" {
-			auto.Hint = text("Into " + stored.Name() + " · " + stored.Folders.Drafts + ", the new version replacing the last.")
-		} else {
-			auto.Value, auto.Reason = "", text(stored.Name()+" has no folder for drafts.")
-		}
-		rows = append(rows, auto)
 	}
 	// A known provider says what it lets in before the password is typed,
 	// and the field is named so (s-mailbox-22).
@@ -824,8 +815,8 @@ func (s *Server) getMailboxEdit(w http.ResponseWriter, r *http.Request) {
 // mailboxFormOf is the edit's form as the mailbox is stored.
 func mailboxFormOf(m sealed.Mailbox) mailboxForm {
 	return mailboxForm{Editing: m.ID, Address: m.Address, Label: m.Label, Colour: m.Colour, FromName: m.FromName,
-		Signature: m.Signature, Autosave: m.Autosave,
-		IMAPHost: m.IMAP.Host, IMAPPort: portOf(m.IMAP), SMTPHost: m.SMTP.Host, SMTPPort: portOf(m.SMTP)}
+		Signature: m.Signature,
+		IMAPHost:  m.IMAP.Host, IMAPPort: portOf(m.IMAP), SMTPHost: m.SMTP.Host, SMTPPort: portOf(m.SMTP)}
 }
 
 func portOf(srv sealed.MailServer) string {
@@ -859,9 +850,6 @@ func (s *Server) postMailboxEdit(w http.ResponseWriter, r *http.Request) {
 		s.writePage(w, r, http.StatusOK, s.mailboxPage(sess, f, &m))
 		return
 	}
-	if m.Folders.Drafts == "" {
-		f.Autosave = false
-	}
 	if f.FromName == s.profileName(sess) {
 		f.FromName = "" // the profile's name, as long as it is the profile's
 	}
@@ -881,7 +869,7 @@ func (s *Server) postMailboxEdit(w http.ResponseWriter, r *http.Request) {
 	}
 	key, _ := sess.DataKey()
 	err := s.users.EditMailbox(sess.AccountID(), key, m.ID, "mailbox.edit", func(mb *sealed.Mailbox) {
-		mb.Label, mb.Colour, mb.FromName, mb.Signature, mb.Autosave = f.Label, f.Colour, f.FromName, f.Signature, f.Autosave
+		mb.Label, mb.Colour, mb.FromName, mb.Signature = f.Label, f.Colour, f.FromName, f.Signature
 		if res != nil {
 			mb.Credentials.Password = password
 			mb.IMAP, mb.SMTP, mb.Login = res.IMAP, res.SMTP, res.Login

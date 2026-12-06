@@ -70,6 +70,7 @@ var Models = map[string]func() any{
 	"app-files-published":                 func() any { return &view.PublishedLinksPage{} },
 	"app-mail-attach":                     func() any { return &view.MailAttachSheet{} },
 	"app-mail-compose":                    func() any { return &view.MailSheet{} },
+	"app-mail-reply":                      func() any { return &view.MailSheet{} },
 	"app-mail-link":                       func() any { return &view.MailLinkSheet{} },
 	"app-mail-preview":                    func() any { return &view.MailPreviewSheet{} },
 	"app-mail-close":                      func() any { return &view.MailCloseSheet{} },

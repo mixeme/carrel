@@ -71,6 +71,14 @@ func (s *Server) getMailLetter(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
+	if m.Folders.Drafts != "" && sameFolder(name, m.Folders.Drafts) {
+		// A letter of the Drafts folder is the letter being written: it
+		// opens in the sheet, over the folder (M-7).
+		q := url.Values{"draft": {"1"}, "mailbox": {m.Name()}, "folder": {name},
+			"uid": {strconv.FormatUint(uint64(uid), 10)}, "back": {s.folderHref(m, name)}}
+		s.redirect(w, r, "/app/mail/compose?"+q.Encode())
+		return
+	}
 	var one mailbox.One
 	var younger, older imap.UID
 	var readErr error

@@ -975,6 +975,10 @@ type MailCleanSheet struct {
 }
 
 type MailSheet struct {
+	// Title — как лист называет письмо: «Letter» у своего письма, «Reply»,
+	// «Reply all» или «Forward» у ответа и пересылки письма ящика
+	// (s-mailbox-15)
+	Title Text `json:"title"`
 	// Form — письмо одной формой (s-mail-1, записка Typecase 105, пакет 3
 	// скана publish-mail): POST /app/mail/send; строки — From (from: ящики и
 	// relay, M-7), To (to), Cc (cc) и Bcc (bcc): выбранные метками,
@@ -1021,6 +1025,14 @@ type MailSheet struct {
 	// Task · Note · File · Folder link, каждый — отправка формы письма на
 	// свой адрес (?op=attach&what=…, Submits)
 	Actions []Action `json:"actions"`
+	// SizeNote — строка под списком вложений, когда у ящика есть потолок
+	// размера: «3.2 MB of the 25 MB home takes.» (s-mailbox-15); пусто —
+	// потолка нет или вложений нет
+	SizeNote Text `json:"sizeNote,omitempty"`
+	// DraftNote — строка подвала, когда черновик лежит в Drafts ящика:
+	// «Draft saved in home · Drafts at 10:41», время моноширинно
+	// (s-mailbox-15); пусто — ещё не сохранён или сохранять некуда
+	DraftNote Runs `json:"draftNote,omitempty"`
 	// Under — страница, откуда письмо открыто (back; s-mail-1 — над книгой
 	// «Контакты»); nil у фрагмента
 	Under *Under `json:"under"`

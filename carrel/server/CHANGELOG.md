@@ -17,7 +17,43 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
-## v0.4.44 — 2026-12-06
+## v0.4.45 — 2026-12-06
+
+A draft of a letter from a connected mailbox now lives in that mailbox's
+Drafts folder, not only in the session. «Save draft» appends the letter —
+recipients, copies, topic, the text with the signature and the quotation, the
+blind copies included — with `\Draft`, and the foot says when it was saved. A
+second save is a new version, appended before the old one is removed, so a
+failure between the two leaves an extra version and never none. Closing a
+letter with text saves it the same way and closes the sheet; a sender without
+a Drafts folder — the relay, or a mailbox that has none — has no button, and
+closing asks first and names the mailbox (s-mailbox-32). A letter of the
+Drafts folder opens in the sheet with its recipients, topic and text; sending
+it, or «Close and lose the text», takes it out of Drafts. There is no timer
+autosave: M-7 overrides the once-a-minute note, and the switch in the
+mailbox's edit form is gone.
+
+The sheet of a mailbox letter follows s-mailbox-15: it is titled «Reply»,
+«Reply all» or «Forward»; its head says «plain text» instead of the sender's
+address; its foot has no Preview and no instance reply line; the people of a
+reply are named and marked from the address books; under the attachments it
+says what the letter takes of the size the mail server announced; and when
+something goes as a link, the line names the mailbox and what it takes
+(s-mailbox-18).
+
+### For consumers
+
+`MailSheet` gains `Title`, `SizeNote` and `DraftNote`; POST `/app/mail/send`
+gains `op=draft`, and `op=close` saves where Drafts exists; GET
+`/app/mail/compose` gains `draft=1` with `mailbox`, `folder`, `uid`; a letter
+in the Drafts folder answers its address with a redirect to the sheet.
+`FormRow.Focus` now says where the cursor stands. `internal/mailbox`:
+`One.Bcc`, `Conn.AppendDraft` (answers the UID), `Conn.Remove`.
+`sealed.Mailbox` loses `Autosave`. Fixtures: `app-mail-reply` (s-mailbox-15)
+is new; `app-mail-compose` and `app-settings-mailboxes-edit` are reshot.
+Typecase's task 318: the frame of a mailbox's edit still draws the autosave
+switch.
+
 
 Reply, Reply all and Forward of a letter in a connected mailbox now carry the
 letter with them. A reply opens the compose sheet from the mailbox the letter
