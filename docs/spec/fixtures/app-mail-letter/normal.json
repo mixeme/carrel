@@ -14,6 +14,17 @@
     "count": 2,
     "rows": [
       {
+        "actions": [
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1285/attachments/3/calendar",
+            "icon": "i-cal",
+            "id": "mail.attach.calendar",
+            "label": "Add to calendar",
+            "method": "GET",
+            "target": "sheet"
+          }
+        ],
         "href": "/app/mail/home/inbox/1285/part/3",
         "icon": "i-cal",
         "inline": false,
@@ -21,6 +32,7 @@
         "name": "meeting.ics"
       },
       {
+        "actions": [],
         "href": "/app/mail/home/inbox/1285/part/4",
         "icon": "i-doc",
         "inline": false,

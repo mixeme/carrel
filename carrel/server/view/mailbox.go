@@ -352,15 +352,46 @@ type MailLetterFiles struct {
 }
 
 // MailAttachmentRow — одно вложение: значок по роду, имя, «.ics · 2 KB»,
-// скачать и что стол делает с ним (.ics — в календарь, .vcf — в книгу,
-// прочее — в файлы). Действия — шаг 5; здесь только имя, тип и размер и
-// скачивание потоком.
+// скачать и что стол делает с ним.
 type MailAttachmentRow struct {
 	Name   Text   `json:"name"`
 	Kind   Text   `json:"kind"`   // «.ics · 2 KB», «2.4 MB»
 	Icon   string `json:"icon"`   // «i-cal», «i-con», «i-doc»
 	Href   string `json:"href"`   // скачать: /app/mail/{mailbox}/{folder}/{uid}/part/{n}
 	Inline bool   `json:"inline"` // картинка самого письма, а не вложенный файл
+	// Actions — что стол делает с вложением, кроме скачивания: «Add to
+	// calendar» у .ics, «Add to address book» у .vcf, «Save to files» у
+	// любого (s-mailbox-6; M-8); каждое открывает свой лист. Пусто — только
+	// скачать
+	Actions []Action `json:"actions"`
+}
+
+// MailImportSheet — «Add to calendar» / «Add to address book» у вложения
+// письма (s-mailbox-9): импорт S-19 со всеми его проверками, источник —
+// вложение, а не файл с диска. Ответ организатору не уходит (C-1: не iTIP),
+// и лист говорит это до нажатия.
+type MailImportSheet struct {
+	Title Text   `json:"title"` // «Add to calendar», «Add to address book»
+	Icon  string `json:"icon"`  // «i-cal», «i-con»
+	// Aside — что вложено: «from the letter · .ics · 1 event»
+	Aside Text `json:"aside"`
+	// Fields — что файл несёт: Event, When, Where, Organiser; у карточки —
+	// Name, Address. Когда записей несколько, поля первой, а Aside считает
+	// все
+	Fields []Field `json:"fields"`
+	// Into — коллекции рода деревом с отмеченной строкой: сервер, под ним
+	// коллекции; поле формы — into, значение — «подключение/коллекция»
+	Into TargetPicker `json:"into"`
+	// Note — «Анна gets no answer from Carrel…» у события с организатором;
+	// пусто — говорить нечего
+	Note Runs `json:"note"`
+	// Form — POST на тот же адрес: «Add to <коллекция>» (основная) и Cancel
+	// (ссылка на письмо)
+	Form Form `json:"form"`
+	// Back — куда ведёт крестик: письмо
+	Back string `json:"back"`
+	// Under — письмо под листом, пришедшим страницей; nil у фрагмента
+	Under *Under `json:"under"`
 }
 
 // MailLetterSender — отправитель в правой колонке (s-mailbox-6).

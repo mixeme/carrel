@@ -223,10 +223,18 @@ func letterAttachments(files *view.MailLetterFiles) w.DocAttached {
 	out := w.DocAttached{Title: w.Rubric{Text: attachmentsWord, Variant: w.RubricBelow,
 		Items: []w.RubricPart{w.Num{Value: files.Count}}}}
 	for _, r := range files.Rows {
+		// What the desk does with the part (M-8), then its download.
+		var acts []w.Button
+		for _, a := range r.Actions {
+			b := bind.Button(a, "")
+			b.Small = true
+			acts = append(acts, b)
+		}
+		acts = append(acts, w.Button{Icon: "download", Title: downloadWord, Href: r.Href, Small: true})
 		out.Items = append(out.Items, w.DocAttachment{
 			Icon: bind.Icon(r.Icon), Name: string(r.Name),
 			Size: w.Mono{Text: string(r.Kind), Variant: w.MonoDusty11},
-			Acts: []w.Button{{Icon: "download", Title: downloadWord, Href: r.Href, Small: true}},
+			Acts: acts,
 		})
 	}
 	return out

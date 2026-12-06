@@ -653,6 +653,16 @@ var All = []Screen{
 		Forms:  func(model any) []widget.PostForm { return mailbox.LetterForms(model.(*view.MailLetterPage)) },
 	},
 	{
+		Model:  func() any { return new(view.MailImportSheet) },
+		Frames: []string{"s-mailbox-9"},
+		Draw: func(model any) Root {
+			p := model.(*view.MailImportSheet)
+			return over(p.Under, mail.ImportSheet(p))
+		},
+		Title: func(model any) string { return string(model.(*view.MailImportSheet).Title) },
+		Forms: func(model any) []widget.PostForm { return underForms(model.(*view.MailImportSheet).Under) },
+	},
+	{
 		Model:  func() any { return new(view.MailCleanSheet) },
 		Frames: []string{"s-mailbox-31"},
 		Draw: func(model any) Root {

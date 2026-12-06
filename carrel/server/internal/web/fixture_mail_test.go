@@ -288,6 +288,29 @@ func TestFixtureMail(t *testing.T) {
 		app.compare(t, "app-mail-reply/normal.json", app.h.do(get("/app/mail/compose", app.sess)))
 	})
 
+	// «Add to calendar» у вложения .ics (s-mailbox-9): что файл несёт,
+	// календари на выбор и то, что ответа организатору не будет.
+	t.Run("calendar", func(t *testing.T) {
+		app := newMockupApp(t)
+		seedMockupWhole(t, app)
+		openSections(t, app)
+		ownMailboxes(t, app, true)
+		letters, _ := mailSection(t, app, imap.CapSet{imap.CapIMAP4rev2: {}})
+		letters.Append(t, "INBOX", letterWithInvite(), mockupDayAt(t, "2026-09-25 10:00"), imap.FlagSeen)
+		page := decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
+		letterPage := decode[view.MailLetterPage](t, app.h.do(get(page.Rows[0].Href, app.sess)))
+		href := ""
+		for _, row := range letterPage.Attachments.Rows {
+			if h := attachmentAction(row, "mail.attach.calendar"); h != "" {
+				href = h
+			}
+		}
+		if href == "" {
+			t.Fatal("the .ics has no «Add to calendar»")
+		}
+		app.compare(t, "app-mail-calendar/normal.json", app.h.do(get(href, app.sess)))
+	})
+
 	// A server without MOVE and UIDPLUS (s-mailbox-5): the two moved to
 	// «Стройка» stay struck through.
 	t.Run("struck", func(t *testing.T) {

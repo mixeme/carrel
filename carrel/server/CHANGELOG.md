@@ -17,7 +17,27 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
-## v0.4.46 — 2026-12-06
+## v0.4.47 — 2026-12-06
+
+A letter's attachments now go into the desk (carrel-mailbox.md M-8). The row
+of an `.ics` offers «Add to calendar» and the row of a `.vcf` «Add to address
+book»: a sheet shows what the file carries — the event's summary, time, place
+and organiser, or the card's name and address —, the collections of the kind
+as a tree to choose from, and, for an event with an organiser, that Carrel
+sends no answer (C-1: not iTIP). The press runs the import of S-19 with all
+its checks — a record the collection already holds is skipped and named —
+and answers with the import's own report; `METHOD` never reaches the
+collection, which keeps the event and not the invitation. The import is
+offered only where a collection of the kind can take it.
+
+### For consumers
+
+`MailAttachmentRow.Actions` carries the ties of an attachment to the desk;
+`MailImportSheet` is the sheet of both imports, at `GET`/`POST`
+`/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/calendar` and `…/book`.
+Fixtures: `app-mail-calendar` (s-mailbox-9) is new and matches its frame;
+`app-mail-letter/*` are reshot.
+
 
 The sender of a letter is now a person of the desk (carrel-mailbox.md M-8).
 An address the ticked address books know opens the person's card, with the

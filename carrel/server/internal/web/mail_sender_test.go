@@ -10,16 +10,15 @@ import (
 	"time"
 
 	"carrel.dev/carrel/server/internal/mailbox/mailboxtest"
+	"carrel.dev/carrel/server/internal/session"
 	"carrel.dev/carrel/server/view"
 )
 
-// M-8: the sender of a letter is a person of the desk. An address the ticked
-// books know opens the card, with the book's mark and name and the person's
-// timeline; an address no book knows stands as the header writes it, and
-// «Add to address book» opens a new card with that name and address.
-func TestTheSenderIsAPersonOfTheBooks(t *testing.T) {
-	f, _ := letterFixture(t)
-	h, sess := f.h, f.sess
+// connectHome connects home's mailbox to a harness that already has
+// collections of its own: the letters live on a memory IMAP server, which
+// the prober's dial points at for the mail ports.
+func connectHome(t *testing.T, h *harness, sess *session.Session) *mailboxtest.Servers {
+	t.Helper()
 	h.cfg.MailboxEnabled = true
 	ms := mailboxtest.Start(t, "mix@home.example", "secret", nil, false)
 	p := h.srv.MailProber()
@@ -46,6 +45,17 @@ func TestTheSenderIsAPersonOfTheBooks(t *testing.T) {
 	if rec := h.do(postForm("/app/settings/mailboxes/new", sess, url.Values{"address": {"mix@home.example"}, "password": {"secret"}})); rec.Code != 303 && rec.Code != 200 {
 		t.Fatalf("connect: %d %s", rec.Code, rec.Body)
 	}
+	return ms
+}
+
+// M-8: the sender of a letter is a person of the desk. An address the ticked
+// books know opens the card, with the book's mark and name and the person's
+// timeline; an address no book knows stands as the header writes it, and
+// «Add to address book» opens a new card with that name and address.
+func TestTheSenderIsAPersonOfTheBooks(t *testing.T) {
+	f, _ := letterFixture(t)
+	h, sess := f.h, f.sess
+	ms := connectHome(t, h, sess)
 	day := time.Date(2026, 12, 6, 10, 0, 0, 0, time.UTC)
 	ms.Append(t, "INBOX", "From: Ada Lovelace <ada@example.com>\r\nSubject: От Ады\r\n\r\nТекст.\r\n", day)
 	ms.Append(t, "INBOX", "From: Пётр Смирнов <petr@example.org>\r\nSubject: Смета\r\n\r\nТекст.\r\n", day)

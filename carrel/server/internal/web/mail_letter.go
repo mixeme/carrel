@@ -162,7 +162,7 @@ func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m 
 		page.Rest = view.Runs{{Text: view.Text(strings.Replace(mailLetterCut, "%s", string(formatSize(s.cfg.MailboxMaxTextBytes)), 1))}}
 	}
 	if len(one.Parts) > 0 {
-		page.Attachments = s.letterAttachments(m, name, uid, one.Parts)
+		page.Attachments = s.letterAttachments(sess, m, name, uid, one.Parts)
 	}
 	page.Sender = s.letterSender(sess, one)
 	// «Shown as»: what stands before the person, and the way to the original
@@ -360,17 +360,18 @@ func mailto(addr string) string {
 // letterAttachments lists the letter's attachments (s-mailbox-6): each its
 // name, its type and size, the icon of its kind, and the way to take it —
 // streamed.
-func (s *Server) letterAttachments(m sealed.Mailbox, name string, uid imap.UID, parts []mailbox.Part) *view.MailLetterFiles {
+func (s *Server) letterAttachments(sess *session.Session, m sealed.Mailbox, name string, uid imap.UID, parts []mailbox.Part) *view.MailLetterFiles {
 	out := &view.MailLetterFiles{Count: len(parts)}
 	base := s.letterHref(m, name, uid) + "/part/"
 	for _, p := range parts {
 		kind := attachmentKind(p)
 		out.Rows = append(out.Rows, view.MailAttachmentRow{
-			Name:   text(attachmentName(p)),
-			Kind:   text(kind),
-			Icon:   attachmentIcon(p),
-			Href:   s.route(base + p.Key()),
-			Inline: p.Inline,
+			Name:    text(attachmentName(p)),
+			Kind:    text(kind),
+			Icon:    attachmentIcon(p),
+			Href:    s.route(base + p.Key()),
+			Inline:  p.Inline,
+			Actions: s.attachmentActions(sess, m, name, uid, p),
 		})
 	}
 	return out

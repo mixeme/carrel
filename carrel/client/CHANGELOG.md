@@ -4,7 +4,19 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
-## v0.11.77 — 2026-12-06
+## v0.11.78 — 2026-12-06
+
+Server `v0.4.47`; Typecase `2578d21`.
+- **The letter's attachments**: what the desk does with a part — «Add to
+  calendar» of an `.ics`, «Add to address book» of a `.vcf` — stands before
+  its download (s-mailbox-6).
+- **A new screen**: the sheet of an attachment's import (`MailImportSheet`,
+  s-mailbox-9) — what the file carries as the letter's headers stand, the
+  collections of the kind as a tree with the chosen one on, the line that no
+  answer goes to the organiser, «Add to ‹the collection›» and Cancel.
+- **Fixtures:** `app-mail-calendar` is registered and matches its frame;
+  `app-mail-letter/*` are reshot.
+
 
 Server `v0.4.45`; Typecase `2578d21`.
 - **The letter sheet** (`MailSheet`): its title is what the server calls the

@@ -239,6 +239,8 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     "app-mail-attach": "/app/mail/attach",
     "app-mail-compose": "/app/mail/compose",
     "app-mail-reply": "/app/mail/compose",
+    # Вложение письма в календарь — свой адрес у вложения (s-mailbox-9).
+    "app-mail-calendar": "/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/calendar",
     "app-mail-link": "/app/mail/link",
     # Ответы отправки письма (записки Typecase 137, 139, 140): просмотр и
     # вопрос перед закрытием — фрагменты без адреса, итог — часть partly.
@@ -323,7 +325,7 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
 # тут нечего, и молчание здесь — не исключение, а род экрана.
 SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contact-move", "app-quick", "app-export", "app-collections-new", "app-settings-unlock",
           "app-collections-rename", "app-collections-move", "app-collections-delete",
-          "app-publish", "app-files-picker", "app-files-op", "app-mail-compose", "app-mail-reply", "app-mail-link", "app-mail-attach",
+          "app-publish", "app-files-picker", "app-files-op", "app-mail-compose", "app-mail-reply", "app-mail-calendar", "app-mail-link", "app-mail-attach",
           "app-mail-preview", "app-mail-close", "app-mail-sent",
           "app-contact-rewrite", "app-record-copies", "app-task-done", "app-event-ask",
           "app-settings-escrow-deposit", "app-settings-escrow-withdraw", "app-record-delete",
@@ -719,6 +721,8 @@ STATE_FRAME = {
     # Ответ со своего ящика (шаг 4): Reply all на письме, подпись ящика и
     # цитата в тексте, черновик в Drafts, потолок размера под вложениями.
     "app-mail-reply/normal": "s-mailbox-15",
+    # «Add to calendar» у вложения .ics: импорт S-19, источник — вложение.
+    "app-mail-calendar/normal": "s-mailbox-9",
     # Лист чистки папки — как «удалить навсегда» без строки выгрузки
     # (записка 251).
     "app-mail-clean/normal": "s-mailbox-31",

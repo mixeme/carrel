@@ -148,6 +148,10 @@ func (s *Server) registerRoutes() {
 	// the greedy {folder...} of the folder above.
 	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}", (*Server).getMailLetter)
 	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/part/{part}", (*Server).getMailLetterPart)
+	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/calendar", (*Server).getMailAttachmentCalendar)
+	s.handle("POST /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/calendar", (*Server).postMailAttachmentCalendar)
+	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/book", (*Server).getMailAttachmentBook)
+	s.handle("POST /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/book", (*Server).postMailAttachmentBook)
 	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/eml", (*Server).getMailLetterEml)
 	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/original", (*Server).getMailLetterOriginal)
 	s.handle("GET /app/mail/{mailbox}/{folder...}", (*Server).getMailFolder)
