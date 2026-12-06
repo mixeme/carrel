@@ -4,6 +4,20 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.75 — 2026-12-06
+
+Server `v0.4.42`; Typecase `2578d21` (notes 251, 252).
+- **The letter screen** (`MailLetterPage`, s-mailbox-6…8, -11): headers and
+  sender, the text as ruled document blocks with quotations and links' shown
+  addresses, attachments, «Shown as» and the original, Reply/Reply all/
+  Forward, Archive/Trash, the More menu with Download `.eml`, and neighbours.
+  Plain bullets are list blocks; an HTML letter's final footer is muted. A
+  no-script compose keeps the letter under it (`Under.MailLetter`).
+- **Fixtures:** `app-mail-letter` covers `normal`, `menu`, `cut` and `html`;
+  the route, screen registration, C-6 types and `check.py` are connected.
+- `frameTodo` holds the normal head's bare More button against the working
+  closed `Drop` (Typecase's task 316); menu, cut and html need no exception.
+
 ## v0.11.74 — 2026-12-05
 
 Server `v0.4.40`; Typecase `2578d21` (note 251).

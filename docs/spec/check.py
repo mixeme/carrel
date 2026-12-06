@@ -134,7 +134,7 @@ states = {"closed","saved","mailboxes-off","source","trash","folder-cut","book-e
           "addressbook","note","image","text","download",
           "unknown","deleted","write-refused","moving","broken","exercised","android","thunderbird","other","jobs","job","recovered","off","davloom","match","locked","found","shown","unset","file","too-large","server","history","file-match","filled",
           "calendar","event","link-never","gone","note-files-kept","contact","unanswered","account","none","storage","delete-refused","move-kept",
-          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck"}
+          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck","menu","cut","html"}
 badfix = []
 for p in glob.glob(os.path.join(SPEC, "fixtures", "*", "*.json")):
     st = os.path.splitext(os.path.basename(p))[0]
@@ -198,6 +198,7 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     "app-settings-connections": "/app/settings/connections",
     "app-mail": "/app/mail",
     "app-mail-folder": "/app/mail/{mailbox}/{folder…}",  # имя ключа — как адрес в C-5, с многоточием
+    "app-mail-letter": "/app/mail/{mailbox}/{folder}/{uid}",
     # Лист чистки папки — свой адрес (записка 251).
     "app-mail-clean": "/app/mail/clean",
     "app-settings-mailboxes-new": "/app/settings/mailboxes/new",
@@ -708,6 +709,12 @@ STATE_FRAME = {
     "app-mail-folder/normal": "s-mailbox-1",
     "app-mail-folder/selected": "s-mailbox-3",
     "app-mail-folder/struck": "s-mailbox-5",
+    # Открытое письмо: меню шапки, обрезка с неизвестной кодировкой и
+    # переведённое в текст письмо только HTML — фрагменты главы 7.24.
+    "app-mail-letter/normal": "s-mailbox-6",
+    "app-mail-letter/menu": "s-mailbox-7",
+    "app-mail-letter/cut": "s-mailbox-8",
+    "app-mail-letter/html": "s-mailbox-11",
     # Лист чистки папки — как «удалить навсегда» без строки выгрузки
     # (записка 251).
     "app-mail-clean/normal": "s-mailbox-31",

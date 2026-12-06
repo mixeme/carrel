@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	netmail "net/mail"
+	"net/url"
 	"path"
 	"strconv"
 	"strings"
@@ -24,13 +26,14 @@ import (
 
 // The words of the letter's page that no frame draws yet (to-typecase).
 const (
-	mailLetterNoTopic = "(no topic)"
-	mailLetterCut     = "The text is cut at %s: the rest of the letter is still on the server."
-	mailBadCharset    = "Carrel does not know the charset %s: some characters may be wrong."
-	mailTextPart      = "The letter's text part"
-	mailAlsoHTML      = "· it also has HTML"
-	mailOnlyHTML      = "Shown as text: the letter came only as HTML, without its styles and pictures."
-	mailNoAddress     = "This letter has no sender."
+	mailLetterNoTopic  = "(no topic)"
+	mailLetterCut      = "The text is cut at %s: the rest of the letter is still on the server."
+	mailBadCharset     = "Carrel does not know the charset "
+	mailBadCharsetRest = ": some characters may be wrong."
+	mailTextPart       = "The letter's text part"
+	mailAlsoHTML       = "· it also has HTML"
+	mailOnlyHTML       = "Shown as text: the letter came only as HTML, without its styles and pictures."
+	mailNoAddress      = "This letter has no sender."
 )
 
 // mailLetterOf is the letter an address names: the mailbox, its folder and
@@ -100,7 +103,7 @@ func (s *Server) getMailLetter(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
-	boxes := s.mailRail(ctx, sess, blob, open, "", false)
+	boxes := s.mailRail(ctx, sess, blob, open, "", r.URL.Query().Get("refresh") != "")
 	page := view.MailLetterPage{Shell: s.mailShell(sess, blob, titleOr(one.Topic, mailLetterNoTopic), boxes)}
 	if err != nil {
 		short, why := s.mailFailure(m, readErr)
@@ -119,18 +122,32 @@ func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m 
 	tf := s.timeFor(sess)
 	page.Subtitle = view.Runs{{Text: text(m.Name() + " · " + folderLabel(m, name) + " · ")}, {Text: view.Text(tf.numStamp(one.Date)), Mark: view.RunMono}}
 	back := s.folderHref(m, name)
-	page.Back = &view.Action{ID: "mail.back", Label: text("← " + folderLabel(m, name)), Href: s.route(back), Method: "GET", Enabled: true}
+	here := s.letterHref(m, name, uid)
+	page.Back = &view.Action{ID: "mail.back", Label: text(folderLabel(m, name)), Icon: "i-back", Href: s.route(back), Method: "GET", Enabled: true}
 	if younger != 0 {
-		page.Prev = &view.Action{ID: "mail.prev", Label: "Newer letter", Icon: "i-arrowup", Href: s.route(s.letterHref(m, name, younger)), Method: "GET", Enabled: true}
+		page.Prev = &view.Action{ID: "mail.prev", Label: "Newer letter", Icon: "i-up", Href: s.route(s.letterHref(m, name, younger)), Method: "GET", Enabled: true}
 	}
 	if older != 0 {
-		page.Next = &view.Action{ID: "mail.next", Label: "Older letter", Icon: "i-arrowdown", Href: s.route(s.letterHref(m, name, older)), Method: "GET", Enabled: true}
+		page.Next = &view.Action{ID: "mail.next", Label: "Older letter", Icon: "i-down", Href: s.route(s.letterHref(m, name, older)), Method: "GET", Enabled: true}
 	}
+	senders := headerAddresses(one.From)
+	if one.Reply != "" {
+		senders = headerAddresses(one.Reply)
+	}
+	page.Reply = s.letterCompose(sess, "mail.reply", "Reply", "i-reply", "reply", replySubject(one.Topic, "Re: "), senders, here, true)
+	page.ReplyAll = s.letterCompose(sess, "mail.replyall", "Reply all", "i-replyall", "reply", replySubject(one.Topic, "Re: "), replyAll(m, one, senders), here, false)
+	page.Forward = s.letterCompose(sess, "mail.forward", "Forward", "i-forward", "forward", replySubject(one.Topic, "Fwd: "), nil, here, false)
+	page.Archive = s.letterMove(sess, m, name, uid, "archive", m.Folders.Archive)
+	page.Trash = s.letterMove(sess, m, name, uid, "trash", m.Folders.Trash)
+	page.Download = &view.Action{ID: "mail.download", Label: "Download .eml", Icon: "i-download", Href: s.route(here + "/eml"), Method: "GET", Enabled: true}
+	page.Top.Refresh.Action = view.Action{ID: "mail.refresh", Label: "Refresh", Icon: "i-refresh",
+		Href: s.route(here + "?refresh=1"), Method: "GET", Enabled: true}
 	page.Fields = letterFields(one, tf)
-	page.Doc = view.MailLetterDoc{Title: text(one.Topic), Rendered: one.Blocks}
+	page.Doc = view.MailLetterDoc{Title: text(one.Topic), Rendered: one.Blocks, Muted: one.Muted}
 	if one.BadCharset != "" {
-		page.BadCharset = text(strings.Replace(mailBadCharset, "%s", one.BadCharset, 1))
+		page.BadCharset = view.Runs{{Text: text(mailBadCharset)}, {Text: text(one.BadCharset), Mark: view.RunMono}, {Text: text(mailBadCharsetRest)}}
 	}
+	page.HTMLOnly = one.HTML
 	page.Cut = one.Cut
 	if one.Cut {
 		page.Rest = view.Runs{{Text: view.Text(strings.Replace(mailLetterCut, "%s", string(formatSize(s.cfg.MailboxMaxTextBytes)), 1))}}
@@ -159,17 +176,140 @@ func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m 
 	page.Source = view.MailLetterSource{UID: text(strconv.FormatUint(uint64(uid), 10)), Folder: view.Text(folderLabel(m, name)), Size: view.Text(formatSize(one.Size)), Read: view.Text(read)}
 }
 
+// letterCompose opens the existing compose sheet as a reply or a forward:
+// the recipients and topic are filled, and Cancel returns to the letter.
+// Choosing the mailbox's own From is the mail plan's step 4; the sheet's
+// existing sender and sending path are unchanged here.
+func (s *Server) letterCompose(sess *session.Session, id, label, icon, mode, subject string, to []string, back string, primary bool) *view.Action {
+	q := url.Values{"reply": {mode}, "subject": {subject}, "back": {back}}
+	var addresses []string
+	for _, a := range to {
+		if a != "" {
+			addresses = append(addresses, a)
+		}
+	}
+	if len(addresses) > 0 {
+		q.Set("to", strings.Join(addresses, ","))
+	}
+	a := &view.Action{ID: id, Label: text(label), Icon: icon, Href: s.route("/app/mail/compose?" + q.Encode()),
+		Method: "GET", Target: "sheet", Primary: primary, Enabled: s.canSendLetters(sess)}
+	if !a.Enabled {
+		a.Reason = "Sending letters is off on this instance."
+	}
+	return a
+}
+
+// replySubject adds Re or Fwd once, not once per reply in a thread.
+func replySubject(topic, prefix string) string {
+	topic = strings.TrimSpace(topic)
+	if topic == "" {
+		topic = mailLetterNoTopic
+	}
+	if strings.HasPrefix(strings.ToLower(topic), strings.ToLower(prefix)) {
+		return topic
+	}
+	return prefix + topic
+}
+
+// replyAll is the senders and every other address of the letter except the
+// mailbox's own, each once.
+func replyAll(m sealed.Mailbox, one mailbox.One, senders []string) []string {
+	addresses := append([]string(nil), senders...)
+	for _, header := range []string{one.To, one.CC} {
+		addresses = append(addresses, headerAddresses(header)...)
+	}
+	var out []string
+	seen := map[string]bool{strings.ToLower(m.Address): true}
+	for _, a := range addresses {
+		key := strings.ToLower(a)
+		if a != "" && !seen[key] {
+			seen[key] = true
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// letterMove is Archive or Trash of the open letter through the folder's
+// existing move operation. Nil — that role is absent or already open.
+func (s *Server) letterMove(sess *session.Session, m sealed.Mailbox, name string, uid imap.UID, op, destination string) *view.Action {
+	if destination == "" || sameFolder(name, destination) {
+		return nil
+	}
+	label, icon, hint := "Archive", "i-archive", ""
+	if op == "trash" {
+		label, icon, hint = "Trash", "i-trash", "Move to Trash"
+	}
+	id := "mail." + op
+	return &view.Action{ID: id, Label: text(label), Icon: icon, Hint: text(hint),
+		Href: s.postQuery(s.folderHref(m, name), url.Values{"op": {op}}), Method: "POST", Enabled: true,
+		CSRF: string(csrfField(sess).Value), Name: "letter", Value: strconv.FormatUint(uint64(uid), 10)}
+}
+
 // letterFields are the letter's headers as the page draws them (s-mailbox-6):
 // From, To, Cc — each a person or a list — and the arrival's day.
 func letterFields(one mailbox.One, tf timeFmt) []view.MailLetterField {
-	out := []view.MailLetterField{{Label: "From", Name: text(one.From), Address: text(addrOf(one.From)), Href: mailto(addrOf(one.From))}}
+	out := []view.MailLetterField{letterField("From", one.From)}
 	if one.To != "" {
-		out = append(out, view.MailLetterField{Label: "To", Name: text(one.To), Address: text(addrOf(one.To)), Href: mailto(addrOf(one.To))})
+		out = append(out, letterField("To", one.To))
 	}
 	if one.CC != "" {
-		out = append(out, view.MailLetterField{Label: "Cc", Name: text(one.CC), Address: text(addrOf(one.CC)), Href: mailto(addrOf(one.CC))})
+		out = append(out, letterField("Cc", one.CC))
 	}
 	out = append(out, view.MailLetterField{Label: "Date", Address: view.Text(tf.numStamp(one.Date))})
+	return out
+}
+
+// letterField keeps every name and address of a header. Its mailto carries
+// the addresses as a comma-separated list, without the display's spaces.
+func letterField(label, header string) view.MailLetterField {
+	addresses := headerAddresses(header)
+	return view.MailLetterField{Label: view.Text(label), Name: text(headerName(header)),
+		Address: text(strings.Join(addresses, ", ")), Href: mailto(strings.Join(addresses, ","))}
+}
+
+// headerName is every display name a header carries, without the addresses:
+// the fields show the two beside each other, not the address twice.
+func headerName(header string) string {
+	if parsed, err := netmail.ParseAddressList(header); err == nil {
+		var names []string
+		for _, a := range parsed {
+			if a.Name != "" {
+				names = append(names, a.Name)
+			}
+		}
+		return strings.Join(names, ", ")
+	}
+	if i := strings.LastIndexByte(header, '<'); i >= 0 {
+		return strings.TrimSpace(header[:i])
+	}
+	if addrOf(header) != "" {
+		return ""
+	}
+	return header
+}
+
+// headerAddresses is every address of a header. If one malformed member makes
+// the whole list unparseable, its well-formed neighbours still survive.
+func headerAddresses(header string) []string {
+	if parsed, err := netmail.ParseAddressList(header); err == nil {
+		out := make([]string, 0, len(parsed))
+		for _, a := range parsed {
+			out = append(out, a.Address)
+		}
+		return out
+	}
+	var out []string
+	for _, part := range strings.Split(header, ",") {
+		if a, err := netmail.ParseAddress(strings.TrimSpace(part)); err == nil {
+			out = append(out, a.Address)
+		}
+	}
+	if len(out) == 0 {
+		if addr := addrOf(header); addr != "" {
+			out = append(out, addr)
+		}
+	}
 	return out
 }
 
@@ -256,10 +396,7 @@ func attachmentIcon(p mailbox.Part) string {
 // until then the sender stands plain, as the address it is.
 func (s *Server) letterSender(one mailbox.One) view.MailLetterSender {
 	addr := addrOf(one.From)
-	name := one.From
-	if addr != "" && strings.Contains(name, "<") {
-		name = strings.TrimSpace(name[:strings.LastIndexByte(name, '<')])
-	}
+	name := headerName(one.From)
 	if name == "" {
 		name = addr
 	}

@@ -40,6 +40,8 @@ type One struct {
 	// lists, quotations, links with their address. An HTML-only letter is
 	// turned into these blocks (M-5).
 	Blocks []view.Block
+	// Muted is how many trailing Blocks came from the HTML letter's <footer>.
+	Muted int
 	// HTML — the text part the blocks came from was text/html: «Shown as»
 	// says so, and the original may be opened (s-mailbox-6).
 	HTML bool
@@ -164,7 +166,7 @@ func (c *Conn) Read(folder string, uid imap.UID, maxText int64) (One, error) {
 	// the letter goes on past what is shown (s-mailbox-8).
 	one.Cut = cut || int64(text.size) > int64(len(src))
 	if text.html {
-		one.Blocks = htmlBlocks(body)
+		one.Blocks, one.Muted = htmlBlocks(body)
 	} else {
 		one.Blocks = plainBlocks(string(unflow(body)))
 	}

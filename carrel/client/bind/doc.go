@@ -58,7 +58,7 @@ func span(b view.Block, f TextFaces) w.Inline {
 	case view.BlockStrong:
 		return w.Strong(flat(b))
 	case view.BlockLink:
-		return w.Link{Text: flat(b), Href: b.Href}
+		return w.Link{Text: flat(b), Href: b.Href, Address: b.Address}
 	case view.BlockCode:
 		return w.Mono{Text: string(b.Text), Variant: f.Code}
 	}

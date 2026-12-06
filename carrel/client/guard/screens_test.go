@@ -564,6 +564,10 @@ var frameTodo = map[string]string{
 	// sample of a read session has; the state without a mailbox has none —
 	// mailNav says the count only once the session has read (M-4).
 	"app-mail/none": "Typecase's task 314: s-mailbox-2's rail carries the Mail count of a read session, and the state without a mailbox has none",
+	// Typecase's task 316: the letter's working More menu is a Drop among the
+	// head's actions, with the details/summary pair a closed menu needs. The
+	// frame draws a bare button there and its menu outside the action run.
+	"app-mail-letter/normal": "Typecase's task 316: the working More Drop is details/summary, while the frame draws a bare button in the action run",
 }
 
 // heldBack takes out of found the differences of the fixtures frameTodo

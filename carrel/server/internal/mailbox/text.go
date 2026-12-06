@@ -109,22 +109,31 @@ func unflow(b []byte) []byte {
 }
 
 // plainBlocks is a plain-text letter as the blocks of a note: paragraphs of
-// its lines, a run of «>» lines a quotation (nested by their depth), links
-// with their address beside their words. A blank line ends a paragraph, and
-// so does a change from quoted lines to plain ones — a letter's quotation
-// stands as a block of its own, as the frame draws it (s-mailbox-6). The
-// signature («-- » alone) stays a paragraph of its own, as a letter writes it.
+// its lines, a run of «- » lines a bullet list, a run of «>» lines a quotation
+// (nested by their depth), links with their address beside their words. A
+// blank line ends a block, and so does a change from quoted lines to plain
+// ones — a letter's quotation stands as a block of its own, as the frame draws
+// it (s-mailbox-6). The signature («-- » alone) stays a paragraph of its own,
+// as a letter writes it.
 func plainBlocks(text string) []view.Block {
 	text = strings.ReplaceAll(text, "\nr\n", "\n")
 	var out []view.Block
 	var para []string
-	quoted := false
+	quoted, bullets := false, false
 	flush := func() {
 		if len(para) == 0 {
 			return
 		}
 		joined := strings.Join(para, "\n")
 		para = nil
+		if bullets {
+			var items []view.Block
+			for _, ln := range strings.Split(joined, "\n") {
+				items = append(items, view.Block{Kind: view.BlockPara, Children: []view.Block{{Kind: view.BlockPara, Children: linkify(strings.TrimPrefix(ln, "- "))}}})
+			}
+			out = append(out, view.Block{Kind: view.BlockList, Children: items})
+			return
+		}
 		if depth := quoteDepth(joined); depth > 0 {
 			out = append(out, quoteBlocks(depth, joined))
 			return
@@ -134,13 +143,14 @@ func plainBlocks(text string) []view.Block {
 	for _, ln := range strings.Split(text, "\n") {
 		if strings.TrimSpace(ln) == "" {
 			flush()
-			quoted = false
+			quoted, bullets = false, false
 			continue
 		}
-		now := strings.HasPrefix(strings.TrimLeft(ln, " "), ">")
-		if now != quoted {
+		nowQuote := strings.HasPrefix(strings.TrimLeft(ln, " "), ">")
+		nowBullets := strings.HasPrefix(ln, "- ")
+		if nowQuote != quoted || nowBullets != bullets {
 			flush()
-			quoted = now
+			quoted, bullets = nowQuote, nowBullets
 		}
 		para = append(para, ln)
 	}
@@ -294,17 +304,33 @@ func addressShown(href string) string {
 // headings, lists, quotations, emphasis and links with their address; the
 // styles, pictures and scripts are left out, and so is anything the letter
 // only shows. It is a translation, not a retelling: what the letter says in
-// paragraphs stays paragraphs.
-func htmlBlocks(body []byte) []view.Block {
+// paragraphs stays paragraphs. The second result is how many trailing blocks
+// a last <footer> of the body contributes; they are the letter's muted foot.
+func htmlBlocks(body []byte) ([]view.Block, int) {
 	doc, err := xhtml.Parse(bytes.NewReader(body))
 	if err != nil {
-		return plainBlocks(string(body))
+		return plainBlocks(string(body)), 0
 	}
 	root := findBody(doc)
 	if root == nil {
 		root = doc
 	}
-	return htmlFlow(root)
+	blocks := htmlFlow(root)
+	for c := root.LastChild; c != nil; c = c.PrevSibling {
+		if c.Type != xhtml.ElementNode {
+			continue
+		}
+		if c.DataAtom == atom.Footer {
+			// Count the footer exactly as htmlFlow(root) rendered it: its
+			// paragraphs may be one inline run in the parent block.
+			foot := htmlBlock(c)
+			if len(foot) > 0 && len(foot) < len(blocks) {
+				return blocks, len(foot)
+			}
+		}
+		break
+	}
+	return blocks, 0
 }
 
 // findBody is the <body> of a parsed document, or nil.

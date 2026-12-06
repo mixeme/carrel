@@ -91,14 +91,49 @@ func TestALetterPage(t *testing.T) {
 	if page.Title != "Вёрстка сборника" {
 		t.Errorf("title = %q", page.Title)
 	}
-	if page.Back == nil || !strings.HasPrefix(string(page.Back.Label), "←") {
+	if page.Back == nil || page.Back.Label != "Inbox" || page.Back.Icon != "i-back" {
 		t.Errorf("back = %+v", page.Back)
+	}
+	if page.Download == nil || !strings.HasSuffix(page.Download.Href, "/eml") || page.Download.Icon != "i-download" {
+		t.Errorf("download = %+v", page.Download)
+	}
+	if page.Top.Refresh.Action.ID != "mail.refresh" || !strings.Contains(page.Top.Refresh.Action.Href, "refresh=1") {
+		t.Errorf("refresh = %+v", page.Top.Refresh.Action)
+	}
+	if page.Reply == nil || !page.Reply.Primary || page.Reply.Icon != "i-reply" {
+		t.Fatalf("reply = %+v", page.Reply)
+	}
+	query := func(a *view.Action) url.Values {
+		t.Helper()
+		u, err := url.Parse(a.Href)
+		if err != nil {
+			t.Fatalf("compose address %q: %v", a.Href, err)
+		}
+		return u.Query()
+	}
+	if q := query(page.Reply); q.Get("to") != "a.kovaleva@example.org" || q.Get("subject") != "Re: Вёрстка сборника" {
+		t.Errorf("reply query = %v", q)
+	}
+	if q := query(page.ReplyAll).Get("to"); !strings.Contains(q, "a.kovaleva@example.org") ||
+		!strings.Contains(q, "p.smirnov@example.org") || strings.Contains(q, "mix@home.example") {
+		t.Errorf("reply all to = %q", q)
+	}
+	if q := query(page.Forward); q.Get("subject") != "Fwd: Вёрстка сборника" || q.Get("to") != "" {
+		t.Errorf("forward query = %v", q)
+	}
+	if page.Archive == nil {
+		t.Fatal("Archive is missing although the mailbox has an archive folder")
+	}
+	for _, a := range []*view.Action{page.Archive, page.Trash} {
+		if a != nil && (a.Method != "POST" || a.Name != "letter" || a.Value == "" || a.CSRF == "") {
+			t.Errorf("move action = %+v", a)
+		}
 	}
 	labels := map[string]view.MailLetterField{}
 	for _, f := range page.Fields {
 		labels[string(f.Label)] = f
 	}
-	if f := labels["From"]; f.Name != "Анна Ковалёва <a.kovaleva@example.org>" || !strings.Contains(string(f.Href), "mailto:a.kovaleva@example.org") {
+	if f := labels["From"]; f.Name != "Анна Ковалёва" || f.Address != "a.kovaleva@example.org" || !strings.Contains(string(f.Href), "mailto:a.kovaleva@example.org") {
 		t.Errorf("From = %+v", f)
 	}
 	if _, ok := labels["Cc"]; !ok {
@@ -145,6 +180,20 @@ func TestALetterPage(t *testing.T) {
 	}
 	if page.Source.Read == "" {
 		t.Errorf("source = %+v", page.Source)
+	}
+}
+
+// A reply's address is not decorative: the existing compose sheet opens with
+// its recipients and topic as a new draft, ready to write and send.
+func TestReplyFillsTheComposeSheet(t *testing.T) {
+	app := newMockupApp(t)
+	q := url.Values{"reply": {"reply"}, "to": {"a.kovaleva@example.org,p.smirnov@example.org"}, "subject": {"Re: Вёрстка сборника"}}
+	sheet := decode[view.MailSheet](t, app.h.do(get("/app/mail/compose?"+q.Encode(), app.sess)))
+	if got := letterValue(sheet, "subject"); got != "Re: Вёрстка сборника" {
+		t.Errorf("subject = %q", got)
+	}
+	if got := strings.Join(letterToValues(sheet), " "); !strings.Contains(got, "a.kovaleva@example.org") || !strings.Contains(got, "p.smirnov@example.org") {
+		t.Errorf("to = %v", got)
 	}
 }
 

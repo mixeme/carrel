@@ -646,6 +646,13 @@ var All = []Screen{
 		Forms:  func(model any) []widget.PostForm { return mailbox.Forms(model.(*view.MailFolderPage)) },
 	},
 	{
+		Model:  func() any { return new(view.MailLetterPage) },
+		Frames: []string{"s-mailbox-6", "s-mailbox-7", "s-mailbox-8", "s-mailbox-11"},
+		Draw:   func(model any) Root { return mailbox.Letter(model.(*view.MailLetterPage)) },
+		Title:  func(model any) string { return string(model.(*view.MailLetterPage).Title) },
+		Forms:  func(model any) []widget.PostForm { return mailbox.LetterForms(model.(*view.MailLetterPage)) },
+	},
+	{
 		Model:  func() any { return new(view.MailCleanSheet) },
 		Frames: []string{"s-mailbox-31"},
 		Draw: func(model any) Root {
@@ -1033,6 +1040,8 @@ func over(u *view.Under, sheet widget.Sheet) Root {
 		shell = folder.Screen(u.Files)
 	case u.Mail != nil:
 		shell = mailbox.Screen(u.Mail)
+	case u.MailLetter != nil:
+		shell = mailbox.Letter(u.MailLetter)
 	}
 	return bind.Over(shell, sheet)
 }
@@ -1094,6 +1103,8 @@ func pageForms(u *view.Under) []widget.PostForm {
 		return folder.Forms(u.Files)
 	case u.Mail != nil:
 		return mailbox.Forms(u.Mail)
+	case u.MailLetter != nil:
+		return mailbox.LetterForms(u.MailLetter)
 	}
 	return nil
 }

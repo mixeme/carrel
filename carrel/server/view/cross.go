@@ -534,8 +534,10 @@ type Under struct {
 	Published *PublishedLinksPage `json:"published"`
 	// Files — папка под листом публикации файла и папки (s-publish-5)
 	Files *FilesPage `json:"files"`
-	// Mail — папка ящика под листом чистки (s-mailbox-31: лист поверх Trash)
-	Mail *MailFolderPage `json:"mail"`
+	// Mail — папка ящика под листом чистки (s-mailbox-31: лист поверх Trash),
+	// MailLetter — открытое письмо под листом Reply или Forward.
+	Mail       *MailFolderPage `json:"mail"`
+	MailLetter *MailLetterPage `json:"mailLetter"`
 }
 
 type MoveSheet struct {

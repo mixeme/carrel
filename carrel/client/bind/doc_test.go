@@ -19,12 +19,12 @@ func TestSpans(t *testing.T) {
 	b := view.Block{Kind: view.BlockPara, Children: []view.Block{
 		para("Итоги в "), {Kind: view.BlockEmph, Text: "четверг"}, para(": гоняем с "),
 		{Kind: view.BlockCode, Text: "--dry-run"}, para(", подробности — в "),
-		{Kind: view.BlockLink, Href: "https://example.org/s", Children: []view.Block{para("заметке о "), {Kind: view.BlockStrong, Text: "схеме"}}},
+		{Kind: view.BlockLink, Href: "https://example.org/s", Address: "example.org/s", Children: []view.Block{para("заметке о "), {Kind: view.BlockStrong, Text: "схеме"}}},
 		para("."),
 	}}
 	same(t, "a paragraph in its faces", bind.Spans(b, faces), []w.Inline{
 		w.Text("Итоги в "), w.Em("четверг"), w.Text(": гоняем с "), w.Mono{Text: "--dry-run", Variant: w.MonoChip},
-		w.Text(", подробности — в "), w.Link{Text: "заметке о схеме", Href: "https://example.org/s"}, w.Text("."),
+		w.Text(", подробности — в "), w.Link{Text: "заметке о схеме", Href: "https://example.org/s", Address: "example.org/s"}, w.Text("."),
 	})
 	same(t, "plain words", bind.Spans(para("Текст."), faces), []w.Inline{w.Text("Текст.")})
 	same(t, "bold", bind.Spans(view.Block{Kind: view.BlockPara, Children: []view.Block{{Kind: view.BlockStrong, Text: "Виктор"}}}, faces), []w.Inline{w.Strong("Виктор")})

@@ -162,6 +162,8 @@ func underPage(body any) *view.Under {
 		return &view.Under{Files: &p}
 	case view.MailFolderPage:
 		return &view.Under{Mail: &p}
+	case view.MailLetterPage:
+		return &view.Under{MailLetter: &p}
 	case view.BackupTriggerSheet:
 		// The password's sheet over the trigger's stands over the list of
 		// jobs under it (note 91).

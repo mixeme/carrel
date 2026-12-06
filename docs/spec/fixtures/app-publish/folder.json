@@ -983,6 +983,7 @@
       "view": "list"
     },
     "mail": null,
+    "mailLetter": null,
     "note": null,
     "notes": null,
     "published": null,

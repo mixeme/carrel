@@ -17,6 +17,25 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.42 — 2026-12-06
+
+The letter page is ready for its client screen and its actions work. Reply,
+Reply all and Forward open the existing compose sheet with the recipients and
+`Re:`/`Fwd:` topic filled; Reply all leaves out the mailbox's own address and
+duplicates, without dropping the other addresses of Reply-To, To or Cc. Without
+scripts the compose sheet stands over its letter (`Under.MailLetter`). Archive
+and Trash post the open letter's UID with CSRF through the folder's existing
+move operation. Refresh repeats the mailbox poll. Plain `- `
+lines become bullet lists, a final HTML `<footer>` becomes the muted foot of
+the translated text, and a link's shown address survives into the client.
+
+### For consumers
+
+Nothing to configure. Replies use the existing compose relay: choosing the
+mailbox's own From, its SMTP, a Sent copy and Drafts autosave remain mail plan
+step 4. `MailLetterPage` gains Reply, ReplyAll, Forward, Archive and Trash;
+`MailLetterDoc.Muted` counts the trailing muted blocks (C-6).
+
 ## v0.4.41 — 2026-12-05
 
 A letter is read: `/app/mail/{mailbox}/{folder}/{uid}` (s-mailbox-6…8, -11) —

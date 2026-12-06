@@ -124,6 +124,20 @@ func TestALetterReadsAsBlocks(t *testing.T) {
 	})
 }
 
+// Plain bullets become the same list block as HTML bullets, so the letter of
+// s-mailbox-6 has its paragraph, list, linked paragraph and quotation in that
+// order rather than one undivided paragraph.
+func TestPlainBulletList(t *testing.T) {
+	blocks := plainBlocks("Главное:\n\n- одно\n- два\n\nВ четверг: https://example.org.\n\n> цитата")
+	if len(blocks) != 4 || blocks[0].Kind != view.BlockPara || blocks[1].Kind != view.BlockList ||
+		blocks[2].Kind != view.BlockPara || blocks[3].Kind != view.BlockQuote {
+		t.Fatalf("blocks = %+v", blocks)
+	}
+	if len(blocks[1].Children) != 2 || plainOf(blocks[1]) != "однодва" {
+		t.Errorf("list = %+v", blocks[1])
+	}
+}
+
 // plainOf is the words of a block and its children.
 func plainOf(b view.Block) string {
 	out := string(b.Text)
@@ -180,6 +194,7 @@ Content-Type: text/html; charset=utf-8
 <p>Предзаказ до 5 октября. <a href="https://click.mailer.example/c/8f3a">Отписаться</a></p>
 <blockquote>цитата рассылки</blockquote>
 <img src="https://cdn.bookfair.example/cover.png" alt="обложка">
+<footer><p>Вы получили рассылку. <a href="https://fair.example/unsubscribe">Отписаться</a></p></footer>
 </body></html>
 `
 	s := mailboxtest.StartCaps(t, "mix@home.example", "secret", nil, imap.CapSet{imap.CapIMAP4rev2: {}})
@@ -193,6 +208,9 @@ Content-Type: text/html; charset=utf-8
 		}
 		if !one.HTML {
 			t.Fatal("HTML = false for a letter that came only as HTML")
+		}
+		if one.Muted != 1 || len(one.Blocks) == 0 || !strings.Contains(plainOf(one.Blocks[len(one.Blocks)-1]), "Отписаться") {
+			t.Errorf("footer: muted=%d blocks=%+v", one.Muted, one.Blocks)
 		}
 		var text strings.Builder
 		var sawHeading, sawList, sawQuote, sawLink, sawBadHref bool
@@ -214,7 +232,7 @@ Content-Type: text/html; charset=utf-8
 			if b.Kind == view.BlockPara {
 				for _, c := range b.Children {
 					if c.Kind == view.BlockLink {
-						sawLink = c.Href == "https://click.mailer.example/c/8f3a" && c.Address == "click.mailer.example/c/8f3a"
+						sawLink = sawLink || c.Href == "https://click.mailer.example/c/8f3a" && c.Address == "click.mailer.example/c/8f3a"
 					}
 				}
 			}
@@ -235,6 +253,22 @@ Content-Type: text/html; charset=utf-8
 		}
 		return nil
 	})
+}
+
+// A footer counts the blocks it actually contributed to the whole body: its
+// paragraphs can be one inline run there, and must not mute the letter's own
+// last paragraph by being counted separately.
+func TestHTMLFooterCountsItsRenderedBlocks(t *testing.T) {
+	blocks, muted := htmlBlocks([]byte(`<html><body><p>main text</p><footer><p>foot one</p><p>foot two</p></footer></body></html>`))
+	if len(blocks) != 2 || muted != 1 {
+		t.Fatalf("blocks=%d muted=%d: %+v", len(blocks), muted, blocks)
+	}
+	if !strings.Contains(plainOf(blocks[0]), "main text") || strings.Contains(plainOf(blocks[0]), "foot") {
+		t.Errorf("the letter's last paragraph was folded into the footer: %+v", blocks[0])
+	}
+	if !strings.Contains(plainOf(blocks[1]), "foot one") || !strings.Contains(plainOf(blocks[1]), "foot two") {
+		t.Errorf("footer = %+v", blocks[1])
+	}
 }
 
 // An unknown charset is no refusal: the text comes as it is, the charset is

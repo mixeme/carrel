@@ -2188,6 +2188,7 @@ type Under struct {
     Published  *PublishedLinksPage // под «Send this link» (s-mail-4)
     Files      *FilesPage          // папка под листом публикации файла и папки (s-publish-5)
     Mail       *MailFolderPage     // папка ящика под листом чистки (s-mailbox-31: лист поверх Trash)
+    MailLetter *MailLetterPage     // открытое письмо под листом Reply или Forward
 }
 
 // Вопрос перед записью (записка Typecase 56, s-agenda-22…-24; решение
@@ -3507,7 +3508,8 @@ type MailRailFolder struct {
 // /app/mail/{mailbox}/{folder}/{uid}. Читается как заметка (C-6.9): строки
 // From, To, Cc, Date над документом, текст блоками, справа — отправитель,
 // «Shown as» с оригиналом и источник. Шапка — «← Inbox» первым и соседи ↑↓;
-// ответить и переслать — шаг 4, здесь их нет.
+// Reply и Forward открывают существующий лист отправки, выбор From своего
+// ящика и копия в Sent — шаг 4.
 type MailLetterPage struct {
     Shell
     // Shell.Title — тема письма; без темы «(no topic)»; Subtitle — «home · Inbox · 2026-09-24 10:12», адрес моноширинно
@@ -3515,9 +3517,16 @@ type MailLetterPage struct {
     Back     *Action // «← Inbox»: к списку папки на том же месте
     Prev     *Action // сосед-письмо помоложе, в конце шапки; выключен, когда соседа нет
     Next     *Action // сосед постарше
+    Reply    *Action // Reply: существующий лист отправки, получатель и тема заполнены
+    ReplyAll *Action // Reply all: все адреса, кроме своего ящика
+    Forward  *Action // Forward: лист отправки с темой Fwd:
+    Archive  *Action // POST с UID этого письма; nil — нет папки или она открыта
+    Trash    *Action // POST с UID этого письма; nil — нет папки или она открыта
+    Download *Action // «Download .eml»: письмо целиком, в меню «⋯» (s-mailbox-7) и у обрезки (-8)
     Fields   []MailLetterField // From, To, Cc, Date
     Doc      MailLetterDoc     // текст письма блоками
-    BadCharset Text    // текст как есть, кодировку Carrel не знает (s-mailbox-8); пусто — знает
+    BadCharset Runs    // текст как есть, кодировку Carrel не знает, имя кодировки моноширинно (s-mailbox-8); пусто — знает
+    HTMLOnly   bool    // письмо пришло только HTML: ShownAs и Original повторяются над текстом (s-mailbox-11)
     Cut        bool    // текст обрезан на CARREL_MAILBOX_MAX_TEXT_BYTES (s-mailbox-8)
     Rest       Runs    // «The text is cut at 1 MB: the rest of the letter is still on the server.»; пусто — не обрезан
     Attachments *MailLetterFiles // вложения; nil — их нет
@@ -3535,6 +3544,7 @@ type MailLetterField struct {
 type MailLetterDoc struct {
     Title    Text    // тема
     Rendered []Block // блоки текста (C-6.9); ссылка несёт Block.Address
+    Muted    int     // сколько последних блоков пришли из <footer> HTML и приглушены (-11)
 }
 type MailLetterFiles struct {
     Count int                 // «Attachments · 3»
@@ -3554,7 +3564,7 @@ type MailLetterSender struct {
     What     Text    // «· nextcloud · Контакты»
     Timeline *Action // «Timeline»: хронология человека; nil — адреса нет в книге
     Add      *Action // «Add to address book»; nil — адрес есть в книге
-    Email    Text    // адрес отправителя моноширинно
+    Email    Text    // адрес отправителя приглушённо
 }
 type MailLetterSource struct {
     UID    Text // UID письма

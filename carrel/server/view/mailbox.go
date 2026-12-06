@@ -268,7 +268,8 @@ type MailRailFolder struct {
 // /app/mail/{mailbox}/{folder}/{uid}. Читается как заметка (C-6.9): строки
 // From, To, Cc, Date над документом, текст блоками, справа — отправитель,
 // «Shown as» с оригиналом и источник. Шапка — «← Inbox» первым и соседи ↑↓
-// (решение владельца 30.09.2026); ответить и переслать — шаг 4, здесь их нет.
+// (решение владельца 30.09.2026); Reply и Forward открывают существующий лист
+// отправки, выбор From своего ящика и копия в Sent — шаг 4.
 type MailLetterPage struct {
 	Shell
 	// Shell.Title — тема письма; без темы — «(no topic)»
@@ -282,6 +283,16 @@ type MailLetterPage struct {
 	Back *Action `json:"back"`
 	Prev *Action `json:"prev"`
 	Next *Action `json:"next"`
+	// Reply, ReplyAll и Forward открывают существующий лист отправки с
+	// получателями и темой; Archive и Trash переносят это письмо своей формой.
+	Reply    *Action `json:"reply"`
+	ReplyAll *Action `json:"replyAll"`
+	Forward  *Action `json:"forward"`
+	Archive  *Action `json:"archive"`
+	Trash    *Action `json:"trash"`
+	// Download — «Download .eml», письмо целиком как оно лежит на сервере:
+	// в меню «⋯» (s-mailbox-7) и у пометки обрезанного текста (-8)
+	Download *Action `json:"download"`
 	// Fields — From, To, Cc, Date письма: имя и адрес, адрес моноширинно
 	Fields []MailLetterField `json:"fields"`
 	// Doc — текст письма блоками, как у заметки (C-6.9): абзацы, список,
@@ -289,8 +300,12 @@ type MailLetterPage struct {
 	Doc MailLetterDoc `json:"doc"`
 	// BadCharset — текст показан как есть, кодировку Carrel не знает
 	// (s-mailbox-8): пометка над текстом, «Carrel does not know the charset
-	// x-mac-ukrainian: some characters may be wrong.»; пусто — знает
-	BadCharset Text `json:"badCharset"`
+	// x-mac-ukrainian: some characters may be wrong.», имя кодировки
+	// моноширинно; пусто — знает
+	BadCharset Runs `json:"badCharset"`
+	// HTMLOnly — письмо пришло только HTML: ShownAs и Original повторяются
+	// строкой над текстом, почему оформления и картинок нет (s-mailbox-11)
+	HTMLOnly bool `json:"htmlOnly"`
 	// Cut — текст обрезан на CARREL_MAILBOX_MAX_TEXT_BYTES (s-mailbox-8):
 	// пометка в конце, «The text is cut at 1 MB: the rest of the letter is
 	// still on the server.»; Rest — эти слова, Cut их несёт
@@ -325,6 +340,9 @@ type MailLetterField struct {
 type MailLetterDoc struct {
 	Title    Text    `json:"title"`
 	Rendered []Block `json:"rendered"`
+	// Muted — сколько последних блоков пришли из <footer> HTML-письма и
+	// рисуются приглушённо (s-mailbox-11); ноль — footer нет
+	Muted int `json:"muted"`
 }
 
 // MailLetterFiles — вложения письма (s-mailbox-6): сколько и какие.
@@ -359,7 +377,7 @@ type MailLetterSender struct {
 	// Add — «Add to address book» с именем и адресом из заголовка, когда
 	// адреса в книгах нет; nil — он есть
 	Add   *Action `json:"add"`
-	Email Text    `json:"email"` // адрес отправителя моноширинно
+	Email Text    `json:"email"` // адрес отправителя приглушённо
 }
 
 // MailLetterSource — источник письма в правой колонке (s-mailbox-6):

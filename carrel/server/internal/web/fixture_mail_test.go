@@ -86,6 +86,14 @@ func mimeWord(s string) string {
 	return s
 }
 
+// htmlLetter is a letter with no plain part: the page translates its HTML
+// into blocks (s-mailbox-11), or names a charset it does not know (-8).
+func htmlLetter(name, addr, subject, charset, body string) string {
+	return "From: " + mimeWord(name) + " <" + addr + ">\r\nTo: mix@home.example\r\n" +
+		"Subject: " + mimeWord(subject) + "\r\nMIME-Version: 1.0\r\n" +
+		"Content-Type: text/html; charset=" + charset + "\r\n\r\n" + body + "\r\n"
+}
+
 // homeServer is home's IMAP server as the frames draw it (s-mailbox-1): 1 284
 // letters in Inbox, 12 of them unread, the newest eight those of the frame;
 // one unread draft, three letters of spam, two unread in «Стройка».
@@ -167,6 +175,16 @@ func mailSection(t *testing.T, app *mockupApp, caps imap.CapSet) (letters *mailb
 	return letters, func() { answers.Store(true) }
 }
 
+// frame6FixtureLetter has the block structure of s-mailbox-6: an opening
+// paragraph, three bullets, a paragraph with a link, and the quotation. The
+// smaller frame6Letter stays the input of the letter's own protocol tests.
+var frame6FixtureLetter = strings.Replace(frame6Letter,
+	"Михаил, добрый день!\r\nПрислала правки — они в PDF.\r\nСхема проезда — на сайте: https://slovo.example/contacts.\r\n> Анна, третья вёрстка у вас.\r\n--\r\nАнна Ковалёва\r\n",
+	"Михаил, добрый день!\r\n\r\nПрислала правки к третьей вёрстке — они в PDF, отмечены жёлтым. Главное:\r\n\r\n"+
+		"- на с. 14 и 37 съехали подписи к иллюстрациям;\r\n- в оглавлении не тот номер у главы «Переплёт»;\r\n- обложку оставляем, как на прошлой неделе.\r\n\r\n"+
+		"В четверг в 11:00 жду вас в издательстве. Схема проезда — на сайте: https://slovo.example/contacts.\r\n\r\n"+
+		"> 2026-09-22 18:40, Михаил Енученко: Анна, третья вёрстка у вас.\r\n", 1)
+
 // The section Mail (s-mailbox-1…5) on the set of the frames.
 func TestFixtureMail(t *testing.T) {
 	app := newMockupApp(t)
@@ -177,7 +195,7 @@ func TestFixtureMail(t *testing.T) {
 	// Connect a mailbox.
 	app.compare(t, "app-mail/none.json", app.h.do(get("/app/mail", app.sess)))
 
-	_, _ = mailSection(t, app, imap.CapSet{imap.CapIMAP4rev2: {}})
+	letters, _ := mailSection(t, app, imap.CapSet{imap.CapIMAP4rev2: {}})
 	// The section leads to the first mailbox's inbox.
 	if rec := app.h.do(get("/app/mail", app.sess)); rec.Code != 303 || !strings.HasSuffix(rec.Header().Get("Location"), "/app/mail/home/inbox") {
 		t.Fatalf("/app/mail: %d %s", rec.Code, rec.Header().Get("Location"))
@@ -191,6 +209,33 @@ func TestFixtureMail(t *testing.T) {
 		q.Add("letter", page.Rows[i].UID)
 	}
 	app.compare(t, "app-mail-folder/selected.json", app.h.do(get("/app/mail/home/inbox?"+q.Encode(), app.sess)))
+
+	// The letter (s-mailbox-6), and the menu of its head (-7): the frame's
+	// plain part with an HTML twin and attachments, already read so the three
+	// openings below do not change the rail's unread count.
+	letters.Append(t, "INBOX", frame6FixtureLetter, mockupDayAt(t, "2026-09-25 10:00"), imap.FlagSeen)
+	page = decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
+	letter := page.Rows[0].Href
+	app.compare(t, "app-mail-letter/normal.json", app.h.do(get(letter, app.sess)))
+	app.compare(t, "app-mail-letter/menu.json", app.h.do(get(letter, app.sess)))
+
+	// A letter that came only as HTML (s-mailbox-11): the text stands beside
+	// the notice and the way to the original.
+	letters.Append(t, "INBOX", htmlLetter("Книжная ярмарка", "news@bookfair.example", "Сентябрьская рассылка: сорок новинок осени", "utf-8",
+		"<html><body><p>Сорок новинок осени</p><ul><li><a href=\"https://bookfair.example/b/1182\">«Переплётчик»</a> — роман, 2026</li><li><a href=\"https://bookfair.example/b/1190\">«Как устроена типография»</a> — нон-фикшн</li></ul><p><a href=\"https://click.mailer.example/c/8f3a/all\">Смотреть все новинки</a></p><footer><p>Вы получили это письмо, потому что подписались на рассылку. <a href=\"https://click.mailer.example/u/8f3a\">Отписаться</a></p></footer></body></html>"),
+		mockupDayAt(t, "2026-09-25 11:00"), imap.FlagSeen)
+	page = decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
+	app.compare(t, "app-mail-letter/html.json", app.h.do(get(page.Rows[0].Href, app.sess)))
+
+	// An unknown charset and a text cut by the ceiling (s-mailbox-8): both
+	// are marks, with the original and the whole .eml still available.
+	letters.Append(t, "INBOX", htmlLetter("Відділ звітів", "reports@example.org", "Звіт за тиждень", "x-carrel-nowhere",
+		"<html><body><p>Добрий день! Надсилаю звіт за тиждень — таблиця у вкладенні, підсумки в кінці листа. Текст іде далі, щоб сторінка показала обрізку.</p></body></html>"),
+		mockupDayAt(t, "2026-09-25 12:00"), imap.FlagSeen)
+	page = decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
+	letter = page.Rows[0].Href
+	app.h.cfg.MailboxMaxTextBytes = 96
+	app.compare(t, "app-mail-letter/cut.json", app.h.do(get(letter, app.sess)))
 
 	// A server without MOVE and UIDPLUS (s-mailbox-5): the two moved to
 	// «Стройка» stay struck through.

@@ -179,6 +179,13 @@ func (s *Server) getMailCompose(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	d := loadMailDraft(sess)
+	if r.URL.Query().Get("reply") != "" {
+		// Reply, Reply all and Forward of a mailbox letter start a new draft
+		// in the existing compose sheet (s-mailbox-6). The query carries only
+		// the addresses and topic; the person writes the body as usual.
+		d = &mailDraft{Back: d.Back, To: splitRecipients(r.URL.Query()["to"]), Subject: r.URL.Query().Get("subject")}
+		saveMailDraft(sess, d)
+	}
 	if len(d.Refused) > 0 {
 		// The letter went to some (s-mail-18): «Send again to the refused»
 		// writes it to them; opened any other way, it is a new letter.
