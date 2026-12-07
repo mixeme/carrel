@@ -594,7 +594,15 @@ func (s *Server) selectionOf(page *view.MailFolderPage, sess *session.Session, m
 		{"junk", "mail.spam", "Spam", "i-spam", m.Folders.Junk},
 		{"trash", "mail.trash", "Trash", "i-trash", m.Folders.Trash},
 	} {
-		if sp.folder == "" || openRole == sp.role {
+		if openRole == sp.role {
+			continue
+		}
+		if sp.folder == "" {
+			// No Trash at all: the same button deletes, and the sheet says
+			// so in plain words (s-mailbox-31).
+			if sp.role == "trash" {
+				acts = append(acts, hinted(op(sp.id, sp.label, sp.icon, "delete", nil), "Delete"))
+			}
 			continue
 		}
 		a := op(sp.id, sp.label, sp.icon, strings.TrimPrefix(sp.id, "mail."), nil)
@@ -602,6 +610,11 @@ func (s *Server) selectionOf(page *view.MailFolderPage, sess *session.Session, m
 			a.Hint = "Move to Trash"
 		}
 		acts = append(acts, a)
+	}
+	if foreverFolder(m, name) {
+		// In Trash and Spam letters go for good — with the confirmation that
+		// says so and offers to take a copy along (s-mailbox-30).
+		acts = append(acts, hinted(op("mail.delete", "Delete forever", "i-trash", "delete", nil), "Delete forever"))
 	}
 	page.Actions = acts
 	page.MoveNote = mailMoveNote
@@ -646,6 +659,15 @@ func (s *Server) postMailFolder(w http.ResponseWriter, r *http.Request) {
 	case "trash":
 		to = m.Folders.Trash
 	case "read", "unread", "flag", "unflag":
+	case "delete":
+		// The confirmation of the deletion is its own sheet (s-mailbox-30,
+		// -31): the letters chosen go with the address.
+		if len(uids) == 0 {
+			s.redirect(w, r, back)
+			return
+		}
+		s.redirect(w, r, s.mailDeleteHref(m, name, uids, shownValue(r.URL.Query())))
+		return
 	default:
 		s.redirect(w, r, back)
 		return

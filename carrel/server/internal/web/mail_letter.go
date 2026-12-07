@@ -148,6 +148,18 @@ func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m 
 	page.Forward = s.letterCompose(sess, m, name, uid, "mail.forward", "Forward", "i-forward", mailForward, replySubject(one.Topic, "Fwd: "), nil, nil, here, false)
 	page.Archive = s.letterMove(sess, m, name, uid, "archive", m.Folders.Archive)
 	page.Trash = s.letterMove(sess, m, name, uid, "trash", m.Folders.Trash)
+	if foreverFolder(m, name) || m.Folders.Trash == "" {
+		// In Trash and Spam, and where there is no Trash, the letter's
+		// «Trash» is the deletion: its sheet says what it costs
+		// (s-mailbox-30, -31).
+		label, hint := "Delete forever", "Delete forever"
+		if !foreverFolder(m, name) {
+			label, hint = "Delete", "Delete"
+		}
+		page.Trash = &view.Action{ID: "mail.trash", Label: text(label), Icon: "i-trash", Hint: text(hint),
+			Href: s.postQuery(s.folderHref(m, name), url.Values{"op": {"delete"}}), Method: "POST", Enabled: true,
+			CSRF: string(csrfField(sess).Value), Name: "letter", Value: strconv.FormatUint(uint64(uid), 10)}
+	}
 	page.Download = &view.Action{ID: "mail.download", Label: "Download .eml", Icon: "i-download", Href: s.route(here + "/eml"), Method: "GET", Enabled: true}
 	page.Top.Refresh.Action = view.Action{ID: "mail.refresh", Label: "Refresh", Icon: "i-refresh",
 		Href: s.route(here + "?refresh=1"), Method: "GET", Enabled: true}

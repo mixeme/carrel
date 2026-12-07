@@ -231,12 +231,21 @@ func (c *Conn) MarkSeen(folder string, uid imap.UID) error {
 	return c.Flag(folder, []imap.UID{uid}, imap.FlagSeen, true)
 }
 
-// Remove deletes one letter of a folder: \Deleted and UID EXPUNGE where the
-// server has UIDPLUS; without it the letter stays marked, and the folder's
-// clean-up takes it (M-5). The new version of a draft is appended before
-// the old one is removed (M-7).
+// Remove deletes one letter of a folder (M-7): the new version of a draft is
+// appended before the old one is removed.
 func (c *Conn) Remove(folder string, uid imap.UID) error {
-	if err := c.Flag(folder, []imap.UID{uid}, imap.FlagDeleted, true); err != nil {
+	return c.RemoveMany(folder, []imap.UID{uid})
+}
+
+// RemoveMany deletes letters of a folder for good: \Deleted and UID EXPUNGE
+// where the server has UIDPLUS; without it they stay marked, and the
+// folder's clean-up takes them (M-5). Without UIDPLUS the letters are left
+// marked rather than expunged with the folder's other marked letters.
+func (c *Conn) RemoveMany(folder string, uids []imap.UID) error {
+	if len(uids) == 0 {
+		return nil
+	}
+	if err := c.Flag(folder, uids, imap.FlagDeleted, true); err != nil {
 		return err
 	}
 	if !c.c.Caps().Has(imap.CapUIDPlus) {
@@ -245,7 +254,7 @@ func (c *Conn) Remove(folder string, uid imap.UID) error {
 	if _, err := c.selectFolder(folder); err != nil {
 		return err
 	}
-	return c.c.UIDExpunge(imap.UIDSetNum(uid)).Close()
+	return c.c.UIDExpunge(imap.UIDSetNum(uids...)).Close()
 }
 
 // MarkAnswered sets \Answered of the letter a reply answered (M-7).

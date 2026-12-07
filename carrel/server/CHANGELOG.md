@@ -17,7 +17,26 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
-## v0.4.48 — 2026-12-07
+## v0.4.49 — 2026-12-07
+
+Letters of a mailbox can now be deleted for good (carrel-mailbox.md M-5;
+s-mailbox-30, -31). In Trash and Spam the bar of the folder offers «Delete
+forever»: a sheet names the price — Carrel keeps no copy — and the way to
+take the letters along first, as `.eml` (one letter as it is, several as a
+zip named by their topics). Where the mailbox has no Trash at all, the same
+«Trash» button deletes, and its sheet says in plain words that the letter
+goes at once and that a trash under another name is set in Connections. The
+letter's own button does the same in both places.
+
+### For consumers
+
+`MailDeleteSheet` at `GET`/`POST /app/mail/delete` (`?mailbox=`, `?folder=`,
+`?letter=`, `?shown=`); `GET /app/mail/eml` gives the letters named by
+`?uids=` whole. The folder's bar and the letter's page carry `op=delete`,
+which leads to the sheet. `Conn.RemoveMany` deletes a set of letters.
+Fixtures: `app-mail-delete` (`normal`, `notrash`) is new and matches its
+frames; `app-mail-letter/*` and `app-mail-folder/*` are reshot.
+
 
 An attachment of a letter now goes into the files (carrel-mailbox.md M-8).
 «Save to files» opens a sheet with the storages of the person in its head and

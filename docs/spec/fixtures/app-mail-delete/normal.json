@@ -1,0 +1,700 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "danger": true,
+      "enabled": true,
+      "id": "mail.delete",
+      "label": "Delete forever",
+      "method": "POST",
+      "submits": true
+    },
+    {
+      "enabled": true,
+      "href": "/app/mail/home/Trash",
+      "id": "mail.delete.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "download": {
+    "enabled": true,
+    "href": "/app/mail/eml?folder=Trash\u0026mailbox=home\u0026uids=3%2C2%2C1",
+    "icon": "i-download",
+    "id": "mail.delete.download",
+    "label": "Download",
+    "method": "GET"
+  },
+  "downloadNote": "3 files, straight to you",
+  "form": {
+    "action": "/app/mail/delete?folder=Trash\u0026mailbox=home",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "letter",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "3"
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "letter",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "2"
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "letter",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "1"
+          }
+        ],
+        "unfold": null
+      }
+    ]
+  },
+  "subject": "home · Trash · 3 letters",
+  "title": "Delete forever",
+  "under": {
+    "account": null,
+    "adminUsers": null,
+    "agenda": null,
+    "backup": null,
+    "connections": null,
+    "contact": null,
+    "contactEdit": null,
+    "contacts": null,
+    "davloom": null,
+    "devices": null,
+    "event": null,
+    "eventEdit": null,
+    "files": null,
+    "mail": {
+      "actions": [
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "hint": "Mark as read",
+          "href": "/app/mail/home/Trash?op=read",
+          "icon": "i-mailopen",
+          "id": "mail.read",
+          "label": "Read",
+          "method": "POST",
+          "submits": true
+        },
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "hint": "Mark as unread",
+          "href": "/app/mail/home/Trash?op=unread",
+          "icon": "i-mail",
+          "id": "mail.unread",
+          "label": "Unread",
+          "method": "POST",
+          "submits": true
+        },
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "hint": "Mark as important",
+          "href": "/app/mail/home/Trash?op=flag",
+          "icon": "i-flag",
+          "id": "mail.flag",
+          "label": "Important",
+          "method": "POST",
+          "submits": true
+        },
+        {
+          "arrow": [
+            {
+              "csrf": "csrf",
+              "enabled": true,
+              "href": "/app/mail/home/Trash?op=move\u0026to=INBOX",
+              "icon": "i-inbox",
+              "id": "mail.move.to",
+              "label": "Inbox",
+              "method": "POST",
+              "submits": true
+            },
+            {
+              "csrf": "csrf",
+              "enabled": true,
+              "href": "/app/mail/home/Trash?op=move\u0026to=%D0%A0%D0%B0%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B8",
+              "icon": "i-file",
+              "id": "mail.move.to",
+              "label": "Рассылки",
+              "method": "POST",
+              "submits": true
+            },
+            {
+              "csrf": "csrf",
+              "enabled": true,
+              "href": "/app/mail/home/Trash?op=move\u0026to=%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0",
+              "icon": "i-file",
+              "id": "mail.move.to",
+              "label": "Стройка",
+              "method": "POST",
+              "submits": true
+            },
+            {
+              "csrf": "csrf",
+              "enabled": true,
+              "href": "/app/mail/home/Trash?op=move\u0026to=Drafts",
+              "icon": "i-pencil",
+              "id": "mail.move.to",
+              "label": "Drafts",
+              "method": "POST",
+              "submits": true
+            }
+          ],
+          "csrf": "csrf",
+          "enabled": true,
+          "icon": "i-move",
+          "id": "mail.move",
+          "label": "Move to",
+          "method": "POST"
+        },
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "href": "/app/mail/home/Trash?op=archive",
+          "icon": "i-archive",
+          "id": "mail.archive",
+          "label": "Archive",
+          "method": "POST",
+          "submits": true
+        },
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "href": "/app/mail/home/Trash?op=spam",
+          "icon": "i-spam",
+          "id": "mail.spam",
+          "label": "Spam",
+          "method": "POST",
+          "submits": true
+        },
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "hint": "Delete forever",
+          "href": "/app/mail/home/Trash?op=delete",
+          "icon": "i-trash",
+          "id": "mail.delete",
+          "label": "Delete forever",
+          "method": "POST",
+          "submits": true
+        }
+      ],
+      "details": null,
+      "empty": null,
+      "look": {
+        "compact": false,
+        "panel": true,
+        "source": true,
+        "theme": "auto",
+        "wide": false
+      },
+      "more": null,
+      "moveNote": "Folders are made and renamed where the mailbox lives",
+      "notRead": false,
+      "notices": [],
+      "print": {
+        "range": "",
+        "taken": "",
+        "title": "Trash"
+      },
+      "rail": {
+        "about": {
+          "build": "0.0.1 · 786949a",
+          "enabled": true,
+          "href": "/about",
+          "id": "about",
+          "label": "Carrel",
+          "method": "GET"
+        },
+        "davloom": "davloom · running · 0 devices",
+        "foot": [
+          {
+            "enabled": true,
+            "href": "/app/settings/mailboxes/new",
+            "icon": "i-mail",
+            "id": "mailbox.connect",
+            "label": "Connect a mailbox",
+            "method": "GET"
+          }
+        ],
+        "mailboxes": [
+          {
+            "colour": "#a05a2c",
+            "folders": [
+              {
+                "enabled": true,
+                "href": "/app/mail/home/inbox",
+                "icon": "i-inbox",
+                "id": "mail.folder",
+                "label": "Inbox",
+                "method": "GET",
+                "unread": 12
+              },
+              {
+                "enabled": true,
+                "href": "/app/mail/home/Drafts",
+                "icon": "i-pencil",
+                "id": "mail.folder",
+                "label": "Drafts",
+                "method": "GET",
+                "unread": 1
+              },
+              {
+                "enabled": true,
+                "href": "/app/mail/home/Sent",
+                "icon": "i-send",
+                "id": "mail.folder",
+                "label": "Sent",
+                "method": "GET",
+                "unread": null
+              },
+              {
+                "enabled": true,
+                "href": "/app/mail/home/%D0%90%D1%80%D1%85%D0%B8%D0%B2",
+                "icon": "i-archive",
+                "id": "mail.folder",
+                "label": "Archive",
+                "method": "GET",
+                "unread": null
+              },
+              {
+                "enabled": true,
+                "href": "/app/mail/home/Junk",
+                "icon": "i-spam",
+                "id": "mail.folder",
+                "label": "Spam",
+                "method": "GET",
+                "unread": 3
+              },
+              {
+                "enabled": true,
+                "href": "/app/mail/home/Trash",
+                "icon": "i-trash",
+                "id": "mail.folder",
+                "label": "Trash",
+                "method": "GET",
+                "on": true,
+                "unread": 3
+              },
+              {
+                "enabled": true,
+                "href": "/app/mail/home/%D0%A0%D0%B0%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B8",
+                "icon": "i-file",
+                "id": "mail.folder",
+                "label": "Рассылки",
+                "method": "GET",
+                "unread": null
+              },
+              {
+                "enabled": true,
+                "href": "/app/mail/home/%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0",
+                "icon": "i-file",
+                "id": "mail.folder",
+                "label": "Стройка",
+                "method": "GET",
+                "unread": 2
+              }
+            ],
+            "id": "m-home",
+            "label": "home",
+            "retry": null
+          },
+          {
+            "colour": "#3f6e8c",
+            "failed": "no reply · 8 s",
+            "folders": [],
+            "id": "m-office",
+            "label": "office",
+            "retry": {
+              "enabled": true,
+              "href": "?retry=office",
+              "id": "mailbox.retry",
+              "label": "Retry",
+              "method": "GET"
+            },
+            "why": "mail.office.example:993 did not answer in 8 s. Other mailboxes and the rest of Carrel work."
+          }
+        ],
+        "nav": [
+          {
+            "count": 10,
+            "enabled": true,
+            "href": "/app/contacts",
+            "icon": "i-con",
+            "id": "nav.contacts",
+            "label": "Contacts",
+            "method": "GET"
+          },
+          {
+            "count": 10,
+            "enabled": true,
+            "href": "/app/calendar",
+            "icon": "i-cal",
+            "id": "nav.calendar",
+            "label": "Calendar",
+            "method": "GET"
+          },
+          {
+            "count": 2,
+            "enabled": true,
+            "href": "/app/tasks",
+            "icon": "i-task",
+            "id": "nav.tasks",
+            "label": "Tasks",
+            "method": "GET"
+          },
+          {
+            "count": 19,
+            "enabled": true,
+            "href": "/app/notes",
+            "icon": "i-note",
+            "id": "nav.notes",
+            "label": "Notes",
+            "method": "GET"
+          },
+          {
+            "count": null,
+            "enabled": true,
+            "href": "/app/files",
+            "icon": "i-file",
+            "id": "nav.files",
+            "label": "Files",
+            "method": "GET"
+          },
+          {
+            "count": 12,
+            "enabled": true,
+            "href": "/app/mail",
+            "icon": "i-mail",
+            "id": "nav.mail",
+            "label": "Mail",
+            "method": "GET",
+            "on": true
+          },
+          {
+            "count": 3,
+            "enabled": true,
+            "href": "/app/duplicates",
+            "icon": "i-dup",
+            "id": "nav.duplicates",
+            "label": "Duplicates",
+            "method": "GET"
+          }
+        ],
+        "neighbours": [],
+        "note": "",
+        "sections": [],
+        "shortcuts": [],
+        "tags": [],
+        "ticks": null
+      },
+      "rows": [
+        {
+          "attached": 0,
+          "date": "2026-09-22 10:00",
+          "done": false,
+          "flag": {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/mail/home/Trash?letter=3\u0026op=flag",
+            "icon": "i-flag",
+            "id": "mail.flag.3",
+            "label": "Mark as important",
+            "method": "POST"
+          },
+          "from": "Вера Лебедева",
+          "href": "/app/mail/home/Trash/3",
+          "important": false,
+          "selected": false,
+          "size": "139 B",
+          "start": "Текст.",
+          "topic": "Удалённое 3",
+          "uid": "3",
+          "unread": true
+        },
+        {
+          "attached": 0,
+          "date": "2026-09-21 10:00",
+          "done": false,
+          "flag": {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/mail/home/Trash?letter=2\u0026op=flag",
+            "icon": "i-flag",
+            "id": "mail.flag.2",
+            "label": "Mark as important",
+            "method": "POST"
+          },
+          "from": "Артём Белов",
+          "href": "/app/mail/home/Trash/2",
+          "important": false,
+          "selected": false,
+          "size": "135 B",
+          "start": "Текст.",
+          "topic": "Удалённое 2",
+          "uid": "2",
+          "unread": true
+        },
+        {
+          "attached": 0,
+          "date": "2026-09-20 10:00",
+          "done": false,
+          "flag": {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/mail/home/Trash?letter=1\u0026op=flag",
+            "icon": "i-flag",
+            "id": "mail.flag.1",
+            "label": "Mark as important",
+            "method": "POST"
+          },
+          "from": "Пётр Смирнов",
+          "href": "/app/mail/home/Trash/1",
+          "important": false,
+          "selected": false,
+          "size": "137 B",
+          "start": "Текст.",
+          "topic": "Удалённое 1",
+          "uid": "1",
+          "unread": true
+        }
+      ],
+      "select": {
+        "action": "/app/mail/home/Trash",
+        "actions": [
+          {
+            "enabled": true,
+            "href": "/app/mail/home/Trash?letter=3\u0026letter=2\u0026letter=1",
+            "icon": "i-selectall",
+            "id": "mail.select.all",
+            "label": "Select all",
+            "method": "GET"
+          }
+        ],
+        "errors": [],
+        "method": "POST",
+        "sets": [
+          {
+            "legend": "",
+            "rows": [
+              {
+                "add": null,
+                "error": "",
+                "extra": null,
+                "hint": "",
+                "kind": "hidden",
+                "label": "",
+                "name": "_csrf",
+                "options": [],
+                "readOnly": false,
+                "required": false,
+                "value": "csrf"
+              }
+            ],
+            "unfold": null
+          }
+        ]
+      },
+      "selectField": "letter",
+      "selected": 0,
+      "selectedSize": "",
+      "subtitle": [
+        {
+          "text": "home · "
+        },
+        {
+          "mark": "mono",
+          "text": "mix@home.example"
+        },
+        {
+          "text": " · 3 letters · 3 unread · newest first"
+        }
+      ],
+      "title": "Trash",
+      "top": {
+        "lock": null,
+        "new": {
+          "arrow": [
+            {
+              "enabled": true,
+              "href": "/app/contacts/quick",
+              "icon": "i-con",
+              "id": "new.contacts",
+              "label": "Contact",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/calendar/quick",
+              "icon": "i-cal",
+              "id": "new.calendar",
+              "label": "Event",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/quick",
+              "icon": "i-task",
+              "id": "new.tasks",
+              "label": "Task",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/files/picker?for=upload",
+              "icon": "i-upload",
+              "id": "new.upload",
+              "label": "Upload file",
+              "method": "GET",
+              "separator": true,
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/mail/compose",
+              "icon": "i-mail",
+              "id": "new.letter",
+              "label": "Letter",
+              "method": "GET",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "enabled": true,
+          "href": "/app/notes/quick",
+          "icon": "i-quill",
+          "id": "new.notes",
+          "label": "New note",
+          "method": "GET",
+          "primary": true,
+          "target": "sheet"
+        },
+        "refresh": {
+          "action": {
+            "enabled": true,
+            "href": "/app/mail/home/Trash?refresh=1",
+            "icon": "i-refresh",
+            "id": "mail.refresh",
+            "label": "Refresh",
+            "method": "GET"
+          },
+          "answered": "",
+          "running": false
+        },
+        "search": {
+          "action": "/app/search",
+          "history": [],
+          "jump": [],
+          "name": "q",
+          "query": "",
+          "whole": []
+        },
+        "signed": {
+          "instance": "carrel.example",
+          "local": true,
+          "login": "mix"
+        },
+        "unlocked": null,
+        "user": [
+          {
+            "enabled": true,
+            "href": "/app/settings/account",
+            "icon": "i-gear",
+            "id": "user.settings",
+            "label": "Settings",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/admin/",
+            "icon": "i-adm",
+            "id": "user.admin",
+            "label": "Administration",
+            "method": "GET"
+          },
+          {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/logout",
+            "id": "user.logout",
+            "label": "Sign out",
+            "method": "POST",
+            "separator": true
+          }
+        ],
+        "userHref": "/app/settings/account"
+      },
+      "write": {
+        "enabled": true,
+        "href": "/app/mail/compose",
+        "icon": "i-pencil",
+        "id": "mail.write",
+        "label": "Write",
+        "method": "GET",
+        "primary": true,
+        "target": "sheet"
+      }
+    },
+    "mailLetter": null,
+    "note": null,
+    "notes": null,
+    "published": null,
+    "task": null,
+    "taskEdit": null,
+    "tasks": null
+  },
+  "warning": [
+    {
+      "text": "Carrel keeps no copy: this cannot be undone."
+    }
+  ]
+}

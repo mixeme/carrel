@@ -415,6 +415,29 @@ type MailFilesSheet struct {
 	Under *Under `json:"under"`
 }
 
+// MailDeleteSheet — «Delete forever» / «Delete» писем ящика (s-mailbox-30,
+// -31; M-5): в корзине и спаме — навсегда, с рядом лежащим путём унести
+// копию; без корзины — то же действие, и лист говорит прямыми словами, что
+// письмо пропадёт сразу.
+type MailDeleteSheet struct {
+	Title   Text `json:"title"`   // «Delete forever» в корзине и спаме, «Delete» без корзины
+	Subject Text `json:"subject"` // «home · Trash · 3 letters»
+	// Warning — «Carrel keeps no copy: this cannot be undone.»; без корзины —
+	// «**office has no Trash folder:** the letter is deleted at once…»
+	Warning Runs `json:"warning"`
+	// Download — «Download .eml first» (s-mailbox-30): унести копию с собой;
+	// DownloadNote — «3 files, straight to you». Без корзины строки нет
+	Download     *Action `json:"download"`
+	DownloadNote Text    `json:"downloadNote"`
+	// Form — POST на /app/mail/delete с mailbox, folder и letter (UID писем)
+	Form Form `json:"form"`
+	// Actions — «Delete forever» (тревожная, отправляет форму) и Cancel
+	// (ссылка на папку)
+	Actions []Action `json:"actions"`
+	// Under — папка ящика под листом, пришедшим страницей; nil у фрагмента
+	Under *Under `json:"under"`
+}
+
 // MailLetterSender — отправитель в правой колонке (s-mailbox-6).
 type MailLetterSender struct {
 	// Name — имя отправителя; Href — карточка книги, если адрес нашёлся;

@@ -15,6 +15,7 @@ import (
 	"github.com/emersion/go-imap/v2"
 
 	"carrel.dev/carrel/server/internal/mailbox/mailboxtest"
+	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/view"
 )
 
@@ -373,6 +374,47 @@ func TestFixtureMail(t *testing.T) {
 		chosen := decode[view.MailFilesSheet](t, app.h.do(get(here, app.sess)))
 		sftp.SeedFile(root+"Шрифты/Сборник/"+string(formRow(chosen.Form, "name").Value), "%PDF-1.4")
 		app.compare(t, "app-mail-files/normal.json", app.h.do(get(here, app.sess)))
+	})
+
+	// «Delete forever» в корзине (s-mailbox-30): цена и путь унести копию.
+	t.Run("delete", func(t *testing.T) {
+		app := newMockupApp(t)
+		seedMockupWhole(t, app)
+		openSections(t, app)
+		ownMailboxes(t, app, true)
+		letters, _ := mailSection(t, app, imap.CapSet{imap.CapIMAP4rev2: {}})
+		for i, who := range []string{"Пётр Смирнов", "Артём Белов", "Вера Лебедева"} {
+			letters.Append(t, "Trash", "From: "+who+" <who"+string(rune('a'+i))+"@example.org>\r\nSubject: Удалённое "+string(rune('1'+i))+"\r\n"+
+				"Content-Type: text/plain; charset=utf-8\r\n\r\nТекст.\r\n", mockupDayAt(t, "2026-09-2"+string(rune('0'+i))+" 10:00"))
+		}
+		page := decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/Trash", app.sess)))
+		if len(page.Rows) != 3 {
+			t.Fatalf("Trash rows = %+v", page.Rows)
+		}
+		q := url.Values{"mailbox": {"home"}, "folder": {"Trash"}}
+		for _, r := range page.Rows {
+			q.Add("letter", strings.TrimPrefix(r.Href, "/app/mail/home/Trash/"))
+		}
+		app.compare(t, "app-mail-delete/normal.json", app.h.do(get("/app/mail/delete?"+q.Encode(), app.sess)))
+	})
+
+	// «Delete» без корзины (s-mailbox-31): прямые слова, что письмо пропадёт.
+	t.Run("notrash", func(t *testing.T) {
+		app := newMockupApp(t)
+		seedMockupWhole(t, app)
+		openSections(t, app)
+		ownMailboxes(t, app, true)
+		_, _ = mailSection(t, app, imap.CapSet{imap.CapIMAP4rev2: {}})
+		editBlob(t, app.h, app.sess, func(b *sealed.Blob) {
+			for i := range b.Mailboxes {
+				if b.Mailboxes[i].Label == "home" {
+					b.Mailboxes[i].Folders.Trash = ""
+				}
+			}
+		})
+		page := decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
+		q := url.Values{"mailbox": {"home"}, "folder": {"inbox"}, "letter": {strings.TrimPrefix(page.Rows[0].Href, "/app/mail/home/inbox/")}}
+		app.compare(t, "app-mail-delete/notrash.json", app.h.do(get("/app/mail/delete?"+q.Encode(), app.sess)))
 	})
 
 	// A server without MOVE and UIDPLUS (s-mailbox-5): the two moved to

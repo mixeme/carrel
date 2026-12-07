@@ -4,7 +4,17 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
-## v0.11.79 — 2026-12-07
+## v0.11.80 — 2026-12-07
+
+Server `v0.4.49`; Typecase `2578d21`.
+- **A new screen**: the sheet that deletes letters for good
+  (`MailDeleteSheet`, s-mailbox-30, -31) — what is pressed, the mailbox, the
+  folder and how many letters muted on its right; the price in alarm; in
+  Trash and Spam «Download» with `.eml` monospaced after it and how many
+  files that is; «Delete forever» — the solid danger — and Cancel with Esc.
+- **Fixtures:** `app-mail-delete` (`normal`, `notrash`) is registered and
+  matches its frames.
+
 
 Server `v0.4.48`; Typecase `2578d21`.
 - **The letter's attachments**: «Save to files» beside the import and the

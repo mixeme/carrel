@@ -71,6 +71,7 @@ var Models = map[string]func() any{
 	"app-mail-attach":                     func() any { return &view.MailAttachSheet{} },
 	"app-mail-compose":                    func() any { return &view.MailSheet{} },
 	"app-mail-calendar":                   func() any { return &view.MailImportSheet{} },
+	"app-mail-delete":                     func() any { return &view.MailDeleteSheet{} },
 	"app-mail-files":                      func() any { return &view.MailFilesSheet{} },
 	"app-mail-reply":                      func() any { return &view.MailSheet{} },
 	"app-mail-link":                       func() any { return &view.MailLinkSheet{} },
