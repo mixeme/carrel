@@ -960,7 +960,7 @@ var All = []Screen{
 	{
 		Model: func() any { return new(view.SearchPage) },
 		Frames: []string{"s-find-1", "s-find-4", "s-find-5", "s-find-6", "s-find-7", "s-find-8",
-			"s-find-9", "s-find-10"},
+			"s-find-9", "s-find-10", "s-mailbox-14"},
 		Draw:    func(model any) Root { return search.Screen(model.(*view.SearchPage)) },
 		Title:   func(model any) string { return string(model.(*view.SearchPage).Title) },
 		Forms:   func(model any) []widget.PostForm { return search.Forms(model.(*view.SearchPage)) },

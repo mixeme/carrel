@@ -443,8 +443,21 @@ func TestSearchStopAndCeiling(t *testing.T) {
 	if noReply == nil || noReply[1] != noReply[2] {
 		t.Fatal("s-find-1 draws no mark of a source that did not answer: read the frame again")
 	}
-	if _, docs := railRow(t, search(t, f.h, f.sess, "q=Ada").Rail, "Docs"); docs.State != view.CollectionUnavailable || string(docs.Detail) != frameText(noReply[2]) {
-		t.Errorf("Docs in the rail = %s «%s», the frame draws «%s»", docs.State, docs.Detail, frameText(noReply[2]))
+	// A storage is said with its connection here, «host · Docs» (s-find-1,
+	// s-mailbox-14): the row is found by the end of its name.
+	var docsRow *view.SourceRow
+	for _, sec := range search(t, f.h, f.sess, "q=Ada").Rail.Sections {
+		for i, row := range sec.Rows {
+			if strings.HasSuffix(string(row.Label), " · Docs") {
+				docsRow = &sec.Rows[i]
+			}
+		}
+	}
+	if docsRow == nil {
+		t.Fatal("the rail has no row of Docs")
+	}
+	if docsRow.State != view.CollectionUnavailable || string(docsRow.Detail) != frameText(noReply[2]) {
+		t.Errorf("Docs in the rail = %s «%s», the frame draws «%s»", docsRow.State, docsRow.Detail, frameText(noReply[2]))
 	}
 }
 

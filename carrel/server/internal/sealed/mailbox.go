@@ -47,6 +47,11 @@ type Mailbox struct {
 	// Folders are the special folders by role, as the server announced
 	// them (SPECIAL-USE, RFC 6154) or as the person answered once (M-3).
 	Folders MailFolders `json:"folders,omitzero"`
+	// HeadersOnly: this server searches only the headers of its letters, not
+	// their text — the person's answer in the mailbox's edit (M-6). The
+	// search says so, so that a letter not found by a word of its text is
+	// not read as «no such letter».
+	HeadersOnly bool `json:"headersOnly,omitempty"`
 	// ServerKeepsSent: the server puts the copy of a sent letter into Sent
 	// itself (Gmail and the like); Carrel then puts none (M-3, M-7).
 	ServerKeepsSent bool `json:"serverKeepsSent,omitempty"`

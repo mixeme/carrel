@@ -44,6 +44,7 @@ const (
 	done        = "Done"
 	none        = "—"
 	sep         = " · "
+	mailRubric  = "Mail"
 )
 
 // kinds are the groups of the result in its order (S-14.1), each with its
@@ -95,7 +96,7 @@ func Screen(p *view.SearchPage) w.Shell {
 	for _, k := range kinds {
 		var rows []w.ListRow
 		for _, r := range p.Results {
-			if r.Kind == k.kind {
+			if r.Kind == k.kind && !r.Letter {
 				rows = append(rows, row(r))
 			}
 		}
@@ -105,6 +106,20 @@ func Screen(p *view.SearchPage) w.Shell {
 		main = append(main,
 			w.ListGroup{Title: w.Rubric{Text: k.rubric, Form: w.RubricInline}, Count: &w.Num{Value: len(rows)}},
 			w.List{Rows: rows})
+	}
+	// The letters of the mailboxes last, in a group of their own
+	// (s-mailbox-14): in the results they are usually the most, and before
+	// the records they would hide them.
+	var letters []w.ListRow
+	for _, r := range p.Results {
+		if r.Letter {
+			letters = append(letters, row(r))
+		}
+	}
+	if len(letters) > 0 {
+		main = append(main,
+			w.ListGroup{Title: w.Rubric{Text: mailRubric, Form: w.RubricInline}, Count: &w.Num{Value: len(letters)}},
+			w.List{Rows: letters})
 	}
 	if p.Empty != "" {
 		main = append(main, w.Empty{Parts: []w.EmptyPart{w.Text(p.Empty)}})
@@ -127,6 +142,9 @@ func Forms(p *view.SearchPage) []w.PostForm {
 }
 
 // head is the query in quotes and what was found; the kinds as segments.
+// With mail among the sources the kinds are seven — the frame folds them
+// into a SegFold (s-mailbox-14); without it s-find-1 draws the bare switch
+// (s-find-1).
 func head(p *view.SearchPage) w.Head {
 	h := w.Head{Title: &w.HeadTitle{Text: "«" + string(p.Query) + "»"}}
 	if p.Subtitle != "" {
@@ -137,9 +155,25 @@ func head(p *view.SearchPage) w.Head {
 		for _, a := range p.Bar.Segments {
 			seg.Options = append(seg.Options, bind.SegOption(a))
 		}
-		h.Acts = &w.Acts{Items: []w.ActsPart{seg}}
+		if folded(p.Bar.Segments) {
+			h.Acts = &w.Acts{Items: []w.ActsPart{w.SegFold{Seg: seg}}}
+		} else {
+			h.Acts = &w.Acts{Items: []w.ActsPart{seg}}
+		}
 	}
 	return h
+}
+
+// folded says whether the kinds go into a SegFold: the segment of letters
+// makes the bar one the frame folds (s-mailbox-14). The screen has the
+// segment's words — the view model's label — and tells it so.
+func folded(segments []view.Action) bool {
+	for _, a := range segments {
+		if string(a.Label) == mailRubric {
+			return true
+		}
+	}
+	return false
 }
 
 // noQuery is the page without a query (s-find-6): «Search» and what it would
@@ -216,11 +250,18 @@ func stopAction(p *view.PollBar) (view.Action, bool) {
 	return view.Action{}, false
 }
 
-// row is a record of the result in the look of its kind (note 114).
+// row is a record of the result in the look of its kind (note 114), or a
+// letter of a mailbox in its own (s-mailbox-14): the mailbox's mark, the day
+// it came, the topic with what was found strong, who wrote it and to whom,
+// «letter», and where it lies.
 func row(r view.FindRow) w.ListRow {
 	title := []w.Inline{w.Text(r.Title)}
 	if len(r.Marked) > 0 {
 		title = bind.Inlines(r.Marked)
+	}
+	if r.Letter {
+		return w.FindRow{Mark: w.Mark{Colour: string(r.Colour)}, Date: string(r.When), Title: title,
+			Detail: []w.Inline{w.Text(r.Detail)}, What: string(r.Caption), Source: string(r.Stamp), Href: r.Href}
 	}
 	mark := w.Mark{Colour: string(r.Colour)}
 	switch r.Kind {

@@ -17,6 +17,37 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.50 — 2026-12-08
+
+The general search now looks into mail too (carrel-mailbox.md M-6;
+s-mailbox-14). Every mailbox's Inbox, Sent and Archive are sources of the same
+fan as the collections, asked with `SEARCH TEXT` under the fan's timeouts and
+states: a mailbox that does not answer in time is a source that failed, named
+wherever any other is, and never holds the others up. Their letters stand in a
+segment of their own, «Mail», after the records and files — the mark of the
+mailbox, the day, the topic with the words found in it, «from …» or «to …»,
+«letter», and where it lies, «home · Inbox». With mail among the sources the
+segments count their kinds and list only those that found something, and the
+subtitle says «7 found».
+
+Carrel has no index of its own: a mailbox whose server searches only the
+headers — the person's tick in the mailbox's edit, `HeadersOnly` — is named
+under the results, so that a letter not found by a word of its own text is not
+read as «no such letter». The search's rail lists the mailboxes' folders as
+sources: a role the mailbox has none of — an office without a Sent — stands
+switched off, and a folder that did not answer carries the frame's words in
+the hint of its mark.
+
+### For consumers
+
+`?kind=mail` is the segment of letters. `FindRow.Letter` marks a letter's row;
+`fanout.Item.Letter` and `fanout.Letter` carry it. `sealed.Mailbox.HeadersOnly`
+is the mailbox's answer, set in the edit form (`headersOnly=on`).
+`Conn.Search` answers `mailbox.Searched`. Fixtures: `app-search/mail`
+(s-mailbox-14) is new and held in the client's `frameTodo` for Typecase's task
+319 (the frame writes an off tick's classes in the other order);
+`app-settings-mailboxes-edit/*` are reshot for the new row.
+
 ## v0.4.49 — 2026-12-07
 
 Letters of a mailbox can now be deleted for good (carrel-mailbox.md M-5;

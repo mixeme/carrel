@@ -378,7 +378,7 @@ spec/fixtures/<screen>/<state>.json
 | Маршрут | Метод | Доступ | Ответ | Вью-модель |
 |---|---|---|---|---|
 | `/app/` | GET | вход | редирект | — |
-| `/app/search` | GET | вход | страница | `SearchPage`; `?q=` — запрос (форма верхней панели, `SearchBox.Name`; пустой — страница без обхода); `?kind=` — сегмент по роду (`contact`, `event`, `task`, `note`, `file`; без него — All); `?filter=` — по уже пришедшему, серверы не спрашиваются; `?again=1` — «Search again»: тот же запрос заново, мимо прочитанного сеансом (S-15.3) |
+| `/app/search` | GET | вход | страница | `SearchPage`; `?q=` — запрос (форма верхней панели, `SearchBox.Name`; пустой — страница без обхода); `?kind=` — сегмент по роду (`contact`, `event`, `task`, `note`, `file`, `mail` — письма ящиков, M-6; без него — All); `?filter=` — по уже пришедшему, серверы не спрашиваются; `?again=1` — «Search again»: тот же запрос заново, мимо прочитанного сеансом (S-15.3) |
 | `/app/search/suggest` | GET | вход | меню | `SearchSuggest` — подсказки строки поиска (записка Typecase 118): `?q=` — набранное; спрашивает живой слой, страница адрес называет (`render.SearchSuggestPath`, `page.Document.Suggest`); ответ — меню, не страница; без сценариев его нет: Enter ведёт на выдачу |
 | `/app/search/progress/{task}` | GET | вход | SSE | `PollBar` — поток хода (C-7.4): `poll`, в конце `poll-finished` с рейлом и страницей по итогу опроса (`main`); адрес — `PollBar.Stream`, с запросом страницы полосы |
 | `/app/search/progress/{task}/poll` | GET | вход | фрагмент | `PollBar` — запасной опрос: адрес — `PollBar.Poll`, раз в `PollBar.Every` мс; законченный — с рейлом и страницей внеполосно (C-7.3) |
@@ -1864,6 +1864,7 @@ type SearchPage struct {
 
 type FindRow struct {
     Href   string
+    Letter bool   // строка письма ящика (s-mailbox-14): Kind у письма пуст, оно не род записей (C-2.1); When — день, Detail — «from …» или «to …», Caption — «letter», Stamp — «home · Inbox», Colour — метка ящика
     Kind   Kind
     Colour Colour
     Stamp  Stamp

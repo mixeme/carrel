@@ -86,6 +86,7 @@ type mailboxForm struct {
 	Editing                       string
 	Address, Label, Colour        string
 	FromName, Signature           string
+	HeadersOnly                   bool
 	Manual                        bool
 	IMAPHost, IMAPPort            string
 	SMTPHost, SMTPPort            string
@@ -126,13 +127,14 @@ func (s *Server) mailboxHref(id, tail string) string {
 func readMailboxForm(r *http.Request) mailboxForm {
 	_ = readForm(r)
 	return mailboxForm{
-		Address:   strings.TrimSpace(r.FormValue("address")),
-		Label:     connectionLabel(r.FormValue("label")),
-		Colour:    strings.ToLower(strings.TrimSpace(r.FormValue("colour"))),
-		FromName:  strings.TrimSpace(r.FormValue("fromName")),
-		Signature: strings.TrimRight(strings.ReplaceAll(r.FormValue("signature"), "\r\n", "\n"), "\n "),
-		Manual:    r.FormValue("servers") == "manual" || r.FormValue("imap.host") != "",
-		IMAPHost:  strings.TrimSpace(r.FormValue("imap.host")), IMAPPort: strings.TrimSpace(r.FormValue("imap.port")),
+		Address:     strings.TrimSpace(r.FormValue("address")),
+		Label:       connectionLabel(r.FormValue("label")),
+		Colour:      strings.ToLower(strings.TrimSpace(r.FormValue("colour"))),
+		FromName:    strings.TrimSpace(r.FormValue("fromName")),
+		Signature:   strings.TrimRight(strings.ReplaceAll(r.FormValue("signature"), "\r\n", "\n"), "\n "),
+		HeadersOnly: r.FormValue("headersOnly") == "on",
+		Manual:      r.FormValue("servers") == "manual" || r.FormValue("imap.host") != "",
+		IMAPHost:    strings.TrimSpace(r.FormValue("imap.host")), IMAPPort: strings.TrimSpace(r.FormValue("imap.port")),
 		SMTPHost: strings.TrimSpace(r.FormValue("smtp.host")), SMTPPort: strings.TrimSpace(r.FormValue("smtp.port")),
 	}
 }
@@ -262,7 +264,10 @@ func (s *Server) mailboxPage(sess *session.Session, f mailboxForm, stored *seale
 			view.FormRow{Name: "fromName", Label: "Name in From", Kind: view.InputText, Value: text(name),
 				Hint: text("Recipients see «" + name + " <" + stored.Address + ">».")},
 			view.FormRow{Name: "signature", Label: "Signature", Kind: view.InputArea, Value: text(f.Signature),
-				Hint: "Under your text, above the quote. Plain text."})
+				Hint: "Under your text, above the quote. Plain text."},
+			view.FormRow{Name: "headersOnly", Label: "This server searches only the headers of letters", Kind: view.InputCheck,
+				Value: text(boolStr(f.HeadersOnly)),
+				Hint:  text("Tick it when a letter is not found by a word that is only in its text. Search then says so.")})
 	}
 	// A known provider says what it lets in before the password is typed,
 	// and the field is named so (s-mailbox-22).
@@ -815,8 +820,8 @@ func (s *Server) getMailboxEdit(w http.ResponseWriter, r *http.Request) {
 // mailboxFormOf is the edit's form as the mailbox is stored.
 func mailboxFormOf(m sealed.Mailbox) mailboxForm {
 	return mailboxForm{Editing: m.ID, Address: m.Address, Label: m.Label, Colour: m.Colour, FromName: m.FromName,
-		Signature: m.Signature,
-		IMAPHost:  m.IMAP.Host, IMAPPort: portOf(m.IMAP), SMTPHost: m.SMTP.Host, SMTPPort: portOf(m.SMTP)}
+		Signature: m.Signature, HeadersOnly: m.HeadersOnly,
+		IMAPHost: m.IMAP.Host, IMAPPort: portOf(m.IMAP), SMTPHost: m.SMTP.Host, SMTPPort: portOf(m.SMTP)}
 }
 
 func portOf(srv sealed.MailServer) string {
@@ -869,7 +874,7 @@ func (s *Server) postMailboxEdit(w http.ResponseWriter, r *http.Request) {
 	}
 	key, _ := sess.DataKey()
 	err := s.users.EditMailbox(sess.AccountID(), key, m.ID, "mailbox.edit", func(mb *sealed.Mailbox) {
-		mb.Label, mb.Colour, mb.FromName, mb.Signature = f.Label, f.Colour, f.FromName, f.Signature
+		mb.Label, mb.Colour, mb.FromName, mb.Signature, mb.HeadersOnly = f.Label, f.Colour, f.FromName, f.Signature, f.HeadersOnly
 		if res != nil {
 			mb.Credentials.Password = password
 			mb.IMAP, mb.SMTP, mb.Login = res.IMAP, res.SMTP, res.Login

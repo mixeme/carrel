@@ -28,15 +28,35 @@ type Query struct {
 }
 
 // Item is one answer. Records carry the object the REPORT returned; files
-// carry the name and size the folder listing returned.
+// carry the name and size the folder listing returned; letters carry what
+// the mailbox's server answered its SEARCH with (carrel-mailbox.md M-6).
 type Item struct {
 	AccountID, Col, Path, UID, ETag string
 	Kind                            view.Kind
 	FromCache                       bool
-	Object                          *model.Object // records; nil for files
+	Object                          *model.Object // records; nil for files and letters
 	FileName                        string
 	FileSize                        int64
 	FileModified                    time.Time // the listing's getlastmodified; zero when the server sent none
+	// Letter — a letter of a mailbox; nil for records and files. A letter is
+	// no record of a kind (C-2.1): its Kind is empty.
+	Letter *Letter
+}
+
+// Letter is one letter as a search or a timeline shows it: where it lies,
+// its topic, who wrote it and to whom, and when it came.
+type Letter struct {
+	Mailbox string // the mailbox's label, as its addresses name it
+	Account string // the mailbox's ID in the catalog
+	Folder  string
+	UID     uint32
+	Topic   string
+	From    string
+	To      string
+	CC      string
+	Date    time.Time
+	Size    int64
+	Unread  bool
 }
 
 // Source is one collection behind a task.

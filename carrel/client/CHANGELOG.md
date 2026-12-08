@@ -4,6 +4,20 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.81 — 2026-12-08
+
+Server `v0.4.50`; Typecase `2578d21`.
+- **The search with mail** (s-mailbox-14): the letters of the mailboxes stand
+  in a group of their own after the records and files — the mailbox's mark,
+  the day, the topic with the words found strong, «from …» or «to …»,
+  «letter», and where the letter lies; the segments count their kinds and list
+  only those that found something, and with the segment of letters among them
+  the bar folds into a `SegFold`, as the frame draws it.
+- **Fixtures:** `app-search/mail` is registered and matches its frame but for
+  the order of an off tick's classes, held in `frameTodo` for Typecase's task
+  319; `app-settings-mailboxes-edit/normal` is reshot for the headers-only
+  row, and Typecase's task 320 asks the frame to draw it.
+
 ## v0.11.80 — 2026-12-07
 
 Server `v0.4.49`; Typecase `2578d21`.

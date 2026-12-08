@@ -225,6 +225,70 @@ func (c *Conn) append(folder string, data []byte, flags []imap.Flag) (imap.UID, 
 	return data2.UID, nil
 }
 
+// Searched is a letter the mailbox's server answered a search with: its
+// envelope, as the row of the results names it (carrel-mailbox.md M-6).
+type Searched struct {
+	UID    imap.UID
+	From   string
+	To     string
+	CC     string
+	Topic  string
+	Date   time.Time
+	Size   int64
+	Unread bool
+}
+
+// Search asks the server for the letters of a folder that hold the words —
+// in their headers or in their text, as the server does it (M-6): SEARCH
+// TEXT, then the envelopes of the newest answers. No body is read and
+// nothing is marked; the newest limit letters are taken, by the order of
+// their arrival.
+func (c *Conn) Search(folder, text string, limit int) ([]Searched, error) {
+	if _, err := c.selectFolder(folder); err != nil {
+		return nil, err
+	}
+	words := strings.Fields(text)
+	if len(words) == 0 {
+		return nil, nil
+	}
+	res, err := c.c.UIDSearch(&imap.SearchCriteria{Text: words}, nil).Wait()
+	if err != nil {
+		return nil, err
+	}
+	uids := res.AllUIDs()
+	slices.Sort(uids)
+	if limit > 0 && len(uids) > limit {
+		uids = uids[len(uids)-limit:]
+	}
+	if len(uids) == 0 {
+		return nil, nil
+	}
+	msgs, err := c.c.Fetch(imap.UIDSetNum(uids...), &imap.FetchOptions{
+		UID: true, Flags: true, Envelope: true, RFC822Size: true, InternalDate: true,
+	}).Collect()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Searched, 0, len(msgs))
+	for _, m := range msgs {
+		f := Searched{UID: m.UID, Date: m.InternalDate, Size: m.RFC822Size}
+		for _, fl := range m.Flags {
+			if fl == imap.FlagSeen {
+				f.Unread = false
+			}
+		}
+		f.Unread = !slices.Contains(m.Flags, imap.FlagSeen)
+		if e := m.Envelope; e != nil {
+			f.Topic = strings.TrimSpace(e.Subject)
+			f.From, f.To, f.CC = addrs(e.From), addrs(e.To), addrs(e.Cc)
+		}
+		out = append(out, f)
+	}
+	// Newest first, as the folders list them.
+	slices.SortStableFunc(out, func(a, b Searched) int { return int(b.UID) - int(a.UID) })
+	return out, nil
+}
+
 // MarkSeen sets \Seen of one letter of a folder: the opening of its page,
 // one command (M-5). A letter already read is not written to again.
 func (c *Conn) MarkSeen(folder string, uid imap.UID) error {

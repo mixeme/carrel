@@ -27,7 +27,11 @@ type SearchPage struct {
 }
 
 type FindRow struct {
-	Href   string `json:"href"`
+	Href string `json:"href"`
+	// Letter — строка письма ящика (s-mailbox-14): Kind у письма пуст, оно
+	// не род записей (C-2.1); When — день, Detail — «from …» или «to …»,
+	// Caption — «letter», Stamp — «home · Inbox», Colour — метка ящика
+	Letter bool   `json:"letter,omitempty"`
 	Kind   Kind   `json:"kind"`
 	Colour Colour `json:"colour"`
 	Stamp  Stamp  `json:"stamp"`

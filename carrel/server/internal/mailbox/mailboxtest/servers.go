@@ -174,6 +174,16 @@ func (s *Servers) RefuseSMTP(refuse bool) { s.refuseSMTP.Store(refuse) }
 // SetSize is what SIZE of EHLO says: «up to 25 MB» is 26214400.
 func (s *Servers) SetSize(n int64) { s.size.Store(n) }
 
+// RemoveFolder takes a folder away after it was announced or read: a server
+// whose folder stopped answering (s-mailbox-14 draws an archive that did not
+// answer in 8 s).
+func (s *Servers) RemoveFolder(t testing.TB, name string) {
+	t.Helper()
+	if err := s.user.Delete(name); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // Dial is a prober's dial to these servers: IMAP at 993 and 143, SMTP at
 // 465 and 587, whatever the host; the connection is plain text even where
 // the server is reached over TLS, since the dial is what does TLS.

@@ -14,6 +14,7 @@ import (
 
 	"github.com/emersion/go-imap/v2"
 
+	"carrel.dev/carrel/server/internal/davtest"
 	"carrel.dev/carrel/server/internal/mailbox/mailboxtest"
 	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/view"
@@ -442,5 +443,163 @@ func TestFixtureMail(t *testing.T) {
 				t.Errorf("letter %s is still struck through after the clean-up", row.UID)
 			}
 		}
+	})
+
+	// Поиск с почтой (M-6; s-mailbox-14): сегмент Mail со счётом, папки
+	// ящиков среди источников — home · Inbox, Sent, Archive и office · Inbox,
+	// Archive не ответил, а Sent у office нет, — и строка о том, что сервер
+	// office ищет только заголовки. Набор — пяти коллекций кадра: контакты,
+	// «Личный», «Дела», «Записи» и файлы, письма в двух ящиках.
+	t.Run("search", func(t *testing.T) {
+		app := newMockupApp(t)
+		seedMockupWhole(t, app)
+		openSections(t, app)
+		ownMailboxes(t, app, true)
+		app.h.cfg.ProgressSourceTimeout = 8 * time.Second
+
+		// Both mailboxes on their own servers in memory: home's with the two
+		// letters of its inbox and the one of its Sent, office's with one in
+		// its inbox and an archive that stops answering.
+		home := mailboxtest.Start(t, "mix@home.example", "secret", map[string][]imap.MailboxAttr{
+			"Sent": nil, "Drafts": nil, "Trash": nil, "Архив": nil, "Junk": nil,
+		}, false)
+		office := mailboxtest.Start(t, "m.yenuchenko@office.example", "secret", map[string][]imap.MailboxAttr{
+			"Архив": nil, "Drafts": nil, "Trash": nil,
+		}, false)
+		office.RefuseSMTP(true) // reading works, sending does not (s-mailbox-25)
+		p := app.h.srv.MailProber()
+		p.Dial = func(ctx context.Context, host string, port int, implicitTLS bool, pin string) (net.Conn, error) {
+			switch {
+			case strings.HasSuffix(host, "home.example"):
+				return home.Dial(ctx, host, port, implicitTLS, pin)
+			case strings.HasSuffix(host, "office.example"):
+				return office.Dial(ctx, host, port, implicitTLS, pin)
+			}
+			return nil, fmt.Errorf("no mail server %s", host)
+		}
+		p.SRV = func(_ context.Context, service, domain string) ([]*net.SRV, error) {
+			port := map[string]int{"imaps": 993, "submissions": 465}[service]
+			if port == 0 || domain != "home.example" && domain != "office.example" {
+				return nil, fmt.Errorf("no such host")
+			}
+			return []*net.SRV{{Target: "mail." + domain + ".", Port: uint16(port)}}, nil
+		}
+		p.Fetch = func(context.Context, string) ([]byte, error) { return nil, fmt.Errorf("404 Not Found") }
+		for _, f := range []url.Values{
+			{"address": {"mix@home.example"}, "label": {"home"}, "colour": {"#a05a2c"}, "password": {"secret"}},
+			{"address": {"m.yenuchenko@office.example"}, "label": {"office"}, "colour": {"#3f6e8c"}, "password": {"secret"}},
+		} {
+			if rec := app.h.do(postForm("/app/settings/mailboxes/new", app.sess, f)); rec.Code != 303 && rec.Code != 200 {
+				t.Fatalf("connect %s: %d %s", f.Get("label"), rec.Code, rec.Body)
+			}
+		}
+		// The memory server keeps no SPECIAL-USE attributes: the roles are
+		// chosen as a person would. office has no Sent — the frame draws its
+		// row switched off.
+		if rec := app.h.do(postForm("/app/settings/mailboxes/"+mailboxID(t, app, "home")+"/folders", app.sess,
+			url.Values{"sent": {"Sent"}, "archive": {"Архив"}})); rec.Code != 303 {
+			t.Fatalf("home's folders: %d", rec.Code)
+		}
+		if rec := app.h.do(postForm("/app/settings/mailboxes/"+mailboxID(t, app, "office")+"/folders", app.sess,
+			url.Values{"archive": {"Архив"}})); rec.Code != 303 {
+			t.Fatalf("office's folders: %d", rec.Code)
+		}
+
+		// The letters of the frame: home's inbox twice, its Sent once, office's
+		// inbox once. The one from Анна holds the word in its text, and office's
+		// searches its headers only: the line under the results says so.
+		home.Append(t, "INBOX", "From: Анна Ковалёва <a.kovaleva@example.org>\r\nTo: mix@home.example\r\n"+
+			"Subject: Вёрстка сборника: правки и встреча в четверг\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"+
+			"Прислала правки к третьей вёрстке. Смета по печати — во вложении, обсудим в четверг.\r\n",
+			mockupDayAt(t, "2026-09-24 10:12"), imap.FlagSeen)
+		home.Append(t, "INBOX", "From: Пётр Смирнов <petr@example.org>\r\nTo: mix@home.example\r\n"+
+			"Subject: Смета по второму этапу\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"+
+			"Во вложении смета, кровлю пересчитал по новым ценам.\r\n",
+			mockupDayAt(t, "2026-09-24 08:47"), imap.FlagSeen)
+		home.Append(t, "Sent", "From: mix@home.example\r\nTo: Пётр Смирнов <petr@example.org>\r\n"+
+			"Subject: Re: Смета подрядчика\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nОтправил.\r\n",
+			mockupDayAt(t, "2026-08-12 10:40"), imap.FlagSeen)
+		office.Append(t, "INBOX", "From: Бухгалтерия <buh@example.org>\r\nTo: m.yenuchenko@office.example\r\n"+
+			"Subject: Смета на ремонт офиса — сводная\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nСводная.\r\n",
+			mockupDayAt(t, "2026-07-03 12:00"), imap.FlagSeen)
+		editBlob(t, app.h, app.sess, func(b *sealed.Blob) {
+			for i := range b.Mailboxes {
+				if b.Mailboxes[i].Label == "office" {
+					b.Mailboxes[i].HeadersOnly = true
+				}
+			}
+		})
+		// office's archive stops answering: its source is the one that failed
+		// (the frame: «office · Archive» with the mark of an error).
+		office.RemoveFolder(t, "Архив")
+
+		// The task and the two files of the frame, and only the five
+		// collections its rail lists.
+		app.servers["nextcloud"].Seed(app.realPath(t, "dela")+"fixture-smeta.ics",
+			"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Carrel set//EN\r\nBEGIN:VTODO\r\nUID:fixture-smeta\r\n"+
+				"DTSTAMP:20260801T000000Z\r\nSUMMARY:Смета на второй этап — согласовать\r\nDUE;VALUE=DATE:20260930\r\n"+
+				"PERCENT-COMPLETE:0\r\nEND:VTODO\r\nEND:VCALENDAR\r\n")
+		files := app.servers["sftpgo · vps"]
+		for _, f := range []struct {
+			name string
+			size int64
+			at   string
+		}{
+			{"смета-подрядчик.pdf", 4404019, "2026-08-12 10:40"},
+			{"2026-09-24 Смета по второму этапу — смета-2.xlsx", 1153434, "2026-09-24 09:02"},
+		} {
+			path := davtest.FileRoot + "Documents/" + f.name
+			files.SeedFile(path, "%PDF-1.4")
+			files.Grow(path, f.size)
+			files.SetModified(path, mockupDayAt(t, f.at))
+		}
+		key, _ := app.sess.DataKey()
+		blob, _ := app.h.users.Catalog(app.sess.AccountID(), key)
+		var sftpID string
+		for _, c := range blob.Collections {
+			if conn, ok := blob.Connection(c.AccountID); ok && connLabelOf(conn) == "sftpgo · vps" {
+				sftpID = c.AccountID
+			}
+		}
+		if sftpID == "" {
+			t.Fatal("no file server among the connections")
+		}
+		wanted := map[view.Kind]string{
+			view.KindContact: app.realPath(t, "kontakty"),
+			view.KindEvent:   app.realPath(t, "lichnyj"),
+			view.KindTask:    app.realPath(t, "dela"),
+			view.KindNote:    app.realPath(t, "zapisi"),
+			view.KindFile:    davtest.FileRoot,
+		}
+		editBlob(t, app.h, app.sess, func(b *sealed.Blob) {
+			var picks []sealed.Selection
+			for _, p := range b.Selected {
+				path, ok := wanted[p.Kind]
+				if !ok || p.Path != path {
+					continue
+				}
+				if p.Kind == view.KindFile && p.AccountID != sftpID {
+					continue
+				}
+				picks = append(picks, p)
+			}
+			b.Selected = picks
+		})
+
+		// The mailboxes read once, as a person would have them before
+		// searching: the nav's Mail count is the unread letters of the inboxes
+		// this session has read (M-4), and the frame draws it.
+		for _, box := range []string{"home", "office"} {
+			if rec := app.h.do(get("/app/mail/"+box+"/inbox", app.sess)); rec.Code != 200 {
+				t.Fatalf("%s's inbox: %d %s", box, rec.Code, rec.Body)
+			}
+		}
+
+		page := decode[view.SearchPage](t, app.h.do(get("/app/search?q="+url.QueryEscape("смета")+"&again=1", app.sess)))
+		if page.Poll.TaskID == "" {
+			t.Fatalf("the search asked nobody: %+v", page.Poll)
+		}
+		waitPoll(t, app.h, app.sess, page.Poll.TaskID, nil)
+		app.compare(t, "app-search/mail.json", app.h.do(get("/app/search?q="+url.QueryEscape("смета"), app.sess)))
 	})
 }

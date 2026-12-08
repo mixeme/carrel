@@ -134,7 +134,7 @@ states = {"closed","saved","mailboxes-off","source","trash","notrash","folder-cu
           "addressbook","note","image","text","download",
           "unknown","deleted","write-refused","moving","broken","exercised","android","thunderbird","other","jobs","job","recovered","off","davloom","match","locked","found","shown","unset","file","too-large","server","history","file-match","filled",
           "calendar","event","link-never","gone","note-files-kept","contact","unanswered","account","none","storage","delete-refused","move-kept",
-          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck","menu","cut","html"}
+          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck","menu","cut","html","mail"}
 badfix = []
 for p in glob.glob(os.path.join(SPEC, "fixtures", "*", "*.json")):
     st = os.path.splitext(os.path.basename(p))[0]
@@ -576,6 +576,9 @@ STATE_FRAME = {
     "app-search/toomany": "s-find-8",
     "app-search/noanswer": "s-find-9",
     "app-search/stopped": "s-find-10",
+    # Поиск с почтой (M-6): сегмент Mail, папки ящиков среди источников и
+    # строка о том, что сервер искал по заголовкам (s-mailbox-14).
+    "app-search/mail": "s-mailbox-14",
     "app-event-import/report": "s-io-14",
     "app-task-import/preview": "s-io-7",
     "app-note-import/normal": "s-io-4",

@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/emersion/go-imap/v2"
+
 	"carrel.dev/carrel/server/internal/mailbox/mailboxtest"
 	"carrel.dev/carrel/server/internal/session"
 	"carrel.dev/carrel/server/view"
@@ -19,8 +21,14 @@ import (
 // the prober's dial points at for the mail ports.
 func connectHome(t *testing.T, h *harness, sess *session.Session) *mailboxtest.Servers {
 	t.Helper()
+	return connectHomeFolders(t, h, sess, nil)
+}
+
+// connectHomeFolders is connectHome on a server that holds folders too.
+func connectHomeFolders(t *testing.T, h *harness, sess *session.Session, folders map[string][]imap.MailboxAttr) *mailboxtest.Servers {
+	t.Helper()
 	h.cfg.MailboxEnabled = true
-	ms := mailboxtest.Start(t, "mix@home.example", "secret", nil, false)
+	ms := mailboxtest.Start(t, "mix@home.example", "secret", folders, false)
 	p := h.srv.MailProber()
 	dial := p.Dial
 	p.Dial = func(ctx context.Context, host string, port int, implicitTLS bool, pin string) (net.Conn, error) {

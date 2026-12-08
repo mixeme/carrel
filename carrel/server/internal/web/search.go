@@ -110,7 +110,6 @@ func (s *Server) getSearch(w http.ResponseWriter, r *http.Request) {
 	snap := task.Snapshot()
 	s.fillResults(&page, sess, blob, snap, r)
 	page.Rail = s.searchRail(sess, blob, &snap)
-	page.Subtitle, page.Empty = searchSubtitle(snap)
 	page.Top.Refresh = s.searchRefresh(s.timeFor(sess), q, snap)
 	s.writePage(w, r, http.StatusOK, page)
 }
@@ -243,7 +242,13 @@ func (s *Server) fillResults(page *view.SearchPage, sess *session.Session, blob 
 	filter := strings.TrimSpace(r.URL.Query().Get("filter"))
 	needle := strings.ToLower(filter)
 	for _, it := range snap.Items {
-		if kind != "" && it.Kind != kind {
+		switch {
+		case it.Letter != nil:
+			// Letters are a segment of their own: «Mail» (M-6).
+			if kind != "" && kind != mailSegment {
+				continue
+			}
+		case kind != "" && it.Kind != kind:
 			continue
 		}
 		row := s.findRow(tf, blob, it)
@@ -255,7 +260,25 @@ func (s *Server) fillResults(page *view.SearchPage, sess *session.Session, blob 
 	}
 	total := len(snap.Items)
 	page.Bar = view.ListBar{Filter: text(filter), Loaded: len(page.Results), Total: &total}
-	segment := func(k view.Kind, label string) view.Action {
+	// Whether a mailbox was asked at all, and how many rows of each kind the
+	// results hold: the frame with mail counts its kinds and draws only those
+	// that found something (s-mailbox-14); without mail, s-find-1 draws them
+	// all, counted nowhere.
+	mailAsked := false
+	for _, st := range snap.Sources {
+		if _, _, isMail := mailFolderSourceOf(blob, st.ID); isMail {
+			mailAsked = true
+		}
+	}
+	counts := map[view.Kind]int{}
+	for _, it := range snap.Items {
+		if it.Letter != nil {
+			counts[view.Kind(mailSegment)]++
+			continue
+		}
+		counts[it.Kind]++
+	}
+	segment := func(k view.Kind, label string, n int) view.Action {
 		href := searchHref(q)
 		if k != "" {
 			href += "&kind=" + url.QueryEscape(string(k))
@@ -263,29 +286,53 @@ func (s *Server) fillResults(page *view.SearchPage, sess *session.Session, blob 
 		if filter != "" {
 			href += "&filter=" + url.QueryEscape(filter)
 		}
-		// s-find-1 writes the kinds without counts; the one shown now is
+		// s-find-1 writes the kinds without counts; where mail is asked the
+		// frame counts them all, the chosen one too (s-mailbox-14), and the
+		// count is the rows of that kind in the results. The one shown now is
 		// on and stays a choice (C-6.2).
-		return view.Action{ID: "search.kind", Label: text(label), Href: s.route(href), Method: "GET", Enabled: true, On: k == kind}
+		a := view.Action{ID: "search.kind", Label: text(label), Href: s.route(href), Method: "GET", Enabled: true, On: k == kind}
+		if mailAsked {
+			a.Tally = text(fmt.Sprint(n))
+		}
+		return a
 	}
-	page.Bar.Segments = []view.Action{
-		segment("", "All"),
-		segment(view.KindContact, "Contacts"),
-		segment(view.KindEvent, "Events"),
-		segment(view.KindTask, "Tasks"),
-		segment(view.KindNote, "Notes"),
-		segment(view.KindFile, "Files"),
+	kinds := []struct {
+		kind  view.Kind
+		label string
+	}{
+		{view.KindContact, "Contacts"}, {view.KindEvent, "Events"},
+		{view.KindTask, "Tasks"}, {view.KindNote, "Notes"},
+		{view.KindFile, "Files"}, {view.Kind(mailSegment), "Mail"},
+	}
+	page.Bar.Segments = []view.Action{segment("", "All", len(snap.Items))}
+	for _, k := range kinds {
+		if k.kind == view.Kind(mailSegment) && !mailAsked {
+			continue // no mailbox was asked: no segment of letters (s-find-1)
+		}
+		if mailAsked && counts[k.kind] == 0 {
+			continue // the frame with mail lists only the kinds that found something
+		}
+		page.Bar.Segments = append(page.Bar.Segments, segment(k.kind, k.label, counts[k.kind]))
 	}
 	page.Poll = s.pollBar(tf, blob, snap, searchOwner(q))
-	for _, st := range snap.Sources {
-		account, path, _ := strings.Cut(st.ID, ":")
-		answered := st.State == view.SourceDone || st.State == view.SourceEmpty
-		if col, ok := blob.Collection(account, path); ok && col.Has(view.KindFile) && answered && !snap.Running {
-			// The line for the person (note 114, s-find-1, -5): only the
-			// name is searched — why is the server's business. It stands
-			// under a pass that ended with a storage answering; not while
-			// one runs (s-find-4), nor when none was searched (s-find-9).
-			page.Note = line(searchFilesNote)
-			break
+	page.Subtitle, page.Empty = searchSubtitle(snap, mailAsked)
+	if note := mailSearchNote(blob, snap, q); note != nil {
+		// The mail servers were asked: what they searched is the line
+		// (s-mailbox-14) — it is the one that names a server looking less
+		// than asked.
+		page.Note = note
+	} else {
+		for _, st := range snap.Sources {
+			account, path, _ := strings.Cut(st.ID, ":")
+			answered := st.State == view.SourceDone || st.State == view.SourceEmpty
+			if col, ok := blob.Collection(account, path); ok && col.Has(view.KindFile) && answered && !snap.Running {
+				// The line for the person (note 114, s-find-1, -5): only the
+				// name is searched — why is the server's business. It stands
+				// under a pass that ended with a storage answering; not while
+				// one runs (s-find-4), nor when none was searched (s-find-9).
+				page.Note = line(searchFilesNote)
+				break
+			}
 		}
 	}
 }
@@ -321,6 +368,9 @@ func markedTitle(title, q string) view.Runs {
 
 // findRow is one result in the look of its kind, with its origin (C-10).
 func (s *Server) findRow(tf timeFmt, blob sealed.Blob, it fanout.Item) view.FindRow {
+	if it.Letter != nil {
+		return s.letterRow(tf, blob, it.Letter)
+	}
 	st, colour := sourceOrigin(blob, it.AccountID, it.Col)
 	row := view.FindRow{Kind: it.Kind, Colour: colour, Stamp: st}
 	o := it.Object
@@ -412,6 +462,11 @@ func searchKey(tz *time.Location, blob sealed.Blob) func(fanout.Item) string {
 	}
 	return func(it fanout.Item) string {
 		var key string
+		if l := it.Letter; l != nil {
+			// Letters stand after the records and files (s-mailbox-14), newest
+			// first within the mailbox whose folder answered.
+			return "5" + newestFirst(l.Date) + "\x00" + fmt.Sprintf("%04d", rank[l.Account]) + "\x00" + l.Folder + "\x00" + fmt.Sprintf("%010d", l.UID)
+		}
 		switch it.Kind {
 		case view.KindContact:
 			key = "0" + strings.ToLower(contactName(it.Object))
@@ -533,8 +588,24 @@ func (s *Server) pollBar(tf timeFmt, blob sealed.Blob, snap fanout.Snapshot, own
 		if st.FromCache {
 			cached++
 		}
-		account, path, _ := strings.Cut(st.ID, ":")
-		origin, colour := sourceOrigin(blob, account, path)
+		var origin view.Stamp
+		var colour view.Colour
+		var path, answerAt string
+		isMailSource := false
+		if m, folder, isMail := mailFolderSourceOf(blob, st.ID); isMail {
+			// A folder of a mailbox names itself «home · Inbox», with the
+			// mailbox's mark (s-mailbox-14); what was asked is the mailbox's
+			// server, and the refusal names it: «IMAP mail.office.example → no
+			// answer in 8 s».
+			path = m.Name() + " · " + folderLabel(m, folder)
+			origin, colour = view.Stamp(path), view.Colour(m.Colour)
+			answerAt, isMailSource = "IMAP "+m.IMAP.Host, true
+		} else {
+			account, colPath, _ := strings.Cut(st.ID, ":")
+			path = colPath
+			origin, colour = sourceOrigin(blob, account, colPath)
+			answerAt = path
+		}
 		sp := view.SourceProgress{
 			Stamp:     origin,
 			Colour:    colour,
@@ -567,11 +638,17 @@ func (s *Server) pollBar(tf timeFmt, blob sealed.Blob, snap fanout.Snapshot, own
 				Href: s.route(base + "/retry?source=" + url.QueryEscape(st.ID)),
 			}
 		}
-		sp.Answer = text(refusalAnswer(st.State, st.Err, path))
+		sp.Answer = text(refusalAnswer(st.State, st.Err, answerAt))
 		if st.State == view.SourceTimeout && owner.what == "search" {
 			// How long it was given, and that the search did not wait
-			// (s-find-1, Пк8).
-			sp.Answer = text(fmt.Sprintf("%s → no answer in %s; the search went on without it.", path, strconv.Itoa(int(s.cfg.ProgressSourceTimeout.Seconds()))+" s"))
+			// (s-find-1, Пк8; a mailbox's folder — s-mailbox-14: «IMAP
+			// mail.office.example → no answer in 8 s», the rest of the
+			// sentence is the rail's hint).
+			if isMailSource {
+				sp.Answer = text(fmt.Sprintf("%s → no answer in %s", answerAt, strconv.Itoa(int(s.cfg.ProgressSourceTimeout.Seconds()))+" s"))
+			} else {
+				sp.Answer = text(fmt.Sprintf("%s → no answer in %s; the search went on without it.", answerAt, strconv.Itoa(int(s.cfg.ProgressSourceTimeout.Seconds()))+" s"))
+			}
 		}
 		bar.Sources = append(bar.Sources, sp)
 	}
@@ -668,9 +745,14 @@ func runningFor(d time.Duration) string {
 // of a result with nothing to show (note 114, the owner's decision of
 // 23.10.2026): of the sources the bar and the rail speak. «7 records»,
 // «5 records so far» while it runs; «nothing found» when the sources
-// answered and found nothing; «nothing searched» when none answered.
-func searchSubtitle(snap fanout.Snapshot) (subtitle, empty view.Text) {
+// answered and found nothing; «nothing searched» when none answered. With
+// mail among the sources letters count as finds of their own, and the
+// subtitle says «7 found» (s-mailbox-14, note 114 p. 13).
+func searchSubtitle(snap fanout.Snapshot, mailAsked bool) (subtitle, empty view.Text) {
 	found := plural(len(snap.Items), "record")
+	if mailAsked {
+		found = fmt.Sprintf("%d found", len(snap.Items))
+	}
 	if snap.Running {
 		return text(found + " so far"), ""
 	}
@@ -893,7 +975,7 @@ func (s *Server) searchRail(sess *session.Session, blob sealed.Blob, snap *fanou
 	troubles := s.troublesOf(snap)
 	seen := map[string]bool{}
 	sec := view.RailSection{State: view.CollectionOK}
-	asked := 0
+	askedCount := 0
 	// By kind, as s-find-1 lists them (Пк4): books, calendars, lists of
 	// tasks, notebooks, storages; within a kind as the section's rail
 	// orders them — by connection, then as the catalog holds them.
@@ -918,11 +1000,10 @@ func (s *Server) searchRail(sess *session.Session, blob sealed.Blob, snap *fanou
 		}
 		return place(a) - place(b)
 	})
-	// The rail of search has no rubric of connections: a name two rows share
-	// — «Files» of every storage — is said with its connection, «sftpgo ·
-	// vps · Files» (s-find-1, Typecase's note 244).
-	names := map[string]int{}
-	var owners []string
+	// The rail of search has no rubric of connections: a storage's collection
+	// is said with its connection, «sftpgo · vps · Files», never «Files» alone
+	// — the frame names it so even where the storage is the only one
+	// (s-find-1, s-mailbox-14; Typecase's note 244).
 	for _, pick := range picks {
 		id := pick.AccountID + ":" + pick.Path
 		col, ok := blob.Collection(pick.AccountID, pick.Path)
@@ -931,11 +1012,13 @@ func (s *Server) searchRail(sess *session.Session, blob sealed.Blob, snap *fanou
 			continue // what tickedCollections would not ask either
 		}
 		seen[id] = true
-		names[collectionLabel(col)]++
-		owners = append(owners, connLabel(conn))
+		label := collectionLabel(col)
+		if col.Has(view.KindFile) {
+			label = connLabel(conn) + " · " + label
+		}
 		// A feed is said as one (s-find-1: «Праздники РФ», is-ext; Пк3).
 		row := view.SourceRow{
-			Label: text(collectionLabel(col)), Colour: catalogColour(col),
+			Label: text(label), Colour: catalogColour(col),
 			Tick: view.TickOn, ReadOnly: col.ReadOnly, State: view.CollectionOK, Feed: col.Feed,
 		}
 		if col.Gone {
@@ -943,7 +1026,7 @@ func (s *Server) searchRail(sess *session.Session, blob sealed.Blob, snap *fanou
 			sec.Rows = append(sec.Rows, row)
 			continue
 		}
-		asked++
+		askedCount++
 		if n, ok := found[id]; ok {
 			row.Count = &n
 		}
@@ -953,16 +1036,58 @@ func (s *Server) searchRail(sess *session.Session, blob sealed.Blob, snap *fanou
 		}
 		sec.Rows = append(sec.Rows, row)
 	}
+	// The folders of the mailboxes the search asks (M-6; s-mailbox-14): the
+	// mailbox's label and the folder, the mailbox's mark, the state of the
+	// source as any other. A folder of a role the mailbox has none of — an
+	// office without a Sent — stands switched off with a dash, as the frame
+	// draws it: there is no source to ask, and its absence says why a letter
+	// written from there is not found. Off on the instance there are none:
+	// a mailbox's row is one of the search's sources, and the search asks
+	// none of them (M-2).
+	for _, m := range s.mailboxesOf(sess, blob) {
+		asked := map[string]bool{}
+		for _, folder := range mailFolders(m) {
+			asked[folder] = true
+			id := mailFolderSourceID(m, folder)
+			row := view.SourceRow{Label: text(m.Name() + " · " + folderLabel(m, folder)),
+				Colour: view.Colour(m.Colour), Tick: view.TickOn, State: view.CollectionOK}
+			askedCount++
+			if n, ok := found[id]; ok {
+				row.Count = &n
+			}
+			if t, ok := troubles[id]; ok {
+				row.State = view.CollectionUnavailable
+				row.Detail = text(t.detail)
+				if snap != nil {
+					for _, st := range snap.Sources {
+						if st.ID == id && st.State == view.SourceTimeout {
+							// A mailbox that did not answer in time says so in
+							// the frame's words, with how long it was given
+							// (s-mailbox-14).
+							row.Detail = text(fmt.Sprintf("The mail server did not answer in %d s. Everything else is already in the list.",
+								int(s.cfg.ProgressSourceTimeout.Seconds())))
+						}
+					}
+				}
+			}
+			sec.Rows = append(sec.Rows, row)
+		}
+		for _, role := range []string{"sent", "archive"} {
+			sp, _ := specialOf(role)
+			if mailFolderOf(m, role) != "" || asked[role] {
+				continue
+			}
+			sec.Rows = append(sec.Rows, view.SourceRow{
+				Label: text(m.Name() + " · " + sp.label), Colour: view.Colour(m.Colour),
+				Tick: view.TickOff, State: view.CollectionOK,
+			})
+		}
+	}
 	if len(sec.Rows) == 0 {
 		return rail
 	}
-	for i := range sec.Rows {
-		if names[string(sec.Rows[i].Label)] > 1 {
-			sec.Rows[i].Label = text(owners[i] + " · " + string(sec.Rows[i].Label))
-		}
-	}
 	// The count apart, monospaced (s-find-1; Пк2).
-	sec.Account, sec.Tally = "Sources", text(fmt.Sprintf("%d / %d", asked, len(sec.Rows)))
+	sec.Account, sec.Tally = "Sources", text(fmt.Sprintf("%d / %d", askedCount, len(sec.Rows)))
 	rail.Sections = []view.RailSection{sec}
 	return rail
 }
@@ -1003,7 +1128,7 @@ func (s *Server) searchSources(sess *session.Session, blob sealed.Blob) []fanout
 	for _, c := range s.tickedCollections(sess, blob) {
 		out = append(out, c)
 	}
-	return out
+	return append(out, s.mailSearchSources(sess, blob)...)
 }
 
 // tickedCollections opens one source per ticked collection, with the kinds it
