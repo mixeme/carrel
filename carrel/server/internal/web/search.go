@@ -639,14 +639,14 @@ func (s *Server) pollBar(tf timeFmt, blob sealed.Blob, snap fanout.Snapshot, own
 			}
 		}
 		sp.Answer = text(refusalAnswer(st.State, st.Err, answerAt))
-		if st.State == view.SourceTimeout && owner.what == "search" {
+		if st.State == view.SourceTimeout && (owner.what == "search" || owner.what == "timeline") {
 			// How long it was given, and that the search did not wait
-			// (s-find-1, Пк8; a mailbox's folder — s-mailbox-14: «IMAP
-			// mail.office.example → no answer in 8 s», the rest of the
-			// sentence is the rail's hint).
+			// (s-find-1, Пк8; a mailbox's folder — s-mailbox-14 and -21: «IMAP
+			// mail.office.example → no answer in 8 s», the rest of the sentence
+			// is the rail's hint).
 			if isMailSource {
 				sp.Answer = text(fmt.Sprintf("%s → no answer in %s", answerAt, strconv.Itoa(int(s.cfg.ProgressSourceTimeout.Seconds()))+" s"))
-			} else {
+			} else if owner.what == "search" {
 				sp.Answer = text(fmt.Sprintf("%s → no answer in %s; the search went on without it.", answerAt, strconv.Itoa(int(s.cfg.ProgressSourceTimeout.Seconds()))+" s"))
 			}
 		}

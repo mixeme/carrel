@@ -602,4 +602,62 @@ func TestFixtureMail(t *testing.T) {
 		waitPoll(t, app.h, app.sess, page.Poll.TaskID, nil)
 		app.compare(t, "app-search/mail.json", app.h.do(get("/app/search?q="+url.QueryEscape("смета"), app.sess)))
 	})
+
+	// Хронология человека с письмами (M-6; s-mailbox-21): письма home, где
+	// стоят адреса Анны Ковалёвой, — во входящих, отправленных и архиве; у
+	// office папки не прочитаны и он не отвечает — в рейле одна его строка,
+	// в отказе. Сегмент Mail считает письма, «Write a letter» в шапке.
+	t.Run("timeline", func(t *testing.T) {
+		app := newMockupApp(t)
+		seedMockupWhole(t, app)
+		openSections(t, app)
+		ownMailboxes(t, app, true)
+		letters, _ := mailSection(t, app, imap.CapSet{imap.CapIMAP4rev2: {}})
+		// office is slow to answer: its dial waits out the source's timeout,
+		// so it is a source that did not answer in 8 s, as the frame draws
+		// (s-mailbox-21), not one that refused.
+		p := app.h.srv.MailProber()
+		dial := p.Dial
+		p.Dial = func(ctx context.Context, host string, port int, implicitTLS bool, pin string) (net.Conn, error) {
+			if strings.HasSuffix(host, "office.example") {
+				<-ctx.Done()
+				return nil, ctx.Err()
+			}
+			return dial(ctx, host, port, implicitTLS, pin)
+		}
+		// office has no Sent: the rail draws one row for it, and the mailbox
+		// never read its folders — it does not answer.
+		editBlob(t, app.h, app.sess, func(b *sealed.Blob) {
+			for i := range b.Mailboxes {
+				if b.Mailboxes[i].Label == "office" {
+					b.Mailboxes[i].Folders.Sent = ""
+				}
+			}
+		})
+		// The letters that name Анна — by an address of her card, in FROM,
+		// TO or CC.
+		letters.Append(t, "INBOX", "From: Анна Ковалёва <a.kovaleva@example.org>\r\nTo: mix@home.example\r\n"+
+			"Subject: Вёрстка сборника: правки и встреча в четверг\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"+
+			"Прислала правки к третьей вёрстке.\r\n", mockupDayAt(t, "2026-09-24 10:12"), imap.FlagSeen)
+		letters.Append(t, "INBOX", "From: Типография <print@example.org>\r\nTo: mix@home.example\r\n"+
+			"Cc: Анна Ковалёва <a.kovaleva@example.org>\r\nSubject: Тираж: сроки печати\r\n"+
+			"Content-Type: text/plain; charset=utf-8\r\n\r\nТираж выйдет к пятнице.\r\n", mockupDayAt(t, "2026-09-18 09:00"), imap.FlagSeen)
+		letters.Append(t, "Sent", "From: mix@home.example\r\nTo: Анна Ковалёва <a.kovaleva@example.org>\r\n"+
+			"Subject: Re: Вёрстка сборника\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nСогласовано.\r\n",
+			mockupDayAt(t, "2026-09-22 11:00"), imap.FlagSeen)
+		letters.Append(t, "Sent", "From: mix@home.example\r\nTo: anna.kovaleva@slovo.example\r\n"+
+			"Subject: Re: Обложка: два варианта\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nБерём второй.\r\n",
+			mockupDayAt(t, "2026-08-01 10:00"), imap.FlagSeen)
+		letters.Append(t, "Архив", "From: Анна Ковалёва <a.kovaleva@example.org>\r\nTo: mix@home.example\r\n"+
+			"Subject: Обложка: два варианта\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nДва варианта во вложении.\r\n",
+			mockupDayAt(t, "2026-08-03 12:00"), imap.FlagSeen)
+
+		card := app.listPath(t, "contacts", "kontakty") + "/4f2b-9c31-a0e7"
+		first := decode[view.ContactTimelinePage](t, app.h.do(get(card+"/timeline?again=1", app.sess)))
+		if first.Poll.TaskID == "" {
+			t.Fatal("the timeline gathered nothing")
+		}
+		waitPoll(t, app.h, app.sess, first.Poll.TaskID, nil)
+		app.compare(t, "app-contact-timeline/mail.json", app.h.do(get(card+"/timeline", app.sess)))
+	})
 }

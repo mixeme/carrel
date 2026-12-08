@@ -573,6 +573,12 @@ var frameTodo = map[string]string{
 	// widget and every other frame write «tc-tickrow__tick is-off» —, and the
 	// shape check reads a class list as written.
 	"app-search/mail": "Typecase's task 319: s-mailbox-14 writes the off tick's classes in the other order",
+	// Typecase's task 321: s-mailbox-21 draws the weekly «Синк-ап по релизу»
+	// on 10 Sep, and s-contacts-7 on 10 Aug; the series starts on 10 Aug and
+	// neither frame unfolds it over the Mondays of the window. The screen
+	// shows the series' first occurrence, as s-contacts-7 does, and its
+	// September group has one row fewer.
+	"app-contact-timeline/mail": "Typecase's task 321: s-mailbox-21 moves the weekly sync's occurrence to 10 Sep, and s-contacts-7 draws it on 10 Aug",
 }
 
 // heldBack takes out of found the differences of the fixtures frameTodo

@@ -4,6 +4,19 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.82 — 2026-12-08
+
+Server `v0.4.51`; Typecase `2578d21`.
+- **The timeline with mail** (s-mailbox-21): a letter's row says «letter» in
+  the column of its kind, with the field the person's address stands in —
+  «from», «to», «cc» — and where the letter lies; the segment Mail is the
+  last of the bar; the rail gains the «Mail» section set off from «Where to
+  look» (`RailSection.Apart`), and the head a «Write a letter».
+- **Fixtures:** `app-contact-timeline/mail` is registered and matches its
+  frame but for the September group's count — s-mailbox-21 moves a weekly
+  series' occurrence into September while s-contacts-7 draws it in August —
+  held in `frameTodo` for Typecase's task 321.
+
 ## v0.11.81 — 2026-12-08
 
 Server `v0.4.50`; Typecase `2578d21`.

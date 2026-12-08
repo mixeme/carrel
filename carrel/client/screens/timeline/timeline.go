@@ -40,6 +40,10 @@ var (
 // filter is the screen's word (U-1.3) for the filter of the bar.
 const filter = "Filter by word"
 
+// letterWord is the word a letter's row says in the column of its kind
+// (M-6; s-mailbox-21): a letter is no kind of records (C-2.1).
+const letterWord = "letter"
+
 // Screen draws the timeline from its view model.
 //
 //   - The shell: the top bar; the rail of sections with «Back to list» apart
@@ -99,12 +103,18 @@ func Screen(p *view.ContactTimelinePage) w.Shell {
 	for _, g := range p.Groups {
 		rows := make([]w.ListRow, 0, len(g.Rows))
 		for _, r := range g.Rows {
+			// A letter says «letter» in the column of its kind (M-6;
+			// s-mailbox-21); a record says its kind.
+			what := string(r.Kind)
+			if r.Letter {
+				what = letterWord
+			}
 			rows = append(rows, w.FindRow{
 				Mark:   w.Mark{Colour: string(r.Colour)},
 				Date:   string(r.When),
 				Title:  []w.Inline{w.Text(r.Title)},
 				Detail: []w.Inline{w.Text(r.Why)},
-				What:   string(r.Kind),
+				What:   what,
 				Source: string(r.Stamp),
 				Href:   r.Href,
 			})

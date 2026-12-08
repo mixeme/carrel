@@ -158,6 +158,10 @@ type RailSection struct {
 	// рубрики бейдж «external» (s-agenda-1, s-contacts-7)
 	Feeds bool        `json:"feeds,omitempty"`
 	Rows  []SourceRow `json:"rows"`
+	// Apart — секция отбита от предыдущей широким отступом
+	// (tc-railsec--above-wide): у хронологии так стоит секция Mail рядом с
+	// «Where to look» (s-mailbox-21)
+	Apart bool `json:"apart,omitempty"`
 	// Note — что говорит секция, в которой ничего нет: «Nothing connected
 	// yet» под «Sources» у экземпляра без подключений (states-1); у прочих
 	// пусто и в ответе нет

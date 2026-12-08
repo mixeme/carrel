@@ -15,6 +15,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/emersion/go-imap/v2"
+
 	"carrel.dev/carrel/server/internal/conf"
 	"carrel.dev/carrel/server/internal/dupes"
 	"carrel.dev/carrel/server/internal/fanout"
@@ -465,6 +467,9 @@ func (s *Server) startTimeline(sess *session.Session, person timelinePerson, fro
 	for _, cs := range s.tickedCollections(sess, s.catalogOf(sess)) {
 		sources = append(sources, &timelineSource{collectionSource: cs, person: person, tz: s.tz()})
 	}
+	// The mailboxes look for the person too, by an address of the card, in
+	// the folders the search asks (M-6; s-mailbox-21).
+	sources = append(sources, s.mailTimelineSources(sess, person)...)
 	id, err := user.NewTaskID()
 	if err != nil {
 		return nil, err
@@ -503,6 +508,15 @@ func (s *Server) timelineRows(tf timeFmt, blob sealed.Blob, snap fanout.Snapshot
 	type place struct{ at, rank int }
 	seen := map[string]place{}
 	for _, it := range snap.Items {
+		if it.Letter != nil {
+			// A letter of a mailbox names the person in FROM, TO or CC
+			// (M-6; s-mailbox-21): the row says which way and where the
+			// letter lies, and goes to the letter itself.
+			if row, at, ok := s.timelineLetter(tf, blob, it.Letter, person); ok {
+				out = append(out, timelineRow{row: row, at: at})
+			}
+			continue
+		}
 		o := origin{}
 		o.conn, _ = blob.Connection(it.AccountID)
 		o.col, _ = blob.Collection(it.AccountID, it.Col)
@@ -558,6 +572,43 @@ func (s *Server) timelineRows(tf timeFmt, blob sealed.Blob, snap fanout.Snapshot
 	return out
 }
 
+// timelineLetter is a letter of a mailbox as a row of the person's timeline
+// (M-6; s-mailbox-21): the mailbox's mark, the day it came, its topic, the
+// field the person's address stands in — «from», «to», «cc» —, «letter» and
+// where the letter lies. The matching is by an address the card holds, never
+// by a name; the row goes to the letter itself, with no card in the panel.
+func (s *Server) timelineLetter(tf timeFmt, blob sealed.Blob, l *fanout.Letter, person timelinePerson) (view.TimelineRow, time.Time, bool) {
+	m, ok := blob.Mailbox(l.Account)
+	if !ok {
+		return view.TimelineRow{}, time.Time{}, false
+	}
+	why := ""
+	for _, f := range []struct{ why, header string }{
+		{"from", l.From}, {"to", l.To}, {"cc", l.CC},
+	} {
+		for _, addr := range headerAddresses(f.header) {
+			if person.has(addr) {
+				why = f.why
+				break
+			}
+		}
+		if why != "" {
+			break
+		}
+	}
+	if why == "" {
+		return view.TimelineRow{}, time.Time{}, false
+	}
+	row := view.TimelineRow{Letter: true, Colour: view.Colour(m.Colour),
+		Stamp: view.Stamp(m.Name() + " · " + folderLabel(m, l.Folder)),
+		Title: text(titleOr(l.Topic, "(no topic)")), Why: text(why),
+		Href: s.route(s.letterHref(m, l.Folder, imap.UID(l.UID)))}
+	if !l.Date.IsZero() {
+		row.When = text(tf.shortDay(l.Date))
+	}
+	return row, l.Date, true
+}
+
 // timelineRail is the rail of a person's timeline (s-contacts-7): the
 // sections and the way back to the list, and under «Where to look» the
 // calendars it looks in. Their ticks are the calendar's own — one selection
@@ -607,10 +658,57 @@ func (s *Server) timelineRail(c *collectionCtx, snap *fanout.Snapshot, back stri
 	// The timeline looks where the calendar's ticks say: the combined row is
 	// the one open (s-contacts-7).
 	where.Rows[0].On = true
-	// The sections in full, as on every screen of the section, and the way
-	// back after them in a group of its own (s-contacts-7): a timeline is a
-	// list of records, not one record, so the rail keeps both.
-	return view.Rail{
+	// The mailboxes it looks in, in a section of their own (M-6;
+	// s-mailbox-21): a folder of every mailbox, with the count it found of
+	// this person, a mailbox that did not answer in error with the frame's
+	// words in the hint of its mark.
+	mail := view.RailSection{Account: mailTitle, State: view.CollectionOK, Apart: true}
+	for _, m := range s.mailboxesOf(c.sess, blob) {
+		folders := mailFolders(m)
+		for _, folder := range folders {
+			id := mailFolderSourceID(m, folder)
+			row := view.SourceRow{Label: text(m.Name() + " · " + folderLabel(m, folder)),
+				Colour: view.Colour(m.Colour), Tick: view.TickOn, State: view.CollectionOK}
+			if n, ok := found[id]; ok {
+				row.Count = &n
+			}
+			if t, ok := s.troublesOf(snap)[id]; ok {
+				row.State = view.CollectionUnavailable
+				row.Detail = text(t.detail)
+				if snap != nil {
+					for _, st := range snap.Sources {
+						if st.ID == id && st.State == view.SourceTimeout {
+							row.Detail = text(fmt.Sprintf("%s did not answer in %d s", m.IMAP.Host,
+								int(s.cfg.ProgressSourceTimeout.Seconds())))
+						}
+					}
+				}
+			}
+			mail.Rows = append(mail.Rows, row)
+		}
+		// A role the mailbox has none of stands switched off, as the search's
+		// rail draws it (s-mailbox-14): only where its folders are known, so
+		// that a mailbox that did not answer keeps its inbox alone
+		// (s-mailbox-21).
+		if !s.mailKnown(c.sess, m) {
+			continue
+		}
+		asked := map[string]bool{}
+		for _, folder := range folders {
+			asked[folder] = true
+		}
+		for _, role := range []string{"sent", "archive"} {
+			sp, _ := specialOf(role)
+			if mailFolderOf(m, role) != "" || asked[role] {
+				continue
+			}
+			mail.Rows = append(mail.Rows, view.SourceRow{
+				Label: text(m.Name() + " · " + sp.label), Colour: view.Colour(m.Colour),
+				Tick: view.TickOff, State: view.CollectionOK,
+			})
+		}
+	}
+	rail := view.Rail{
 		Nav:      append(s.navRows(c.sess, blob, "contacts"), view.NavRow{Action: s.listBack(c)}),
 		Sections: []view.RailSection{where},
 		Foot:     []view.Action{},
@@ -618,6 +716,10 @@ func (s *Server) timelineRail(c *collectionCtx, snap *fanout.Snapshot, back stri
 		About:    s.aboutAction(),
 		Davloom:  s.davloomMark(c.sess),
 	}
+	if len(mail.Rows) > 0 {
+		rail.Sections = append(rail.Sections, mail)
+	}
+	return rail
 }
 
 // timelineShows are the kinds the timeline is filtered by, ?kind= as the
@@ -706,15 +808,26 @@ func (s *Server) timelinePage(ctx context.Context, c *collectionCtx, obj *model.
 	q := url.Values{"related": {person.uid}}
 	page.Actions = []view.Action{
 		{ID: "timeline.note", Label: "Write a note", Icon: "i-quill", Href: s.postQuery("/app/notes/quick", q), Method: "GET", Primary: true, Enabled: true},
+	}
+	// «Write a letter» to the person, where the desk has a mailbox to write
+	// from (M-6; s-mailbox-21): the sheet opens with the address the card
+	// gives, the first of its emails. Without a mailbox — s-contacts-7 — there
+	// is no such button: the relay writes from the instance, not from the
+	// person's mail.
+	if addr := person.first; addr != "" && s.mailboxesOn() && len(s.catalogOf(c.sess).Mailboxes) > 0 && s.canSendLetters(c.sess) {
+		page.Actions = append(page.Actions, view.Action{ID: "timeline.letter", Label: "Write a letter", Icon: "i-mail",
+			Href: s.postQuery("/app/mail/compose", url.Values{"to": {addr}}), Method: "GET", Enabled: true})
+	}
+	page.Actions = append(page.Actions,
 		// New event relates to the person, as the note and the task do, and
 		// invites nobody (the owner's decision of 12.10.2026, А10 of the
 		// audit of 11.10.2026: it carried the person as a hidden attendee,
 		// and a server that sends invitations sent one). Who is invited is
 		// said in the event's form.
-		{ID: "timeline.event", Label: "New event", Icon: "i-cal", Href: s.postQuery("/app/calendar/quick", q), Method: "GET", Enabled: true},
-		{ID: "timeline.task", Label: "New task", Icon: "i-task", Href: s.postQuery("/app/tasks/quick", q), Method: "GET", Enabled: true},
-		{ID: "timeline.print", Label: "Print", Icon: "i-print", Href: s.route(card + "/timeline" + printQuery), Method: "GET", Enabled: true},
-	}
+		view.Action{ID: "timeline.event", Label: "New event", Icon: "i-cal", Href: s.postQuery("/app/calendar/quick", q), Method: "GET", Enabled: true},
+		view.Action{ID: "timeline.task", Label: "New task", Icon: "i-task", Href: s.postQuery("/app/tasks/quick", q), Method: "GET", Enabled: true},
+		view.Action{ID: "timeline.print", Label: "Print", Icon: "i-print", Href: s.route(card + "/timeline" + printQuery), Method: "GET", Enabled: true},
+	)
 	if task == nil {
 		return page
 	}
@@ -729,7 +842,12 @@ func (s *Server) timelinePage(ctx context.Context, c *collectionCtx, obj *model.
 		rows = slices.DeleteFunc(rows, func(r timelineRow) bool { return !r.holds(sift) })
 	}
 	counts := map[view.Kind]int{}
+	letters := 0
 	for _, r := range rows {
+		if r.row.Letter {
+			letters++
+			continue
+		}
 		counts[r.row.Kind]++
 	}
 	current := timelineShows[0]
@@ -750,8 +868,19 @@ func (s *Server) timelinePage(ctx context.Context, c *collectionCtx, obj *model.
 		page.Bar.Segments = append(page.Bar.Segments, view.Action{ID: id, Label: text(sh.label), Tally: text(strconv.Itoa(n)),
 			Href: s.route(href), Method: "GET", Enabled: true, On: sh.kind == current.kind})
 	}
+	// Letters are a segment of their own, after the kinds (M-6; s-mailbox-21):
+	// only where a mailbox was asked at all.
+	if letters > 0 || s.mailAskedIn(snap) {
+		page.Bar.Segments = append(page.Bar.Segments, view.Action{
+			ID: "timeline.kind.mail", Label: text(mailSegmentLabel), Tally: text(strconv.Itoa(letters)),
+			Href: s.route(withQuery(here, "kind", mailSegment)), Method: "GET", Enabled: true, On: kind == mailSegment})
+	}
 	for _, r := range rows {
-		if current.kind != "" && r.row.Kind != current.kind {
+		if kind == mailSegment {
+			if !r.row.Letter {
+				continue
+			}
+		} else if current.kind != "" && (r.row.Letter || r.row.Kind != current.kind) {
 			continue
 		}
 		rubric := timelineUndated

@@ -302,6 +302,14 @@ func (s *Server) getMailCompose(w http.ResponseWriter, r *http.Request) {
 		}
 		saveMailDraft(sess, d)
 	}
+	// A letter started for a person from their timeline (s-mailbox-21):
+	// «Write a letter» names the address, and the sheet opens with it in To.
+	// A reply carries its own to= already (above): it is not a list to add.
+	if guests := r.URL.Query()["to"]; r.URL.Query().Get("reply") == "" && len(guests) > 0 && r.URL.Query().Get("to") != "refused" {
+		d.To = append(d.To, splitRecipients(guests)...)
+		s.knowRecipients(sess, d)
+		saveMailDraft(sess, d)
+	}
 	if back := r.URL.Query().Get("back"); back != "" {
 		// Opened from a page (С21): the letter stands over it and goes back
 		// to it.

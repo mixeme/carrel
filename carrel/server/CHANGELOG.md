@@ -17,6 +17,36 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.51 — 2026-12-08
+
+A person's timeline now looks into mail too (carrel-mailbox.md M-6;
+s-mailbox-21). The Inbox, Sent and Archive of every mailbox are sources of the
+timeline's fan, each asking its server for the letters that name one of the
+card's addresses in FROM, TO or CC inside the window — a match by an address,
+never by a name, and the window is the timeline's own. A letter's row carries
+the mailbox's mark, the day it came, its topic, the field the address stands
+in — «from», «to», «cc» — «letter» and where the letter lies; it leads to the
+letter itself, and there is no card in the panel for it.
+
+Letters are a segment of their own after the kinds, «Mail 5», and the rail
+gains a «Mail» section apart from «Where to look»: every folder with the
+count it found of this person, a mailbox that did not answer with the
+frame's words in the hint of its mark — «mail.office.example did not answer
+in 8 s» — and, once its folders are read, a role it has none of switched
+off. The head carries «Write a letter» where a mailbox is connected: the
+sheet opens with the first address of the card in To.
+
+### For consumers
+
+`TimelineRow.Letter` marks a letter's row (`Why` — `from`, `to` or `cc`);
+`?kind=mail` is the segment on the timeline. `RailSection.Apart` sets a
+section off with `tc-railsec--above-wide`. `Conn.SearchByAddress` searches a
+folder by addresses in a window. `GET /app/mail/compose?to=<address>` opens
+the sheet with the recipient. Fixtures: `app-contact-timeline/mail`
+(s-mailbox-21) is new and held in the client's `frameTodo` for Typecase's task
+321 (the frame moves a weekly series' occurrence into September);
+`app-contact-timeline/normal` is unchanged.
+
 ## v0.4.50 — 2026-12-08
 
 The general search now looks into mail too (carrel-mailbox.md M-6;

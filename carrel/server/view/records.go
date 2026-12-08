@@ -68,6 +68,11 @@ type TimelineRow struct {
 	// Target — details у строки хронологии: карточка записи в панели
 	// (s-contacts-7); у связанной записи карточки и панели пусто — переход
 	Target string `json:"target,omitempty"`
+	// Letter — строка письма ящика (s-mailbox-21): Kind у письма пуст, оно не
+	// род записей (C-2.1); Why — «from», «to» или «cc» — где в письме стоит
+	// адрес человека; Stamp — «home · Inbox», Colour — метка ящика; запись
+	// ведёт в само письмо, без карточки в панели
+	Letter bool   `json:"letter,omitempty"`
 	Colour Colour `json:"colour"` // метка коллекции записи
 	Kind   Kind   `json:"kind"`
 	When   Text   `json:"when"`

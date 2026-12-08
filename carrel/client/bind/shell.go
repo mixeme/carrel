@@ -478,8 +478,10 @@ func Sources(r view.Rail, words RailWords) []w.RailPart {
 			items = append(items, TickRow(row, rf))
 		}
 		// A section with nothing in it says why (RailSection.Note): «Nothing
-		// connected yet» under «Sources» (states-1).
-		out = append(out, w.RailSec{Items: items, Note: string(sec.Note)})
+		// connected yet» under «Sources» (states-1). One that stands apart —
+		// the mailboxes' beside «Where to look» (s-mailbox-21) — is set off
+		// from the one before it.
+		out = append(out, w.RailSec{Items: items, Note: string(sec.Note), Apart: sec.Apart})
 	}
 	if len(r.Tags) > 0 {
 		out = append(out, w.RailSec{Items: []w.RailSecPart{w.Rubric{Text: words.Tags}}, Tags: Tags(r.Tags)})

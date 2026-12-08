@@ -463,7 +463,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.ContactTimelinePage) },
-		Frames: []string{"s-contacts-7"},
+		Frames: []string{"s-contacts-7", "s-mailbox-21"},
 		Draw:   func(model any) Root { return timeline.Screen(model.(*view.ContactTimelinePage)) },
 		Title:  func(model any) string { return string(model.(*view.ContactTimelinePage).Title) },
 		Forms:  func(model any) []widget.PostForm { return timeline.Forms(model.(*view.ContactTimelinePage)) },

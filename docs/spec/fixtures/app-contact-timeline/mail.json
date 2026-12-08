@@ -1,0 +1,1256 @@
+{
+  "actions": [
+    {
+      "enabled": true,
+      "href": "/app/notes/quick?related=4f2b-9c31-a0e7",
+      "icon": "i-quill",
+      "id": "timeline.note",
+      "label": "Write a note",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/mail/compose?to=a.kovaleva%40example.org",
+      "icon": "i-mail",
+      "id": "timeline.letter",
+      "label": "Write a letter",
+      "method": "GET",
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/calendar/quick?related=4f2b-9c31-a0e7",
+      "icon": "i-cal",
+      "id": "timeline.event",
+      "label": "New event",
+      "method": "GET",
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/tasks/quick?related=4f2b-9c31-a0e7",
+      "icon": "i-task",
+      "id": "timeline.task",
+      "label": "New task",
+      "method": "GET",
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline?print=1",
+      "icon": "i-print",
+      "id": "timeline.print",
+      "label": "Print",
+      "method": "GET"
+    }
+  ],
+  "bar": {
+    "actions": [],
+    "columns": {
+      "form": {
+        "action": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline/columns",
+        "actions": [
+          {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline/columns",
+            "id": "columns.apply",
+            "label": "Apply",
+            "method": "POST",
+            "primary": true
+          },
+          {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline/columns",
+            "id": "columns.default",
+            "label": "Reset to defaults",
+            "method": "POST"
+          }
+        ],
+        "errors": [],
+        "method": "POST",
+        "sets": [
+          {
+            "legend": "",
+            "rows": [
+              {
+                "add": null,
+                "error": "",
+                "extra": null,
+                "hint": "",
+                "kind": "hidden",
+                "label": "",
+                "name": "_csrf",
+                "options": [],
+                "readOnly": false,
+                "required": false,
+                "value": "csrf"
+              }
+            ],
+            "unfold": null
+          }
+        ]
+      },
+      "icon": "i-cols",
+      "items": [
+        {
+          "aside": "always",
+          "fixed": true,
+          "id": "title",
+          "label": "Title",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "date",
+          "label": "Date",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "kind",
+          "label": "Kind",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "source",
+          "label": "Source",
+          "on": true
+        }
+      ],
+      "label": "Columns"
+    },
+    "compact": null,
+    "drop": null,
+    "filter": "",
+    "filterForm": {
+      "action": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline",
+      "actions": [],
+      "errors": [],
+      "method": "GET",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "text",
+              "label": "Filter by word",
+              "name": "filter",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "unfold": null
+        }
+      ]
+    },
+    "loaded": 10,
+    "range": null,
+    "segments": [
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline",
+        "id": "timeline.kind.all",
+        "label": "All",
+        "method": "GET",
+        "on": true,
+        "tally": "10"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline?kind=event",
+        "id": "timeline.kind.event",
+        "label": "Events",
+        "method": "GET",
+        "tally": "2"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline?kind=task",
+        "id": "timeline.kind.task",
+        "label": "Tasks",
+        "method": "GET",
+        "tally": "1"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline?kind=note",
+        "id": "timeline.kind.note",
+        "label": "Notes",
+        "method": "GET",
+        "tally": "1"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline?kind=file",
+        "id": "timeline.kind.file",
+        "label": "Files",
+        "method": "GET",
+        "tally": "1"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline?kind=mail",
+        "id": "timeline.kind.mail",
+        "label": "Mail",
+        "method": "GET",
+        "tally": "5"
+      }
+    ],
+    "selected": 0,
+    "total": null
+  },
+  "card": {
+    "actions": [
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7",
+        "id": "timeline.card",
+        "label": "Open the card",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/edit",
+        "id": "record.edit",
+        "label": "Edit",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "danger": true,
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/delete?etag=e1",
+        "icon": "i-trash",
+        "id": "record.delete",
+        "label": "Delete contact",
+        "method": "POST",
+        "target": "sheet"
+      }
+    ],
+    "attach": [],
+    "attendees": [],
+    "avatar": {
+      "colour": "#8c6239",
+      "href": "",
+      "initials": "АК"
+    },
+    "body": "",
+    "books": [
+      {
+        "colour": "#a05a2c",
+        "from": null,
+        "href": "/app/contacts/a-nc-home/arhiv/4f2b-9c31-a0e7",
+        "label": "nextcloud · Архив",
+        "mono": false,
+        "value": "Phone, email differ"
+      },
+      {
+        "colour": "#6b4e7a",
+        "from": null,
+        "href": "/app/contacts/a-rad-vps/komanda/4f2b-9c31-a0e7",
+        "label": "radicale · vps · Команда",
+        "mono": false,
+        "value": "Phone, email differ"
+      }
+    ],
+    "close": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline?card=0",
+    "date": "",
+    "deleteNote": "",
+    "fields": [
+      {
+        "from": null,
+        "href": "tel:+79124451088",
+        "label": "Phone · mobile",
+        "mono": true,
+        "value": "+7 912 445-10-88"
+      },
+      {
+        "from": null,
+        "href": "tel:+74951204500",
+        "label": "Phone · work",
+        "mono": true,
+        "value": "+7 495 120-45-00"
+      },
+      {
+        "from": null,
+        "href": "mailto:a.kovaleva@example.org",
+        "label": "Email · work",
+        "mono": false,
+        "value": "a.kovaleva@example.org"
+      },
+      {
+        "from": null,
+        "href": "mailto:anna.kovaleva@slovo.example",
+        "label": "Email · second",
+        "mono": false,
+        "value": "anna.kovaleva@slovo.example"
+      },
+      {
+        "from": null,
+        "href": "",
+        "label": "Address · work",
+        "mono": false,
+        "value": "Тверская 12, стр. 3, Москва, 123001, Россия"
+      },
+      {
+        "aside": "in 7 months",
+        "from": null,
+        "href": "",
+        "label": "Birthday",
+        "mono": true,
+        "value": "1987-03-14"
+      },
+      {
+        "from": null,
+        "href": "",
+        "label": "Tags",
+        "mono": false,
+        "tags": [
+          {
+            "href": "/app/contacts/a-nc-home/kontakty?tag=%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0",
+            "label": "работа",
+            "on": false
+          },
+          {
+            "href": "/app/contacts/a-nc-home/kontakty?tag=%D0%B8%D0%B7%D0%B4%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%BE",
+            "label": "издательство",
+            "on": false
+          }
+        ],
+        "value": ""
+      },
+      {
+        "from": null,
+        "href": "",
+        "label": "Note",
+        "mono": false,
+        "value": "Пишет по вторникам, отвечает в тот же день."
+      }
+    ],
+    "foreign": [],
+    "foreignShow": null,
+    "late": "",
+    "menu": [
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/move",
+        "icon": "i-move",
+        "id": "record.move",
+        "label": "Move",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/move?copy=1",
+        "icon": "i-dup",
+        "id": "record.copy",
+        "label": "Copy",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/export?uid=4f2b-9c31-a0e7",
+        "icon": "i-export",
+        "id": "record.export",
+        "label": "Export .vcf",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/publish?a=a-nc-home\u0026c=kontakty\u0026k=contacts\u0026uid=4f2b-9c31-a0e7",
+        "icon": "i-link",
+        "id": "publish",
+        "label": "Publish a link",
+        "method": "GET",
+        "target": "sheet"
+      }
+    ],
+    "preview": null,
+    "related": [],
+    "rendered": [],
+    "source": {
+      "changed": "10 August 2026, 17:04",
+      "colour": "#4a6b52",
+      "compared": "",
+      "lastRead": "just now",
+      "objects": null,
+      "path": "",
+      "readOnly": false,
+      "stamp": "nextcloud · Контакты",
+      "uid": "4f2b-9c31-a0e7"
+    },
+    "subtitle": "",
+    "textFrom": null,
+    "title": "Анна Ковалёва"
+  },
+  "cardClosed": false,
+  "details": null,
+  "groups": [
+    {
+      "count": 3,
+      "rows": [
+        {
+          "colour": "#a05a2c",
+          "from": null,
+          "href": "/app/mail/home/inbox/1285",
+          "kind": "",
+          "letter": true,
+          "stamp": "home · Inbox",
+          "title": "Вёрстка сборника: правки и встреча в четверг",
+          "when": "24 Sep",
+          "why": "from"
+        },
+        {
+          "colour": "#a05a2c",
+          "from": null,
+          "href": "/app/mail/home/Sent/1",
+          "kind": "",
+          "letter": true,
+          "stamp": "home · Sent",
+          "title": "Re: Вёрстка сборника",
+          "when": "22 Sep",
+          "why": "to"
+        },
+        {
+          "colour": "#a05a2c",
+          "from": null,
+          "href": "/app/mail/home/inbox/1286",
+          "kind": "",
+          "letter": true,
+          "stamp": "home · Inbox",
+          "title": "Тираж: сроки печати",
+          "when": "18 Sep",
+          "why": "cc"
+        }
+      ],
+      "rubric": "September 2026"
+    },
+    {
+      "count": 5,
+      "rows": [
+        {
+          "colour": "#4a6b52",
+          "from": null,
+          "href": "/app/calendar/a-nc-home/lichnyj/8f1c-4a02-b7d3",
+          "kind": "event",
+          "stamp": "nextcloud · Личный",
+          "target": "details",
+          "title": "Синк-ап по релизу",
+          "when": "10 Aug",
+          "why": "attendee · accepted"
+        },
+        {
+          "colour": "#a05a2c",
+          "from": null,
+          "href": "/app/files/a-sftp-vps/sftpgo/Documents/%D0%BA%D0%BE%D0%B2%D0%B0%D0%BB%D1%91%D0%B2%D0%B0-%D0%BE%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0-v2.pdf",
+          "kind": "file",
+          "stamp": "sftpgo · vps · Files",
+          "title": "ковалёва-обложка-v2.pdf",
+          "when": "6 Aug",
+          "why": "in the file name"
+        },
+        {
+          "colour": "#3f6e8c",
+          "from": null,
+          "href": "/app/tasks/a-nc-home/rabota/bb22-6e1a-0c44",
+          "kind": "task",
+          "stamp": "nextcloud · Работа",
+          "target": "details",
+          "title": "Согласовать обложку",
+          "when": "4 Aug",
+          "why": "organiser"
+        },
+        {
+          "colour": "#a05a2c",
+          "from": null,
+          "href": "/app/mail/home/%D0%90%D1%80%D1%85%D0%B8%D0%B2/1",
+          "kind": "",
+          "letter": true,
+          "stamp": "home · Archive",
+          "title": "Обложка: два варианта",
+          "when": "3 Aug",
+          "why": "from"
+        },
+        {
+          "colour": "#a05a2c",
+          "from": null,
+          "href": "/app/mail/home/Sent/2",
+          "kind": "",
+          "letter": true,
+          "stamp": "home · Sent",
+          "title": "Re: Обложка: два варианта",
+          "when": "1 Aug",
+          "why": "to"
+        }
+      ],
+      "rubric": "August 2026"
+    },
+    {
+      "count": 2,
+      "rows": [
+        {
+          "colour": "#6b4e7a",
+          "from": null,
+          "href": "/app/calendar/a-rad-vps/proekty/9c28-4a71-b305",
+          "kind": "event",
+          "stamp": "radicale · vps · Проекты",
+          "target": "details",
+          "title": "Ревью вёрстки сборника",
+          "when": "29 Jul",
+          "why": "attendee"
+        },
+        {
+          "colour": "#4a6b52",
+          "from": null,
+          "href": "/app/notes/a-nc-home/zapisi/6d93-21b4-c517",
+          "kind": "note",
+          "stamp": "nextcloud · Записи",
+          "target": "details",
+          "title": "Про сроки по сборнику",
+          "when": "21 Jul",
+          "why": "related to this person"
+        }
+      ],
+      "rubric": "July 2026"
+    }
+  ],
+  "linked": {
+    "label": "in 3 books",
+    "role": "linked"
+  },
+  "look": {
+    "compact": false,
+    "panel": true,
+    "source": true,
+    "theme": "auto",
+    "wide": false
+  },
+  "name": "Анна Ковалёва",
+  "note": "Nothing was looked for before 10 August 2025. Widen the range if you need it.",
+  "notices": [],
+  "poll": {
+    "actions": [
+      {
+        "csrf": "csrf",
+        "enabled": false,
+        "href": "/app/search/progress/t-task/cancel",
+        "id": "poll.stop",
+        "label": "Stop",
+        "method": "POST",
+        "reason": "The timeline has finished.",
+        "target": "poll"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline?again=1",
+        "id": "poll.again",
+        "label": "Look again",
+        "method": "GET"
+      }
+    ],
+    "answeredAt": "10 August, 17:04",
+    "aside": "just now",
+    "every": 700,
+    "failed": "2 failed",
+    "note": "",
+    "percent": 100,
+    "poll": "/app/search/progress/t-task/poll",
+    "retryAll": {
+      "csrf": "csrf",
+      "enabled": true,
+      "href": "/app/search/progress/t-task/retry",
+      "id": "poll.retry",
+      "label": "Retry all",
+      "method": "POST",
+      "target": "poll"
+    },
+    "running": false,
+    "short": "16 of 18 · 10 records",
+    "sources": [
+      {
+        "colour": "#4a6b52",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Контакты",
+        "state": "empty"
+      },
+      {
+        "colour": "#a05a2c",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Архив",
+        "state": "empty"
+      },
+      {
+        "colour": "#6b4e7a",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "radicale · vps · Команда",
+        "state": "empty"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Дела",
+        "state": "empty"
+      },
+      {
+        "colour": "#3f6e8c",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Работа",
+        "state": "done"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Записи",
+        "state": "done"
+      },
+      {
+        "colour": "#6b4e7a",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Дневник",
+        "state": "empty"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Личный",
+        "state": "done"
+      },
+      {
+        "colour": "#6b4e7a",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "radicale · vps · Проекты",
+        "state": "done"
+      },
+      {
+        "colour": "#8c6239",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "radicale · vps · Дежурства",
+        "state": "empty"
+      },
+      {
+        "answer": "REPORT /alice/calendars/obshchij/ → 401 Unauthorized: the saved password was refused. Open Connections to update it.",
+        "colour": "#9a9280",
+        "count": null,
+        "fromCache": false,
+        "message": "The server answered 401 Unauthorized.",
+        "retry": {
+          "csrf": "csrf",
+          "enabled": true,
+          "href": "/app/search/progress/t-task/retry?source=a-baikal%3Aobshchij",
+          "id": "source.retry",
+          "label": "Retry",
+          "method": "POST",
+          "target": "poll"
+        },
+        "stamp": "baikal · Общий",
+        "state": "error"
+      },
+      {
+        "colour": "#8c6239",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "feeds.example · Праздники РФ",
+        "state": "empty"
+      },
+      {
+        "colour": "#9a9280",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Files",
+        "state": "empty"
+      },
+      {
+        "colour": "#a05a2c",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "sftpgo · vps · Files",
+        "state": "done"
+      },
+      {
+        "colour": "#a05a2c",
+        "count": 2,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "home · Inbox",
+        "state": "done"
+      },
+      {
+        "colour": "#a05a2c",
+        "count": 2,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "home · Sent",
+        "state": "done"
+      },
+      {
+        "colour": "#a05a2c",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "home · Archive",
+        "state": "done"
+      },
+      {
+        "answer": "IMAP mail.office.example → no answer in 8 s",
+        "colour": "#3f6e8c",
+        "count": null,
+        "fromCache": false,
+        "message": "No answer in time.",
+        "retry": {
+          "csrf": "csrf",
+          "enabled": true,
+          "href": "/app/search/progress/t-task/retry?source=mail%3Am-office%3AINBOX",
+          "id": "source.retry",
+          "label": "Retry",
+          "method": "POST",
+          "target": "poll"
+        },
+        "stamp": "office · Inbox",
+        "state": "timeout"
+      }
+    ],
+    "stream": "/app/search/progress/t-task",
+    "summary": [
+      {
+        "text": "Polled · 16 of 18 answered · 10 records"
+      }
+    ],
+    "taskID": "t-task"
+  },
+  "print": {
+    "range": "",
+    "taken": "",
+    "title": ""
+  },
+  "rail": {
+    "about": {
+      "build": "0.0.1 · 786949a",
+      "enabled": true,
+      "href": "/about",
+      "id": "about",
+      "label": "Carrel",
+      "method": "GET"
+    },
+    "davloom": "davloom · running · 0 devices",
+    "foot": [],
+    "nav": [
+      {
+        "count": 10,
+        "enabled": true,
+        "href": "/app/contacts",
+        "icon": "i-con",
+        "id": "nav.contacts",
+        "label": "Contacts",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "count": 10,
+        "enabled": true,
+        "href": "/app/calendar",
+        "icon": "i-cal",
+        "id": "nav.calendar",
+        "label": "Calendar",
+        "method": "GET"
+      },
+      {
+        "count": 2,
+        "enabled": true,
+        "href": "/app/tasks",
+        "icon": "i-task",
+        "id": "nav.tasks",
+        "label": "Tasks",
+        "method": "GET"
+      },
+      {
+        "count": 19,
+        "enabled": true,
+        "href": "/app/notes",
+        "icon": "i-note",
+        "id": "nav.notes",
+        "label": "Notes",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/files",
+        "icon": "i-file",
+        "id": "nav.files",
+        "label": "Files",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/mail",
+        "icon": "i-mail",
+        "id": "nav.mail",
+        "label": "Mail",
+        "method": "GET"
+      },
+      {
+        "count": 3,
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "nav.duplicates",
+        "label": "Duplicates",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty",
+        "icon": "i-back",
+        "id": "nav.back",
+        "label": "Back to list",
+        "method": "GET"
+      }
+    ],
+    "neighbours": [],
+    "note": "",
+    "sections": [
+      {
+        "account": "Where to look",
+        "accountID": "",
+        "rows": [
+          {
+            "colour": "",
+            "count": 3,
+            "detail": "",
+            "feed": false,
+            "href": "/app/calendar",
+            "label": "Combined calendar",
+            "on": true,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "part"
+          },
+          {
+            "colour": "#4a6b52",
+            "count": 1,
+            "detail": "",
+            "feed": false,
+            "href": "/app/calendar/a-nc-home/lichnyj",
+            "label": "Личный",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#3f6e8c",
+            "count": 1,
+            "detail": "",
+            "feed": false,
+            "href": "/app/calendar/a-nc-home/rabota",
+            "label": "Работа",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#a05a2c",
+            "count": null,
+            "detail": "",
+            "feed": false,
+            "href": "/app/calendar/a-nc-home/dni-rozhdeniya",
+            "label": "Дни рождения",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "off"
+          },
+          {
+            "colour": "#6b4e7a",
+            "count": 1,
+            "detail": "",
+            "feed": false,
+            "href": "/app/calendar/a-rad-vps/proekty",
+            "label": "Проекты",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#8c6239",
+            "count": 0,
+            "detail": "",
+            "feed": false,
+            "href": "/app/calendar/a-rad-vps/dezhurstva",
+            "label": "Дежурства",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#9a9280",
+            "count": null,
+            "detail": "401 Unauthorized — the saved password was refused. Open Connections to update it.",
+            "feed": false,
+            "href": "/app/calendar/a-baikal/obshchij",
+            "label": "Общий",
+            "on": false,
+            "readOnly": false,
+            "state": "unavailable",
+            "tick": "on"
+          },
+          {
+            "colour": "#8c6239",
+            "count": 0,
+            "detail": "",
+            "feed": true,
+            "href": "/app/calendar/f-ru-holidays/feed",
+            "label": "Праздники РФ",
+            "on": false,
+            "readOnly": true,
+            "state": "read-only",
+            "tick": "on"
+          },
+          {
+            "colour": "#6b4e7a",
+            "count": null,
+            "detail": "",
+            "feed": true,
+            "href": "/app/calendar/f-league/feed",
+            "label": "Расписание лиги",
+            "on": false,
+            "readOnly": true,
+            "state": "read-only",
+            "tick": "off"
+          }
+        ],
+        "state": "ok"
+      },
+      {
+        "account": "Mail",
+        "accountID": "",
+        "apart": true,
+        "rows": [
+          {
+            "colour": "#a05a2c",
+            "count": 2,
+            "detail": "",
+            "feed": false,
+            "href": "",
+            "label": "home · Inbox",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#a05a2c",
+            "count": 2,
+            "detail": "",
+            "feed": false,
+            "href": "",
+            "label": "home · Sent",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#a05a2c",
+            "count": 1,
+            "detail": "",
+            "feed": false,
+            "href": "",
+            "label": "home · Archive",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#3f6e8c",
+            "count": null,
+            "detail": "mail.office.example did not answer in 8 s",
+            "feed": false,
+            "href": "",
+            "label": "office · Inbox",
+            "on": false,
+            "readOnly": false,
+            "state": "unavailable",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      }
+    ],
+    "shortcuts": [],
+    "tags": [],
+    "ticks": {
+      "action": "/app/sources/calendar",
+      "actions": [],
+      "errors": [],
+      "method": "POST",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "_csrf",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "csrf"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "back",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline"
+            }
+          ],
+          "unfold": null
+        }
+      ],
+      "target": "rail"
+    }
+  },
+  "range": {
+    "form": {
+      "action": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline",
+      "actions": [
+        {
+          "enabled": true,
+          "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline",
+          "id": "range.show",
+          "label": "Show",
+          "method": "GET"
+        }
+      ],
+      "errors": [],
+      "method": "GET",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "date",
+              "label": "From",
+              "mono": true,
+              "name": "from",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "2025-08-10"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "date",
+              "label": "To",
+              "mono": true,
+              "name": "to",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "2026-11-10"
+            }
+          ],
+          "unfold": null
+        }
+      ]
+    },
+    "from": "10 August 2025",
+    "presets": [],
+    "to": "10 November 2026"
+  },
+  "subtitle": "Издательство «Слово» · Выпускающий редактор",
+  "title": "Анна Ковалёва · Timeline",
+  "top": {
+    "lock": null,
+    "new": {
+      "arrow": [
+        {
+          "enabled": true,
+          "href": "/app/contacts/quick",
+          "icon": "i-con",
+          "id": "new.contacts",
+          "label": "Contact",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/calendar/quick",
+          "icon": "i-cal",
+          "id": "new.calendar",
+          "label": "Event",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/tasks/quick",
+          "icon": "i-task",
+          "id": "new.tasks",
+          "label": "Task",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/files/picker?for=upload",
+          "icon": "i-upload",
+          "id": "new.upload",
+          "label": "Upload file",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/compose",
+          "icon": "i-mail",
+          "id": "new.letter",
+          "label": "Letter",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        }
+      ],
+      "enabled": true,
+      "href": "/app/notes/quick",
+      "icon": "i-quill",
+      "id": "new.notes",
+      "label": "New note",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    "refresh": {
+      "action": {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline?again=1",
+        "icon": "i-refresh",
+        "id": "poll.again",
+        "label": "Refresh",
+        "method": "GET"
+      },
+      "answered": "just now",
+      "running": false
+    },
+    "search": {
+      "action": "/app/search",
+      "history": [],
+      "jump": [],
+      "name": "q",
+      "query": "",
+      "whole": []
+    },
+    "signed": {
+      "instance": "carrel.example",
+      "local": true,
+      "login": "mix"
+    },
+    "unlocked": null,
+    "user": [
+      {
+        "enabled": true,
+        "href": "/app/settings/account",
+        "icon": "i-gear",
+        "id": "user.settings",
+        "label": "Settings",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/admin/",
+        "icon": "i-adm",
+        "id": "user.admin",
+        "label": "Administration",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/logout",
+        "id": "user.logout",
+        "label": "Sign out",
+        "method": "POST",
+        "separator": true
+      }
+    ],
+    "userHref": "/app/settings/account"
+  },
+  "uid": "4f2b-9c31-a0e7"
+}

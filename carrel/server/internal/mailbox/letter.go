@@ -244,14 +244,56 @@ type Searched struct {
 // nothing is marked; the newest limit letters are taken, by the order of
 // their arrival.
 func (c *Conn) Search(folder, text string, limit int) ([]Searched, error) {
-	if _, err := c.selectFolder(folder); err != nil {
-		return nil, err
-	}
 	words := strings.Fields(text)
 	if len(words) == 0 {
 		return nil, nil
 	}
-	res, err := c.c.UIDSearch(&imap.SearchCriteria{Text: words}, nil).Wait()
+	return c.search(folder, &imap.SearchCriteria{Text: words}, limit)
+}
+
+// SearchByAddress asks the server for the letters of a folder that name one
+// of the addresses in FROM, TO or CC, inside the window — a person's
+// timeline (M-6). A match is by an address, never by a name, and the window
+// is the timeline's own; the matching is the server's, as SEARCH does it.
+func (c *Conn) SearchByAddress(folder string, addresses []string, from, to time.Time, limit int) ([]Searched, error) {
+	var conds []imap.SearchCriteria
+	for _, addr := range addresses {
+		addr = strings.TrimSpace(addr)
+		if addr == "" {
+			continue
+		}
+		for _, key := range []string{"FROM", "TO", "CC"} {
+			conds = append(conds, imap.SearchCriteria{Header: []imap.SearchCriteriaHeaderField{{Key: key, Value: addr}}})
+		}
+	}
+	if len(conds) == 0 {
+		return nil, nil
+	}
+	// SEARCH has no n-ary OR, and its keys are all ANDed: the alternatives
+	// are one chain, OR (a) (OR (b) (…)) — any of the addresses, in any of
+	// the fields.
+	crit := conds[len(conds)-1]
+	for i := len(conds) - 2; i >= 0; i-- {
+		crit = imap.SearchCriteria{Or: [][2]imap.SearchCriteria{{conds[i], crit}}}
+	}
+	// The window stands beside the chain: SINCE and BEFORE are ANDed with it,
+	// as they are with any key of a SEARCH.
+	if !from.IsZero() {
+		crit.Since = from.In(time.UTC).Truncate(24 * time.Hour)
+	}
+	if !to.IsZero() {
+		crit.Before = to.In(time.UTC).Truncate(24*time.Hour).AddDate(0, 0, 1)
+	}
+	return c.search(folder, &crit, limit)
+}
+
+// search runs one SEARCH with its criteria and answers with the envelopes of
+// the newest answers.
+func (c *Conn) search(folder string, crit *imap.SearchCriteria, limit int) ([]Searched, error) {
+	if _, err := c.selectFolder(folder); err != nil {
+		return nil, err
+	}
+	res, err := c.c.UIDSearch(crit, nil).Wait()
 	if err != nil {
 		return nil, err
 	}

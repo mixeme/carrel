@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/emersion/go-imap/v2"
 
@@ -23,6 +24,30 @@ import (
 // the search: «Mail» (M-6). A letter is no kind of records, so it is not a
 // view.Kind.
 const mailSegment = "mail"
+
+// mailSegmentLabel is the segment's words on the bar (s-mailbox-14, -21).
+const mailSegmentLabel = "Mail"
+
+// mailAskedIn says whether a mailbox's folder was one of the fan's sources:
+// the segment of letters stands only where one was asked (M-6).
+func (s *Server) mailAskedIn(snap fanout.Snapshot) bool {
+	for _, st := range snap.Sources {
+		if strings.HasPrefix(st.ID, "mail:") {
+			return true
+		}
+	}
+	return false
+}
+
+// mailKnown says whether this session has read the mailbox's folders: only
+// then does the rail know which roles the mailbox has none of, and draws a
+// switched-off row for one it lacks (s-mailbox-14: «office · Sent —»). A
+// mailbox that did not answer has no such rows — its inbox alone stands, as
+// s-mailbox-21 draws it.
+func (s *Server) mailKnown(sess *session.Session, m sealed.Mailbox) bool {
+	st, _ := s.boxes.StateOf(sess.ID(), m.ID)
+	return len(st.Folders) > 0
+}
 
 // mailFolderSourceID is a folder of a mailbox as a source of the fan names itself.
 func mailFolderSourceID(m sealed.Mailbox, folder string) string {
@@ -47,6 +72,10 @@ type mailFolderSource struct {
 	sess   *session.Session
 	m      sealed.Mailbox
 	folder string
+	// person — the timeline's way: the letters that name one of the person's
+	// addresses in FROM, TO or CC inside the fan's window (M-6; s-mailbox-21),
+	// instead of the letters holding the query's words.
+	person *timelinePerson
 }
 
 func (src *mailFolderSource) ID() string { return mailFolderSourceID(src.m, src.folder) }
@@ -56,12 +85,24 @@ func (src *mailFolderSource) ID() string { return mailFolderSourceID(src.m, src.
 // time is a source that failed, as any other (M-6: a slow mailbox holds
 // nobody up).
 func (src *mailFolderSource) Run(ctx context.Context, q fanout.Query) ([]fanout.Item, error) {
-	if strings.TrimSpace(q.Text) == "" {
+	byAddress := src.person != nil
+	if !byAddress && strings.TrimSpace(q.Text) == "" {
 		return nil, nil
 	}
 	var found []mailbox.Searched
 	err := src.s.boxes.Use(ctx, src.sess.ID(), src.m, func(c *mailbox.Conn) error {
 		var err error
+		if byAddress {
+			from, to := time.Time{}, time.Time{}
+			if q.From != nil {
+				from = *q.From
+			}
+			if q.To != nil {
+				to = *q.To
+			}
+			found, err = c.SearchByAddress(src.folder, src.person.addresses, from, to, src.s.cfg.MailboxPage)
+			return err
+		}
 		found, err = c.Search(src.folder, q.Text, src.s.cfg.MailboxPage)
 		return err
 	})
@@ -101,6 +142,19 @@ func (s *Server) mailboxesOf(sess *session.Session, blob sealed.Blob) []sealed.M
 		return nil
 	}
 	return blob.Mailboxes
+}
+
+// mailTimelineSources are the folders the timeline asks for a person (M-6):
+// the same Inbox, Sent and Archive, each searching its own server for the
+// addresses of the card in FROM, TO and CC inside the window.
+func (s *Server) mailTimelineSources(sess *session.Session, person timelinePerson) []fanout.Source {
+	var out []fanout.Source
+	for _, m := range s.mailboxesOf(sess, s.catalogOf(sess)) {
+		for _, folder := range mailFolders(m) {
+			out = append(out, &mailFolderSource{s: s, sess: sess, m: m, folder: folder, person: &person})
+		}
+	}
+	return out
 }
 
 // mailSearchSources are the folders the search asks by default (M-6): the

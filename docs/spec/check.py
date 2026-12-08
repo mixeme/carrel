@@ -579,6 +579,9 @@ STATE_FRAME = {
     # Поиск с почтой (M-6): сегмент Mail, папки ящиков среди источников и
     # строка о том, что сервер искал по заголовкам (s-mailbox-14).
     "app-search/mail": "s-mailbox-14",
+    # Хронология человека с письмами (M-6): сегмент Mail, секция Mail рейла,
+    # строки писем с from/to/cc и «Write a letter» в шапке (s-mailbox-21).
+    "app-contact-timeline/mail": "s-mailbox-21",
     "app-event-import/report": "s-io-14",
     "app-task-import/preview": "s-io-7",
     "app-note-import/normal": "s-io-4",
