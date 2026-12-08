@@ -59,10 +59,11 @@ func TestNewCalendarTakesItsAddressFromTheName(t *testing.T) {
 	form := url.Values{"account": {f.id}, "name": {"Дни рождения"}, "colour": {"#6B4E7A"}, "components": {"VTODO", "VEVENT"}}
 	rec := f.h.do(postForm("/app/collections/new?kind=event", f.sess, form))
 	path := davtest.CalendarHome + "dni-rozhdeniya/"
-	// Done, to Connections: the sheet was opened from nowhere in particular
-	// (note 112 p. 6).
-	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/app/settings/connections" {
-		t.Fatalf("create: %d %q %s", rec.Code, rec.Header().Get("Location"), rec.Body.String())
+	// Done, to the collection itself: opened from nowhere in particular, a
+	// new calendar stays in Calendar (the owner's word of 08.12.2026).
+	want := "/app/calendar/" + f.id + "/" + url.PathEscape(path)
+	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != want {
+		t.Fatalf("create: %d %q, want %q", rec.Code, rec.Header().Get("Location"), want)
 	}
 	cal, ok := f.srv.Calendar(path)
 	if !ok || cal.Name != "Дни рождения" || strings.Join(cal.SupportedComponentSet, " ") != "VEVENT VTODO" {
@@ -271,8 +272,8 @@ func TestNewAddressBookWithAddressByHand(t *testing.T) {
 
 	rec := f.h.do(postForm("/app/collections/new?kind=contact", f.sess, url.Values{"account": {f.id}, "name": {"Team & Co"}, "address": {"Team_1"}}))
 	path := davtest.AddressBookHome + "Team_1/"
-	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/app/settings/connections" {
-		t.Fatalf("create: %d %q %s", rec.Code, rec.Header().Get("Location"), rec.Body.String())
+	if loc := rec.Header().Get("Location"); rec.Code != http.StatusSeeOther || loc != "/app/contacts/"+f.id+"/"+url.PathEscape(path) {
+		t.Fatalf("create: %d %q, want the book's own list", rec.Code, loc)
 	}
 	if book, ok := f.srv.AddressBook(path); !ok || book.Name != "Team & Co" {
 		t.Errorf("server book = %+v (found %v)", book, ok)
@@ -407,10 +408,10 @@ func TestACollectionMadeOnAConnectionThatDiedIsStillMade(t *testing.T) {
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("create: %d %s", rec.Code, rec.Body.String())
 	}
-	// Made, so done: opened from nowhere in particular, to Connections
-	// (note 112 p. 6).
-	if loc := rec.Header().Get("Location"); loc != "/app/settings/connections" {
-		t.Fatalf("create went to %q, want Connections", loc)
+	// Made, so done: opened from nowhere in particular, the new calendar
+	// stays in Calendar (the owner's word of 08.12.2026).
+	if loc := rec.Header().Get("Location"); loc != "/app/calendar/"+f.id+"/"+url.PathEscape(path) {
+		t.Fatalf("create went to %q, want the calendar's own list", loc)
 	}
 	if cal, ok := f.srv.Calendar(path); !ok || cal.Name != "Дни рождения" {
 		t.Errorf("server calendar = %+v (found %v)", cal, ok)

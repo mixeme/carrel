@@ -389,7 +389,6 @@ func (s *Server) postCollectionNew(w http.ResponseWriter, r *http.Request) {
 	name := s.settleName(r.Context(), client, path, f.name)
 	colour := settleColour(r.Context(), client, path, f.colour)
 	components := f.components
-	dropped := false
 	if f.kind != view.KindContact {
 		components, kinds = settleComponents(r.Context(), client, path, f.components)
 		// docs/servers.md, SV-52: iCloud answers 201 and keeps the first
@@ -399,7 +398,6 @@ func (s *Server) postCollectionNew(w http.ResponseWriter, r *http.Request) {
 		for _, c := range f.components {
 			if !slices.Contains(components, c) {
 				sess.NoteRefusal(conn.ID, path, refusedComponent(c))
-				dropped = true
 			}
 		}
 	}
@@ -415,15 +413,12 @@ func (s *Server) postCollectionNew(w http.ResponseWriter, r *http.Request) {
 		s.redirect(w, r, f.back+"?"+url.Values{"to": {conn.ID}, "into": {path}}.Encode())
 		return
 	}
-	// Where the sheet was opened, else Connections (Typecase's note 112
-	// p. 6): the new collection stands there in its account's card. One the
-	// server made without some of what was asked opens itself: what it did
-	// not take is said there (s-agenda-11).
-	if dropped {
-		s.redirect(w, r, "/app/"+segmentOf(kinds[0])+"/"+conn.ID+"/"+url.PathEscape(path))
-		return
-	}
-	s.redirect(w, r, orConnections(f.ret))
+	// Nowhere named to go back to: the collection itself, in its section —
+	// a person who has just made a calendar is in Calendar, not in
+	// Connections (the owner's word of 08.12.2026). One the server made
+	// without some of what was asked opens herself too: what it did not
+	// take is said there (s-agenda-11).
+	s.redirect(w, r, collectionList(conn, sealed.Collection{Path: path, Name: name, Kinds: kinds, Components: components}))
 }
 
 // orConnections is where a collection's sheet goes when it is done: back to

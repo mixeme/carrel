@@ -17,6 +17,25 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.53 — 2026-12-08
+
+A collection made from a section now stays in that section. The foot's «New
+calendar» (and «New address book», «New list», «New notebook») opens the
+sheet with no way back named, and a finished sheet went to Connections, the
+default of a sheet opened from nowhere — a person who had just made a
+calendar was taken out of Calendar. It now opens the collection itself, its
+list in its own section; a collection the server made without part of what
+was asked opens there too, with what was not taken said (s-agenda-11). Where
+the sheet names a `back` — from a connection's card, from an import wizard —
+it still goes there.
+
+### For consumers
+
+No new address: `POST /app/collections/new` without `back` answers with a
+redirect to `/{kind}/{account}/{col}` of the new collection, not
+`/app/settings/connections`. Fixtures unchanged; the tests of the sheet now
+hold the new place.
+
 ## v0.4.52 — 2026-12-08
 
 The tick of a task's row in a list no longer loads the whole page. A row's
