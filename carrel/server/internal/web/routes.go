@@ -90,6 +90,7 @@ func (s *Server) registerRoutes() {
 	s.handle("GET /app/contacts/{account}/{col}/{uid}/timeline", (*Server).getContactTimeline)
 	s.handle("GET /app/tasks/{account}/{col}/{uid}/done", (*Server).getTaskDone)
 	s.handle("POST /app/tasks/{account}/{col}/{uid}/done", (*Server).postTaskDone)
+	s.handle("POST /app/tasks/{account}/{col}/{uid}/tick", (*Server).postTaskTick)
 	s.handle("GET /app/contacts/{account}/{col}/{uid}/rewrite", (*Server).getContactRewrite)
 	s.handle("POST /app/contacts/{account}/{col}/{uid}/rewrite", (*Server).postContactRewrite)
 	s.handle("GET /app/contacts/{account}/{col}/new/photo-preview", (*Server).getNewPhotoPreview)

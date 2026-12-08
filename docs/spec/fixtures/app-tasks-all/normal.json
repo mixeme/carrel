@@ -613,10 +613,11 @@
           "tick": {
             "csrf": "csrf",
             "enabled": true,
-            "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31/edit?done=on\u0026etag=e14\u0026from=all\u0026op=done",
+            "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31/tick?back=%2Fapp%2Ftasks%3Ftask%3Dt-task\u0026done=on\u0026etag=e14\u0026from=all",
             "id": "task.done",
             "label": "Mark done",
-            "method": "POST"
+            "method": "POST",
+            "target": "main"
           },
           "uid": "aa10-77bc-0e31",
           "where": ""
@@ -717,10 +718,11 @@
           "tick": {
             "csrf": "csrf",
             "enabled": true,
-            "href": "/app/tasks/a-nc-home/rabota/bb20-4c17-8a52/edit?done=on\u0026etag=e20\u0026from=all\u0026op=done",
+            "href": "/app/tasks/a-nc-home/rabota/bb20-4c17-8a52/tick?back=%2Fapp%2Ftasks%3Ftask%3Dt-task\u0026done=on\u0026etag=e20\u0026from=all",
             "id": "task.done",
             "label": "Mark done",
-            "method": "POST"
+            "method": "POST",
+            "target": "main"
           },
           "uid": "bb20-4c17-8a52",
           "where": ""
@@ -941,10 +943,11 @@
           "tick": {
             "csrf": "csrf",
             "enabled": true,
-            "href": "/app/tasks/a-nc-home/rabota/bb21-0fa8-3d66/edit?done=on\u0026etag=e21\u0026from=all\u0026op=done",
+            "href": "/app/tasks/a-nc-home/rabota/bb21-0fa8-3d66/tick?back=%2Fapp%2Ftasks%3Ftask%3Dt-task\u0026done=on\u0026etag=e21\u0026from=all",
             "id": "task.done",
             "label": "Mark done",
-            "method": "POST"
+            "method": "POST",
+            "target": "main"
           },
           "uid": "bb21-0fa8-3d66",
           "where": ""
@@ -1045,10 +1048,11 @@
           "tick": {
             "csrf": "csrf",
             "enabled": true,
-            "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703/edit?done=off\u0026etag=e46\u0026from=all\u0026op=done",
+            "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703/tick?back=%2Fapp%2Ftasks%3Ftask%3Dt-task\u0026done=off\u0026etag=e46\u0026from=all",
             "id": "task.done",
             "label": "Mark not done",
-            "method": "POST"
+            "method": "POST",
+            "target": "main"
           },
           "uid": "aa12-9e44-c703",
           "where": ""

@@ -433,10 +433,11 @@
           "tick": {
             "csrf": "csrf",
             "enabled": true,
-            "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31/edit?done=on\u0026etag=e14\u0026from=all\u0026op=done",
+            "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31/tick?back=%2Fapp%2Ftasks%3Ftask%3Dt-task\u0026done=on\u0026etag=e14\u0026from=all",
             "id": "task.done",
             "label": "Mark done",
-            "method": "POST"
+            "method": "POST",
+            "target": "main"
           },
           "uid": "aa10-77bc-0e31",
           "where": ""
@@ -544,10 +545,11 @@
           "tick": {
             "csrf": "csrf",
             "enabled": true,
-            "href": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84/edit?done=on\u0026etag=e15\u0026from=all\u0026op=done",
+            "href": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84/tick?back=%2Fapp%2Ftasks%3Ftask%3Dt-task\u0026done=on\u0026etag=e15\u0026from=all",
             "id": "task.done",
             "label": "Mark done",
-            "method": "POST"
+            "method": "POST",
+            "target": "main"
           },
           "uid": "aa11-2d09-5f84",
           "where": ""
@@ -648,10 +650,11 @@
           "tick": {
             "csrf": "csrf",
             "enabled": true,
-            "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703/edit?done=off\u0026etag=e46\u0026from=all\u0026op=done",
+            "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703/tick?back=%2Fapp%2Ftasks%3Ftask%3Dt-task\u0026done=off\u0026etag=e46\u0026from=all",
             "id": "task.done",
             "label": "Mark not done",
-            "method": "POST"
+            "method": "POST",
+            "target": "main"
           },
           "uid": "aa12-9e44-c703",
           "where": ""

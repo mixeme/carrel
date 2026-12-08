@@ -4551,6 +4551,28 @@ func (s *Server) doneAction(edit, etag string, done bool, from string) view.Acti
 	return a
 }
 
+// tickAction is the tick of a task's row in a list (s-tasks-1, s-tasks-15):
+// the record's own /tick, which answers the list it stood in — back — as the
+// zone main, the row marked where it stood, with no page loaded again
+// (Р-42; the owner's word that a tick reloaded the whole page). from says
+// which list the plain way goes back to: "list" its own, "all" the combined
+// one.
+func (s *Server) tickAction(record, etag string, done bool, from, back string) view.Action {
+	a := view.Action{ID: "task.done", Label: "Mark done", Method: "POST", Enabled: true}
+	q := url.Values{"etag": {etag}, "done": {"on"}}
+	if done {
+		a.Label, q["done"] = "Mark not done", []string{"off"}
+	}
+	if from != "" {
+		q.Set("from", from)
+	}
+	if back != "" {
+		q.Set("back", back)
+	}
+	a.Href = s.postQuery(record+"/tick", q)
+	return a
+}
+
 func doneBack(c *collectionCtx, uid, from string) string {
 	switch from {
 	case "list":

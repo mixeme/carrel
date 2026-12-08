@@ -797,10 +797,19 @@ func (s *Server) getKindList(w http.ResponseWriter, r *http.Request, kind string
 	if !ok {
 		return
 	}
+	if page, ok := s.kindListPage(w, r, c); ok {
+		s.writePage(w, r, http.StatusOK, page)
+	}
+}
+
+// kindListPage is one collection's list, drawn: its rail and notices, its
+// refresh. False — the answer is written already (a choice of compact rows,
+// a list that could not be read).
+func (s *Server) kindListPage(w http.ResponseWriter, r *http.Request, c *collectionCtx) (any, bool) {
 	if c.spec.kind == view.KindContact || c.spec.kind == view.KindEvent {
 		// «Compact rows» of the contacts and of the agenda (S-9.6).
 		if s.compactChoice(w, r, c.spec.segment, c.listPath()) {
-			return
+			return nil, false
 		}
 	}
 	// ?open= of every list: the panel's row is no query the list keeps.
@@ -868,7 +877,7 @@ func (s *Server) getKindList(w http.ResponseWriter, r *http.Request, kind string
 		p.Top.Refresh = s.listRefresh(c, r)
 		page = p
 	}
-	s.writePage(w, r, http.StatusOK, page)
+	return page, true
 }
 
 // sectionTags are the tags of the rail of one collection's list: the
@@ -1802,7 +1811,7 @@ func (s *Server) tasksList(r *http.Request, c *collectionCtx) view.TasksPage {
 	sift := strings.TrimSpace(r.URL.Query().Get("filter"))
 	page.Bar.Filter, page.Bar.FilterForm = text(sift), s.listFilter(c.listPath(), r.URL.Query(), sift)
 	shown := filterByWord(linkedElsewhere(s.catalogOf(c.sess), view.KindTask, s.foldLinked(s.catalogOf(c.sess), view.KindTask, filter.keep(view.KindTask, items))), sift)
-	page.Groups, open, done, page.Bar.Loaded, more = s.taskGroups(c.sess, c.tf, show, shown, c.spec.segment, false, filter, c.tf.now, by)
+	page.Groups, open, done, page.Bar.Loaded, more = s.taskGroups(c.sess, c.tf, show, shown, c.spec.segment, false, filter, c.tf.now, by, retryPath(c, r))
 	page.Subtitle = text(bookSubtitle(c, len(objs), true))
 	if len(objs) == 0 && len(bad) == 0 {
 		page.Empty = listEmpty(c, page.Bar.Actions) // states-21
@@ -1829,7 +1838,7 @@ func (s *Server) tasksList(r *http.Request, c *collectionCtx) view.TasksPage {
 // with its tick full — the tick takes the mark off again — until its
 // collection is read anew; the list of one collection, which a write sends
 // back to the server, holds it in the first read after the mark.
-func (s *Server) taskGroups(sess *session.Session, tf timeFmt, show string, items []listed, segment string, mark bool, filter tagFilter, now time.Time, by string) (groups []view.TaskGroup, open, done, loaded int, bad []unreadable) {
+func (s *Server) taskGroups(sess *session.Session, tf timeFmt, show string, items []listed, segment string, mark bool, filter tagFilter, now time.Time, by, back string) (groups []view.TaskGroup, open, done, loaded int, bad []unreadable) {
 	type item struct {
 		row      view.TaskRow
 		done     bool // as read: a task ticked since stands where it stood
@@ -1899,7 +1908,7 @@ func (s *Server) taskGroups(sess *session.Session, tf timeFmt, show string, item
 			if mark {
 				from = "all"
 			}
-			tick := s.doneAction(it.from.recordPath(segment, uid)+"/edit", etag, isDone || ticked, from)
+			tick := s.tickAction(it.from.recordPath(segment, uid), etag, isDone || ticked, from, back)
 			if len(it.also) > 0 && !isDone && !ticked {
 				// One row for every copy: its tick asks which copy is done
 				// (s-tasks-16).

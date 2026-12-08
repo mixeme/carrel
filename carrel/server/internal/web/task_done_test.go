@@ -173,6 +173,67 @@ func TestTheListATickComesBackToHoldsTheTask(t *testing.T) {
 	}
 }
 
+// The tick of a row with the live layer (Р-42; the owner's word that it
+// reloaded the whole page): the answer is the list itself, without a
+// redirect — the row stands where it stood, crossed, with the full tick
+// taking the mark off, and the page is not loaded again.
+func TestTheTickAnswersTheListItself(t *testing.T) {
+	f := calendarFixture(t, nil,
+		"t1.ics", ics("BEGIN:VTODO\nUID:t1\nDTSTAMP:20260101T000000Z\nSUMMARY:Slides\nEND:VTODO"),
+		"t2.ics", ics("BEGIN:VTODO\nUID:t2\nDTSTAMP:20260101T000000Z\nSUMMARY:Notes\nEND:VTODO"))
+	list := f.path("tasks")
+	slides := func(p view.TasksPage) (view.TaskRow, bool) {
+		for _, g := range p.Groups {
+			for _, r := range g.Rows {
+				if string(r.Summary) == "Slides" {
+					return r, true
+				}
+			}
+		}
+		return view.TaskRow{}, false
+	}
+	page := decode[view.TasksPage](t, f.h.do(get(list, f.sess)))
+	beforeSegments := fmt.Sprint(page.Bar.Segments)
+	before, ok := slides(page)
+	if !ok || before.Done || before.Tick == nil {
+		t.Fatalf("Slides before = %+v", before)
+	}
+	if before.Tick.Target != "main" || !strings.HasSuffix(strings.Split(before.Tick.Href, "?")[0], "/tick") {
+		t.Fatalf("the row's tick = %+v, want a POST to the record's /tick, the zone main", before.Tick)
+	}
+	f.h.srv.SetClock(time.Now().Add(time.Second))
+	// The answer is the fragment envelope: the list, and the zone it takes.
+	type answer struct {
+		Target string         `json:"target"`
+		Body   view.TasksPage `json:"body"`
+	}
+	first := decode[answer](t, f.h.do(fragment(postHref(f, before.Tick.Href), "main")))
+	if first.Target != "main" || first.Body.Title == "" {
+		t.Fatalf("the tick answered %q, want the list as main", first.Target)
+	}
+	page = first.Body
+	if after, ok := slides(page); !ok || !after.Done || after.Tick == nil || after.Tick.Label != "Mark not done" {
+		t.Errorf("Slides in the answer = %+v, want it crossed where it stood", after)
+	}
+	if fmt.Sprint(page.Bar.Segments) != beforeSegments {
+		t.Errorf("the counts moved with the tick: %+v, were %s", page.Bar.Segments, beforeSegments)
+	}
+	mustContain(t, body(t, f, "t1.ics"), "STATUS:COMPLETED")
+	// The version the mark wrote, so the full tick takes the mark off again.
+	after, _ := slides(page)
+	if after.Tick == nil || !strings.Contains(after.Tick.Href, "done=off") || !strings.Contains(after.Tick.Href, "etag=") {
+		t.Fatalf("the tick of the marked row = %+v", after.Tick)
+	}
+	off := decode[answer](t, f.h.do(fragment(postHref(f, after.Tick.Href), "main")))
+	if again, ok := slides(off.Body); !ok || again.Done {
+		t.Errorf("the mark taken off = %+v, want it open where it stood", again)
+	}
+	got := body(t, f, "t1.ics")
+	if strings.Contains(got, "STATUS:COMPLETED") {
+		t.Errorf("the mark taken off left the task done:\n%s", got)
+	}
+}
+
 // Р-42: the full tick of a task just marked done takes the mark off again —
 // it carries the version the mark wrote, not the one the poll read, so it is
 // written and not sent to the conflict —, and the row is open once more.

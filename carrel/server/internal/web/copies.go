@@ -438,6 +438,131 @@ func (s *Server) postTaskDone(w http.ResponseWriter, r *http.Request) {
 	s.redirect(w, r, doneBack(c, uid, from))
 }
 
+// postTaskTick is the tick of a task's row in a list (s-tasks-1, s-tasks-15;
+// Р-42): the Done box alone, at the version the row shows, and the list the
+// tick came from — as the zone main, so that with the live layer the row
+// stays where it stood, marked, and no page is loaded again. Without the
+// layer, and for a linked task whose copies the sheet asks about, it goes
+// the plain way: a redirect to that list. done=off takes the mark off.
+func (s *Server) postTaskTick(w http.ResponseWriter, r *http.Request) {
+	c, ok := s.openCollection(w, r, "tasks", true)
+	if !ok {
+		return
+	}
+	if c.col.ReadOnly || c.feed != nil {
+		s.notFound(w, r)
+		return
+	}
+	uid := r.PathValue("uid")
+	from := r.FormValue("from")
+	if from == "" {
+		from = r.URL.Query().Get("from")
+	}
+	etag := r.FormValue("etag")
+	done := r.FormValue("done") != "off" && r.FormValue("done") != ""
+	obj, err := c.find(r.Context(), uid)
+	switch {
+	case notFoundErr(err):
+		s.notFound(w, r)
+		return
+	case err != nil:
+		s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, uid, nil, s.unavailableNotice(c, c.recordPath(uid)+"/tick", err)))
+		return
+	}
+	// One row for every copy: which copy is done is the sheet's question, and
+	// the sheet is a page of its own (s-tasks-16) — not a tick on the spot.
+	if lc, linked := s.linkedOf(r.Context(), c, uid); linked && len(lc.others) > 0 && done {
+		s.redirect(w, r, c.recordPath(uid)+"/done?"+url.Values{"from": {from}}.Encode())
+		return
+	}
+	if etag == "" {
+		etag = obj.ETag
+	}
+	obj.ETag = etag
+	sent, wrote, err := s.setTaskDone(r.Context(), c, obj, done)
+	if err != nil {
+		s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, uid, obj, s.writeFailure(c, "PUT", obj.Path, err)))
+		return
+	}
+	// The mark the list holds until its collection is read again (Р-42): the
+	// version the mark wrote, so the full tick takes the mark off again.
+	if done && !taskDone(sent) {
+		// A repeating task done goes on to its next time and stays open: the
+		// row it stood in holds no mark (А2).
+		c.sess.ForgetTicked(c.conn.ID, c.col.Path, uid)
+	} else if done {
+		c.sess.NoteTicked(c.conn.ID, c.col.Path, uid, wrote, s.now())
+	} else {
+		c.sess.ForgetTicked(c.conn.ID, c.col.Path, uid)
+	}
+	if left := s.closeSubtasks(r.Context(), c, uid); left != nil && done {
+		s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, uid, nil, *left))
+		return
+	}
+	// Without the live layer the tick moves to the list the row stood in
+	// (C-5): with it, the answer is that list, the zone main.
+	back := r.FormValue("back")
+	if back == "" {
+		back = r.URL.Query().Get("back")
+	}
+	if back = tickBack(back, from, c); back == "" {
+		back = doneBack(c, uid, from)
+	}
+	if !render.WantsFragment(r) {
+		s.redirect(w, r, back)
+		return
+	}
+	s.writePage(w, r, http.StatusOK, s.taskTickAnswer(w, r, c, back))
+}
+
+// tickBack is the list a tick came back to: the address it carries when it
+// is one of this Carrel's tasks lists, else the one from says.
+func tickBack(back, from string, c *collectionCtx) string {
+	if back == "" {
+		return ""
+	}
+	u, err := url.Parse(back)
+	if err != nil || u.Scheme != "" || u.Host != "" || u.Fragment != "" {
+		return ""
+	}
+	p := u.EscapedPath()
+	if p != "/app/tasks" && !strings.HasPrefix(p, "/app/tasks/"+url.PathEscape(c.conn.ID)+"/") {
+		return ""
+	}
+	if strings.Contains(p, "..") || strings.Contains(p, "//") {
+		return ""
+	}
+	if u.RawQuery != "" {
+		return p + "?" + u.RawQuery
+	}
+	return p
+}
+
+// taskTickAnswer is the list a tick came from, drawn again from its own
+// address: the list of one collection as kindListPage draws it, the combined
+// one as combinedPage does.
+func (s *Server) taskTickAnswer(w http.ResponseWriter, r *http.Request, c *collectionCtx, back string) any {
+	get := r.Clone(r.Context())
+	get.Method, get.Form, get.PostForm = http.MethodGet, nil, nil
+	if u, err := url.Parse(back); err == nil {
+		if p, err := url.PathUnescape(u.EscapedPath()); err == nil {
+			u.Path = p
+		}
+		get.URL = u
+	}
+	if get.URL.Path == "/app/tasks" {
+		if page, err := s.combinedPage(get, c.sess, s.catalogOf(c.sess), recordKinds["tasks"]); err == nil {
+			return page
+		}
+		return s.tasksList(get, c)
+	}
+	page, ok := s.kindListPage(w, get, c)
+	if !ok {
+		return s.tasksList(get, c)
+	}
+	return page
+}
+
 // markTaskDone marks a task done as Mark done does — the Done box alone, the
 // rest as the server holds it, with the version read — and says whether it
 // is done now: one that repeats goes on to its next time and stays open
@@ -446,37 +571,53 @@ func (s *Server) markTaskDone(ctx context.Context, c *collectionCtx, obj *model.
 	if taskDone(obj) {
 		return true, nil
 	}
-	have, alarms, err := s.currentValues(c, obj)
+	sent, _, err := s.setTaskDone(ctx, c, obj, true)
 	if err != nil {
 		return false, err
+	}
+	return taskDone(sent), nil
+}
+
+// setTaskDone writes the Done box of a task — done or open, the rest of the
+// record as the server holds it (Р-10, Р-42) — and answers the record the
+// write left and the version it wrote. A repeating task set done goes on to
+// its next time and stays open (А2).
+func (s *Server) setTaskDone(ctx context.Context, c *collectionCtx, obj *model.Object, done bool) (*model.Object, string, error) {
+	have, alarms, err := s.currentValues(c, obj)
+	if err != nil {
+		return nil, "", err
 	}
 	want := formValues{}
 	for k, v := range have {
 		want[k] = append([]string(nil), v...)
 	}
-	want["done"] = []string{"on"}
+	want["done"] = []string{""}
+	if done {
+		want["done"] = []string{"on"}
+	}
 	ch := s.buildChange(c, obj, alarms, have, want, time.Now())
 	if len(ch.errors) > 0 {
-		return false, errMarkDone
+		return nil, "", errMarkDone
 	}
 	if len(ch.ops) == 0 && !ch.alarmsChanged {
-		return taskDone(obj), nil
+		return obj, obj.ETag, nil
 	}
 	etag := obj.ETag
 	sent, fault, err := s.applyChecked(c, obj, ch, have, want)
 	switch {
 	case err != nil:
-		return false, err
+		return nil, "", err
 	case fault != nil:
-		return false, errMarkDone
+		return nil, "", errMarkDone
 	}
 	sent.ETag = etag
-	if err := c.update(ctx, sent); err != nil {
-		return false, err
+	wrote, err := c.updated(ctx, sent)
+	if err != nil {
+		return nil, "", err
 	}
 	sent.ETag = ""
 	c.noteWrite(sent.Path, sent)
-	return taskDone(sent), nil
+	return sent, wrote, nil
 }
 
 // errMarkDone is a task the Done box could not be written to as it is.

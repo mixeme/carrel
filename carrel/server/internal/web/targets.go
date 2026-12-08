@@ -42,6 +42,10 @@ var fragmentRoutes = []fragmentRoute{
 	// (note 69 of Typecase, task 166), else moves to the list.
 	{"POST", "/app/{kind}/{account}/{col}/{uid}/delete", render.TargetSheet},
 	{"", "/app/tasks/{account}/{col}/{uid}/done", render.TargetSheet},
+	// The tick of a task's row answers its list (s-tasks-1; Р-42): with the
+	// live layer the list takes the zone main's place, the row marked where
+	// it stood; without it, a redirect to that list.
+	{"", "/app/tasks/{account}/{col}/{uid}/tick", render.TargetMain},
 	{"GET", "/app/contacts/{account}/{col}/{uid}/rewrite", render.TargetSheet},
 	{"GET", "/app/{kind}/export", render.TargetSheet},
 	{"", "/app/{kind}/{account}/{col}/new/quick", render.TargetSheet},

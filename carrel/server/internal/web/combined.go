@@ -550,7 +550,13 @@ func (s *Server) combinedPage(r *http.Request, sess *session.Session, blob seale
 		// 69 of Typecase, task 167).
 		sift := strings.TrimSpace(r.URL.Query().Get("filter"))
 		kept := filterByWord(shown, sift)
-		page.Groups, open, done, page.Bar.Loaded, bad = s.taskGroups(sess, tf, show, kept, spec.segment, true, filter, tf.now, by)
+		// The list as it stands — its task, its filter, its order: the tick's
+		// answer draws this very page again (Р-42).
+		back := base
+		if enc := query.Encode(); enc != "" {
+			back += "?" + enc
+		}
+		page.Groups, open, done, page.Bar.Loaded, bad = s.taskGroups(sess, tf, show, kept, spec.segment, true, filter, tf.now, by, back)
 		page.Details = s.openRow(r, sess, base, spec, kept, taskRowsOn(page.Groups))
 		page.Bar.Filter, page.Bar.FilterForm = text(sift), s.listFilter(base, query, sift)
 		page.Bar.Segments = append(s.taskSegments(base, filter.tag, show, open, done),

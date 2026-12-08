@@ -17,6 +17,26 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.52 — 2026-12-08
+
+The tick of a task's row in a list no longer loads the whole page. A row's
+tick is now a POST to the record's own `/tick`, and with the live layer the
+answer is that very list, the zone main: the row stays where it stood,
+crossed, counted as it was read, until its collection is read again (the
+owner's word of 09.10.2026, Р-42) — the tick of the marked row carries the
+version the mark wrote and takes the mark off again. Without the layer it is
+a redirect to the same list, as before. A linked task still asks «Which copy
+to mark done?» through its sheet.
+
+### For consumers
+
+`POST /app/tasks/{account}/{col}/{uid}/tick` with `done=on|off`, `etag` of
+the row shown, `from=list|all` and `back` — the list's address, filter and
+order with it; the answer is `TasksPage` (zone main) with the live layer, a
+redirect without it. `TaskRow.Tick` now carries `task.done` on `/tick` and
+`Target: main`. Fixtures: `app-tasks/*`, `app-tasks-all/*` and
+`app-task-done/*` are reshot for the new tick address.
+
 ## v0.4.51 — 2026-12-08
 
 A person's timeline now looks into mail too (carrel-mailbox.md M-6;

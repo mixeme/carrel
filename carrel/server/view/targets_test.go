@@ -134,7 +134,7 @@ func c5Target(r c5Row, method string) string {
 		if m == nil {
 			return "?"
 		}
-		return map[string]string{"Rail": render.TargetRail, "PollBar": render.TargetPoll, "TransferQueue": render.TargetQueue, "FilesPage": render.TargetMain}[m[1]]
+		return map[string]string{"Rail": render.TargetRail, "PollBar": render.TargetPoll, "TransferQueue": render.TargetQueue, "FilesPage": render.TargetMain, "TasksPage": render.TargetMain}[m[1]]
 	}
 	return ""
 }
