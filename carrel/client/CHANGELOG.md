@@ -4,6 +4,17 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.83 — 2026-12-09
+
+Server `v0.4.54`; Typecase `2578d21`.
+- **A like card in the book of a letter's `.vcf`** (S-16, s-mailbox-9): under
+  the tree of books the sheet says what it found among the cards the session
+  has read — «Ada Lovelace is already in People — same email. Linking keeps
+  both cards on their servers as one record.» — and puts the tick «Link the
+  new contact to it» in the same form, so the import links the two as it
+  writes. Nothing stands there for events, for a book not read, or when no
+  card is like the one of the file.
+
 ## v0.11.82 — 2026-12-08
 
 Server `v0.4.51`; Typecase `2578d21`.

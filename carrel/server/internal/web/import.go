@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"carrel.dev/carrel/server/internal/dav"
+	"carrel.dev/carrel/server/internal/dupes"
 	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/internal/provider/cal"
 	"carrel.dev/carrel/server/internal/provider/card"
@@ -58,6 +59,11 @@ type importDraft struct {
 	// Picked — several files were picked at once (Files of them): the head
 	// counts them, it names none
 	Picked bool
+	// Link is the UID of the card already in the book that the person ticked
+	// «Link the new contact to it» for (S-16, the sheet of a letter's .vcf):
+	// the import writes its record and then links the two. Nothing is written
+	// on the servers by the link itself (S-16). Empty — no answer.
+	Link string
 }
 
 // What an import does with a record whose identity the destination already
@@ -1853,8 +1859,48 @@ func (s *Server) runImport(w http.ResponseWriter, r *http.Request, c *collection
 		}
 	}
 
+	// A link ticked on the sheet of a letter's .vcf (S-16): the cards are one
+	// record from now on, and nothing was written on the servers for it. Said
+	// in the report, because the sheet that asked it is gone.
+	s.linkImported(w, r, c, dest, d, made, report)
+
 	clearImportDraft(c)
 	s.writePage(w, r, http.StatusOK, s.importPage(c, importState{dest: dest, report: report}))
+}
+
+// linkImported writes the «Link the new contact to it» answer of a letter's
+// .vcf (S-16): the record the import wrote joins the card the book already
+// held. It is the decision of the duplicates screen, kept where that one is
+// kept — the blob — and nothing on the servers changes. A record the import
+// did not write leaves the answer alone; a store that refused it says so.
+func (s *Server) linkImported(w http.ResponseWriter, r *http.Request, c, dest *collectionCtx, d *importDraft, made []importMade, report *view.ImportReport) {
+	if d.Link == "" || len(made) == 0 || dest == nil {
+		return
+	}
+	key, ok := c.sess.DataKey()
+	if !ok {
+		return
+	}
+	held := dest.sess
+	uid := made[0].held
+	if uid == "" {
+		uid = made[0].uid
+	}
+	// The card the sheet offered is the one the book held then; the record
+	// the import wrote is the one it holds now, under the identity the
+	// server gave it (importLanded has looked it up).
+	self := sealed.RecordRef{AccountID: dest.conn.ID, Col: dest.col.Path, UID: uid}
+	other := sealed.RecordRef{AccountID: dest.conn.ID, Col: dest.col.Path, UID: d.Link}
+	err := s.users.EditDuplicates(held.AccountID(), key, "duplicates.link", string(view.KindContact), func(dd *sealed.Duplicates) error {
+		dd.Linked = dupes.Link(dd.Linked, sealed.LinkedGroup{Kind: view.KindContact, Members: []sealed.RecordRef{self, other}, Title: made[0].title})
+		dd.Ignored = dd.Unignored(dupes.Signature(view.KindContact, []sealed.RecordRef{self, other}))
+		return nil
+	})
+	if err != nil {
+		// The import wrote its records; only the link was not kept, and the
+		// report must not let the person think it was.
+		report.LinkFailed = "The card was imported, but it was not linked: the store did not keep the decision."
+	}
 }
 
 // importMade is a record an import wrote: its row in the report, the

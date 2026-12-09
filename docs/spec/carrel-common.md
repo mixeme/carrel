@@ -394,7 +394,7 @@ spec/fixtures/<screen>/<state>.json
 | `/app/mail/{mailbox}/{folder…}` | POST | вход, почта ящиков включена | редирект, страница | `MailFolderPage` — действие над письмами папки: `op=read`, `unread`, `flag`, `unflag`, `move` (поле `to` — папка), `archive`, `spam`, `trash`; поля `letter` — UID писем (флажок строки — одно письмо, полоса выбора — выбранные); `?shown=` сохраняется. Сделано — редирект на папку; перенос на сервере без UIDPLUS — та же папка, письма зачёркнуты и уведомление «The letters are copied to **Стройка**…» (s-mailbox-5), его кнопка чистки зовёт `/app/mail/clean`; отказ — папка с уведомлением тревогой |
 | `/app/mail/{mailbox}/{folder}/{uid}` | GET | вход, почта ящиков включена | страница, редирект | `MailLetterPage` — письмо ящика (carrel-mailbox.md M-5; s-mailbox-6, -8, -11): заголовки From, To, Cc, Date, текст блоками заметки (C-6.9), ссылка несёт свой адрес рядом со словами (`Block.Address`); `{uid}` — IMAP UID письма; открытие ставит `\Seen` одной командой (тело прочитано `BODY.PEEK`); текст длиннее `CARREL_MAILBOX_MAX_TEXT_BYTES` обрезан с пометкой, неизвестная кодировка названа пометкой над текстом; вложения списком, справа отправитель и «Shown as» с оригиналом и источником. Два сегмента после `/app/mail` — ящик и папка, третий — письмо. Письмо в папке черновиков ящика — редирект на лист письма (`/app/mail/compose?draft=1&…`): черновик открывается в листе (M-7). Отправитель (M-8): адрес, который есть в отмеченных книгах, — карточка (`Sender.Href`), метка и имя книги (`Colour`, `What`) и «Timeline» (`Sender.Timeline`, хронология человека); адреса нет в книгах — имя и адрес из заголовка и «Add to address book» (`Sender.Add`): `/app/contacts/{account}/{col}/new?fn=…&email=…` первой отмеченной книги, и форма новой карточки приходит с ними |
 | `/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/calendar` | GET, POST | вход, почта ящиков включена | лист (GET); страница (POST) | `MailImportSheet` — «Add to calendar» у вложения `.ics` (s-mailbox-9; M-8): импорт S-19 со всеми его проверками, источник — вложение; поля Event, When, Where, Organiser, дерево коллекций «Into» (поле `into` — «подключение/коллекция»), строка «… gets no answer from Carrel…» (C-1: не iTIP), «Add to ‹коллекция›». POST — импорт в выбранную коллекцию: ответ — страница отчёта импорта (`ImportPage`): что создано, что уже было, что пропущено. `METHOD` снимается: коллекция хранит событие, а не приглашение |
-| `/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/book` | GET, POST | вход, почта ящиков включена | лист (GET); страница (POST) | `MailImportSheet` — «Add to address book» у вложения `.vcf` (M-8): тот же лист, поля Name, Address, Organisation, дерево книг «Into»; POST — импорт в выбранную книгу, ответ — страница отчёта импорта (`ImportPage`) |
+| `/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/book` | GET, POST | вход, почта ящиков включена | лист (GET); страница (POST) | `MailImportSheet` — «Add to address book» у вложения `.vcf` (M-8): тот же лист, поля Name, Address, Organisation, дерево книг «Into»; под деревом — строка о похожей карточке (`Look`, S-16: книгу этой сессией читали, сравнение без запроса) с галкой `link` «Link the new contact to it», её значение — UID карточки; POST — импорт в выбранную книгу с этой галкой (связь пишется решением S-16, на серверах ничего не меняется), ответ — страница отчёта импорта (`ImportPage`), отказ связи — `LinkFailed` |
 | `/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/files` | GET, POST | вход, почта ящиков включена | лист (GET); редирект (POST) | `MailFilesSheet` — «Save to files» у вложения (s-mailbox-10; M-8): хранилища в шапке (`?to=`), дерево папок с отмеченной строкой (поле `to`), строка `name` «Saved as» — имя по правилу S-20 (дата письма, тема, имя файла), занятое получает номер и ничего не перезаписывается; «Save to ‹папка›». POST — вложение потоком из ящика в хранилище (S-17), ответ — редирект на письмо с сообщением «Saved «…» to ‹папка›» |
 | `/app/mail/{mailbox}/{folder}/{uid}/part/{n}` | GET | вход, почта ящиков включена | поток | — ; вложение письма частью `n` — номер части IMAP (`MailAttachmentRow.Href`): декодируется на лету, без буфера в памяти, всегда `Content-Disposition: attachment` (M-5, S-29.4). Части нет — 404 |
 | `/app/mail/{mailbox}/{folder}/{uid}/eml` | GET | вход, почта ящиков включена | поток | — ; письмо целиком, как лежит на сервере, — `.eml` (M-8: «это и есть экспорт почты»); потоком, `Content-Disposition: attachment` |
@@ -2524,8 +2524,9 @@ type ImportLine struct { Cells []Text; Result ImportResult; Untitled bool; Compo
 // перечитав записанное, не нашёл, — «Галина Мещерякова · PHOTO», запись
 // целиком — «… · not there after it was written»; Failed — не записано
 // (запись не прочлась или сервер отказал), Failures — «‹имя› · ‹слова
-// сервера или разбора›», у безымянной только слова. Нет записей карточки
-// — карточки нет.
+// сервера или разбора›», у безымянной только слова; LinkFailed — галку
+// «связать» с листа письма (MailImportLook, S-16) хранилище не приняло:
+// записи записаны, связи нет. Нет записей карточки — карточки нет.
 type ImportReport struct {
     Created  int
     Here     int
@@ -2541,6 +2542,7 @@ type ImportReport struct {
     Renames  []Text
     Lost     int
     Losts    []Text
+    LinkFailed Text
 }
 
 type PublishSheet struct {
@@ -3589,9 +3591,11 @@ type MailAttachmentRow struct {
 // 1 event», Fields — что файл несёт (Event, When, Where, Organiser; у
 // карточки Name, Address), Into — дерево коллекций с отмеченной строкой
 // (поле формы into, значение «подключение/коллекция»), Note — «… gets no
-// answer from Carrel…» у события с организатором, Form — POST на тот же
-// адрес («Add to <коллекция>», Cancel), Back — письмо, Under — письмо под
-// листом.
+// answer from Carrel…» у события с организатором, Look — строка о похожей
+// карточке у .vcf (S-16; nil — похожей нет, книгу этой сессией не читали
+// или род не контакты: сравнение идёт по прочитанному, без запроса),
+// Form — POST на тот же адрес («Add to <коллекция>», Cancel), Back — письмо,
+// Under — письмо под листом.
 type MailImportSheet struct {
     Title  Text
     Icon   string
@@ -3599,9 +3603,20 @@ type MailImportSheet struct {
     Fields []Field
     Into   TargetPicker
     Note   Runs
+    Look   *MailImportLook
     Form   Form
     Back   string
     Under  *Under
+}
+// MailImportLook — похожая карточка уже в книге (S-16): Note — «‹имя› is
+// already in ‹книга› — same email. Linking keeps both cards on their servers
+// as one record.»; Link — галка формы (поле link, значение — UID карточки,
+// с которой свяжут), которую читает импорт: записи пишутся, а связь
+// хранится решением S-16, на серверах не меняется. Отказ хранилища —
+// ImportReport.LinkFailed
+type MailImportLook struct {
+    Note Runs
+    Link FormRow
 }
 // «Save to files» у вложения письма (s-mailbox-10): папка хранилища, куда
 // ляжет файл, и имя, под которым он ляжет. Title — «Save to files», Icon —

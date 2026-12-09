@@ -925,6 +925,9 @@ type ImportReport struct {
 	// перечитав записанное, не нашёл — «Галина Мещерякова · PHOTO»
 	Lost  int    `json:"lost"`
 	Losts []Text `json:"losts"`
+	// LinkFailed — галка «связать» с листа письма (S-16), которую хранилище
+	// не приняло: записи импорт записал, связь — нет. Пусто — сказать нечего
+	LinkFailed Text `json:"linkFailed,omitempty"`
 }
 
 type PublishSheet struct {

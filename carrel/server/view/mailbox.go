@@ -385,6 +385,13 @@ type MailImportSheet struct {
 	// Note — «Анна gets no answer from Carrel…» у события с организатором;
 	// пусто — говорить нечего
 	Note Runs `json:"note"`
+	// Look — строка о похожей карточке, которая уже лежит в книге (S-16,
+	// макет s-mailbox-9: «похожая карточка уже есть в Контакты — связать или
+	// завести новую»). Сравнение идёт по прочитанному в этой сессии (S-16:
+	// ни одного лишнего запроса), поэтому строка стоит, только когда книга
+	// выбрана и её список читали. nil — похожей нет, книгу не читали или род
+	// не контакты
+	Look *MailImportLook `json:"look"`
 	// Form — POST на тот же адрес: «Add to <коллекция>» (основная) и Cancel
 	// (ссылка на письмо)
 	Form Form `json:"form"`
@@ -392,6 +399,18 @@ type MailImportSheet struct {
 	Back string `json:"back"`
 	// Under — письмо под листом, пришедшим страницей; nil у фрагмента
 	Under *Under `json:"under"`
+}
+
+// MailImportLook — похожая карточка уже в книге (S-16): что за карточка, по
+// какому признаку совпала и галка «связать её с новой», которая уходит тем же
+// POST, что и импорт. Связывание ничего не пишет на серверы и разрывается в
+// любой момент (S-16).
+type MailImportLook struct {
+	// Note — что сказать до нажатия: «Анна Ковалёва is already here — same
+	// email. Linking keeps both cards on their servers as one record.»
+	Note Runs `json:"note"`
+	// Link — галка формы (поле link): связать новую карточку с этой
+	Link FormRow `json:"link"`
 }
 
 // MailFilesSheet — «Save to files» у вложения письма (s-mailbox-10): папка

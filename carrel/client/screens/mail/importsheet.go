@@ -30,6 +30,13 @@ const (
 //     Esc pushed.
 func ImportSheet(p *view.MailImportSheet) w.Sheet {
 	body := []w.SheetPart{importFields(p.Fields), w.Rubric{Text: intoWord}, importTree(p.Into)}
+	// S-16: a card already in the book stands under the tree with its tick —
+	// «Link the new contact to it» — in the same form, so the import links the
+	// two as it writes (s-mailbox-9; the tick carries the card's UID).
+	if p.Look != nil {
+		body = append(body, w.SheetHint{Text: said(p.Look.Note)},
+			w.SheetChecks{Items: []w.Check{bind.Check(p.Look.Link)}})
+	}
 	if len(p.Note) > 0 {
 		var parts []w.MsgPart
 		for _, in := range bind.Inlines(p.Note) {
@@ -83,8 +90,17 @@ func importFields(fields []view.Field) w.Fields {
 	return out
 }
 
-// importTree is the collections of the kind as the tree of the sheet
-// (s-mailbox-9): a server as a row of its own, under it the collections
+// said is a phrase of the server as one line: its pieces joined, the marks
+// of the runs left out (a hint says it as words, not as pieces).
+func said(r view.Runs) string {
+	line := ""
+	for _, p := range r {
+		line += string(p.Text)
+	}
+	return line
+}
+
+// importTree is the collections of the kind as the tree of the sheet// (s-mailbox-9): a server as a row of its own, under it the collections
 // with their marks, each a radio under the picker's field.
 func importTree(t view.TargetPicker) w.Tree {
 	tree := w.Tree{Variant: w.TreeNarrow}

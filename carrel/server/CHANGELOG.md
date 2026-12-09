@@ -17,6 +17,32 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.54 — 2026-12-09
+
+The sheet «Add to address book» of a letter's `.vcf` now says when a like card
+is already in the book and lets the two be linked as the import writes
+(S-16). The comparison is the duplicates screen's own, over what this session
+has read of the chosen book — not a single request: the list not read, nothing
+is said. The card of the file is compared with the cards of the book by the
+address, the phone, the name and the birthday; the file's UID counts for
+nothing, because the book keeps or changes it as it likes (S-19). A pair
+marked «not duplicates», or one already linked, is not offered again. The line
+names whom it found and why — «Ada Lovelace is already in People — same
+email» — and the tick «Link the new contact to it» carries that card's UID.
+Linked, the two are one record from then on, kept where S-16 keeps its
+decisions: nothing changes on the servers, and it comes apart as easily. The
+report says it when the store refused the link: the cards are written, the
+link is not.
+
+### For consumers
+
+`MailImportSheet.Look` (`MailImportLook`: the line, and the tick as a form row
+`link` whose value is the UID) — nil for events, for an unread book, and when
+no card is like the one of the file. The POST of the book's sheet reads
+`link` and links after the write, under the identity the book gave the new
+card. `ImportReport.LinkFailed` — the store refused the link. The calendar's
+sheet is unchanged but for `look: null` in its fixture.
+
 ## v0.4.53 — 2026-12-08
 
 A collection made from a section now stays in that section. The foot's «New

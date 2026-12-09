@@ -264,6 +264,11 @@ func (s *Server) mailImportSheet(w http.ResponseWriter, r *http.Request, kind vi
 		// must not think «added» means «accepted» (s-mailbox-9).
 		sheet.Note = view.Runs{{Text: text(organiser + " gets no answer from Carrel; if a reply is expected, send it as a letter.")}}
 	}
+	// S-16: a card already in the book, found among what this session has
+	// read — the comparison asks no server (S-16, «обнаружение на лету»).
+	if spec.kind == view.KindContact {
+		sheet.Look = s.mailImportLook(sess, dest, d)
+	}
 	here := letter + "/attachments/" + part.Key() + "/" + map[view.Kind]string{view.KindEvent: "calendar", view.KindContact: "book"}[kind]
 	sheet.Form = s.plainForm(here, "POST", csrfField(sess))
 	add := view.Action{ID: "mail.import.add", Label: text("Add to " + collectionLabel(dest.col)), Method: "POST", Primary: true,
@@ -316,6 +321,13 @@ func (s *Server) mailImport(w http.ResponseWriter, r *http.Request, kind view.Ki
 		if err != nil {
 			s.mailImportSheet(w, r, kind)
 			return
+		}
+		// The tick «Link the new contact to it» of the sheet (S-16): the card
+		// already in the book is kept in the draft, and the import links the
+		// two once it knows the identity the book gave the new one. Only a
+		// card's sheet carries the tick.
+		if spec.kind == view.KindContact {
+			d.Link = strings.TrimSpace(r.FormValue("link"))
 		}
 		saveImportDraft(host, d)
 		s.runImport(w, r, host, dest)
