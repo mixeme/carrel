@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/emersion/go-imap/v2"
@@ -62,6 +63,12 @@ type Conn struct {
 	used     time.Time
 	timer    *time.Timer
 
+	// watch is the folder this connection follows while a tab shows it (M-4);
+	// nil — nothing is watched and the connection is an ordinary one. The
+	// library tells the client what the server says unprompted in a goroutine
+	// of its own, so the pointer is read and set atomically.
+	watch atomic.Pointer[Watch]
+
 	smu   sync.Mutex
 	state State
 }
@@ -93,28 +100,18 @@ func (p *Pool) Use(ctx context.Context, session string, m sealed.Mailbox, fn fun
 		c.closeNet() // the mailbox was edited: its servers or password
 	}
 	if c.c == nil {
-		if err := p.acquire(ctx); err != nil {
+		if err := p.open(ctx, c, m); err != nil {
 			return err
 		}
-		cl, raw, err := p.Prober.dialRaw(ctx, m.IMAP, m.CertFingerprint)
-		if err == nil {
-			err = cl.Login(m.Login, m.Credentials.Password).Wait()
-			if err != nil {
-				_ = cl.Close()
-				var ie *imap.Error
-				if errors.As(err, &ie) && ie.Type == imap.StatusResponseTypeNo {
-					err = fmt.Errorf("%w: %s", ErrRefused, ie.Text)
-				}
-			}
-		}
-		if err != nil {
-			p.release()
-			return err
-		}
-		c.c, c.raw, c.sum, c.selected = cl, raw, sumOf(m), ""
 	}
 	if deadline, ok := ctx.Deadline(); ok {
 		_ = c.raw.SetDeadline(deadline)
+	}
+	// A watch's IDLE blocks every command: the request stops it first, and
+	// the watch takes it back after the request is answered (M-4).
+	if w := c.watch.Load(); w != nil {
+		w.pause()
+		defer w.resume()
 	}
 	err := fn(c)
 	if c.raw != nil {
@@ -133,6 +130,33 @@ func (p *Pool) Use(ctx context.Context, session string, m sealed.Mailbox, fn fun
 		}
 	}
 	return err
+}
+
+// open takes a place among the process's connections and dials the mailbox
+// m, signed in: what the letters that come while the folder is watched are
+// counted on. The client tells the connection what the server says unprompted
+// (M-4); a connection dialled before any watch simply says nothing new.
+func (p *Pool) open(ctx context.Context, c *Conn, m sealed.Mailbox) error {
+	if err := p.acquire(ctx); err != nil {
+		return err
+	}
+	cl, raw, err := p.Prober.dialWith(ctx, m.IMAP, m.CertFingerprint, c.exists, nil)
+	if err == nil {
+		err = cl.Login(m.Login, m.Credentials.Password).Wait()
+		if err != nil {
+			_ = cl.Close()
+			var ie *imap.Error
+			if errors.As(err, &ie) && ie.Type == imap.StatusResponseTypeNo {
+				err = fmt.Errorf("%w: %s", ErrRefused, ie.Text)
+			}
+		}
+	}
+	if err != nil {
+		p.release()
+		return err
+	}
+	c.c, c.raw, c.sum, c.selected = cl, raw, sumOf(m), ""
+	return nil
 }
 
 // conn is the session's Conn of the mailbox, made where there is none.
@@ -182,10 +206,14 @@ func (p *Pool) Live() int {
 	return p.live
 }
 
-// closeNet closes the connection, if open; what the session knew stays.
+// closeNet closes the connection, if open; what the session knew stays. A
+// folder watched on it is left with no watch: the next Watch asks again.
 func (c *Conn) closeNet() {
 	if c.c == nil {
 		return
+	}
+	if c.watch.Load() != nil {
+		c.endWatch()
 	}
 	_ = c.raw.SetDeadline(time.Now().Add(2 * time.Second))
 	_ = c.c.Logout().Wait()
@@ -195,7 +223,8 @@ func (c *Conn) closeNet() {
 }
 
 // closeIfIdle closes the connection when nothing used it for IdleClose; a
-// request going on keeps it.
+// request going on keeps it, and so does a watch: a folder a tab shows is in
+// use, and its IDLE holds the connection while the tab is open (M-4).
 func (c *Conn) closeIfIdle() {
 	select {
 	case c.turn <- struct{}{}:
@@ -203,7 +232,10 @@ func (c *Conn) closeIfIdle() {
 		return
 	}
 	defer func() { <-c.turn }()
-	if c.c != nil && time.Since(c.used) >= c.pool.IdleClose {
+	if c.c == nil || c.watch.Load() != nil {
+		return
+	}
+	if time.Since(c.used) >= c.pool.IdleClose {
 		c.closeNet()
 	}
 }

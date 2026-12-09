@@ -426,17 +426,36 @@ func (s *Server) writeMailFolder(w http.ResponseWriter, r *http.Request, sess *s
 	shown := s.mailShown(r)
 	var got mailbox.Page
 	var readErr error
+	var uids []imap.UID
 	read := false
 	open := &mailOpen{box: m, name: name, read: func(c *mailbox.Conn) error {
 		got, readErr = c.Page(name, shown)
 		read = readErr == nil
+		if read {
+			// The page shows this letter and everything before it: a letter
+			// with a bigger UID is one that comes later, and the watch of the
+			// folder counts from here (M-4).
+			for _, l := range got.Letters {
+				uids = append(uids, l.UID)
+			}
+		}
 		return readErr
 	}}
 	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.ProgressSourceTimeout)
 	defer cancel()
 	boxes := s.mailRail(ctx, sess, blob, open, q.Get("retry"), q.Get("refresh") != "")
+	// The watch knows the page read the folder: what comes is counted from the
+	// last letter it shows, not from a letter another tab left unseen.
+	if read {
+		s.boxes.ReadFolder(sess.ID(), m.ID, uids)
+	}
 	here := s.folderHref(m, name)
 	page := view.MailFolderPage{Shell: s.mailShell(sess, blob, folderLabel(m, name), boxes)}
+	// Letters that come while the folder is open (M-4; s-mailbox-33): the
+	// band of the page watches this stream while the tab is seen. Without
+	// the live layer nothing watches it, and the page is read anew when
+	// opened and by Refresh, as before.
+	page.NoticesStream = s.postQuery(here+"/arrivals", url.Values{"shown": shownValue(q)})
 	// The answer is the mailbox's own: how long ago it last answered is
 	// the rail's to say, not this section's (Refresh.Answered).
 	page.Top.Refresh.Action = view.Action{ID: "mail.refresh", Label: "Refresh", Icon: "i-refresh",

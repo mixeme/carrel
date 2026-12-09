@@ -337,15 +337,49 @@ func (r *Renderer) JSON(w http.ResponseWriter, status int, body any) error {
 }
 
 // Event is an event of C-7.4: a poll's bar as the zone poll with what goes
-// out of band (pollAnswer), its lines the data lines of the event; JSON
-// for what the screens do not draw alone.
+// out of band (pollAnswer), a band of messages as the zone notices with the
+// rail it changed (noticesAnswer); its lines the data lines of the event.
+// The live layer puts an event's data in place of its zone as it puts an
+// answer, so HTML is what it takes; JSON for what the screens do not draw
+// alone.
 func (r *Renderer) Event(w io.Writer, event, target string, body any, extra []render.OOB) error {
 	if p, ok := pollOf(body); ok && target == render.TargetPoll {
 		if out, ok := r.pollAnswer(p, extra); ok {
 			return writeEvent(w, event, out)
 		}
 	}
+	if n, ok := noticeOf(body); ok && target == render.TargetNotices {
+		if out, ok := r.noticesAnswer(n, extra); ok {
+			return writeEvent(w, event, out)
+		}
+	}
 	return r.json.Event(w, event, target, body, extra)
+}
+
+// noticeOf is body as one message of the band, by value or by pointer.
+func noticeOf(body any) (view.Notice, bool) {
+	switch n := body.(type) {
+	case *view.Notice:
+		if n == nil {
+			return view.Notice{}, false
+		}
+		return *n, true
+	case view.Notice:
+		return n, true
+	}
+	return view.Notice{}, false
+}
+
+// noticesAnswer is a band of messages answered alone — what came into a
+// folder open in a tab, «2 new letters · Show» (M-4, s-mailbox-33): the
+// message as the band draws it, and out of band the rail whose counts
+// changed (outOfBand); false when something out of band is not one the
+// screens draw alone.
+func (r *Renderer) noticesAnswer(n view.Notice, extra []render.OOB) (string, bool) {
+	f := page.Fragment{Body: []page.Part{bind.Notice(n, w.MsgSpacePage)}}
+	more, ok := r.outOfBand(extra)
+	f.Extra = more
+	return f.Render(), ok
 }
 
 // pollOf is body as a poll's bar, by value or by pointer.

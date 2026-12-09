@@ -17,6 +17,30 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.55 — 2026-12-09
+
+Letters that come while a folder is open in a tab are now noticed and said
+(M-4, s-mailbox-33; the owner's decision of 25.11.2026). The page names a
+stream, the band of the page watches it while the tab is seen, and a letter
+that comes is one event: «2 new letters · Show» above the list, the rail's
+counts out of band, Show a read of the same folder as the page stands. A
+letter is told by its UID, not by the count — a letter deleted and a letter
+come are the same count, and the watch would take the first for nothing and
+the second for nothing too. Where the server can hold IDLE (RFC 2177) it is
+held for the open folder, resumed after every request that stops it; where
+it cannot, the folder is checked every `CARREL_MAILBOX_POLL`. The tab hidden
+closes the stream, and that ends the watch: the service is no synchroniser
+and watches nothing without a tab. Without the live layer nothing watches
+anything, and the folder is read when opened and by Refresh, as before.
+
+### For consumers
+
+`Shell.NoticesStream` — the stream's address, empty on every other page.
+`EventArrived` (`arrived`) is the third event of C-7.4: a `Notice` for the
+zone notices and the rail out of band. `GET /app/mail/{mailbox}/{folder}/arrivals`
+answers `text/event-stream` while the tab lives. Fixtures `app-mail-folder/*`,
+`app-mail-clean/normal` and `app-mail-delete/*` carry the new field.
+
 ## v0.4.54 — 2026-12-09
 
 The sheet «Add to address book» of a letter's `.vcf` now says when a like card

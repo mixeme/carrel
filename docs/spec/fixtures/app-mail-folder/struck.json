@@ -155,6 +155,7 @@
       "title": ""
     }
   ],
+  "noticesStream": "/app/mail/home/inbox/arrivals",
   "print": {
     "range": "",
     "taken": "",

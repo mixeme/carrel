@@ -7,8 +7,13 @@ type Shell struct {
 	Top     TopBar   `json:"top"`
 	Rail    Rail     `json:"rail"`
 	Notices []Notice `json:"notices"` // над содержимым, не поверх него
-	Details *Details `json:"details"` // панель подробностей; nil — панели на экране нет
-	Print   Print    `json:"print"`
+	// NoticesStream — адрес потока событий полосы (M-4, s-mailbox-33; C-7.4):
+	// его слушает живой слой, пока вкладка видна, и кладёт пришедший фрагмент
+	// в полосу — «2 new letters · Show». Пусто — полоса не следит ни за чем
+	// (у прочих страниц): без сценария она не меняется
+	NoticesStream string   `json:"noticesStream,omitempty"`
+	Details       *Details `json:"details"` // панель подробностей; nil — панели на экране нет
+	Print         Print    `json:"print"`
 	// Look — вид, который помнит этот браузер (Appearance, appearance-1;
 	// записка 50): страница печатается по нему
 	Look Look `json:"look"`

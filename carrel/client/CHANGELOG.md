@@ -4,6 +4,20 @@ All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).
 
+## v0.11.84 — 2026-12-09
+
+Server `v0.4.55`; Typecase `2578d21`.
+- **Letters that come into an open folder** (M-4, s-mailbox-33): the band of
+  a folder's page watches the address the page names (`Shell.NoticesStream`)
+  while the tab is seen; an `arrived` event puts «2 new letters · Show» into
+  the band and the rail's counts in their place. Without the layer the band
+  stays as printed.
+- **Events of the band** are drawn as HTML, as the poll's are: the band's
+  message by `bind.Notice`, the rail out of band — the live layer puts an
+  event's data in place of its zone whatever the zone is.
+- **The zone test** reads the shell's keys from the type's tags: a field with
+  `omitempty` is absent from an empty shell and still belongs to the shell.
+
 ## v0.11.83 — 2026-12-09
 
 Server `v0.4.54`; Typecase `2578d21`.

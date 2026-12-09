@@ -188,19 +188,23 @@ func allSheets() []any {
 	}
 }
 
-// shellKeys are the JSON keys the embedded Shell puts on a page.
+// shellKeys are the JSON keys the embedded Shell puts on a page. They come
+// from the type's tags, not from a marshalled empty value: a field with
+// omitempty is absent from an empty shell and still belongs to the shell —
+// a page's main that carries it would not be the fixture's part.
 func shellKeys(t *testing.T) []string {
-	raw, err := json.Marshal(view.Shell{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	var m map[string]any
-	if err := json.Unmarshal(raw, &m); err != nil {
-		t.Fatal(err)
-	}
+	t.Helper()
 	var keys []string
-	for k := range m {
-		keys = append(keys, k)
+	tp := reflect.TypeFor[view.Shell]()
+	for i := 0; i < tp.NumField(); i++ {
+		tag := tp.Field(i).Tag.Get("json")
+		if tag == "" || tag == "-" {
+			continue
+		}
+		name, _, _ := strings.Cut(tag, ",")
+		if name != "" {
+			keys = append(keys, name)
+		}
 	}
 	return keys
 }

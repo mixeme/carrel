@@ -1,6 +1,7 @@
 package document
 
 import (
+	"reflect"
 	"time"
 
 	"carrel.dev/carrel/client/bind"
@@ -138,6 +139,14 @@ func withNotices(root screens.Root, model any) screens.Root {
 		}
 		items = append(items[:lead], append([]widget.MainPart{EmptyNotices}, items[lead:]...)...)
 	}
+	// A band that watches what comes (M-4): the page names the stream, and
+	// the empty place watches it as well — the first event is what fills it.
+	stream := streamOf(model)
+	for i, it := range items {
+		if n, ok := it.(widget.Notices); ok {
+			items[i] = watched(n, stream)
+		}
+	}
 	body.Main.Items = items
 	shell.Body = body
 	return shell
@@ -154,6 +163,37 @@ func namedNotices(parts []widget.MainPart) ([]widget.MainPart, bool) {
 		}
 	}
 	return items, false
+}
+
+// streamOf is the address a page's band of notices watches for what comes
+// while it stands (Shell.NoticesStream, M-4; s-mailbox-33): the live layer
+// listens while the tab is seen and puts the answer into the band. "" — the
+// band watches nothing.
+func streamOf(model any) string {
+	v := reflect.ValueOf(model)
+	if v.Kind() != reflect.Pointer || v.IsNil() {
+		return ""
+	}
+	f := v.Elem().FieldByName("Shell")
+	if !f.IsValid() {
+		return ""
+	}
+	sh, ok := f.Interface().(view.Shell)
+	if !ok {
+		return ""
+	}
+	return sh.NoticesStream
+}
+
+// watched is the band watching the page's stream: the event the answer comes
+// with is the frame's «arrived» (s-mailbox-33). A band with no stream, or an
+// empty place that stands for one, is untouched.
+func watched(n widget.Notices, stream string) widget.Notices {
+	if stream == "" {
+		return n
+	}
+	n.Stream, n.Changed = stream, "arrived"
+	return n
 }
 
 // BandOf is the band of notices a page's root carries (Root), and whether it

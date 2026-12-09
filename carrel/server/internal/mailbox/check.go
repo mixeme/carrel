@@ -276,6 +276,15 @@ func (p *Prober) dialIMAP(ctx context.Context, srv sealed.MailServer, pin string
 // Names and topics in RFC 2047 words are decoded in any charset go-message
 // knows (koi8-r, windows-1251 among them, M-5).
 func (p *Prober) dialRaw(ctx context.Context, srv sealed.MailServer, pin string) (*imapclient.Client, net.Conn, error) {
+	return p.dialWith(ctx, srv, pin, nil, nil)
+}
+
+// dialWith is dialRaw under the client's own word about what the server says
+// unprompted: the letters that came and the letters that left while the
+// folder is watched (M-4). A letter that leaves must be taken off the count
+// as surely as one that comes is added, or a letter coming after a letter
+// gone would look like nothing new.
+func (p *Prober) dialWith(ctx context.Context, srv sealed.MailServer, pin string, says func(total uint32), gone func()) (*imapclient.Client, net.Conn, error) {
 	if srv.Security == sealed.MailPlain && !p.Guard.MailPlainAllowed(srv.Host) {
 		return nil, nil, dav.ErrMailPlain
 	}
@@ -287,6 +296,21 @@ func (p *Prober) dialRaw(ctx context.Context, srv sealed.MailServer, pin string)
 		_ = conn.SetDeadline(deadline)
 	}
 	opts := &imapclient.Options{WordDecoder: &mime.WordDecoder{CharsetReader: charset.Reader}}
+	if says != nil || gone != nil {
+		// The handlers run in a goroutine of the client's own and block it
+		// while they work: they only take the count, nothing more.
+		opts.UnilateralDataHandler = &imapclient.UnilateralDataHandler{}
+		if says != nil {
+			opts.UnilateralDataHandler.Mailbox = func(data *imapclient.UnilateralDataMailbox) {
+				if data.NumMessages != nil {
+					says(*data.NumMessages)
+				}
+			}
+		}
+		if gone != nil {
+			opts.UnilateralDataHandler.Expunge = func(uint32) { gone() }
+		}
+	}
 	if srv.Security == sealed.MailSTARTTLS {
 		opts.TLSConfig = p.Guard.MailTLSConfig(srv.Host, pin)
 		c, err := imapclient.NewStartTLS(conn, opts)

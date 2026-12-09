@@ -238,6 +238,7 @@
       "moveNote": "Folders are made and renamed where the mailbox lives",
       "notRead": false,
       "notices": [],
+      "noticesStream": "/app/mail/home/Trash/arrivals",
       "print": {
         "range": "",
         "taken": "",

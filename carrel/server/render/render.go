@@ -84,19 +84,21 @@ const SearchSuggestPath = "/app/search/suggest"
 const ThemeColor = "#F5F1E8"
 
 // Event names of C-7.4: the events of the progress stream — the bar changed,
-// and the poll is over. The data of an event is the fragment of its target
-// (FragmentPayload): both carry the bar, poll-finished with the rail of the
-// page the poll stands on out of band (C-7.3) — none when that page is gone.
-// The live layer puts an event's data into the bar's zone, so the end keeps
-// the bar that says what refused. The list is closed (the lead's decision
-// П1, 02.10.2026).
+// and the poll is over — and a letter that came into a folder open in a tab.
+// The data of an event is the fragment of its target (FragmentPayload): both
+// of the bar carry the bar, poll-finished with the rail of the page the poll
+// stands on out of band (C-7.3) — none when that page is gone; arrived with
+// the band's message and the rail out of band (M-4, s-mailbox-33). The live
+// layer puts an event's data into its zone, so the end keeps the bar that
+// says what refused. The list is closed (the lead's decision П1, 02.10.2026).
 const (
 	EventPoll         = "poll"
 	EventPollFinished = "poll-finished"
+	EventArrived      = "arrived"
 )
 
 // Events is every event of C-7.4, in the order of its table.
-func Events() []string { return []string{EventPoll, EventPollFinished} }
+func Events() []string { return []string{EventPoll, EventPollFinished, EventArrived} }
 
 // Renderer writes view models to the response. JSONRenderer is used until a
 // client supplies HTML (architecture.md).

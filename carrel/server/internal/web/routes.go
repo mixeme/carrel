@@ -160,6 +160,9 @@ func (s *Server) registerRoutes() {
 	s.handle("POST /app/mail/{mailbox}/{folder}/{uid}/attachments/{part}/book", (*Server).postMailAttachmentBook)
 	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/eml", (*Server).getMailLetterEml)
 	s.handle("GET /app/mail/{mailbox}/{folder}/{uid}/original", (*Server).getMailLetterOriginal)
+	// Letters that come while the folder is open in a tab (M-4; s-mailbox-33):
+	// the stream the band of the page watches (C-7.4).
+	s.handle("GET /app/mail/{mailbox}/{folder}/arrivals", (*Server).getMailArrivals)
 	s.handle("GET /app/mail/{mailbox}/{folder...}", (*Server).getMailFolder)
 	s.handle("POST /app/mail/{mailbox}/{folder...}", (*Server).postMailFolder)
 	// People's own mailboxes (carrel-mailbox.md M-3, s-mailbox-22…28).
