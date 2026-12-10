@@ -5,10 +5,11 @@ name: Image
 #   docker pull ghcr.io/<owner>/carrel:<version>
 #
 # The repository on GitHub is a mirror of Gitea, as Wynd's and SelfPost's
-# are. The version is the highest of carrel/server/CHANGELOG.md, as
-# scripts/deploy.sh takes it; the image is built when that file changes on
-# main, that is, with each version. A version already in the registry is not
-# built again: an edit of an older entry publishes nothing.
+# are. The version is VERSION at the root of this repository, as
+# scripts/deploy.sh takes it, and the version's entry is in the root
+# CHANGELOG.md; the image is built when either changes on main, that is, with
+# each version. A version already in the registry is not built again: an edit
+# of an older entry publishes nothing.
 #
 # Two architectures, linux/amd64 and linux/arm64. The binary is built on the
 # runner's own platform for the target one (the Dockerfile's BUILDPLATFORM);
@@ -29,7 +30,7 @@ name: Image
 on:
   push:
     branches: [main]
-    paths: [carrel/server/CHANGELOG.md]
+    paths: [VERSION, CHANGELOG.md]
   workflow_dispatch:
     inputs:
       publish:
@@ -87,9 +88,13 @@ jobs:
           PUBLISH: ${{ github.event_name != 'workflow_dispatch' || inputs.publish }}
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^## v\([0-9][0-9.]*\) .*/\1/p' carrel/carrel/server/CHANGELOG.md | sort -V | tail -1)
+          version=$(tr -d '\r\n' <carrel/VERSION)
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::carrel/server/CHANGELOG.md: no version «## vX.Y.Z — date» (got '${version}')"
+            echo "::error::VERSION at the root: want X.Y.Z (got '${version}')"
+            exit 1
+          fi
+          if ! grep -q "^## v${version} " carrel/CHANGELOG.md; then
+            echo "::error::CHANGELOG.md at the root: no entry «## v${version} — date»"
             exit 1
           fi
           image="ghcr.io/$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')/carrel"

@@ -21,8 +21,12 @@ if [[ -n "$(git -C "$root" status --porcelain)" ]]; then
   exit 1
 fi
 commit=$(git -C "$root" rev-parse --short=8 HEAD)
-# The server's version: the highest of its CHANGELOG.
-version=$(sed -n 's/^## v\([0-9][0-9.]*\) .*/\1/p' "$here/CHANGELOG.md" | sort -V | tail -1)
+# The product's version: VERSION at the root (docs/development.md).
+version=$(tr -d '\r\n' <"$root/VERSION")
+if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "VERSION at the root: want X.Y.Z, got '${version}'" >&2
+  exit 1
+fi
 
 out=$(mktemp -d)
 bash "$here/scripts/linux-ship.sh" "$out/carrel.tar" >/dev/null

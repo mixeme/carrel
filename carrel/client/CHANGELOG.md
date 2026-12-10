@@ -1,5 +1,10 @@
 # Changelog
 
+**Closed at `v0.11.85` (10.12.2026).** Carrel is one product with one version
+now: the number in [`VERSION`](../../VERSION) at the root of the repository
+and the entries in the [CHANGELOG of Carrel](../../CHANGELOG.md) (owner's
+decision 10.12.2026). Nothing is added to this file.
+
 All notable changes to the Carrel client are documented here. Numbers like
 `v0.0.N` name steps in this file only — they are not git tags unless an
 entry lists **Tagged:**. The plan is [docs/plan/client.md](../../docs/plan/client.md).

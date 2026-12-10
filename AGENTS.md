@@ -24,8 +24,9 @@ push) продублирована в [development.md](docs/development.md).
 
 ## Коммиты, слияние, пуш
 
-- Шаг — коммит: ворота зелёные, запись в CHANGELOG, версия («Правила» в
-  [development.md](docs/development.md)).
+- Шаг — коммит: ворота зелёные, запись в корневом
+  [CHANGELOG](CHANGELOG.md), версия в [`VERSION`](VERSION) — одна на
+  продукт (решение владельца 10.12.2026).
 - Коммит — явными путями. `git add -a`, `git commit -a`, `git stash` и
   `--amend` запрещены: в дереве работают параллельные сессии.
 - Задачу Typecase в [to-typecase.md](docs/plan/to-typecase.md) добавлять и

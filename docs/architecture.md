@@ -41,7 +41,11 @@ JSON, что отдавал `render.JSONRenderer`, байт в байт. Фра�
 зависят; кроме `cmd/carrel`, ни один пакет сервера не тянет ни клиент, ни
 Typecase (`nodep_test.go`).
 
-`VERSION` в корне — версия продукта. `THIRD_PARTY.md` — в том модуле, куда
+`VERSION` в корне — версия продукта: одна на Carrel, её читают
+`carrel/server/scripts/deploy.sh` и образ; записи версий —
+[CHANGELOG.md](../CHANGELOG.md) в корне. Модульные CHANGELOG закрыты как
+архив (решение владельца 10.12.2026, [development.md](development.md),
+«Веха — минор, шаг — патч»). `THIRD_PARTY.md` — в том модуле, куда
 добавили зависимость, тем же коммитом.
 
 ```

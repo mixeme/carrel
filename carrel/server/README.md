@@ -11,7 +11,10 @@ every server you connected.
 
 The specification is in [`docs/spec/`](../../docs/spec/) and the plan in
 [`docs/plan/server.md`](../../docs/plan/server.md). What changed, version by
-version, is in [`CHANGELOG.md`](CHANGELOG.md).
+version, is in the [CHANGELOG of Carrel](../../CHANGELOG.md): the client is
+built into this binary, so the product has one version, the one in
+[`VERSION`](../../VERSION). Entries up to `v0.4.56` are in the server's
+[archive](CHANGELOG.md).
 
 ## Running
 

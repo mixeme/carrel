@@ -1,5 +1,10 @@
 # Changelog
 
+**Closed at `v0.4.56` (10.12.2026).** Carrel is one product with one version
+now: the number in [`VERSION`](../../VERSION) at the root of the repository
+and the entries in the [CHANGELOG of Carrel](../../CHANGELOG.md) (owner's
+decision 10.12.2026). Nothing is added to this file.
+
 All notable changes to the Carrel server are documented here. Numbers like
 `v0.0.N` name releases in this file only — they are not git tags unless an
 entry lists **Tagged:**. This file tells consumers what to do, not what the
