@@ -1,6 +1,7 @@
 package cal
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"strings"
@@ -238,12 +239,47 @@ type Override struct {
 	Cancelled    bool
 }
 
-// Overrides lists the RECURRENCE-ID siblings of the main component.
+// hasRecurrenceID reports a RECURRENCE-ID content line in a document, without
+// decoding it. The name always begins a physical line — a fold continues the
+// line before it and begins with a space or a tab (RFC 5545 §3.1) — so a scan
+// of the document answers. Decoding a whole record to learn that it has no
+// siblings was a large part of a big calendar's reads (review 30.11.2026).
+func hasRecurrenceID(doc []byte) bool {
+	want := ical.PropRecurrenceID
+	for len(doc) > 0 {
+		var line []byte
+		if nl := bytes.IndexByte(doc, '\n'); nl >= 0 {
+			line, doc = doc[:nl], doc[nl+1:]
+		} else {
+			line, doc = doc, nil
+		}
+		line = bytes.TrimSuffix(line, []byte("\r"))
+		// The name runs to a parameter or the value; anything after it is
+		// the rest of the line.
+		if semi := bytes.IndexByte(line, ';'); semi >= 0 {
+			line = line[:semi]
+		}
+		if colon := bytes.IndexByte(line, ':'); colon >= 0 {
+			line = line[:colon]
+		}
+		if len(line) == len(want) && strings.EqualFold(string(line), want) {
+			return true
+		}
+	}
+	return false
+}
+
+// Overrides lists the RECURRENCE-ID siblings of the main component. A record
+// without such a line has none, and its document is not decoded at all.
 func Overrides(obj *model.Object, loc *time.Location) ([]Override, error) {
 	if obj == nil || !obj.IsCalendar() {
 		return nil, nil
 	}
-	cal, err := decode(obj.CalendarDoc())
+	doc := obj.CalendarDoc()
+	if !hasRecurrenceID(doc) {
+		return nil, nil
+	}
+	cal, err := decode(doc)
 	if err != nil {
 		return nil, err
 	}

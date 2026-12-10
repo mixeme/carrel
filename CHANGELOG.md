@@ -18,6 +18,37 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.5.1 — 2026-12-10
+
+**A calendar page no longer decodes records it does not need.** The review of
+30.11.2026 left one measured thread open: `cal.Overrides` (the RECURRENCE-ID
+siblings of a record) decoded every record's whole iCalendar document, so a
+month page of 2000 events parsed 2000 documents a second time — 69.1 MB of
+1073 MB allocated, 6.3%, by the profile on the `BenchmarkProfileCalendarList`
+stand. Records that carry no `RECURRENCE-ID` line have no siblings, and now
+answer that without decoding: `hasRecurrenceID` scans the document as bytes
+(a property name always begins a physical line, a fold begins with a space)
+and `decode` runs only when the line is there. The answer is unchanged —
+`TestOverridesStillReadsSiblings`, plus `TestOverridesReadNothingWithoutRecurrenceIds`
+and `TestHasRecurrenceIDSeesTheLine` (the name in any case, with parameters,
+inside another property's value, after a fold), written before the change.
+
+Measured on the same stand, same machine: `cal.Overrides` 69.1 MB → 2 MB
+(6.3% → 0.2%); the page 2 569 684 → 2 389 656 allocations (−7.0%) and
+308.8 MB → 292.6 MB (−5.2%). Time on this stand swings (2.3–4.9 s before,
+0.7–2.5 s after) and is not the measure.
+
+The plan's bookkeeping is mended in the same commit: mail steps 2, 3 and 5
+and the «Отправитель и связи со столом» item were checked off in the text
+but still `- [ ]` in `docs/plan/server.md`; the mail plan now reads closed
+throughout, which is what `server.md` already said in words.
+
+### For consumers
+
+Nothing in the addresses or the view models. A record with `RECURRENCE-ID`
+siblings reads exactly as before; one without them is no longer decoded for
+a second time on every page.
+
 ## v0.5.0 — 2026-12-10
 
 **One version for the product.** Carrel has been one program for a while —
