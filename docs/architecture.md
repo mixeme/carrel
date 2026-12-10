@@ -86,14 +86,19 @@ C-7.1–C-7.3 — ни разметки, ни имён виджетов; `view` 
 
 ## Зависимости
 
-Go **1.27** (`go 1.27` в `go.mod`); 1.25 и старше — EOL.
+Go **1.27** (`go 1.27` в `go.mod`, `toolchain go1.27.4`); 1.25 и старше — EOL.
+Toolchain держится на последней заплате ветки: 1.27.1 закрывал `net/http`
+(GO-2026-6859), `crypto/x509` (GO-2026-6809), `os` (GO-2026-6604) и
+`http2` (GO-2026-6610…6617) — `govulncheck` видел 13 вызываемых путей;
+1.27.4 их закрывает (ревизия зависимостей 10.12.2026).
 
 | Модуль | Версия | Зачем |
 |---|---|---|
-| `golang.org/x/crypto` | v0.56.0 | argon2, chacha20poly1305, hkdf, curve25519. `openpgp` не импортировать (GO-2026-5932) |
-| `golang.org/x/sync` | v0.23.0 | семафор веера |
-| `golang.org/x/text` | v0.42.0 | slug, fold имён |
-| `golang.org/x/image` | v0.46.0 | DecodeConfig, webp, draw |
+| `golang.org/x/crypto` | v0.61.0 | argon2, chacha20poly1305, hkdf, curve25519. `openpgp` не импортировать (GO-2026-5932) |
+| `golang.org/x/sync` | v0.25.0 | семафор веера |
+| `golang.org/x/text` | v0.45.0 | slug, fold имён |
+| `golang.org/x/image` | v0.49.0 | DecodeConfig, webp, draw |
+| `golang.org/x/net` | v0.65.0 | `html` (блоки письма), `http2`; ниже v0.62.0 — уязвимости GO-2026-6603…6866 |
 | `github.com/emersion/go-webdav` | `v0.0.0-20260625083450-1901d193ce99` | DAV; не `@latest` (v0.7.0 от 2025) |
 | `github.com/emersion/go-ical` | `v0.0.0-20250609112844-439c63cef608` | iCalendar как мешок свойств |
 | `github.com/emersion/go-vcard` | v0.1.0 | vCard как мешок свойств; транзитивный из go-webdav не брать |

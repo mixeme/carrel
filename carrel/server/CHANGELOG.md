@@ -17,6 +17,33 @@ Nothing in the running server. Open
 [carrel-ui-mockups.html](../../docs/visual/carrel-ui-mockups.html) for the
 current mockup; fonts are in `docs/visual/fonts/`.
 
+## v0.4.56 — 2026-12-10
+
+The dependency review the owner ordered on 03.12.2026 found something that is
+not a library: `govulncheck ./...` reached 13 vulnerable paths through the
+standard library and `x/net` — `net/http`, `crypto/x509`, `os`, `http2`.
+Carrel was built with `go1.27.1` and `x/net` v0.58.0; the fixes are in Go
+1.27.2…1.27.4 and `x/net` v0.60…v0.62. The toolchain is now `go1.27.4` in
+both modules, `x/crypto` v0.61.0, `x/net` v0.65.0, `x/text` v0.45.0,
+`x/sync` v0.25.0, `x/image` v0.49.0, `x/sys` v0.51.0. A second scan says
+`No vulnerabilities found`.
+
+The review's own verdict, with numbers: every external module together is
+1.4 MB of the 33.5 MB binary (stdlib 44.5 MB, our packages 6.7 MB, compiler
+tables 6.2 MB); no library is cheaper to replace with our own code, because
+what they save is not bytes but protocol compatibility, cryptography,
+Unicode normalisation, a Markdown parser, recurrence arithmetic and a QR
+encoder. All are kept. The report is `docs/plan/reviews.md`, «Ревизия
+зависимостей»; the one open question for the owner is the MCP Go SDK, which
+would bring ten modules for an OAuth branch that is postponed.
+
+### For consumers
+
+Nothing in the addresses or the view models. `go.mod` of both modules now
+asks `toolchain go1.27.4`; a build machine with an older Go gets it
+automatically (`GOTOOLCHAIN`). `github.com/emersion/go-message` is a direct
+requirement, not `// indirect` — `internal/mailbox` imports it.
+
 ## v0.4.55 — 2026-12-09
 
 Letters that come while a folder is open in a tab are now noticed and said
