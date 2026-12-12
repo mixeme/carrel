@@ -102,7 +102,7 @@ func Letter(p *view.MailSheet) w.Sheet {
 			case r.Name == toField, r.Name == ccField, r.Name == bccField:
 				body = append(body, recipients(r))
 			case r.Name == textField:
-				body = append(body, letterText(r))
+				body = append(body, letterText(r, ownLetter(p.Form)))
 			default:
 				body = append(body, bind.Field(r, w.FieldW100))
 			}
@@ -210,13 +210,15 @@ func recipients(r view.FormRow) w.Field {
 // letterText is the text of the letter: the area alone, as the frame of a
 // letter through the relay draws it; with the line under it when the sender
 // is a mailbox and the text carries its signature (s-mailbox-15).
-func letterText(r view.FormRow) w.SheetPart {
+func letterText(r view.FormRow, own bool) w.SheetPart {
 	area := w.Area{Text: string(r.Value), Variant: w.AreaLetter, Name: r.Name, Label: string(r.Label)}
 	hint := bind.Hint(r)
-	if len(hint) == 0 {
+	if !own && len(hint) == 0 {
+		// A letter through the relay draws its text bare (s-mail-1, -17).
 		return area
 	}
-	// No label over the text, as the frames draw it: the area is its own.
+	// A letter from one's own mailbox draws it in a field of its own width —
+	// the sender is a field there too (s-mailbox-15) —, no label over it.
 	return w.Field{Parts: append([]w.FieldPart{area}, hint...), Width: w.FieldW100}
 }
 

@@ -58,6 +58,7 @@
     "rows": [],
     "suggest": "/app/contacts/suggest"
   },
+  "back": null,
   "delete": null,
   "deleteNote": "",
   "details": null,
@@ -3389,7 +3390,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

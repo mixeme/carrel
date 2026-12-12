@@ -1,6 +1,8 @@
 package mailbox
 
 import (
+	"strconv"
+
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
 	w "carrel.dev/typecase/widget"
@@ -16,6 +18,9 @@ const (
 	shownAsWord     = "Shown as"
 	sourceWord      = "Source"
 	downloadWord    = "Download"
+	lead            = "· "
+	sep             = " · "
+	neighboursWord  = "Neighbours"
 )
 
 // letterFaces are the faces of a letter's blocks (s-mailbox-6, -11): the
@@ -104,7 +109,10 @@ func neighbour(a *view.Action) w.Button {
 	return b
 }
 
-// letterMeta is the line beside Back, with the open mailbox's colour.
+// letterMeta is the line beside Back (s-mailbox-6): the open mailbox's
+// colour, «home · Inbox · », the arrival monospaced, and — when the folder
+// was listed and holds more than this letter — the Drop «N of M» of the
+// neighbours, the open one On (the object card's variant В2, note 258).
 func letterMeta(p *view.MailLetterPage) *w.HeadSub {
 	subs := bind.Sub(p.Subtitle)
 	if len(subs) == 0 {
@@ -112,7 +120,18 @@ func letterMeta(p *view.MailLetterPage) *w.HeadSub {
 	}
 	meta := subs[0]
 	if colour := openColour(p.Rail); colour != "" {
-		meta.Parts = append([]w.HeadSubPart{w.Mark{Colour: colour, Size: w.MarkH12}}, meta.Parts...)
+		meta.Parts = append([]w.HeadSubPart{w.Mark{Colour: colour, Size: w.MarkH11}}, meta.Parts...)
+	}
+	if n := p.Neighbours; n != nil && len(n.Items) > 0 {
+		meta.Parts = append(meta.Parts, w.Text(sep))
+		items := make([]w.MenuPart, 0, len(n.Items))
+		for _, a := range n.Items {
+			items = append(items, w.MenuItem{Label: string(a.Label), On: a.On, Href: a.Href})
+		}
+		meta.Parts = append(meta.Parts, w.Drop{
+			Trigger: w.Button{Label: strconv.Itoa(n.At) + " of " + strconv.Itoa(n.Of), Menu: true, Small: true, Title: neighboursWord},
+			Menu:    w.Menu{Items: items, Width: w.MenuWidth212, Pop: w.MenuUnder},
+		})
 	}
 	return &meta
 }
@@ -171,9 +190,6 @@ func letterDocument(p *view.MailLetterPage) w.Doc {
 		}
 		items = append(items, w.Msg{Parts: parts, Space: w.MsgFlushAboveWide})
 	}
-	if p.Attachments != nil {
-		items = append(items, letterAttachments(p.Attachments))
-	}
 	return w.Doc{Items: items}
 }
 
@@ -217,42 +233,74 @@ func letterFields(fields []view.MailLetterField) w.Fields {
 	return out
 }
 
-// letterAttachments lists each part with its kind and size and its download;
-// imports into the calendar, a book and the files are the mail plan's step 5.
-func letterAttachments(files *view.MailLetterFiles) w.DocAttached {
-	out := w.DocAttached{Title: w.Rubric{Text: attachmentsWord, Variant: w.RubricBelow,
-		Items: []w.RubricPart{w.Num{Value: files.Count}}}}
+// letterAttachments are the letter's parts in the side column (s-mailbox-6):
+// each with its name, its kind and size, what the desk does with it — an .ics
+// into the calendar, a .vcf into a book, any file into the files — and its
+// download, as the accepted letter card draws them (записка Typecase 258:
+// DocAttachment.Acts left the document, the acts live on the column's row).
+func letterAttachments(files *view.MailLetterFiles) w.DocmetaSec {
+	// The rubric wears the count, and — where the letter's card draws Attach
+	// — its menu (s-mailbox-6, note 258: what the desk does with a file is on
+	// its row).
+	sec := w.DocmetaSec{
+		Title: w.Rubric{Text: attachmentsWord, Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(files.Count)}}},
+	}
 	for _, r := range files.Rows {
-		// What the desk does with the part (M-8), then its download.
-		var acts []w.Button
+		at := w.DocAttach{
+			Name: string(r.Name),
+			Size: w.Dim{Parts: []w.Inline{w.Text(lead + string(r.Kind))}},
+			Href: r.Href,
+		}
 		for _, a := range r.Actions {
 			b := bind.Button(a, "")
 			b.Small = true
-			acts = append(acts, b)
+			at.Acts = append(at.Acts, b)
 		}
-		acts = append(acts, w.Button{Icon: "download", Title: downloadWord, Href: r.Href, Small: true})
-		out.Items = append(out.Items, w.DocAttachment{
-			Icon: bind.Icon(r.Icon), Name: string(r.Name),
-			Size: w.Mono{Text: string(r.Kind), Variant: w.MonoDusty11},
-			Acts: acts,
-		})
+		at.Acts = append(at.Acts, w.Button{Icon: "download", Title: downloadWord, Href: r.Href, Small: true})
+		sec.Items = append(sec.Items, at)
 	}
-	return out
+	return sec
 }
 
-// letterColumn is the sender, what the shown text came from, and the source.
+// letterColumn is the side column (s-mailbox-6): the sender with the timeline
+// it opens, what the shown text came from, the attachments with what the desk
+// does with each, the source, and the deletion at its foot.
 func letterColumn(p *view.MailLetterPage) w.Docmeta {
-	return w.Docmeta{Sections: []w.DocmetaSec{
-		letterSender(p.Sender),
-		letterShownAs(p),
-		letterSource(p.Source),
-	}}
+	secs := []w.DocmetaSec{letterSender(p.Sender), letterShownAs(p)}
+	if p.Attachments != nil && len(p.Attachments.Rows) > 0 {
+		secs = append(secs, letterAttachments(p.Attachments))
+	}
+	secs = append(secs, letterSource(p.Source))
+	return w.Docmeta{Sections: secs, Danger: letterDanger(p)}
 }
 
-// letterSender is the sender's name and address; a card, timeline and Add are
-// drawn when the model has those ties to the rest of the desk (step 5).
+// letterDanger is the deletion at the column's foot (s-mailbox-6): one red
+// button, the trash action's, a danger's in the solid kind.
+func letterDanger(p *view.MailLetterPage) *w.Danger {
+	if p.Trash == nil {
+		return nil
+	}
+	b := w.Button{Label: "Delete letter", Kind: w.ButtonDangerSolid}
+	if p.Trash.Method == "POST" {
+		b.Form = p.Trash.ID
+		b.Name, b.Value = p.Trash.Name, p.Trash.Value
+	} else {
+		b.Href = p.Trash.Href
+	}
+	return &w.Danger{Button: b, Space: w.DangerAtEnd}
+}
+
+// letterSender is the sender's name and address (s-mailbox-6): the book's
+// mark where the address is in one, the name leading to the card, what the
+// book is called muted; the timeline opens from the rubric's button, Add to
+// address book stands under the row for a stranger.
 func letterSender(s view.MailLetterSender) w.DocmetaSec {
 	sec := w.DocmetaSec{Title: w.Rubric{Text: senderWord}}
+	if s.Timeline != nil {
+		b := bind.Button(*s.Timeline, "")
+		b.Small = true
+		sec.Title.Items = []w.RubricPart{b}
+	}
 	var what []w.Inline
 	if s.What != "" {
 		what = append(what, w.Text(s.What))
@@ -263,15 +311,12 @@ func letterSender(s view.MailLetterSender) w.DocmetaSec {
 		}
 		what = append(what, w.Text(s.Email))
 	}
+	// The book's mark stands before the name, inline (s-mailbox-6).
 	ref := w.DocRef{Name: string(s.Name), Href: s.Href, What: w.Dim{Parts: what}, Mark: &w.Mark{Size: w.MarkH11Inline}}
 	if s.Colour != "" {
 		ref.Mark.Colour = string(s.Colour)
 	}
-	refs := w.DocRefs{Items: []w.DocRef{ref}}
-	if s.Timeline != nil {
-		refs.Items = append(refs.Items, w.DocRef{Name: string(s.Timeline.Label), Href: s.Timeline.Href})
-	}
-	sec.Items = append(sec.Items, refs)
+	sec.Items = append(sec.Items, w.DocRefs{Items: []w.DocRef{ref}})
 	if s.Add != nil {
 		b := bind.Button(*s.Add, "")
 		b.Small = true
@@ -281,7 +326,8 @@ func letterSender(s view.MailLetterSender) w.DocmetaSec {
 }
 
 // letterShownAs says whether the text is the letter's text part or HTML
-// translated into blocks, and opens the original where there is one.
+// translated into blocks; the original opens from the rubric's button
+// (s-mailbox-6: «Shown as [Show original]»).
 func letterShownAs(p *view.MailLetterPage) w.DocmetaSec {
 	sec := w.DocmetaSec{Title: w.Rubric{Text: shownAsWord}}
 	if len(p.ShownAs) > 0 {
@@ -290,7 +336,7 @@ func letterShownAs(p *view.MailLetterPage) w.DocmetaSec {
 	if p.Original != nil {
 		b := bind.Button(*p.Original, "")
 		b.Small = true
-		sec.Items = append(sec.Items, w.SecActs{Items: []w.Button{b}})
+		sec.Title = w.Rubric{Text: shownAsWord, Items: []w.RubricPart{b}}
 	}
 	return sec
 }

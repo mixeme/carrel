@@ -107,14 +107,18 @@ func TestTheConflictScreenSaysWhatHappened(t *testing.T) {
 	}
 }
 
-// The rail of a record screen is a way back, not a way out (C-6.3): it
-// carries the collections of the account the record lives in, and no other.
-// Every frame with «Back to list» shows exactly one account rubric —
-// s-contacts-3, s-notes-1, s-conflict-1, the whole of s-io.
+// The rail of a screen that keeps the way back is a way back, not a way out
+// (C-6.3): it carries the collections of the account the record lives in, and
+// no other. Every frame with «Back to list» shows exactly one account rubric
+// — s-contacts-3, s-notes-1, s-conflict-1, the whole of s-io. A card's own
+// rail is the section's since the snapshot ca67dc2 (the owner's decision of
+// 10.12.2026): the way back stands in its head, and the rail shows the whole
+// catalog as the list does. So the check stands on the edit, which still
+// keeps the back rail (s-contacts-3).
 func TestTheBackRailStaysInItsAccount(t *testing.T) {
 	f := newDupFixture(t)
 	f.load(t)
-	page := decode[view.ContactPage](t, f.h.do(get(f.book(f.id, peopleBook)+"/ada-here", f.sess)))
+	page := decode[view.ContactEditPage](t, f.h.do(get(f.book(f.id, peopleBook)+"/ada-here/edit", f.sess)))
 	var accounts []string
 	for _, sec := range page.Rail.Sections {
 		accounts = append(accounts, string(sec.Account))

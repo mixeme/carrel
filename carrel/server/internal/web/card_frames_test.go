@@ -20,16 +20,30 @@ import (
 // the source with the path and whether it changed on the server.
 
 var (
-	frameCardHead  = regexp.MustCompile(`(?s)<div class="tc-main">\s*<div class="tc-head">.*?<div class="tc-acts">(.*?)</div>`)
+	// The card's head carries its variant (tc-head--rule) since the object
+	// card's batch (Typecase ab7b10b, ca67dc2): the class list comes as it is.
+	frameCardHead  = regexp.MustCompile(`(?s)<div class="tc-main">\s*<div class="tc-head[^"]*">.*?<div class="tc-acts">(.*?)</div>`)
 	frameCardField = regexp.MustCompile(`(?s)<dt>([^<]*)</dt>\s*<dd( class="tc-mono")?>(.*?)</dd>`)
 	frameFieldLink = regexp.MustCompile(`(?s)<a class="tc-fields__link" href="([^"]*)">(.*?)</a>`)
 	frameDim       = regexp.MustCompile(`<span class="tc-dim">([^<]*)</span>`)
-	frameShowKept  = regexp.MustCompile(`Kept as the server sent them <button class="tc-btn is-sm" type="button">([^<]*)</button>`)
-	frameInset     = regexp.MustCompile(`<div class="tc-rubric">Timeline <span class="tc-mono[^"]*">(\d+)</span>`)
-	frameInsetRow  = regexp.MustCompile(`<a class="tc-row tc-row--find" href="[^"]+"><span class="tc-mark" data-tc-colour="(#[0-9A-Fa-f]{6})"></span>`)
-	frameOpenTL    = regexp.MustCompile(`<button class="tc-btn" type="button"><svg[^>]*><use href="#(i-[\w-]+)"/></svg>Open the timeline</button>`)
-	frameCardDiag  = regexp.MustCompile(`<div class="tc-diag">Path\s+(\S+)\s+Read\s+[^·<]*·\s*([^<]*)</div>`)
-	frameBookRow   = regexp.MustCompile(`(?s)<li><span class="tc-mark[^"]*" data-tc-colour="(#[0-9A-Fa-f]{6})"></span>\s*<a[^>]*>([^<]*)</a>\s*<span class="tc-dim">· ([^<]*)</span></li>`)
+	// The kept count is the rubric's badge, «Show» the button after it
+	// (the object card's panel, ca67dc2).
+	// The count is the rubric's badge, «Show» the button after it (the object
+	// card's panel, ca67dc2): the model still words its label «Show 3», so
+	// both parts are read apart.
+	frameShowKept = regexp.MustCompile(`Kept as the server sent them <span class="tc-badge">(\d+)</span>\s*<button class="tc-btn is-sm" type="button">([^<]*)</button>`)
+	// The card's panel (the object card's skeleton, ca67dc2): Timeline's count
+	// is a linked badge in its rubric, its records are the column's items, and
+	// the way to it is the rubric's own small button «Open the Timeline».
+	frameInset    = regexp.MustCompile(`<div class="tc-rubric">Timeline <span class="tc-badge is-linked">(\d+)</span>`)
+	frameInsetRow = regexp.MustCompile(`<span class="tc-stack__item"><a class="tc-dim--accent" href="[^"]*">[^<]+</a>`)
+	frameOpenTL   = regexp.MustCompile(`<button class="tc-btn is-sm" type="button"><svg[^>]*><use href="#(i-[\w-]+)"/></svg>Open the Timeline</button>`)
+	// The path of a record may stand on two lines (a long address, as
+	// s-contacts-6 draws it), so the capture crosses them.
+	frameCardDiag = regexp.MustCompile(`(?s)<div class="tc-diag">Path\s+(.+?)\s+Read\s+[^·<]*·\s*([^<]*)</div>`)
+	// The other books are the panel column's items now (the object
+	// card's skeleton, ca67dc2): a mark, an accented link, and why.
+	frameBookRow = regexp.MustCompile(`(?s)<span class="tc-stack__item"><span class="tc-mark[^"]*" data-tc-colour="(#[0-9A-Fa-f]{6})"></span>\s*<a class="tc-dim--accent"[^>]*>([^<]*)</a>\s*<span class="tc-dim">· ([^<]*)</span></span>`)
 )
 
 func TestContactCardIsTheFrames(t *testing.T) {
@@ -51,11 +65,15 @@ func TestContactCardIsTheFrames(t *testing.T) {
 	// 28, task 49) — a details whose summary is the button, which opens
 	// without a script (Typecase's task 60): the buttons of the head are
 	// those before its menu, and the menu is the card's own, item by item.
-	buttons, _, closed := strings.Cut(head[1], `<div class="tc-menu`)
+	buttons, menu, closed := strings.Cut(head[1], `<div class="tc-menu`)
 	if !closed || !strings.Contains(buttons, `<details class="tc-drop"><summary class="tc-btn"`) {
 		t.Fatal("s-contacts-6 draws no closed «⋯» with its menu in the head: read the frame again")
 	}
-	sameMenu(t, "card", page.Menu, "s-contacts-6")
+	// The meta line carries the neighbours' Drop (ca67dc2), so the frame's
+	// first menu is not the card's «⋯»: the menu is read from the head's acts.
+	if g, w := serverMenu(page.Menu), frameMenuIn(t, "s-contacts-6", menu); !equalStrings(g, w) {
+		t.Errorf("card «⋯» = %q, want %q", g, w)
+	}
 	var want, got []string
 	for _, b := range frameHeadButton.FindAllStringSubmatch(buttons, -1) {
 		if label := frameText(b[2]); label != "" {
@@ -136,8 +154,9 @@ func TestContactCardIsTheFrames(t *testing.T) {
 	// «Show 3» by the kept properties.
 	if m := frameShowKept.FindStringSubmatch(frame); m == nil {
 		t.Fatal("s-contacts-6 draws no «Show N»: read the frame again")
-	} else if shape := regexp.MustCompile("^" + frameDigits.ReplaceAllString(m[1], `\d+`) + "$"); page.ForeignShow == nil || !shape.MatchString(string(page.ForeignShow.Label)) || !strings.HasSuffix(string(page.ForeignShow.Label), " "+strconv.Itoa(len(page.Foreign))) {
-		t.Errorf("foreign show = %+v for %d, the frame %q", page.ForeignShow, len(page.Foreign), m[1])
+	} else if m[1] != strconv.Itoa(len(page.Foreign)) || m[2] != "Show" ||
+		page.ForeignShow == nil || string(page.ForeignShow.Label) != "Show "+m[1] {
+		t.Errorf("foreign show = %+v for %d, the frame «%s %s»", page.ForeignShow, len(page.Foreign), m[2], m[1])
 	}
 
 	// The inset: its count, a colour by each row, the icon of the way to it.

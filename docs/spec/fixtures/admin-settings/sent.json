@@ -1,4 +1,5 @@
 {
+  "back": null,
   "details": null,
   "discard": {
     "enabled": true,
@@ -504,7 +505,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

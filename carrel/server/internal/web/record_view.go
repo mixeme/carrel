@@ -330,9 +330,14 @@ func (s *Server) recordRefresh(c *collectionCtx, here string) view.Refresh {
 	}
 }
 
+// recordShell is the frame of a record's card: the rail of its section and the
+// way back, first in its head (Shell.Back; s-contacts-6, s-tasks-2, s-notes-2,
+// s-agenda-2). An edit, an import and a conflict keep the back row instead
+// (recordRail): their frames draw it in the rail.
 func (s *Server) recordShell(c *collectionCtx, title string, notices []view.Notice) view.Shell {
 	sh := s.buildShell(c.sess, title)
-	sh.Rail = s.recordRail(c, s.listBack(c))
+	sh.Rail = s.cardRail(c)
+	sh.Back = s.collectionBack(c)
 	sh.Notices = append(sh.Notices, notices...)
 	return sh
 }
@@ -516,6 +521,7 @@ func (s *Server) contactPage(c *collectionCtx, uid string, obj *model.Object, no
 	if obj == nil {
 		return page
 	}
+	page.Neighbours = s.cardNeighbours(c, uid)
 	name := contactName(obj)
 	page.Shell.Title, page.Name, page.Avatar = text(name), text(name), avatarFor(uid, name)
 	page.Avatar.Href, page.PhotoHref = s.cardPhoto(c, uid, obj)
@@ -689,6 +695,7 @@ func (s *Server) eventPage(c *collectionCtx, uid string, obj *model.Object, noti
 	if obj == nil {
 		return page
 	}
+	page.Neighbours = s.cardNeighbours(c, uid)
 	tf := c.tf
 	tz := tf.tz
 	summary := titleOr(cal.Text(obj, "SUMMARY"), "Untitled event")
@@ -788,6 +795,7 @@ func (s *Server) taskPage(c *collectionCtx, uid string, obj *model.Object, notic
 	if obj == nil {
 		return page
 	}
+	page.Neighbours = s.cardNeighbours(c, uid)
 	summary := titleOr(cal.Text(obj, "SUMMARY"), "Untitled task")
 	page.Shell.Title, page.Summary = text(summary), text(summary)
 	page.Print = s.recordPrint(c, page.Summary)
@@ -843,7 +851,7 @@ func (s *Server) notePage(c *collectionCtx, uid string, obj *model.Object, notic
 		// On paper where the note lies and when it was written (print-5).
 		page.Print.Sources += text(" · " + when)
 	}
-	page.Rail.Neighbours = s.noteNeighbours(c, uid)
+	page.Neighbours = s.cardNeighbours(c, uid)
 	page.Doc.Title, page.Doc.Body, page.Doc.Rendered = text(title), text(body), cal.RenderMarkdown(body)
 	// Edit with its pencil, Export Markdown — its icon and «.md», the whole
 	// name its hint (note 69) —, Send and Print sit in the bar over the

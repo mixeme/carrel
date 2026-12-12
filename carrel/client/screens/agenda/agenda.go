@@ -497,11 +497,13 @@ func side(d view.Details) *w.Side {
 		}})
 	}
 	if attach != nil || len(d.Attach) > 0 {
-		rubric := w.Rubric{Text: "Attachments"}
+		// The number of attachments is a badge of the rubric, the Attach
+		// menu beside it (s-agenda-1, s-agenda-2).
+		rubric := w.Rubric{Text: "Attachments", Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(d.Attach))}}}
 		if attach != nil {
 			b := bind.Button(*attach, "")
 			b.Menu, b.Small = true, true
-			rubric.Items = []w.RubricPart{w.Drop{Trigger: b, Menu: w.Menu{Items: append(bind.MenuItems(attach.Arrow, ""), bind.Uploads(attach.Arrow, upload)...), Width: w.MenuWidth212, Pop: w.MenuUnder}}}
+			rubric.Items = append(rubric.Items, w.Drop{Trigger: b, Menu: w.Menu{Items: append(bind.MenuItems(attach.Arrow, ""), bind.Uploads(attach.Arrow, upload)...), Width: w.MenuWidth212, Pop: w.MenuUnder}})
 		}
 		sec := []w.SecPart{rubric}
 		if len(d.Attach) > 0 {
@@ -518,7 +520,9 @@ func side(d view.Details) *w.Side {
 				w.Dim{Parts: []w.Inline{w.Text(bind.RelatedAbout(r, lead))}},
 			})
 		}
-		items = append(items, w.Sec{Items: []w.SecPart{w.Rubric{Text: "Related"}, w.SecList{Items: lines}}})
+		// The count of related records is a badge of the rubric (s-agenda-1,
+		// s-agenda-2: «Related [0]»).
+		items = append(items, w.Sec{Items: []w.SecPart{w.Rubric{Text: "Related", Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(d.Related))}}}, w.SecList{Items: lines}}})
 	}
 	items = append(items, w.Sec{Items: []w.SecPart{w.Rubric{Text: "Source"}, source(d.Source)}})
 	for _, b := range danger {

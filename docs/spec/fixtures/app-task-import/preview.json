@@ -18,6 +18,7 @@
       "method": "POST"
     }
   ],
+  "back": null,
   "counts": [
     {
       "count": 3,
@@ -199,7 +200,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

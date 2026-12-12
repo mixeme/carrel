@@ -28,6 +28,9 @@ type FilesPage struct {
 	// Subtitle — строка под заголовком папки: подключение хранилища,
 	// «sftpgo · vps» (s-files-1, s-files-15)
 	Subtitle Text `json:"subtitle"`
+	// Colour — метка хранилища перед строкой Subtitle, как у источника в
+	// рейле (s-files-1: «▍ sftpgo · vps · 4 items»); пусто — метки нет
+	Colour Colour `json:"colour,omitempty"`
 	// Count — сколько в папке, «5 items», «1 item», «0 items», после метки
 	// папки вложений (s-files-1, states-32): всё, что в ней лежит, а не то,
 	// что оставил фильтр; пусто — папка не прочитана (states-33)

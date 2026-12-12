@@ -1,4 +1,5 @@
 {
+  "back": null,
   "details": null,
   "form": {
     "action": "/app/settings/mailboxes/m-home/folders",
@@ -262,7 +263,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

@@ -42,9 +42,12 @@ var (
 // what a badge of a time made in another zone says, the attachment kept
 // inside the event.
 const (
-	lead     = "· "
-	zoneHint = "Created in another time zone"
-	inside   = "in the event"
+	lead           = "· "
+	sep            = " · "
+	zoneHint       = "Created in another time zone"
+	inside         = "in the event"
+	neighboursWord = "Neighbours"
+	ofWord         = "of"
 )
 
 // attachID is the name of the action Attach (C-7.5): the screen puts it in
@@ -68,15 +71,66 @@ const attachID = "attach.add"
 //     calendars; the source.
 //   - The deletion at the foot, and under it the line of a series.
 func Screen(p *view.EventPage) w.Shell {
-	title := &w.HeadTitle{Text: string(p.Summary)}
-	h := w.Head{Title: title, Subs: []w.HeadSub{bind.SourceSub(p.Source.Colour, view.Text(p.Source.Stamp))}}
+	// The card of a linked record (s-agenda-25) keeps the old anatomy: its
+	// frame draws the fields and the sections without the document's layout.
+	// The reading card alone (s-agenda-2) is the object card: the name, the
+	// fields and the description in the document, the blocks in the column
+	// beside it, the place among the calendar's records in the head's meta
+	// line.
 	if p.LinkedRecord {
-		// The linked record: where it is kept, no one calendar (s-agenda-25).
-		h.Subs = []w.HeadSub{{Parts: []w.HeadSubPart{w.Text(p.Subtitle)}}}
+		return linked(p)
 	}
-	var acts []w.ActsPart
-	var attach *view.Action
-	var danger []w.Button
+	t := bind.Top(p.Top, top)
+	h := w.Head{Pad: w.HeadRule}
+	if p.Back != nil {
+		b := bind.Button(*p.Back, "")
+		h.Back = &b
+	}
+	h.Meta = bind.CardMeta(p.Source.Colour, view.Text(p.Source.Stamp), "", w.MarkH11, sep, neighboursWord, ofWord, p.Neighbours)
+	acts, attach, danger := actions(p)
+	h.Acts = &w.Acts{Items: acts}
+	doc := w.Doc{Items: []w.DocPart{w.DocTitle{Text: string(p.Summary)}, fields(p.Fields)}}
+	if p.Body != "" {
+		doc.Items = append(doc.Items, w.DocHeading{Text: "Description"}, w.Prose{Parts: []w.Inline{w.Text(string(p.Body))}})
+	}
+	layout := w.DocLayout{Items: []w.DocLayoutPart{doc, w.Docmeta{Sections: panel(p, attach), Danger: dangerOf(danger, p)}}}
+	main := []w.MainPart{h}
+	main = append(main, bind.Notices(p.Notices, w.MsgSpacePage)...)
+	if p.Loss != nil {
+		main = append(main, bind.Loss(*p.Loss, w.MsgSpacePage)...)
+	}
+	main = append(main, layout)
+	return w.Shell{Top: &t, Body: w.ShellBody{Rail: railParts(p.Rail), Main: w.Main{Items: main}}}
+}
+
+// linked is the card of a linked event (s-agenda-25): where it is kept, the
+// fields and the sections of the old body, no source and no deletion.
+func linked(p *view.EventPage) w.Shell {
+	h := w.Head{Title: &w.HeadTitle{Text: string(p.Summary)}, Subs: []w.HeadSub{{Parts: []w.HeadSubPart{w.Text(p.Subtitle)}}}}
+	if p.Back != nil {
+		b := bind.Button(*p.Back, "")
+		h.Back = &b
+	}
+	acts, attach, _ := actions(p)
+	h.Acts = &w.Acts{Items: acts}
+	main := []w.MainPart{h}
+	main = append(main, bind.Notices(p.Notices, w.MsgSpacePage)...)
+	main = append(main, linkedFields(p.Fields))
+	if p.Body != "" {
+		main = append(main, w.Sec{Items: []w.SecPart{w.Rubric{Text: "Description"}, w.Prose{Parts: []w.Inline{w.Text(p.Body)}}}})
+	}
+	for _, sec := range oldSections(p, attach) {
+		main = append(main, sec)
+	}
+	t := bind.Top(p.Top, top)
+	return w.Shell{Top: &t, Body: w.ShellBody{Rail: railParts(p.Rail), Main: w.Main{Items: main}}}
+}
+
+// actions are the head's actions on view, the Attach menu apart (the column
+// wears it in its rubric, s-agenda-2) and the deletion apart (the foot of
+// the column): Edit, New task, Send, Print of the third rank, «⋯» with the
+// record's menu.
+func actions(p *view.EventPage) (acts []w.ActsPart, attach *view.Action, danger []w.Button) {
 	for _, a := range p.Actions {
 		switch {
 		case a.ID == attachID:
@@ -97,16 +151,95 @@ func Screen(p *view.EventPage) w.Shell {
 			Menu:    w.Menu{Items: append(bind.Twins(p.Actions, printID), bind.MenuItems(p.Menu, rail.ReadOnly)...), Width: w.MenuWidth212, Pop: w.MenuUnderEnd},
 		})
 	}
-	h.Acts = &w.Acts{Items: acts}
-	main := []w.MainPart{h}
-	main = append(main, bind.Notices(p.Notices, w.MsgSpacePage)...)
-	if p.Loss != nil {
-		main = append(main, bind.Loss(*p.Loss, w.MsgSpacePage)...)
+	return acts, attach, danger
+}
+
+// panel is the column beside the document (s-agenda-2): the people, the
+// attachments with Attach in their rubric, the related records, the same
+// event in other calendars, the source.
+func panel(p *view.EventPage, attach *view.Action) []w.DocmetaSec {
+	var secs []w.DocmetaSec
+	if len(p.Attendees) > 0 {
+		refs := w.DocRefs{}
+		for _, a := range p.Attendees {
+			refs.Items = append(refs.Items, attendeeRef(a))
+		}
+		secs = append(secs, w.DocmetaSec{Title: w.Rubric{Text: "Attendees", Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(p.Attendees))}}}, Items: []w.DocmetaPart{refs}})
 	}
-	main = append(main, fields(p.Fields))
-	if p.Body != "" {
-		main = append(main, w.Sec{Items: []w.SecPart{w.Rubric{Text: "Description"}, w.Prose{Parts: []w.Inline{w.Text(p.Body)}}}})
+	if attach != nil || len(p.Attach) > 0 {
+		rubric := w.Rubric{Text: "Attachments", Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(p.Attach))}}}
+		if attach != nil {
+			b := bind.Button(*attach, "")
+			b.Menu, b.Small = true, true
+			rubric.Items = append(rubric.Items, w.Drop{Trigger: b, Menu: w.Menu{Items: append(bind.MenuItems(attach.Arrow, ""), bind.Uploads(attach.Arrow, upload)...), Width: w.MenuWidth212, Pop: w.MenuUnder}})
+		}
+		sec := w.DocmetaSec{Title: rubric}
+		if len(p.Attach) > 0 {
+			var items []w.DocmetaPart
+			for _, a := range p.Attach {
+				at := w.DocAttach{Name: string(a.Name), Size: w.Dim{Parts: []w.Inline{w.Text(lead + string(a.Type) + sep + string(a.Size))}}, Href: a.Href, From: bind.From(a.From)}
+				if a.Inline {
+					at.Where = w.Badge{Label: inside}
+				}
+				items = append(items, at)
+			}
+			sec.Items = items
+		}
+		secs = append(secs, sec)
 	}
+	if len(p.Related) > 0 {
+		refs := w.DocRefs{}
+		for _, r := range p.Related {
+			ref := w.DocRef{Name: string(r.Title), Href: r.Href, What: w.Dim{Parts: []w.Inline{w.Text(bind.RelatedAbout(r, lead))}}}
+			ref.From = bind.From(r.From)
+			refs.Items = append(refs.Items, ref)
+		}
+		secs = append(secs, w.DocmetaSec{Title: w.Rubric{Text: "Related", Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(p.Related))}}}, Items: []w.DocmetaPart{refs}})
+	}
+	if len(p.Linked) > 0 {
+		refs := w.DocRefs{}
+		for _, f := range p.Linked {
+			ref := w.DocRef{Mark: &w.Mark{Colour: string(f.Colour), Size: w.MarkH11Inline}, Name: string(f.Label), Href: f.Href}
+			if f.Value != "" {
+				ref.What = w.Dim{Parts: []w.Inline{w.Text(lead + string(f.Value))}}
+			}
+			refs.Items = append(refs.Items, ref)
+		}
+		secs = append(secs, w.DocmetaSec{
+			Title: w.Rubric{Text: keptRubric(false), Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(p.Linked)), Tone: w.BadgeLinked}}},
+			Items: []w.DocmetaPart{refs},
+		})
+	}
+	read := string(p.Source.LastRead)
+	if p.Source.Compared != "" {
+		read += sep + string(p.Source.Compared)
+	}
+	secs = append(secs, w.DocmetaSec{Title: w.Rubric{Text: "Source"}, Items: []w.DocmetaPart{
+		bind.Diag(bind.DiagLine{Name: "Path", Value: string(p.Source.Path)}, bind.DiagLine{Name: "Read", Value: read}),
+	}})
+	return secs
+}
+
+// attendeeRef is a person of the event as a record the column points at
+// (s-agenda-2): the book's mark where the books know the address, the name
+// leading to the card, a stranger by the address; what the person said
+// muted after the lead.
+func attendeeRef(a view.AttendeeRow) w.DocRef {
+	name := string(a.Name)
+	if a.Href == "" {
+		name = string(a.Email)
+	}
+	ref := w.DocRef{Name: name, Href: a.Href, What: w.Dim{Parts: []w.Inline{w.Text(lead + string(a.Status))}}}
+	if a.Colour != "" {
+		ref.Mark = &w.Mark{Colour: string(a.Colour), Size: w.MarkH11Inline}
+	}
+	return ref
+}
+
+// oldSections are the sections of a linked event's body (s-agenda-25): the
+// people, the attachments, the related records, the copies.
+func oldSections(p *view.EventPage, attach *view.Action) []w.MainPart {
+	main := []w.MainPart{}
 	if len(p.Attendees) > 0 {
 		var lines [][]w.SecItemPart
 		for _, a := range p.Attendees {
@@ -147,28 +280,22 @@ func Screen(p *view.EventPage) w.Shell {
 			lines = append(lines, bind.Book(f, lead))
 		}
 		main = append(main, w.Sec{Items: []w.SecPart{
-			w.Rubric{Text: keptRubric(p.LinkedRecord), Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(p.Linked)), Tone: w.BadgeLinked}}},
+			w.Rubric{Text: keptRubric(true), Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(p.Linked)), Tone: w.BadgeLinked}}},
 			w.SecList{Items: lines, Gap: w.StackGapTight},
 		}})
 	}
-	if p.LinkedRecord {
-		// The source and the deletion are a copy's (s-agenda-25).
-		t := bind.Top(p.Top, top)
-		return w.Shell{Top: &t, Body: w.ShellBody{Rail: railParts(p.Rail), Main: w.Main{Items: main}}}
+	return main
+}
+
+// dangerOf is the deletion at the column's end, the line of a series under
+// it (s-agenda-2); nil where there is none.
+func dangerOf(bs []w.Button, p *view.EventPage) *w.Danger {
+	if len(bs) == 0 {
+		return nil
 	}
-	read := string(p.Source.LastRead)
-	if p.Source.Compared != "" {
-		read += " · " + string(p.Source.Compared)
-	}
-	main = append(main, w.Sec{Items: []w.SecPart{
-		w.Rubric{Text: "Source"},
-		bind.Diag(bind.DiagLine{Name: "Path", Value: string(p.Source.Path)}, bind.DiagLine{Name: "Read", Value: read}),
-	}})
-	for _, b := range danger {
-		main = append(main, w.Danger{Button: b, Note: string(p.Recurrence.Note)})
-	}
-	t := bind.Top(p.Top, top)
-	return w.Shell{Top: &t, Body: w.ShellBody{Rail: railParts(p.Rail), Main: w.Main{Items: main}}}
+	b := bs[0]
+	b.Icon = ""
+	return &w.Danger{Button: b, Note: string(p.Recurrence.Note), Space: w.DangerAtEnd}
 }
 
 // Forms are the forms of the actions that post with none of their own: the
@@ -190,24 +317,43 @@ func Forms(p *view.EventPage) []w.PostForm {
 	return out
 }
 
-// railParts is the rail of return: «Back to list», with the phone's short
-// «Back» (U-1.3), the calendar's sources, the foot.
+// railParts is the card's rail: the section's own, as its list wears it —
+// the sections, the calendar's sources, the tags, the foot (snapshot
+// ca67dc2). The way back is no row here: it stands first in the head.
 func railParts(r view.Rail) []w.RailPart {
 	nav := w.Nav{}
 	for _, n := range r.Nav {
-		it := bind.NavItem(n)
-		it.Short = "Back"
-		nav.Items = append(nav.Items, it)
+		nav.Items = append(nav.Items, bind.NavItem(n))
 	}
 	parts := []w.RailPart{nav}
 	parts = append(parts, bind.Sources(r, rail)...)
 	return append(parts, bind.Foot(r, rail))
 }
 
+// linkedFields are the event's fields of a linked record's card (s-agenda-25):
+// the plain fields, as its frame draws them.
+func linkedFields(fs []view.Field) w.Fields {
+	out := w.Fields{}
+	for _, f := range fs {
+		it := bind.FieldsItem(f, lead)
+		if len(f.Runs) > 0 && f.Badge.Label != "" {
+			for i := len(it.Value) - 1; i >= 0; i-- {
+				if b, ok := it.Value[i].(w.Badge); ok {
+					b.Title = zoneHint
+					it.Value[i] = b
+					break
+				}
+			}
+		}
+		out.Items = append(out.Items, it)
+	}
+	return out
+}
+
 // fields are the event's fields as the lines of a card: When in its pieces,
 // a badge of a time made in another zone saying so where a pointer rests.
 func fields(fs []view.Field) w.Fields {
-	out := w.Fields{}
+	out := w.Fields{Variant: w.FieldsLetter}
 	for _, f := range fs {
 		it := bind.FieldsItem(f, lead)
 		if len(f.Runs) > 0 && f.Badge.Label != "" {

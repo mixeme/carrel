@@ -44,6 +44,15 @@ const filter = "Filter by word"
 // (M-6; s-mailbox-21): a letter is no kind of records (C-2.1).
 const letterWord = "letter"
 
+// timelineIcons are the marks beside a row's name, by what the row is: the
+// kind's icon for a record, the envelope for a letter (s-mailbox-21).
+var timelineIcons = map[view.Kind]w.Icon{
+	view.KindContact: "con", view.KindEvent: "cal", view.KindTask: "task", view.KindNote: "note", view.KindFile: "doc",
+}
+
+// letterIcon is the envelope of a letter's row (s-mailbox-21).
+const letterIcon w.Icon = "mail"
+
 // Screen draws the timeline from its view model.
 //
 //   - The shell: the top bar; the rail of sections with «Back to list» apart
@@ -104,14 +113,16 @@ func Screen(p *view.ContactTimelinePage) w.Shell {
 		rows := make([]w.ListRow, 0, len(g.Rows))
 		for _, r := range g.Rows {
 			// A letter says «letter» in the column of its kind (M-6;
-			// s-mailbox-21); a record says its kind.
-			what := string(r.Kind)
+			// s-mailbox-21); a record says its kind. The envelope marks a
+			// letter beside its name, the kind's icon every other row.
+			what, icon := string(r.Kind), timelineIcons[r.Kind]
 			if r.Letter {
-				what = letterWord
+				what, icon = letterWord, letterIcon
 			}
 			rows = append(rows, w.FindRow{
 				Mark:   w.Mark{Colour: string(r.Colour)},
 				Date:   string(r.When),
+				Icon:   icon,
 				Title:  []w.Inline{w.Text(r.Title)},
 				Detail: []w.Inline{w.Text(r.Why)},
 				What:   what,
@@ -122,9 +133,6 @@ func Screen(p *view.ContactTimelinePage) w.Shell {
 		main = append(main,
 			w.ListGroup{Title: w.Rubric{Text: string(g.Rubric), Form: w.RubricInline}, Count: &w.Num{Value: g.Count}},
 			w.List{Rows: rows})
-	}
-	if p.Note != "" {
-		main = append(main, w.Empty{Parts: []w.EmptyPart{w.Text(p.Note)}, Variant: w.EmptySmall})
 	}
 	t := bind.Top(p.Top, top)
 	var panel *w.Side

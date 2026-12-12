@@ -26,6 +26,7 @@
   ],
   "agree": [],
   "ask": "Choose a side for every property.",
+  "back": null,
   "deleted": false,
   "details": null,
   "form": {
@@ -128,7 +129,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

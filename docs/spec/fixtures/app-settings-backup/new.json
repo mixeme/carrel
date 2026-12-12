@@ -476,6 +476,7 @@
       }
     ]
   },
+  "back": null,
   "delete": null,
   "deleteNote": "",
   "details": null,
@@ -592,7 +593,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

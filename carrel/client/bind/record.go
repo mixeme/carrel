@@ -1,6 +1,8 @@
 package bind
 
 import (
+	"strconv"
+
 	"carrel.dev/carrel/server/view"
 	w "carrel.dev/typecase/widget"
 )
@@ -42,6 +44,46 @@ func Marked(colour view.Colour, subs []w.HeadSub) []w.HeadSub {
 	out := append([]w.HeadSub(nil), subs...)
 	out[0].Parts = append([]w.HeadSubPart{w.Mark{Colour: string(colour), Size: w.MarkH11}}, out[0].Parts...)
 	return out
+}
+
+// CardMeta is the card's meta line in the head (s-contacts-6, s-tasks-2,
+// s-notes-2, s-agenda-2): the source's mark, the stamp, the record's day
+// when it has one (monospaced, s-notes-2: «nextcloud · Записи · 10 August
+// 2026, 11:05»), and — when the record has a place among its list's records
+// — the Drop «N of M» of the neighbours, the open one on (the object card's
+// variant В2). size is the mark's drawn height: H11 on the three cards, H12
+// on a note's (s-notes-2). sep joins the pieces (« · »), title is the
+// screen's word for the Drop («Neighbours»), of its «of» («3 of 12»). nil —
+// no line at all.
+func CardMeta(colour view.Colour, stamp, when view.Text, size w.MarkSize, sep, title, of string, n *view.Neighbours) *w.HeadSub {
+	var parts []w.HeadSubPart
+	if colour != "" {
+		parts = append(parts, w.Mark{Colour: string(colour), Size: size})
+	}
+	if stamp != "" {
+		parts = append(parts, w.Text(stamp))
+	}
+	if when != "" {
+		if stamp != "" {
+			parts = append(parts, w.Text(sep))
+		}
+		parts = append(parts, w.Mono{Text: string(when)})
+	}
+	if n != nil && len(n.Items) > 0 {
+		parts = append(parts, w.Text(sep))
+		items := make([]w.MenuPart, 0, len(n.Items))
+		for _, a := range n.Items {
+			items = append(items, w.MenuItem{Label: string(a.Label), On: a.On, Href: a.Href})
+		}
+		parts = append(parts, w.Drop{
+			Trigger: w.Button{Label: strconv.Itoa(n.At) + " " + of + " " + strconv.Itoa(n.Of), Menu: true, Small: true, Title: title},
+			Menu:    w.Menu{Items: items, Width: w.MenuWidth212, Pop: w.MenuUnder},
+		})
+	}
+	if len(parts) == 0 {
+		return nil
+	}
+	return &w.HeadSub{Parts: parts}
 }
 
 // SubAlert is a sentence of the model in its pieces as the line under a

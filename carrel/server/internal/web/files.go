@@ -718,8 +718,10 @@ func (s *Server) folderPage(r *http.Request, c *fileCtx, segs []string, entries 
 	// The line under the title: whose storage this is and, on a read-only
 	// one, the one reason Upload and New folder stand off (s-files-15).
 	// After it the folder counts what it holds (s-files-1), and a read-only
-	// storage says so last (states-34).
+	// storage says so last (states-34). The storage's mark opens the line
+	// (s-files-1: «▍ sftpgo · vps · 4 items»).
 	page.Subtitle, page.Count = text(connLabel(c.conn)), text(plural(len(entries), "item"))
+	page.Colour = catalogColour(c.col)
 	if c.readOnly() {
 		page.ReadOnly = true // its badge after the count (states-34)
 	}

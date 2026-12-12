@@ -56,7 +56,9 @@ func TestTheAppWorksWithoutScripts(t *testing.T) {
 
 	// An event, a task, a note: the same, in the one calendar.
 	for _, k := range []struct{ section, title, edited string }{
-		{"Calendar", "Standup", "Standup moved"},
+		// The section is «Events» since the batch of 07.12.2026 (the
+		// owner: «Events берём»), as the frames draw it.
+		{"Events", "Standup", "Standup moved"},
 		{"Tasks", "Pay the rent", "Pay the rent today"},
 		{"Notes", "Reading list", "Reading list, short"},
 	} {
@@ -96,8 +98,12 @@ func TestTheAppWorksWithoutScripts(t *testing.T) {
 	guest.go_(attr(link, "value"))
 	guest.says("Bob Builder")
 
+	// The way back from a card is its head's first button, named for the
+	// collection («← People»), not the rail's «Back to list» (snapshot
+	// Typecase ca67dc2, the owner's decision of 10.12.2026).
+	b.follow("People")
+
 	// A storage: connected, ticked, a file sent by its form and fetched back.
-	b.follow("Back to list")
 	b.follow("Files")
 	b.follow("Connect account")
 	b.press("Connect", url.Values{"label": {"store"}, "server": {stand.URL + davtest.FileRoot}, "login": {"alice"}, "password": {"secret"}}, nil)

@@ -10,6 +10,7 @@
   ],
   "agree": [],
   "ask": "Choose a side.",
+  "back": null,
   "deleted": true,
   "details": null,
   "form": {
@@ -112,7 +113,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

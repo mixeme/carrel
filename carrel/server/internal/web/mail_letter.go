@@ -56,6 +56,33 @@ func (s *Server) letterHref(m sealed.Mailbox, folder string, uid imap.UID) strin
 	return s.folderHref(m, folder) + "/" + strconv.FormatUint(uint64(uid), 10)
 }
 
+// letterNeighbourSpan is how many letters of the folder the head's Drop
+// carries on each side of the open one (s-mailbox-6): the whole folder for a
+// usual one, a window only for a very large one, as the notes' rail is
+// windowed (neighbourSpan).
+const letterNeighbourSpan = 250
+
+// letterNeighbours is the head's Drop of the letters beside the open one
+// (s-mailbox-6): the folder's letters in its order, the open one On, the
+// place «N of M». Its icon is the envelope. nil — nothing to show: the
+// folder was not listed, the letter is not among its letters, or it is the
+// only one.
+func (s *Server) letterNeighbours(m sealed.Mailbox, folder string, uid imap.UID, letters []mailbox.Searched, at, total int) *view.Neighbours {
+	if len(letters) < 2 || total < 2 || at <= 0 {
+		return nil
+	}
+	n := &view.Neighbours{At: at, Of: total}
+	for _, l := range letters {
+		topic := l.Topic
+		if topic == "" {
+			topic = mailLetterNoTopic
+		}
+		n.Items = append(n.Items, view.Action{ID: "mail.neighbour", Label: text(topic), Icon: "i-mail",
+			Href: s.letterHref(m, folder, l.UID), Method: "GET", Enabled: true, On: l.UID == uid})
+	}
+	return n
+}
+
 // getMailLetter answers the page of one letter (s-mailbox-6): the rail, the
 // letter read (BODY.PEEK) and then marked read by its own command, its
 // headers, its text as blocks, its attachments listed, the sender, and the
@@ -81,6 +108,8 @@ func (s *Server) getMailLetter(w http.ResponseWriter, r *http.Request) {
 	}
 	var one mailbox.One
 	var younger, older imap.UID
+	var around []mailbox.Searched
+	var at, total int
 	var readErr error
 	open := &mailOpen{box: m, name: name}
 	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.ProgressSourceTimeout)
@@ -93,6 +122,9 @@ func (s *Server) getMailLetter(w http.ResponseWriter, r *http.Request) {
 			return err
 		}
 		younger, older, _ = c.Neighbours(name, uid)
+		// The head's Drop of neighbours (s-mailbox-6): a failure here leaves
+		// the letter readable, the line without the counter.
+		around, at, total, _ = c.Around(name, uid, letterNeighbourSpan)
 		if markSeen && !one.Seen {
 			// The opening marks it read: one command, after the text was
 			// read without touching it (M-5).
@@ -121,6 +153,7 @@ func (s *Server) getMailLetter(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.letterPage(&page, sess, m, name, uid, one, younger, older)
+	page.Neighbours = s.letterNeighbours(m, name, uid, around, at, total)
 	s.writePage(w, r, http.StatusOK, page)
 }
 

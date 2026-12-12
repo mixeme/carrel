@@ -10,6 +10,7 @@
   ],
   "agree": [],
   "ask": "",
+  "back": null,
   "deleted": false,
   "details": null,
   "form": null,
@@ -71,7 +72,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

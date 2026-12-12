@@ -1144,11 +1144,6 @@ func (s *Server) mailSheet(r *http.Request, sess *session.Session, d *mailDraft,
 		rows = append(rows, recipients(bccField, "Bcc"))
 	}
 	body := view.FormRow{Name: "text", Label: "Text", Kind: view.InputArea, Value: text(d.text())}
-	if block := signatureBlock(choice); block != "" {
-		// The signature is the mailbox's and follows the choice in From
-		// (s-mailbox-15; M-7).
-		body.HintRuns = view.Runs{{Text: "Signature of "}, {Text: text(choice.Box.Name()), Mark: view.RunStrong}, {Text: ": it follows the mailbox in From."}}
-	}
 	sheet.Form = s.plainForm("/app/mail/send", "POST", append([]view.FormRow{csrfField(sess)}, append(rows,
 		view.FormRow{Name: "subject", Label: "Subject", Kind: view.InputText, Value: text(d.Subject)}, body)...)...)
 	if len(s.composeChoices(sess, u)) > 0 {

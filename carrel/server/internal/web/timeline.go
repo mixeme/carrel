@@ -352,10 +352,10 @@ func personOf(uid string, obj *model.Object) timelinePerson {
 func timelineWindow(r *http.Request, tz *time.Location, now time.Time) (from, last time.Time) {
 	today := dayOf(now, tz)
 	from, last = today.AddDate(0, -timelineBack, 0), today.AddDate(0, timelineAhead, 0)
-	if v, err := time.ParseInLocation("2006-01-02", r.URL.Query().Get("from"), tz); err == nil && v.Before(today) {
+	if v, ok := parsedBarDay(r.URL.Query().Get("from"), tz); ok && v.Before(today) {
 		from = v
 	}
-	if v, err := time.ParseInLocation("2006-01-02", r.URL.Query().Get("to"), tz); err == nil && !v.Before(from) {
+	if v, ok := parsedBarDay(r.URL.Query().Get("to"), tz); ok && !v.Before(from) {
 		last = v
 	}
 	return from, last
@@ -791,9 +791,11 @@ func (s *Server) timelinePage(ctx context.Context, c *collectionCtx, obj *model.
 	// The range stays on the strip (s-contacts-7, s-contacts-14): the two
 	// days of the window and Show. «Widen the range» in the note is
 	// answered with it — there is no button of that name.
+	// Typed days, as the frame draws the range (Typecase ca67dc2, task
+	// 322): «01.01.2026», inputmode="numeric", not input[type=date].
 	fields := []view.FormRow{
-		{Name: "from", Label: "From", Kind: view.InputDate, Value: text(from.Format("2006-01-02")), Mono: true},
-		{Name: "to", Label: "To", Kind: view.InputDate, Value: text(last.Format("2006-01-02")), Mono: true},
+		{Name: "from", Label: "From", Kind: view.InputText, Value: text(tf.barDay(from)), Mono: true, Numeric: true},
+		{Name: "to", Label: "To", Kind: view.InputText, Value: text(tf.barDay(last)), Mono: true, Numeric: true},
 	}
 	if kind != "" {
 		fields = append(fields, view.FormRow{Name: "kind", Kind: view.InputHidden, Value: text(kind)})
@@ -804,7 +806,6 @@ func (s *Server) timelinePage(ctx context.Context, c *collectionCtx, obj *model.
 	form := s.plainForm(card+"/timeline", "GET", fields...)
 	form.Actions = []view.Action{{ID: "range.show", Label: "Show", Href: s.route(card + "/timeline"), Method: "GET", Enabled: true}}
 	page.Range = view.Range{From: text(tf.date(from)), To: text(tf.date(last)), Presets: []view.Action{}, Form: &form}
-	page.Note = text("Nothing was looked for before " + tf.date(from) + ". Widen the range if you need it.")
 	q := url.Values{"related": {person.uid}}
 	page.Actions = []view.Action{
 		{ID: "timeline.note", Label: "Write a note", Icon: "i-quill", Href: s.postQuery("/app/notes/quick", q), Method: "GET", Primary: true, Enabled: true},

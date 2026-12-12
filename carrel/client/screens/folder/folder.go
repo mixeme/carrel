@@ -388,6 +388,11 @@ func head(p *view.FilesPage) w.Head {
 		parts = append(parts, p)
 	}
 	if p.Subtitle != "" {
+		// The storage's mark opens the line (s-files-1: «▍ sftpgo · vps ·
+		// 4 items»).
+		if p.Colour != "" {
+			parts = append(parts, w.Mark{Colour: string(p.Colour), Size: w.MarkH11})
+		}
 		add(w.Text(p.Subtitle))
 	}
 	if p.Attachments {
@@ -725,17 +730,16 @@ func tiles(rows []view.FileRow) w.Grid {
 	return g
 }
 
-// side is the panel of the file selected: its name, its storage, the cross;
-// its preview; Download, Open, Rename, Move; its fields — the path small —;
-// the links' rubric with what the server does not keep; Delete.
+// side is the panel of the file selected: its name and the cross; its
+// preview; Download, Open, Rename, Move; its fields — the path small —;
+// the links' rubric with what the server does not keep; Delete. The panel's
+// head carries no line under the name (s-files-1, s-files-2: the storage is
+// the folder's own head, not the file's).
 func side(d view.Details) *w.Side {
 	h := w.Head{
 		Title: &w.HeadTitle{Text: string(d.Title), Size: w.HeadTitle17},
 		Acts:  &w.Acts{Items: []w.ActsPart{w.Close{Label: closePanel, Href: d.Close}}},
 		Pad:   w.HeadSnug,
-	}
-	if d.Subtitle != "" {
-		h.Subs = []w.HeadSub{{Parts: []w.HeadSubPart{w.Text(d.Subtitle)}}}
 	}
 	items := []w.SidePart{h}
 	if d.Preview != nil {

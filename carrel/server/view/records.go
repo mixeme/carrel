@@ -27,9 +27,13 @@ type ContactPage struct {
 	TimelineCount *int        `json:"timelineCount"`
 	More          Action      `json:"more"` // «Open the timeline» — ведёт на /timeline
 	Source        SourceBlock `json:"source"`
-	Actions       []Action    `json:"actions"` // кнопки на виду; удаление — Danger, клиент ставит его внизу
-	Menu          []MenuItem  `json:"menu"`    // «⋯»: Move, Copy, Export .vcf, Publish a link
-	ReadOnly      bool        `json:"readOnly"`
+	// Neighbours — соседи в книге для строки метки шапки (s-contacts-6):
+	// Drop «N of M» с записями книги; nil — книга не загружена или запись
+	// в ней одна
+	Neighbours *Neighbours `json:"neighbours"`
+	Actions    []Action    `json:"actions"` // кнопки на виду; удаление — Danger, клиент ставит его внизу
+	Menu       []MenuItem  `json:"menu"`    // «⋯»: Move, Copy, Export .vcf, Publish a link
+	ReadOnly   bool        `json:"readOnly"`
 }
 
 // ContactTimelinePage — лента человека: свой экран, потому что это список
@@ -157,14 +161,17 @@ type EventPage struct {
 	// Drop — бросок файла на страницу записи (s-io-20, записка Typecase
 	// 136): слова листа броска; файл уходит формой Attach «From this
 	// computer». nil — вложить нельзя
-	Drop     *AttachDrop   `json:"drop"`
-	Related  []TimelineRow `json:"related"`
-	Linked   []Field       `json:"linked"` // та же встреча в других календарях (S-16)
-	Source   SourceBlock   `json:"source"`
-	Loss     *LossReport   `json:"loss"`
-	Actions  []Action      `json:"actions"`  // на виду: правка, вложение, новая задача, удаление
-	Menu     []MenuItem    `json:"menu"`     // «⋯»: Move, Copy, Export .ics, Publish a link
-	ReadOnly bool          `json:"readOnly"` // чужая коллекция: правки нет вовсе, а не заблокированная форма
+	Drop    *AttachDrop   `json:"drop"`
+	Related []TimelineRow `json:"related"`
+	Linked  []Field       `json:"linked"` // та же встреча в других календарях (S-16)
+	Source  SourceBlock   `json:"source"`
+	Loss    *LossReport   `json:"loss"`
+	// Neighbours — соседи в календаре для строки метки шапки (s-agenda-2):
+	// Drop «N of M»; nil — календарь не загружен или запись в нём одна
+	Neighbours *Neighbours `json:"neighbours"`
+	Actions    []Action    `json:"actions"`  // на виду: правка, вложение, новая задача, удаление
+	Menu       []MenuItem  `json:"menu"`     // «⋯»: Move, Copy, Export .ics, Publish a link
+	ReadOnly   bool        `json:"readOnly"` // чужая коллекция: правки нет вовсе, а не заблокированная форма
 }
 
 // AttachDrop — слова листа броска на странице записи (s-io-20): Lead —
@@ -347,6 +354,9 @@ type TaskPage struct {
 	Linked  []Field       `json:"linked"` // та же задача в других списках (S-16)
 	Source  SourceBlock   `json:"source"`
 	Loss    *LossReport   `json:"loss"`
+	// Neighbours — соседи в списке для строки метки шапки (s-tasks-2): Drop
+	// «N of M»; nil — список не загружен или запись в нём одна
+	Neighbours *Neighbours `json:"neighbours"`
 	// Actions — на виду: Edit (i-pencil), Mark done, Attach, Print
 	// (record.print); удаление — Danger, внизу
 	Actions  []Action   `json:"actions"`
@@ -397,6 +407,10 @@ type NotePage struct {
 	Meta     NoteMeta    `json:"meta"`
 	Source   SourceBlock `json:"source"`
 	Loss     *LossReport `json:"loss"`
+	// Neighbours — соседи в тетради для строки метки шапки (s-notes-2,
+	// s-notes-20): Drop «N of M» с заметками тетради; nil — тетрадь не
+	// загружена или заметка в ней одна
+	Neighbours *Neighbours `json:"neighbours"`
 	// Drop — бросок файла на страницу записи (s-io-20, записка Typecase
 	// 136): слова листа броска; файл уходит формой Attach «From this
 	// computer». nil — вложить нельзя

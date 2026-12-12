@@ -28,6 +28,16 @@ type Run struct {
 	Colour Colour `json:"colour,omitempty"`
 }
 
+// Neighbours — соседи записи в её списке для строки метки шапки карточки
+// (s-contacts-6, s-tasks-2, s-notes-2, s-agenda-2: счётчик места «N of M» —
+// Drop соседей, вариант В2; списка Neighbours в рейле нет). nil — список
+// этой сессии не загружен или запись в нём одна.
+type Neighbours struct {
+	At    int      `json:"at"`    // место открытой записи в списке, с 1
+	Of    int      `json:"of"`    // сколько записей в списке
+	Items []Action `json:"items"` // записи списка в его порядке, открытая On
+}
+
 // Action — кнопка, пункт меню и строка панели — одно и то же.
 type Action struct {
 	ID     string `json:"id"` // устойчивое имя действия, C-7

@@ -26,6 +26,7 @@
       "method": "GET"
     }
   ],
+  "back": null,
   "closed": false,
   "details": null,
   "escrow": [],
@@ -147,19 +148,6 @@
             "readOnly": false,
             "required": false,
             "value": "Михаил Енученко\nвёрстка и допечатная подготовка"
-          },
-          {
-            "add": null,
-            "error": "",
-            "extra": null,
-            "hint": "Tick it when a letter is not found by a word that is only in its text. Search then says so.",
-            "kind": "check",
-            "label": "This server searches only the headers of letters",
-            "name": "headersOnly",
-            "options": [],
-            "readOnly": false,
-            "required": false,
-            "value": ""
           },
           {
             "add": null,
@@ -288,7 +276,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

@@ -722,11 +722,26 @@ func (s *Server) postContactRewrite(w http.ResponseWriter, r *http.Request) {
 	s.users.Journal(c.sess.AccountID(), "contact.rewrite", fmt.Sprintf("%d of %d", out.written, p.count(answer)))
 	card, err := c.find(r.Context(), p.UID)
 	if err != nil {
-		s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, p.UID, nil, out.notice(p, answer)))
+		s.writePage(w, r, http.StatusOK, rewriteAnswerPage(s, c, s.cardAnswer(r, c, p.UID, nil, out.notice(p, answer))))
 		return
 	}
 	// The card as it is opened, its other copies with it (s-contacts-16).
-	s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, p.UID, card, out.notice(p, answer)))
+	s.writePage(w, r, http.StatusOK, rewriteAnswerPage(s, c, s.cardAnswer(r, c, p.UID, card, out.notice(p, answer))))
+}
+
+// rewriteAnswerPage is the card an answer of the rewrite sheet leaves (s-
+// contacts-16): the back rail of the card the plan came from — one row back
+// and the collections of the record's account — and no head button. The
+// card's own section rail belongs to reading and editing (s-contacts-6), and
+// the frame draws this one with the way out in the rail.
+func rewriteAnswerPage(s *Server, c *collectionCtx, page any) any {
+	cp, ok := page.(view.ContactPage)
+	if !ok {
+		return page
+	}
+	cp.Shell.Rail = s.recordRail(c, s.listBack(c))
+	cp.Shell.Back = nil
+	return cp
 }
 
 // rewriteOutcome is what answering the sheet did.

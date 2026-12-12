@@ -161,6 +161,7 @@
     "note": null,
     "notes": null,
     "published": {
+      "back": null,
       "details": null,
       "empty": null,
       "look": {
@@ -270,7 +271,6 @@
             "method": "GET"
           }
         ],
-        "neighbours": [],
         "note": "",
         "sections": [],
         "shortcuts": [],

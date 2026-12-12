@@ -1,4 +1,5 @@
 {
+  "back": null,
   "details": null,
   "doc": {
     "bar": [
@@ -564,6 +565,7 @@
     "tagsBadge": null,
     "tagsFrom": null
   },
+  "neighbours": null,
   "notices": [],
   "print": {
     "range": "",
@@ -592,7 +594,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

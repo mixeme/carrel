@@ -460,6 +460,9 @@ var All = []Screen{
 			}
 			return nil // nothing on paper is pressed
 		},
+		// ждёт библиотеку: U-5.5 #23 — галка сводной строки рейла на кадре
+		// карточки без is-part.
+		Waits: []Wait{{Row: 23, Fixture: "app-contact/normal"}},
 	},
 	{
 		Model:  func() any { return new(view.ContactTimelinePage) },
@@ -520,6 +523,9 @@ var All = []Screen{
 			return ownForm(event.Drop(model.(*view.EventPage)))
 		},
 		Forms: func(model any) []widget.PostForm { return event.Forms(model.(*view.EventPage)) },
+		// ждёт библиотеку: U-5.5 #23 — галка сводной строки рейла на кадре
+		// карточки без is-part.
+		Waits: []Wait{{Row: 23, Fixture: "app-event/normal"}},
 	},
 	{
 		Model:  func() any { return new(view.EventEditPage) },
@@ -562,6 +568,9 @@ var All = []Screen{
 			return ownForm(task.Drop(model.(*view.TaskPage)))
 		},
 		Forms: func(model any) []widget.PostForm { return task.Forms(model.(*view.TaskPage)) },
+		// ждёт библиотеку: U-5.5 #23 — галка сводной строки рейла на кадре
+		// карточки без is-part.
+		Waits: []Wait{{Row: 23, Fixture: "app-task/normal"}},
 	},
 	{
 		Model:  func() any { return new(view.TaskEditPage) },
@@ -613,7 +622,13 @@ var All = []Screen{
 			}
 			return nil // nothing on paper is pressed
 		},
-		Waits: []Wait{},
+		// ждёт библиотеку: U-5.5 #23 — галка сводной строки рейла на кадре
+		// карточки без is-part.
+		Waits: []Wait{
+			{Row: 23, Fixture: "app-note/normal"},
+			{Row: 23, Fixture: "app-note-edit/normal"},
+			{Row: 23, Fixture: "app-note/source"},
+		},
 	},
 	{
 		Model: func() any { return new(view.ConflictPage) },
@@ -651,6 +666,14 @@ var All = []Screen{
 		Draw:   func(model any) Root { return mailbox.Letter(model.(*view.MailLetterPage)) },
 		Title:  func(model any) string { return string(model.(*view.MailLetterPage).Title) },
 		Forms:  func(model any) []widget.PostForm { return mailbox.LetterForms(model.(*view.MailLetterPage)) },
+		// ждёт библиотеку: U-5.5 #24 — кадр рисует Attach у вложений
+		// прочитанного письма, которого нести некому.
+		Waits: []Wait{
+			{Row: 24, Fixture: "app-mail-letter/normal"},
+			{Row: 24, Fixture: "app-mail-letter/menu"},
+			{Row: 24, Fixture: "app-mail-letter/cut"},
+			{Row: 24, Fixture: "app-mail-letter/html"},
+		},
 	},
 	{
 		Model:  func() any { return new(view.MailImportSheet) },
@@ -922,6 +945,15 @@ var All = []Screen{
 				return folder.Forms(p)
 			}
 			return nil // nothing on paper is pressed
+		},
+		// ждёт библиотеку: U-5.5 #24 — кадры папки расходятся в метке
+		// хранилища перед строкой шапки.
+		Waits: []Wait{
+			{Row: 24, Fixture: "app-files-folder/normal"},
+			{Row: 24, Fixture: "app-files-folder/empty"},
+			{Row: 24, Fixture: "app-files-folder/source-error"},
+			{Row: 24, Fixture: "app-files-folder/readonly"},
+			{Row: 24, Fixture: "app-files-folder/tiles"},
 		},
 	},
 	{

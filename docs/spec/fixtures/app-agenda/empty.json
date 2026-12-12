@@ -1,4 +1,5 @@
 {
+  "back": null,
   "bar": {
     "actions": [
       {
@@ -320,28 +321,30 @@
                 "error": "",
                 "extra": null,
                 "hint": "",
-                "kind": "date",
+                "kind": "text",
                 "label": "From",
                 "mono": true,
                 "name": "from",
+                "numeric": true,
                 "options": [],
                 "readOnly": false,
                 "required": false,
-                "value": "2027-01-04"
+                "value": "04.01.2027"
               },
               {
                 "add": null,
                 "error": "",
                 "extra": null,
                 "hint": "",
-                "kind": "date",
+                "kind": "text",
                 "label": "To",
                 "mono": true,
                 "name": "to",
+                "numeric": true,
                 "options": [],
                 "readOnly": false,
                 "required": false,
-                "value": "2027-01-10"
+                "value": "10.01.2027"
               }
             ],
             "unfold": null
@@ -488,7 +491,7 @@
         "href": "/app/calendar",
         "icon": "i-cal",
         "id": "nav.calendar",
-        "label": "Calendar",
+        "label": "Events",
         "method": "GET",
         "on": true
       },
@@ -529,7 +532,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "6 of 8 collections ticked",
     "sections": [
       {

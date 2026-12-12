@@ -21,6 +21,7 @@
     "rows": [],
     "suggest": "/app/contacts/suggest"
   },
+  "back": null,
   "delete": null,
   "details": null,
   "foreign": [],
@@ -3329,7 +3330,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

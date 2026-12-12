@@ -56,6 +56,27 @@ func (f timeFmt) date(t time.Time) string {
 	return t.In(f.tz).Format("2 January 2006")
 }
 
+// barDay is a day of a bar's range as the field holds it: «10.08.2026»
+// (s-contacts-7, s-agenda-1). The frame draws the range's fields as typed
+// dates, not input[type=date] (Typecase ca67dc2, task 322 — the owner on the
+// phone: «Поля с датами выглядят корявыми»), and a typed day is DD.MM.YYYY.
+func (f timeFmt) barDay(t time.Time) string {
+	return t.In(f.tz).Format("02.01.2006")
+}
+
+// parsedBarDay reads a day of a bar's range: the typed «10.08.2026» the
+// frame draws, and — what an older link or a form posted before the change
+// still says — YYYY-MM-DD. It answers a day that exists.
+func parsedBarDay(v string, tz *time.Location) (time.Time, bool) {
+	v = strings.TrimSpace(v)
+	for _, layout := range []string{"02.01.2006", "2006-01-02"} {
+		if d, err := time.ParseInLocation(layout, v, tz); err == nil {
+			return d, true
+		}
+	}
+	return time.Time{}, false
+}
+
 // numDate and numStamp are a day and a minute in numbers, as the tables of
 // files and of links draw them monospaced (s-files-1, s-publish-1): «2026-
 // 08-10», «2026-08-10 08:41». The owner's word of 09.10.2026: as the frame

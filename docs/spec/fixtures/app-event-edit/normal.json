@@ -76,6 +76,7 @@
     ],
     "suggest": "/app/contacts/suggest"
   },
+  "back": null,
   "delete": {
     "csrf": "csrf",
     "danger": true,
@@ -3676,7 +3677,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

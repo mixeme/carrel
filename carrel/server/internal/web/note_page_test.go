@@ -81,8 +81,11 @@ func frameNeighbours(t *testing.T, id string) (before, after int) {
 	return on, len(rows) - on - 1
 }
 
-func neighbourLabels(rail view.Rail) (labels []string, on string) {
-	for _, a := range rail.Neighbours {
+func neighbourLabels(n *view.Neighbours) (labels []string, on string) {
+	if n == nil {
+		return nil, ""
+	}
+	for _, a := range n.Items {
 		labels = append(labels, string(a.Label))
 		if a.On {
 			on = string(a.Label)
@@ -91,14 +94,14 @@ func neighbourLabels(rail view.Rail) (labels []string, on string) {
 	return labels, on
 }
 
-// from-typecase notes 9 and 18, s-notes-2 and s-notes-20: the rail of a
-// note's page, read and edited, lists its neighbours in the order of the
-// notebook's list and marks the open one. The frames open a note inside the
-// list; the rail holds the whole notebook (the owner, 24.11.2026). The
-// neighbours are all of the open notebook — a note of another one, however
-// close its day, is not among them. They come from the list the session
-// holds: a notebook not loaded has none, and nothing is asked for them.
-func TestNotePageRailHasNeighbours(t *testing.T) {
+// from-typecase notes 9, 18 and 258, s-notes-2 and s-notes-20: a note's
+// page, read and edited, carries the neighbours of its notebook in the head's
+// Drop (Neighbours, «N of M»), the open one marked, and no list in the rail
+// (the object card's variant В2). The neighbours are the whole notebook — a
+// note of another one, however close its day, is not among them. They come
+// from the list the session holds: a notebook not loaded has none, and
+// nothing is asked for them.
+func TestNotePageHeadHasNeighbours(t *testing.T) {
 	f := newNoteShelf(t)
 	list := f.path("notes")
 	// Diary holds a note between Third and Fourth.
@@ -106,8 +109,8 @@ func TestNotePageRailHasNeighbours(t *testing.T) {
 		"DTSTART:20260103T120000Z\nSUMMARY:Elsewhere\nEND:VJOURNAL"))
 
 	cold := decode[view.NotePage](t, f.h.do(get(list+"/n3", f.sess)))
-	if len(cold.Rail.Neighbours) != 0 {
-		t.Errorf("neighbours of a notebook never loaded = %+v", cold.Rail.Neighbours)
+	if cold.Neighbours != nil {
+		t.Errorf("neighbours of a notebook never loaded = %+v", cold.Neighbours)
 	}
 
 	_ = f.h.do(get(list, f.sess))
@@ -124,16 +127,19 @@ func TestNotePageRailHasNeighbours(t *testing.T) {
 		rec := list + "/" + open.uid
 		for _, one := range []struct {
 			what string
-			rail view.Rail
+			n    *view.Neighbours
 		}{
-			{"reading", decode[view.NotePage](t, f.h.do(get(rec, f.sess))).Rail},
-			{"editing", decode[view.NotePage](t, f.h.do(get(rec+"/edit", f.sess))).Rail},
+			{"reading", decode[view.NotePage](t, f.h.do(get(rec, f.sess))).Neighbours},
+			{"editing", decode[view.NotePage](t, f.h.do(get(rec+"/edit", f.sess))).Neighbours},
 		} {
-			got, on := neighbourLabels(one.rail)
+			got, on := neighbourLabels(one.n)
 			if !equalStrings(got, want) || on != open.title {
 				t.Errorf("%s %s: neighbours = %q (on %q), want %q", one.what, open.title, got, on, want)
 			}
-			for _, a := range one.rail.Neighbours {
+			if one.n == nil || one.n.At != at+1 || one.n.Of != len(newest) {
+				t.Errorf("%s %s: place = %+v, want %d of %d", one.what, open.title, one.n, at+1, len(newest))
+			}
+			for _, a := range one.n.Items {
 				if a.Href == "" || a.Icon != "i-note" {
 					t.Errorf("%s: neighbour %+v opens nothing or has no icon", one.what, a)
 				}
@@ -170,9 +176,22 @@ func TestNoteEditIsThePage(t *testing.T) {
 		if p.Doc.Mode != view.NoteEditing || p.UID != "n3" || p.Doc.Title != "Third" {
 			t.Fatalf("%s: doc = %+v", req.what, p.Doc)
 		}
-		nav := frameNavItem.FindStringSubmatch(frame)
-		if nav == nil || len(p.Rail.Nav) != 1 || string(p.Rail.Nav[0].Label) != frameText(frameNavShort.ReplaceAllString(nav[1], "")) {
-			t.Errorf("%s: nav = %+v, want the frame's %q", req.what, p.Rail.Nav, frameText(frameNavShort.ReplaceAllString(nav[1], "")))
+		// The edit keeps the section's rail (s-notes-20 since ca67dc2): six
+		// sections with their counts, no one row of return — the way back is
+		// the head's button.
+		// The frame's item carries its count as one line («Contacts 8»); the
+		// nav row keeps the count apart (NavRow.Count), so the words are
+		// compared without the number.
+		var wantNav []string
+		for _, m := range frameNavItem.FindAllStringSubmatch(frame, -1) {
+			wantNav = append(wantNav, strings.TrimSpace(frameDigits.ReplaceAllString(frameText(frameNavShort.ReplaceAllString(m[1], "")), "")))
+		}
+		var gotNav []string
+		for _, n := range p.Rail.Nav {
+			gotNav = append(gotNav, string(n.Label))
+		}
+		if !equalStrings(gotNav, wantNav) {
+			t.Errorf("%s: nav = %q, want the frame's %q", req.what, gotNav, wantNav)
 		}
 		if len(p.Rail.Sections) == 0 {
 			t.Errorf("%s: the rail has no notebooks", req.what)

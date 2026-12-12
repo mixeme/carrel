@@ -63,6 +63,7 @@
           "target": "sheet"
         }
       ],
+      "back": null,
       "bar": {
         "actions": [],
         "columns": {
@@ -324,7 +325,6 @@
             "method": "GET"
           }
         ],
-        "neighbours": [],
         "note": "",
         "sections": [],
         "shortcuts": [],

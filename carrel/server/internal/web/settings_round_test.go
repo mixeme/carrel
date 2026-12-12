@@ -64,7 +64,9 @@ func TestKindRailFootsAreTheFrames(t *testing.T) {
 }
 
 var (
-	frameHeadActs = regexp.MustCompile(`(?s)<div class="tc-head">.*?<div class="tc-acts">(.*?)</div>`)
+	// The head's variant differs per frame (tc-head--rule on a card, --snug on
+	// a chronology): the regex takes the class list as it comes.
+	frameHeadActs = regexp.MustCompile(`(?s)<div class="tc-head[^"]*">.*?<div class="tc-acts">(.*?)</div>`)
 	frameHeadText = regexp.MustCompile(`(?s)<div class="tc-head__title">(.*?)</div><div class="tc-head__sub">(.*?)</div>`)
 )
 

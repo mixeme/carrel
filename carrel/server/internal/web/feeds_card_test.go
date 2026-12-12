@@ -60,7 +60,9 @@ func TestASubscriptionCardIsTheFrames(t *testing.T) {
 	if pw := shown.Password; pw == nil || !pw.Shown || pw.Value != "pw" || pw.Reveal.Label != "Hide password" || auditCount(f.h, "connection.password.reveal") != 1 {
 		t.Errorf("shown = %+v, journal %d", pw, auditCount(f.h, "connection.password.reveal"))
 	}
-	if len(c.Lands) != 2 || c.Lands[0].Label != "Calendar" || c.Lands[1].Label != "Tasks" {
+	// The calendar's section is named Events since the batch of 07.12.2026
+	// (the owner: «Events берём»).
+	if len(c.Lands) != 2 || c.Lands[0].Label != "Events" || c.Lands[1].Label != "Tasks" {
 		t.Fatalf("lands in = %+v", c.Lands)
 	}
 	for _, l := range c.Lands {

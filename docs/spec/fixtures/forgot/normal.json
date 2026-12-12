@@ -1,5 +1,12 @@
 {
   "asked": false,
+  "back": {
+    "enabled": true,
+    "href": "/login",
+    "id": "forgot.back",
+    "label": "Back to sign in",
+    "method": "GET"
+  },
   "form": {
     "action": "/forgot",
     "actions": [
@@ -35,6 +42,7 @@
             "add": null,
             "error": "",
             "extra": null,
+            "focus": true,
             "hint": "",
             "kind": "text",
             "label": "Login or email",
@@ -42,8 +50,7 @@
             "options": [],
             "readOnly": false,
             "required": true,
-            "value": "",
-            "focus": true
+            "value": ""
           }
         ],
         "unfold": null
@@ -59,12 +66,5 @@
   "notices": [],
   "options": [],
   "sent": false,
-  "title": "Forgotten your password?",
-  "back": {
-    "enabled": true,
-    "href": "/login",
-    "id": "forgot.back",
-    "label": "Back to sign in",
-    "method": "GET"
-  }
+  "title": "Forgotten your password?"
 }

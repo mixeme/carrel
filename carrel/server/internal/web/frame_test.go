@@ -67,9 +67,15 @@ func TestBackRailOnRecordScreens(t *testing.T) {
 	tickRail(t, f.h, f.sess, "contacts", list)
 	decode[view.ContactsListPage](t, f.h.do(get(list, f.sess)))
 
+	// A card keeps the section's rail since the snapshot ca67dc2 (the owner's
+	// decision of 10.12.2026): the way back is the head's first button, and
+	// the rail shows the catalog as the list does. The back rail stands on the
+	// edit below.
 	card := decode[view.ContactPage](t, f.h.do(get(rec, f.sess)))
-	if back := backRow(t, card.Rail); back.Label != "Back to list" || back.Href != list {
-		t.Errorf("record back = %+v", back)
+	// The head's button carries the collection's name («← People»), not the
+	// words «Back to list» (the object card's skeleton, ca67dc2).
+	if card.Back == nil || card.Back.Label != "People" || card.Back.Href != list {
+		t.Errorf("record back in the head = %+v", card.Back)
 	}
 	if _, people := railRow(t, card.Rail, "People"); people.Tick != view.TickOn || people.Count == nil || *people.Count != 1 || people.Href != list {
 		t.Errorf("people on the record = %+v", people)
@@ -216,9 +222,11 @@ func TestTagFilterOnCalendars(t *testing.T) {
 	if agenda.Print.Range != "7 September 2026 – 13 September 2026 · 1 event · home" {
 		t.Errorf("agenda print = %+v", agenda.Print)
 	}
+	// The event's card keeps the section's rail; the way back is its head's
+	// first button (snapshot ca67dc2, the owner's decision of 10.12.2026).
 	event := decode[view.EventPage](t, f.h.do(get(cal+"/e", f.sess)))
-	if back := backRow(t, event.Rail); back.Label != "Back to list" || back.Href != cal {
-		t.Errorf("event back = %+v", back)
+	if event.Back == nil || event.Back.Label != "Work" || event.Back.Href != cal {
+		t.Errorf("event back in the head = %+v", event.Back)
 	}
 }
 

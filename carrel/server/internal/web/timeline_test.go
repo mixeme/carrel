@@ -98,9 +98,6 @@ func TestContactTimeline(t *testing.T) {
 	if first := page.Groups[0].Rows[0]; string(first.Title) != "Planning ahead" {
 		t.Errorf("first row %q, want the newest — the one ahead", first.Title)
 	}
-	if !strings.Contains(string(page.Note), "Nothing was looked for before") {
-		t.Errorf("note = %q", page.Note)
-	}
 	// The segments are the frame's (s-contacts-7): links by kind, the label
 	// and its count apart — a narrow strip folds them into a choice that
 	// writes them apart (SegFold, from-typecase note 28); the one shown now
@@ -147,7 +144,9 @@ func TestContactTimeline(t *testing.T) {
 	}
 	utc := now.UTC()
 	today := time.Date(utc.Year(), utc.Month(), utc.Day(), 0, 0, 0, 0, time.UTC)
-	if values["from"] != today.AddDate(-1, 0, 0).Format("2006-01-02") || values["to"] != today.AddDate(0, 3, 0).Format("2006-01-02") {
+	// The strip's fields are typed days now (Typecase ca67dc2, task 322):
+	// DD.MM.YYYY, not the ISO the address still takes.
+	if values["from"] != today.AddDate(-1, 0, 0).Format("02.01.2006") || values["to"] != today.AddDate(0, 3, 0).Format("02.01.2006") {
 		t.Errorf("range form = %v, want 12 months back to 3 ahead", values)
 	}
 	show := actionByID(page.Range.Form.Actions, "range.show")

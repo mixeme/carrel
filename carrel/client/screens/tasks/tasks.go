@@ -498,11 +498,18 @@ func side(d view.Details) *w.Side {
 		}})
 	}
 	if attach != nil || len(d.Attach) > 0 {
+		// The number of attachments is a badge of the rubric, the Attach
+		// menu beside it (s-tasks-20, s-notes-33); a panel with no Attach —
+		// the list of the combined view (s-notes-1) — names the rubric alone
+		// and counts nothing.
 		rubric := w.Rubric{Text: "Attachments"}
 		if attach != nil {
 			b := bind.Button(*attach, "")
 			b.Menu, b.Small = true, true
-			rubric.Items = []w.RubricPart{w.Drop{Trigger: b, Menu: w.Menu{Items: append(bind.MenuItems(attach.Arrow, ""), bind.Uploads(attach.Arrow, upload)...), Width: w.MenuWidth212, Pop: w.MenuUnder}}}
+			rubric.Items = []w.RubricPart{
+				w.Badge{Label: strconv.Itoa(len(d.Attach))},
+				w.Drop{Trigger: b, Menu: w.Menu{Items: append(bind.MenuItems(attach.Arrow, ""), bind.Uploads(attach.Arrow, upload)...), Width: w.MenuWidth212, Pop: w.MenuUnder}},
+			}
 		}
 		sec := []w.SecPart{rubric}
 		if len(d.Attach) > 0 {
@@ -519,7 +526,13 @@ func side(d view.Details) *w.Side {
 				w.Dim{Parts: []w.Inline{w.Text(bind.RelatedAbout(r, lead))}},
 			}, r.From))
 		}
-		items = append(items, w.Sec{Items: []w.SecPart{w.Rubric{Text: "Related"}, w.SecList{Items: lines, Gap: w.StackGapTight}}})
+		// A linked record's panel counts the related records (s-tasks-1:
+		// «Related [0]»); a one-list panel names the rubric alone (s-tasks-20).
+		rubric := w.Rubric{Text: "Related"}
+		if d.LinkedRecord {
+			rubric.Items = []w.RubricPart{w.Badge{Label: strconv.Itoa(len(d.Related))}}
+		}
+		items = append(items, w.Sec{Items: []w.SecPart{rubric, w.SecList{Items: lines, Gap: w.StackGapTight}}})
 	}
 	if d.LinkedRecord {
 		items = append(items, bind.KeptSec("Where this task is kept", d.Books, lead))

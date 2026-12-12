@@ -1113,7 +1113,7 @@ func (s *Server) contactGroups(sess *session.Session, tf timeFmt, items []listed
 func weekWindow(tf timeFmt, from string) (time.Time, time.Time) {
 	start := tf.weekStart(tf.now.In(tf.tz))
 	if from != "" {
-		if d, err := time.ParseInLocation("2006-01-02", from, tf.tz); err == nil {
+		if d, ok := parsedBarDay(from, tf.tz); ok {
 			start = d
 		}
 	}
@@ -1135,8 +1135,9 @@ const (
 // before it starts, is the week — the address is never half-obeyed.
 func agendaWindow(tf timeFmt, q url.Values) (kind string, from, to time.Time) {
 	day := func(name string) (time.Time, bool) {
-		d, err := time.ParseInLocation("2006-01-02", strings.TrimSpace(q.Get(name)), tf.tz)
-		return d, err == nil
+		// The typed «10.08.2026» the frame draws, and YYYY-MM-DD of an
+		// older link or a form posted before (Typecase ca67dc2, task 322).
+		return parsedBarDay(q.Get(name), tf.tz)
 	}
 	today := dayOf(tf.now, tf.tz)
 	switch q.Get("view") {
@@ -1254,8 +1255,10 @@ func (s *Server) agendaRange(tf timeFmt, base, tag, kind string, from, to time.T
 	// client's scan Б6). To has no hint: the frame draws none (s-agenda-1).
 	form := s.plainForm(base, "GET",
 		view.FormRow{Name: "view", Kind: view.InputHidden, Value: agendaRange},
-		view.FormRow{Name: "from", Label: "From", Kind: view.InputDate, Value: text(from.Format("2006-01-02")), Mono: true},
-		view.FormRow{Name: "to", Label: "To", Kind: view.InputDate, Value: text(to.AddDate(0, 0, -1).Format("2006-01-02")), Mono: true},
+		// Typed days, as the frame draws the range (Typecase ca67dc2, task
+		// 322): «10.08.2026», inputmode="numeric", not input[type=date].
+		view.FormRow{Name: "from", Label: "From", Kind: view.InputText, Value: text(tf.barDay(from)), Mono: true, Numeric: true},
+		view.FormRow{Name: "to", Label: "To", Kind: view.InputText, Value: text(tf.barDay(to.AddDate(0, 0, -1))), Mono: true, Numeric: true},
 	)
 	form.Actions = []view.Action{{ID: "range.show", Label: "Show", Href: s.route(base), Method: "GET", Enabled: true}}
 	rng.Form = &form

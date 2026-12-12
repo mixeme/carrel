@@ -24,8 +24,11 @@ var (
 	frameTLRange = regexp.MustCompile(`(?s)<form class="tc-range" action="([^"]*)" method="(get)">(.*?)</form>`)
 	// «Filter by word», the first of the bar (Typecase's note 154).
 	frameTLFilter = regexp.MustCompile(`<div class="tc-bar[^"]*">\s*<form class="tc-in[^"]*" action="([^"]*)" method="get"[^>]*>.*?<input class="tc-q" type="search" name="([^"]*)" placeholder="[^"]*" aria-label="([^"]*)">`)
-	frameTLDay    = regexp.MustCompile(`<input class="tc-in[^"]*" type="date" value="[^"]*" name="([^"]*)" aria-label="([^"]*)">`)
-	frameSideDL   = regexp.MustCompile(`(?s)<div class="tc-side">.*?<dl class="tc-fields">(.*?)</dl>`)
+	// The range's days are typed dates in the bar (Typecase ca67dc2, task
+	// 322): a monospaced text field with inputmode="numeric", not
+	// input[type=date].
+	frameTLDay  = regexp.MustCompile(`<input class="tc-in[^"]*" type="text" inputmode="numeric" value="[^"]*" name="([^"]*)" aria-label="([^"]*)">`)
+	frameSideDL = regexp.MustCompile(`(?s)<div class="tc-side">.*?<dl class="tc-fields">(.*?)</dl>`)
 )
 
 func TestTimelineIsTheFrame(t *testing.T) {
@@ -83,7 +86,7 @@ func TestTimelineIsTheFrame(t *testing.T) {
 		}
 	}
 	for _, d := range frameTLDay.FindAllStringSubmatch(r[3], -1) {
-		frameDays = append(frameDays, d[1]+" "+d[2]+" date")
+		frameDays = append(frameDays, d[1]+" "+d[2]+" text")
 	}
 	if strings.Join(days, " | ") != strings.Join(frameDays, " | ") || len(frameDays) != 2 {
 		t.Errorf("range fields = %q, the frame %q", days, frameDays)

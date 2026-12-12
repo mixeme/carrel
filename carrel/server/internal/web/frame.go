@@ -34,11 +34,41 @@ func (s *Server) cardBack(c *collectionCtx, uid string) view.Action {
 }
 
 // recordRail is built after the screen's own reads and writes: they are what
-// fills its counts.
+// fills its counts. It is the rail of an edit, an import and a conflict —
+// one row back and the collections of one account (C-6.3, «Возврат»): those
+// screens keep the row, the frames draw it there (s-contacts-3, s-io-3,
+// s-conflict-1).
 func (s *Server) recordRail(c *collectionCtx, back view.Action) view.Rail {
 	rail := s.backRail(c.sess, s.catalogOf(c.sess), c.spec, c.conn.ID, back)
 	markOpen(rail.Sections, s.route(c.listPath()))
 	return rail
+}
+
+// cardRail is the rail of a record's card: the section's own, as its list
+// wears it (snapshot Typecase ca67dc2; the owner's decision of 10.12.2026,
+// «Делать сейчас»). A card used to carry the back rail too; the way back now
+// stands first in the head instead (view.Shell.Back), and the rail answers
+// «what to look at» as it does on the list — sections, collections with their
+// ticks, tags, foot.
+func (s *Server) cardRail(c *collectionCtx) view.Rail {
+	rail := s.kindRail(c.sess, s.catalogOf(c.sess), c.spec, nil, c.listPath())
+	// The tags are the section's, read from what the last poll of the section
+	// brought (C-6.3): the card adds no read of its own, and a section never
+	// polled in this session has no tags to filter by.
+	blob := s.catalogOf(c.sess)
+	rail.Tags = s.tagFilter(c.listPath(), url.Values{}).rail(c.spec.kind, listedOfKind(blob, lastPoll(c.sess, c.spec.kind), c.spec.kind))
+	return rail
+}
+
+// collectionBack is the way back from a card, first in its head: the
+// collection's name and the address of its list (s-contacts-6, s-tasks-2,
+// s-notes-2, s-agenda-2: «← Контакты», «← Дела», «← Записи», «← Личный»).
+func (s *Server) collectionBack(c *collectionCtx) *view.Action {
+	label := c.col.Name
+	if label == "" {
+		label = combinedTitles[c.spec.kind]
+	}
+	return &view.Action{ID: "nav.back", Label: text(label), Icon: "i-back", Href: s.route(c.listPath()), Method: "GET", Enabled: true}
 }
 
 // neighbourSpan is how many notes the rail of a note's page shows on each
@@ -48,33 +78,39 @@ func (s *Server) recordRail(c *collectionCtx, back view.Action) view.Rail {
 // large one, so that a page of a note does not carry thousands of links.
 const neighbourSpan = 250
 
-// noteNeighbours are the notes around uid in its notebook, in the order the
-// notebook's list shows by default — newest first, then by title — with the
-// open one on. They come from the list this session loaded: a notebook never
-// listed, or a note not in its list, has none, and nothing is asked for them.
-func (s *Server) noteNeighbours(c *collectionCtx, uid string) []view.Action {
-	var notes []indexEntry
+// cardNeighbours are the records of uid's own list as the head's Drop draws
+// them (s-contacts-6, s-tasks-2, s-notes-2, s-agenda-2: «N of M», the open
+// one on — the object card's variant В2, no rail list, no arrows). The
+// records come from the list this session loaded, in the order it shows
+// them; a list never opened, a record not in it, or a one-record list has
+// none, and nothing is asked for them. nil — no Drop.
+func (s *Server) cardNeighbours(c *collectionCtx, uid string) *view.Neighbours {
+	var entries []indexEntry
 	for _, e := range c.index() {
-		if e.Kind == view.KindNote {
-			notes = append(notes, e)
+		if e.Kind == c.spec.kind {
+			entries = append(entries, e)
 		}
 	}
-	sort.SliceStable(notes, func(i, j int) bool {
-		if notes[i].At != notes[j].At {
-			return notes[i].At > notes[j].At
+	// The list's order, not the index's: the index keeps records as the read
+	// brought them. A note's day and a task's due go newest first, then the
+	// name — the default order of the kinds' lists (sortOf, listSorts), and
+	// a contact's (no day at all) comes out by name, as its A–Z does.
+	sort.SliceStable(entries, func(i, j int) bool {
+		if entries[i].At != entries[j].At {
+			return entries[i].At > entries[j].At
 		}
-		return notes[i].Title < notes[j].Title
+		return entries[i].Title < entries[j].Title
 	})
-	at := slices.IndexFunc(notes, func(e indexEntry) bool { return e.UID == uid })
-	if at < 0 {
+	at := slices.IndexFunc(entries, func(e indexEntry) bool { return e.UID == uid })
+	if at < 0 || len(entries) < 2 {
 		return nil
 	}
-	var out []view.Action
-	for _, e := range notes[max(0, at-neighbourSpan):min(len(notes), at+neighbourSpan+1)] {
-		out = append(out, view.Action{ID: "nav.neighbour", Label: text(e.Title), Icon: "i-note",
+	n := &view.Neighbours{At: at + 1, Of: len(entries)}
+	for _, e := range entries[max(0, at-neighbourSpan):min(len(entries), at+neighbourSpan+1)] {
+		n.Items = append(n.Items, view.Action{ID: "nav.neighbour", Label: text(e.Title), Icon: kindIcons[c.spec.kind],
 			Href: s.route(c.recordPath(e.UID)), Method: "GET", Enabled: true, On: e.UID == uid})
 	}
-	return out
+	return n
 }
 
 // categoriesOf are the categories of a record: CATEGORIES split on its commas.

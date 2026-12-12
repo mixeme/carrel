@@ -277,10 +277,16 @@ type MailLetterPage struct {
 	// Subtitle — «home · Inbox · 2026-09-24 10:12», адрес моноширинно, дата
 	// прихода
 	Subtitle Runs `json:"subtitle"`
-	// Back — «← Inbox» первым в шапке: к списку папки на том же месте;
+	// Shell.Back — «← Inbox» первым в шапке: к списку папки на том же месте
+	//
 	// Prev и Next — соседи письма в папке (письма помоложе и постарше), в
 	// конце шапки, выключены, когда соседа нет
-	Back *Action `json:"back"`
+	// Neighbours — соседи письма в папке для строки метки шапки
+	// (s-mailbox-6: Drop «N of M», как у карточек, записка Typecase 258);
+	// nil — папка не прочитана или в ней одно письмо
+	Neighbours *Neighbours `json:"neighbours"`
+	// Prev и Next — стрелки «новее/старше» в конце шапки (s-mailbox-6);
+	// вариант В2 карточки их не рисует, кадр письма рисует
 	Prev *Action `json:"prev"`
 	Next *Action `json:"next"`
 	// Reply, ReplyAll и Forward открывают существующий лист отправки с

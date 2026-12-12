@@ -2936,12 +2936,20 @@ func (s *Server) editPage(c *collectionCtx, st editState) any {
 	}
 	sh := s.buildShell(c.sess, title)
 	back := s.cardBack(c, st.uid)
-	if st.isNew || c.spec.kind == view.KindNote {
-		// A note is edited on its page (s-notes-20): the way out is the
-		// notebook's list, as from its reading.
+	if st.isNew {
+		// A new note is made on its own page with the back rail (s-notes-30):
+		// nothing is open yet, so there is no section rail to look at from.
 		back = s.listBack(c)
 	}
 	sh.Rail = s.recordRail(c, back)
+	if !st.isNew && c.spec.kind == view.KindNote && st.loss == nil {
+		// An existing note is edited on its page, and the page keeps the
+		// section's rail (s-notes-20) — as its reading does; the way out is
+		// the document bar's Cancel. The page that says what the server did
+		// not keep is no reading of the note but the answer to a write, and
+		// it keeps the back rail (states-31).
+		sh.Rail = s.cardRail(c)
+	}
 	sh.Top.Refresh = s.recordRefresh(c, s.editAction(c, st))
 	sh.Notices = append(sh.Notices, st.notices...)
 	if st.filesChosen {
@@ -3130,7 +3138,7 @@ func (s *Server) noteEditPage(c *collectionCtx, st editState, sh view.Shell, for
 	doc.Sets[0].Rows = append(append(doc.Sets[0].Rows, title...), texts...)
 	page.Doc.Form = &doc
 	if exists {
-		page.Rail.Neighbours = s.noteNeighbours(c, st.uid)
+		page.Neighbours = s.cardNeighbours(c, st.uid)
 		page.Doc.Foreign = foreignLine(cal.NoteForeign(st.obj))
 		page.Meta.Attach = s.attachRows(c, st.uid, st.obj, st.etag, "edit")
 		page.Meta.Actions = shown(attach, del)

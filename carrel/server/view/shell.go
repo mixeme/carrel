@@ -3,9 +3,15 @@ package view
 // Shell — общая часть каждой страницы внутри входа. Встраивается в каждую
 // страничную вью-модель и заполняется одинаково всегда.
 type Shell struct {
-	Title   Text     `json:"title"` // заголовок документа
-	Top     TopBar   `json:"top"`
-	Rail    Rail     `json:"rail"`
+	Title Text   `json:"title"` // заголовок документа
+	Top   TopBar `json:"top"`
+	Rail  Rail   `json:"rail"`
+	// Back — кнопка возврата первой в шапке содержимого (s-contacts-6,
+	// s-tasks-2, s-notes-2, s-agenda-2: «← Контакты», «← Дела», «← Записи»,
+	// «← Личный»); nil — возврата нет. Строки возврата в рейле больше нет:
+	// рейл карточки — тот же рейл раздела, что у списка (снимок Typecase
+	// ca67dc2; решение владельца 10.12.2026 «Делать сейчас»)
+	Back    *Action  `json:"back"`
 	Notices []Notice `json:"notices"` // над содержимым, не поверх него
 	// NoticesStream — адрес потока событий полосы (M-4, s-mailbox-33; C-7.4):
 	// его слушает живой слой, пока вкладка видна, и кладёт пришедший фрагмент
@@ -91,11 +97,7 @@ type SearchBox struct {
 type Rail struct {
 	Nav      []NavRow      `json:"nav"` // разделы со значками; первым списком, над коллекциями
 	Sections []RailSection `json:"sections"`
-	// Neighbours — соседние заметки тетради на странице заметки, чтение и
-	// правка (s-notes-2, s-notes-20), в порядке списка тетради; On — открытая.
-	// Берутся из списка, уже загруженного сеансом: не загружен — пусто.
-	Neighbours []Action `json:"neighbours"`
-	Tags       []Tag    `json:"tags"` // фильтр по категориям — теги раздела, не открытого списка (C-6.3); у файлов пуст
+	Tags     []Tag         `json:"tags"` // фильтр по категориям — теги раздела, не открытого списка (C-6.3); у файлов пуст
 	// Shortcuts — рубрика «Shortcuts» рейла файлов (s-files-1, s-files-6):
 	// Attachments и Published на каждом экране файлов; у прочих разделов пусто
 	Shortcuts []Shortcut `json:"shortcuts"`

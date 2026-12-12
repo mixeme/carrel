@@ -369,6 +369,10 @@ func (s *Server) linkedPage(sess *session.Session, spec kindSpec, lr linkedRecor
 	head := lr.linkedHead(spec.kind)
 	shown := func(q question) []recValue { return q.shownValues() }
 	actions, menu := s.linkedActions(sess, spec.segment, uid, lr.group.ID)
+	// A linked record's card has no way back in its head (s-contacts-33,
+	// s-agenda-25, s-tasks-17, s-notes-32): the frame draws the titles and
+	// the actions alone. It comes from the duplicates screen, and the way
+	// there is that screen's own door, not the collection's.
 	switch p := s.recordPage(c, uid, lr.chosen).(type) {
 	// What any copy holds is shown (Р-78, note 123 p. 10): the timeline,
 	// what is kept as the server sent it, the attachments and Related —
@@ -377,18 +381,21 @@ func (s *Server) linkedPage(sess *session.Session, spec kindSpec, lr linkedRecor
 	case view.ContactPage:
 		p.LinkedRecord, p.Subtitle, p.Fields, p.Books = true, text(head), lr.markFrom(p.Fields), s.keptRows(lr, shown)
 		p.Actions, p.Menu, p.ReadOnly, p.Source = actions, menu, false, view.SourceBlock{}
+		p.Back = nil
 		return p
 	case view.EventPage:
 		p.LinkedRecord, p.Subtitle, p.Fields, p.Linked = true, text(head), lr.markFrom(p.Fields), s.keptRows(lr, shown)
 		p.Actions, p.Menu, p.ReadOnly, p.Source = actions, menu, false, view.SourceBlock{}
 		p.Drop = nil // Attach is a copy's, so a file has nowhere to be dropped (s-io-20)
 		lr.markCopies(p.Attach, p.Related)
+		p.Back = nil
 		return p
 	case view.TaskPage:
 		p.LinkedRecord, p.Subtitle, p.Fields, p.Linked = true, view.Runs{{Text: text(head)}}, lr.markFrom(p.Fields), s.keptRows(lr, shown)
 		p.Actions, p.Menu, p.ReadOnly, p.Source = actions, menu, false, view.SourceBlock{}
 		p.Drop = nil // Attach is a copy's, so a file has nowhere to be dropped (s-io-20)
 		lr.markCopies(p.Attach, p.Related)
+		p.Back = nil
 		return p
 	case view.NotePage:
 		lr.markCopies(p.Meta.Attach, p.Meta.Related)
@@ -405,6 +412,7 @@ func (s *Server) linkedPage(sess *session.Session, spec kindSpec, lr linkedRecor
 		// (s-notes-32; Typecase's task 254).
 		p.Doc.Bar, p.Meta.Actions, p.Meta.Menu, p.Source = actions, nil, menu, view.SourceBlock{}
 		p.Drop = nil // no Attach, so nothing is dropped (s-io-20)
+		p.Back = nil
 		return p
 	default:
 		return p

@@ -1,4 +1,5 @@
 {
+  "back": null,
   "covered": [],
   "details": null,
   "enabled": false,
@@ -185,7 +186,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

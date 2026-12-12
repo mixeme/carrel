@@ -63,6 +63,7 @@ const (
 	keptAsSent = "Kept as the server sent them"
 	keptHint   = "Properties Carrel does not edit are stored byte for byte and go back untouched."
 	neighbours = "Neighbours"
+	ofWord     = "of"
 	back       = "Back"
 	lead       = "· "
 	sep        = " · "
@@ -157,27 +158,20 @@ func removeID(a view.Action) string {
 	return a.ID + a.Href
 }
 
-// railParts is the rail of return: «Back to list», with the phone's short
-// «Back» (U-1.3), the notebooks, the notes beside the open one, the foot.
+// railParts is the rail of a note's page: the section's own (s-notes-2,
+// s-notes-20), or the back rail of a new note (s-notes-30) — «Back to list»,
+// with the phone's short «Back» (U-1.3) on that row alone.
 func railParts(r view.Rail) []w.RailPart {
 	nav := w.Nav{}
 	for _, n := range r.Nav {
 		it := bind.NavItem(n)
-		it.Short = back
+		if n.ID == "nav.back" {
+			it.Short = back
+		}
 		nav.Items = append(nav.Items, it)
 	}
 	parts := []w.RailPart{nav}
 	parts = append(parts, bind.Sources(r, rail)...)
-	if len(r.Neighbours) > 0 {
-		tree := w.Tree{Variant: w.TreePadded, Scrolls: true}
-		for i, a := range r.Neighbours {
-			tree.Rows = append(tree.Rows, bind.TreeRow(a))
-			if a.On {
-				tree.On = i + 1
-			}
-		}
-		parts = append(parts, w.RailSec{Items: []w.RailSecPart{w.Rubric{Text: neighbours}, tree}})
-	}
 	return append(parts, bind.Foot(r, rail))
 }
 
@@ -232,19 +226,35 @@ func read(p *view.NotePage) []w.MainPart {
 			Menu:    w.Menu{Items: append(bind.Twins(p.Doc.Bar, printID), bind.MenuItems(p.Meta.Menu, rail.ReadOnly)...), Width: w.MenuWidth212, Pop: w.MenuUnderEnd},
 		})
 	}
-	meta := []w.HeadSubPart{w.Mark{Colour: string(p.Source.Colour), Size: w.MarkH12}, w.Text(p.Source.Stamp)}
-	switch {
-	case p.LinkedRecord:
-		// The linked record: where it is kept and the notebook its text
-		// came from, its mark before its name (s-notes-32).
+	// The meta line of the note's head (s-notes-2, s-notes-20): the
+	// notebook's mark (12 px here), the stamp, the note's day, and the place
+	// among the notebook's notes. A linked record (s-notes-32) draws where it
+	// is kept and the notebook its text came from instead, its mark before
+	// its name.
+	var meta []w.HeadSubPart
+	if p.LinkedRecord {
 		meta = []w.HeadSubPart{w.Text(p.Subtitle)}
 		if f := p.TextFrom; f != nil {
 			meta = []w.HeadSubPart{w.Text(p.Subtitle + " "), w.Mark{Colour: string(f.Colour), Size: w.MarkH12}, w.Text(f.Name)}
 		}
-	case p.Meta.Date != "":
-		meta = []w.HeadSubPart{meta[0], w.Text(string(p.Source.Stamp) + sep), w.Mono{Text: string(p.Meta.Date)}}
+	} else {
+		var when view.Text
+		if p.Meta.Date != "" {
+			when = p.Meta.Date
+		}
+		m := bind.CardMeta(p.Source.Colour, view.Text(p.Source.Stamp), when, w.MarkH12, sep, neighbours, ofWord, p.Neighbours)
+		if m != nil {
+			meta = m.Parts
+		}
 	}
-	main := []w.MainPart{w.Head{Meta: &w.HeadSub{Parts: meta}, Acts: &w.Acts{Items: acts}, Pad: w.HeadRule}}
+	head := w.Head{Meta: &w.HeadSub{Parts: meta}, Acts: &w.Acts{Items: acts}, Pad: w.HeadRule}
+	// «← Записи» first in the head (s-notes-2): the way back left the rail
+	// when the card took its section's own rail (snapshot ca67dc2).
+	if p.Back != nil {
+		b := bind.Button(*p.Back, "")
+		head.Back = &b
+	}
+	main := []w.MainPart{head}
 	main = append(main, notices(p)...)
 	doc := w.Doc{Items: append([]w.DocPart{w.DocTitle{Text: string(p.Doc.Title)}}, bind.DocText(p.Doc.Rendered, faces)...)}
 	if p.Doc.Source {
@@ -281,7 +291,9 @@ func read(p *view.NotePage) []w.MainPart {
 			about := bind.RelatedAbout(r, lead)
 			refs.Items = append(refs.Items, w.DocRef{Name: string(r.Title), Href: r.Href, What: w.Dim{Parts: []w.Inline{w.Text(about)}}, From: bind.From(r.From)})
 		}
-		secs = append(secs, w.DocmetaSec{Title: w.Rubric{Text: "Related"}, Items: []w.DocmetaPart{refs}})
+		// The count of related records is a badge of the rubric (s-notes-2,
+		// s-notes-20, s-notes-32: «Related [2]»).
+		secs = append(secs, w.DocmetaSec{Title: w.Rubric{Text: "Related", Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(p.Meta.Related))}}}, Items: []w.DocmetaPart{refs}})
 	}
 	// The note's people, as an event's and a task's card names them — the
 	// organiser first —, drawn as Related draws its records: the frame lets
@@ -332,7 +344,14 @@ func column(p *view.NotePage) []w.DocmetaSec {
 	attach := columnAttach(p)
 	editing := p.Doc.Mode == view.NoteEditing
 	if attach != nil || len(p.Meta.Attach) > 0 {
+		// The number of attachments is a badge of the rubric, the Attach menu
+		// beside it (s-notes-2, s-notes-20, s-notes-30). A linked record's
+		// card names the rubric alone (s-notes-32): its attachments are the
+		// copies', none is added from here.
 		rubric := w.Rubric{Text: "Attachments"}
+		if !p.LinkedRecord {
+			rubric.Items = []w.RubricPart{w.Badge{Label: strconv.Itoa(len(p.Meta.Attach))}}
+		}
 		if attach != nil {
 			b := bind.Button(*attach, "")
 			b.Menu, b.Small = true, true
@@ -342,7 +361,7 @@ func column(p *view.NotePage) []w.DocmetaSec {
 			if editing {
 				items = editFiles(attach.Arrow, formOf(p), listOf(p))
 			}
-			rubric.Items = []w.RubricPart{w.Drop{Trigger: b, Menu: w.Menu{Items: items, Width: w.MenuWidth212, Pop: w.MenuUnder}}}
+			rubric.Items = append(rubric.Items, w.Drop{Trigger: b, Menu: w.Menu{Items: items, Width: w.MenuWidth212, Pop: w.MenuUnder}})
 		}
 		var items []w.DocmetaPart
 		for _, a := range p.Meta.Attach {
@@ -414,7 +433,9 @@ func keptSec(m view.NoteMeta) *w.DocmetaSec {
 	if m.ForeignShow != nil {
 		show := bind.Button(*m.ForeignShow, "")
 		show.Small = true
-		sec.Title.Items = []w.RubricPart{show}
+		// The number of kept properties is a badge of the rubric, the button
+		// beside it (s-notes-2, as s-contacts-1 draws it).
+		sec.Title.Items = []w.RubricPart{w.Badge{Label: strconv.Itoa(len(m.Foreign))}, show}
 	} else {
 		var lines []bind.DiagLine
 		for _, f := range m.Foreign {

@@ -26,6 +26,7 @@
       "method": "GET"
     }
   ],
+  "back": null,
   "closed": false,
   "details": null,
   "escrow": [
@@ -268,7 +269,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

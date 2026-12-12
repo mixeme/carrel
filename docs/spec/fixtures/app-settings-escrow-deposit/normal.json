@@ -93,6 +93,7 @@
           "method": "POST"
         }
       ],
+      "back": null,
       "danger": [
         {
           "danger": true,
@@ -339,7 +340,6 @@
             "method": "GET"
           }
         ],
-        "neighbours": [],
         "note": "",
         "sections": [],
         "shortcuts": [],

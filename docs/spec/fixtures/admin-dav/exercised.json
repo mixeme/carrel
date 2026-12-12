@@ -32,6 +32,7 @@
     "required": false,
     "value": ""
   },
+  "back": null,
   "details": null,
   "form": {
     "action": "/admin/dav",
@@ -241,7 +242,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

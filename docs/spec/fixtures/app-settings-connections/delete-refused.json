@@ -1524,6 +1524,7 @@
     }
   ],
   "add": null,
+  "back": null,
   "details": null,
   "dialogSubtitle": "",
   "dialogTitle": "",
@@ -1652,7 +1653,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],
@@ -1711,7 +1711,7 @@
       "lands": [
         {
           "kind": "event",
-          "label": "Calendar",
+          "label": "Events",
           "objects": 3,
           "pick": "f-ru-holidays|calendar",
           "tick": "on",
@@ -1720,7 +1720,7 @@
             "enabled": true,
             "href": "/app/settings/connections?op=pick",
             "id": "feed.tick",
-            "label": "Calendar",
+            "label": "Events",
             "method": "POST"
           }
         },
@@ -1789,7 +1789,7 @@
       "lands": [
         {
           "kind": "event",
-          "label": "Calendar",
+          "label": "Events",
           "objects": null,
           "pick": "f-league|calendar",
           "tick": "off",
@@ -1798,7 +1798,7 @@
             "enabled": true,
             "href": "/app/settings/connections?op=pick",
             "id": "feed.tick",
-            "label": "Calendar",
+            "label": "Events",
             "method": "POST"
           }
         }

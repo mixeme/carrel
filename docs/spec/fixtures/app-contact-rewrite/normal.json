@@ -355,6 +355,7 @@
     "connections": null,
     "contact": null,
     "contactEdit": {
+      "back": null,
       "details": null,
       "form": {
         "action": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/edit",
@@ -1522,7 +1523,6 @@
             "method": "GET"
           }
         ],
-        "neighbours": [],
         "note": "",
         "sections": [
           {

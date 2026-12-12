@@ -1,4 +1,5 @@
 {
+  "back": null,
   "collections": [
     {
       "colour": "#9a9280",
@@ -94,7 +95,7 @@
         "href": "/app/calendar",
         "icon": "i-cal",
         "id": "nav.calendar",
-        "label": "Calendar",
+        "label": "Events",
         "method": "GET"
       },
       {
@@ -135,7 +136,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "2 of 2 storages ticked",
     "sections": [
       {

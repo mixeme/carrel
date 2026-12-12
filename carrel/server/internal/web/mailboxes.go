@@ -263,11 +263,12 @@ func (s *Server) mailboxPage(sess *session.Session, f mailboxForm, stored *seale
 		rows = append(rows,
 			view.FormRow{Name: "fromName", Label: "Name in From", Kind: view.InputText, Value: text(name),
 				Hint: text("Recipients see «" + name + " <" + stored.Address + ">».")},
+			// The switch of a headers-only search left the edit (the owner's
+			// decision of 06.12.2026, the Carrel queue's task 320: «Галочку
+			// зачем ставить человеку?»): the server probes the search itself,
+			// and the result's own line says what it searched (s-mailbox-14).
 			view.FormRow{Name: "signature", Label: "Signature", Kind: view.InputArea, Value: text(f.Signature),
-				Hint: "Under your text, above the quote. Plain text."},
-			view.FormRow{Name: "headersOnly", Label: "This server searches only the headers of letters", Kind: view.InputCheck,
-				Value: text(boolStr(f.HeadersOnly)),
-				Hint:  text("Tick it when a letter is not found by a word that is only in its text. Search then says so.")})
+				Hint: "Under your text, above the quote. Plain text."})
 	}
 	// A known provider says what it lets in before the password is typed,
 	// and the field is named so (s-mailbox-22).
@@ -874,7 +875,9 @@ func (s *Server) postMailboxEdit(w http.ResponseWriter, r *http.Request) {
 	}
 	key, _ := sess.DataKey()
 	err := s.users.EditMailbox(sess.AccountID(), key, m.ID, "mailbox.edit", func(mb *sealed.Mailbox) {
-		mb.Label, mb.Colour, mb.FromName, mb.Signature, mb.HeadersOnly = f.Label, f.Colour, f.FromName, f.Signature, f.HeadersOnly
+		// HeadersOnly is not in the form any more (task 320): the edit keeps
+		// what the mailbox holds.
+		mb.Label, mb.Colour, mb.FromName, mb.Signature = f.Label, f.Colour, f.FromName, f.Signature
 		if res != nil {
 			mb.Credentials.Password = password
 			mb.IMAP, mb.SMTP, mb.Login = res.IMAP, res.SMTP, res.Login

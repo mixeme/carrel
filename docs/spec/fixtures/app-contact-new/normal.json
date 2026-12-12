@@ -1,4 +1,5 @@
 {
+  "back": null,
   "details": null,
   "form": {
     "action": "/app/contacts/a-nc-home/kontakty/new",
@@ -851,7 +852,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

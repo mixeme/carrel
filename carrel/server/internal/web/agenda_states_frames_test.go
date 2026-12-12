@@ -23,11 +23,21 @@ func frameEmpty(t *testing.T, id string) (title, body string) {
 // frameSubtitle is the line under a frame's title.
 func frameSubtitle(t *testing.T, id string) string {
 	t.Helper()
-	m := regexp.MustCompile(`(?s)<div class="tc-head__sub">(.*?)</div>`).FindStringSubmatch(mockupFrame(t, id))
+	// The sub line carries its own variant now (tc-head__sub--top0 on a
+	// card whose head holds a single meta line): the class list comes as it is.
+	m := regexp.MustCompile(`(?s)<div class="tc-head__sub[^"]*">(.*?)</div>`).FindStringSubmatch(mockupFrame(t, id))
 	if m == nil {
 		t.Fatalf("%s has no subtitle: read the frame again", id)
 	}
-	return frameText(m[1])
+	// A menu inside the line (the neighbours' Drop) is not its words: its
+	// items are the records' names and the counter is the Drop's. The Drop
+	// nests a div, so the line is cut where it opens, and a trailing
+	// separator goes with it.
+	line := m[1]
+	if i := strings.Index(line, "<details"); i >= 0 {
+		line = line[:i]
+	}
+	return strings.TrimSuffix(frameText(line), " ·")
 }
 
 // shapeOf turns a frame's line into a pattern its data fits: numbers, the

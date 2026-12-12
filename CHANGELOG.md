@@ -18,6 +18,61 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.0 — 2026-12-13
+
+**The client moved to Typecase `ca67dc2`, and the object card came with it.**
+The library's snapshot `ab7b10b`–`ca67dc2` rebuilt the record cards on one
+skeleton, and Carrel's screens, its contract and its fixtures follow.
+
+- The record's name is the document title; the head carries the mark line
+  «▬ account · collection · time» on the buttons' baseline, with the place
+  among the collection's neighbours as a Drop («3 of 4», the open one on) —
+  the object card's variant В2, no arrows, no list in the rail. The way back
+  from a card is the head's first button, named for the collection («←
+  People», «← Events», «← Notes», «← Tasks»), not a row of the rail: a
+  card's rail is the section's own now, as its list wears it. `Shell.Back`
+  holds it for every page that has one, so `PasswordPage.Back` and
+  `MailLetterPage.Back` left for it.
+- The card's panel rules: a block's button lives in its rubric row (Attach,
+  Show, Open the Timeline); counters are boxed badges after the block's name
+  — beige for the block's own contents (Related, Attachments, Kept,
+  Attendees), green `is-linked` for the linked copies. A linked record's card
+  names its Attachments rubric without a counter (s-notes-32): its
+  attachments are the copies' and nothing is added from there.
+- The bar's date range is a typed date, not `input[type=date]`: a
+  monospaced field hugging its value, `DD.MM.YYYY`, `inputmode="numeric"`
+  (Typecase's task 322 — the owner on the phone: «Поля с датами выглядят
+  корявыми. Текст в поле фильтра ему не соразмерен»). `FormRow.Numeric`
+  carries the keyboard, `timeFmt.barDay`/`parsedBarDay` write and read the
+  typed day, and the address still takes `YYYY-MM-DD` of an older link.
+  Both strips follow: the person's timeline and the agenda.
+- The calendar's section is «Events» everywhere the server names it (the
+  owner: «Events берём»); the combined view keeps «Combined calendar».
+- The neighbours of a card come in its list's order, not the index's: the
+  index keeps records as the read brought them, and `cardNeighbours` sorts
+  by the same rule the lists sort by (a day newest first, then the name).
+- `Rail.Neighbours` and the dead `noteNeighbours` are gone: the neighbours
+  live in the head's Drop (the object card's В2, note 258 of Typecase).
+- The empty line «Nothing was looked for before January 2026…» leaves both
+  chronologies («Это и так понятно», Typecase's batch of 12.12.2026); the
+  reply sheet's «Signature of …» line leaves the letter sheet (s-mailbox-15
+  draws none), and the mailbox edit carries no `headersOnly` box (the server
+  probes the search itself).
+
+### For consumers
+
+Nothing in the addresses. `/app/calendar` stays the events section; its
+server-given name is «Events» now, and a feed's «Lands in» row says
+«Events». A card has no back row in the rail any more — the way back is the
+head's first button. Two frames of the client lag behind the batch and are
+held as Typecase's task 325: `s-find-10` still draws the search rows in the
+old make-up, and `states-31` still carries the rail's Neighbours section.
+
+Six card fixtures keep the line «ждёт библиотеку» U-5.5 #23 (the summary
+row's tick without `is-part` on the card frames), and the letter and folder
+fixtures keep #24 (Attach in a read letter, the folder head's storage mark):
+both rows close with Typecase `1665d7e`, which this snapshot does not carry.
+
 ## v0.5.1 — 2026-12-10
 
 **A calendar page no longer decodes records it does not need.** The review of

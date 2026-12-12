@@ -520,3 +520,55 @@ func (c *Conn) Neighbours(folder string, uid imap.UID) (younger, older imap.UID,
 	}
 	return younger, older, nil
 }
+
+// Around are the letters of a folder beside one in its order — newest
+// first, as the list shows them without SORT (M-5) — for the head's Drop of
+// neighbours (s-mailbox-6: «N of M»): every letter of the folder, the open
+// one marked, and its place among them. The window is limited to span on
+// both sides, so a folder of thousands does not load whole; Total is the
+// folder's count. Letters not in the folder, or a folder of one letter, give
+// nothing to show.
+func (c *Conn) Around(folder string, uid imap.UID, span int) (letters []Searched, at, total int, err error) {
+	sel, err := c.selectFolder(folder)
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	total = int(sel.NumMessages)
+	if total < 2 {
+		return nil, 0, total, nil
+	}
+	res, err := c.c.UIDSearch(&imap.SearchCriteria{}, nil).Wait()
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	uids := res.AllUIDs()
+	slices.Sort(uids)
+	// Newest first: the order the folder's list wears.
+	slices.Reverse(uids)
+	at = slices.Index(uids, uid)
+	if at < 0 {
+		return nil, 0, total, nil
+	}
+	from, to := max(0, at-span), min(len(uids), at+span+1)
+	window := uids[from:to]
+	msgs, err := c.c.Fetch(imap.UIDSetNum(window...), &imap.FetchOptions{
+		UID: true, Envelope: true, InternalDate: true,
+	}).Collect()
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	byUID := map[imap.UID]*Searched{}
+	for _, m := range msgs {
+		s := &Searched{UID: m.UID, Date: m.InternalDate}
+		if e := m.Envelope; e != nil {
+			s.Topic = strings.TrimSpace(e.Subject)
+		}
+		byUID[m.UID] = s
+	}
+	for _, u := range window {
+		if s, ok := byUID[u]; ok {
+			letters = append(letters, *s)
+		}
+	}
+	return letters, at + 1, total, nil
+}

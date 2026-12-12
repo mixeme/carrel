@@ -1,4 +1,5 @@
 {
+  "back": null,
   "details": null,
   "empty": null,
   "look": {
@@ -108,7 +109,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

@@ -1,4 +1,5 @@
 {
+  "back": null,
   "bar": {
     "actions": [
       {
@@ -2110,7 +2111,7 @@
         "href": "/app/calendar",
         "icon": "i-cal",
         "id": "nav.calendar",
-        "label": "Calendar",
+        "label": "Events",
         "method": "GET"
       },
       {
@@ -2151,7 +2152,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "2 of 3 collections ticked",
     "sections": [
       {

@@ -337,9 +337,10 @@ func side(d view.Details) *w.Side {
 	if d.ForeignShow != nil {
 		show := bind.Button(*d.ForeignShow, "")
 		show.Small = true
-		// What it is, under the rubric, as the card says it (s-contacts-1).
+		// What it is, under the rubric, as the card says it (s-contacts-1):
+		// the number of kept properties is a badge, the button beside it.
 		items = append(items, w.Sec{Items: []w.SecPart{
-			w.Rubric{Text: "Kept as the server sent them", Items: []w.RubricPart{show}},
+			w.Rubric{Text: "Kept as the server sent them", Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(d.Foreign))}, show}},
 			w.SecHint{Text: keptHint},
 		}})
 	}

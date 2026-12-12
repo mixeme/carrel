@@ -210,6 +210,7 @@
       },
       "address": "https://carrel.example/dav/",
       "addressHint": "In DAVx5 choose “Login with URL and user name”: the user name is your Carrel one, the password is the device’s, not yours.",
+      "back": null,
       "details": null,
       "devices": [
         {
@@ -493,7 +494,6 @@
             "method": "GET"
           }
         ],
-        "neighbours": [],
         "note": "",
         "sections": [],
         "shortcuts": [],

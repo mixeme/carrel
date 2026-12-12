@@ -105,6 +105,7 @@
       "submits": true
     }
   ],
+  "back": null,
   "details": null,
   "empty": null,
   "look": {
@@ -264,7 +265,7 @@
         "href": "/app/calendar",
         "icon": "i-cal",
         "id": "nav.calendar",
-        "label": "Calendar",
+        "label": "Events",
         "method": "GET"
       },
       {
@@ -314,7 +315,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

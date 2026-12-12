@@ -455,6 +455,12 @@ func TestFixtureMail(t *testing.T) {
 		seedMockupWhole(t, app)
 		openSections(t, app)
 		ownMailboxes(t, app, true)
+		// The set's lists hold no «смета», and the frame s-mailbox-14 draws
+		// one record of every kind found by it: the contact of the frame's
+		// «Смета-Проект», its event, its task and its note are put in place
+		// for the search and no longer, as s-find-1's records are (note 114;
+		// the owner's decision of 11.12.2026).
+		defer seedSearchSmeta(t, app)()
 		app.h.cfg.ProgressSourceTimeout = 8 * time.Second
 
 		// Both mailboxes on their own servers in memory: home's with the two
@@ -660,4 +666,32 @@ func TestFixtureMail(t *testing.T) {
 		waitPoll(t, app.h, app.sess, first.Poll.TaskID, nil)
 		app.compare(t, "app-contact-timeline/mail.json", app.h.do(get(card+"/timeline", app.sess)))
 	})
+}
+
+// seedSearchSmeta puts in place the records s-mailbox-14 draws found by
+// «смета» besides the set's task and files (note 114: the frame's records
+// of the search alone, so the lists of the other frames do not draw them):
+// the contact of «Смета-Проект», the event of the discussion and the note
+// on the estimate. It returns what takes them away.
+func seedSearchSmeta(t *testing.T, app *mockupApp) func() {
+	t.Helper()
+	recs := []struct {
+		account, slug, uid, ext, body string
+	}{
+		{"nextcloud", "kontakty", "s14-smeta", ".vcf", "BEGIN:VCARD\nVERSION:3.0\nUID:s14-smeta\nFN:Пётр Смирнов\nN:Смирнов;Пётр;;;\nEMAIL;TYPE=work:p.smirnov@example.org\nTEL;TYPE=cell:+79163304127\nORG:Смета-Проект\nEND:VCARD\n"},
+		{"nextcloud", "lichnyj", "s14-event", ".ics", "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Carrel set//EN\nBEGIN:VEVENT\nUID:s14-event\nDTSTAMP:20260801T000000Z\nSUMMARY:Смета подрядчика: обсуждение\nDTSTART;TZID=Europe/Moscow:20260812T150000\nDTEND;TZID=Europe/Moscow:20260812T160000\nLOCATION:Zoom\nEND:VEVENT\nEND:VCALENDAR\n"},
+		{"nextcloud", "zapisi", "s14-note", ".ics", "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Carrel set//EN\nBEGIN:VJOURNAL\nUID:s14-note\nDTSTAMP:20260810T100000Z\nDTSTART;VALUE=DATE:20260810\nSUMMARY:Смета на ремонт офиса\nDESCRIPTION:Договорились пересчитать смету к пятнице; нужны новые цены на кровлю. Смета старая — считаем заново.\nEND:VJOURNAL\nEND:VCALENDAR\n"},
+	}
+	var undo []func()
+	for _, r := range recs {
+		srv := app.servers[r.account]
+		p := app.realPath(t, r.slug) + r.uid + r.ext
+		srv.Seed(p, r.body)
+		undo = append(undo, func() { srv.Unseed(p) })
+	}
+	return func() {
+		for _, u := range undo {
+			u()
+		}
+	}
 }

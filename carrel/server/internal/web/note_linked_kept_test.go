@@ -11,8 +11,12 @@ import (
 // after «Where this note is kept», as the note itself does (s-notes-32, as
 // s-notes-2; Typecase's note 181 p. 4, task 254).
 func TestTheLinkedNoteShowsWhatIsKeptAsSent(t *testing.T) {
-	if frame := mockupFrame(t, "s-notes-32"); !strings.Contains(frame, "Kept as the server sent them") || !strings.Contains(frame, "Show 4") {
-		t.Fatal("s-notes-32 does not draw «Kept as the server sent them», «Show 4»: read the frame again")
+	// The frame draws the count as the rubric's badge and «Show» as its
+	// button: the button's label carries the number, the rubric's words do
+	// not («Show 4» is read apart from «Kept as the server sent them 4»).
+	frame := mockupFrame(t, "s-notes-32")
+	if !strings.Contains(frame, "Kept as the server sent them") || !strings.Contains(frame, `class="tc-badge">4</span> <button class="tc-btn is-sm" type="button">Show</button>`) {
+		t.Fatal("s-notes-32 does not draw «Kept as the server sent them» with the badge 4 and «Show»: read the frame again")
 	}
 	app := newMockupApp(t)
 	openList(t, app, "/app/notes")

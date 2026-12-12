@@ -596,6 +596,13 @@ func (s *Server) postDuplicatesMerge(w http.ResponseWriter, r *http.Request) {
 		n.Details = &view.Diagnostic{Summary: "Linked records", Lines: rep.lines()}
 	}
 	card := s.recordPage(kept, uid, got, n)
+	// The card that stays keeps the head of its kind's frame (s-dup-8: the
+	// titles and the actions, no way back in the head): it is opened from
+	// the duplicates screen, not from a list.
+	if cp, ok := card.(view.ContactPage); ok {
+		cp.Back = nil
+		card = cp
+	}
 	if cp, ok := card.(view.ContactPage); ok && len(rep.rows) > 0 {
 		rows := append(rep.rows, cp.Timeline...)
 		count := len(rows)

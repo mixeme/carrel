@@ -1,5 +1,6 @@
 {
   "attachments": false,
+  "back": null,
   "bar": {
     "actions": [
       {
@@ -217,6 +218,7 @@
     "selected": 0,
     "total": 0
   },
+  "colour": "#a05a2c",
   "count": "0 items",
   "crumbs": [
     {
@@ -347,7 +349,7 @@
         "href": "/app/calendar",
         "icon": "i-cal",
         "id": "nav.calendar",
-        "label": "Calendar",
+        "label": "Events",
         "method": "GET"
       },
       {
@@ -388,7 +390,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "2 of 2 storages ticked",
     "sections": [
       {

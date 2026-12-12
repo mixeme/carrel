@@ -112,8 +112,10 @@ func TestReplyQuotesTheLetterAndMarksItAnswered(t *testing.T) {
 	if !strings.Contains(body, ", Анна Ковалёва:\n> Михаил, добрый день!\n>\n> — правки в PDF\n>\n> Схема: https://slovo.example/contacts") {
 		t.Errorf("the quotation:\n%s", body)
 	}
-	if r := formRow(sheet.Form, "text"); len(r.HintRuns) != 3 || r.HintRuns[1].Text != "home" || r.HintRuns[1].Mark != view.RunStrong {
-		t.Errorf("the signature's line = %+v", r.HintRuns)
+	// The sheet says nothing under the text: the frame draws no hint there
+	// (s-mailbox-15), so «Signature of …» left the sheet.
+	if r := formRow(sheet.Form, "text"); len(r.HintRuns) != 0 || r.Hint != "" {
+		t.Errorf("the text's line = %+v", r)
 	}
 
 	rec := h.do(postForm("/app/mail/send", alice, url.Values{

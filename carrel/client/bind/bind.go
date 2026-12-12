@@ -276,7 +276,7 @@ func Input(r view.FormRow) w.Input {
 		Error:       r.Error != "" || r.Invalid,
 		Disabled:    r.ReadOnly,
 		Required:    r.Required,
-		Numeric:     r.Kind == view.InputNumber,
+		Numeric:     r.Kind == view.InputNumber || r.Numeric,
 		// An end that follows its start, and the date of a time (C-6.8
 		// Follows, Day): handed to the library as they are.
 		Follows: r.Follows,

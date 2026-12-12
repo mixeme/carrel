@@ -442,6 +442,7 @@
           "target": "sheet"
         }
       ],
+      "back": null,
       "details": null,
       "link": null,
       "look": {
@@ -552,7 +553,6 @@
             "method": "GET"
           }
         ],
-        "neighbours": [],
         "note": "",
         "sections": [],
         "shortcuts": [],

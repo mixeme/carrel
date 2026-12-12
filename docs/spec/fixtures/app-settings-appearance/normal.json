@@ -1,4 +1,5 @@
 {
+  "back": null,
   "details": null,
   "form": {
     "action": "/app/settings/appearance",
@@ -328,7 +329,6 @@
         "on": true
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

@@ -344,6 +344,7 @@
       "method": "POST"
     }
   ],
+  "back": null,
   "details": null,
   "link": {
     "actions": [
@@ -477,7 +478,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

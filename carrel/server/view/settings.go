@@ -158,6 +158,11 @@ type FormRow struct {
 	// сервера, номер телефона, дата и время, UID, временный пароль; у прочих
 	// false
 	Mono bool `json:"mono,omitempty"`
+	// Numeric — поле с цифровой клавиатурой (inputmode="numeric"), как его
+	// рисуют набранные даты полосы «10.08.2026» (s-contacts-7, s-agenda-1;
+	// Typecase ca67dc2, задача 322): кадр держит поля дат текстом, а не
+	// input[type=date]. У прочих полей false
+	Numeric bool `json:"numeric,omitempty"`
 }
 type Option struct {
 	Value     string `json:"value"`
@@ -286,10 +291,10 @@ type EscrowWithdrawSheet struct {
 // PasswordPage — смена пароля (account-3), обычная и вынужденная.
 type PasswordPage struct {
 	Shell
-	Form    Form    `json:"form"`
-	Warning Notice  `json:"warning"` // вынужденная: вход по временному паролю
-	Note    Text    `json:"note"`    // строка под полями: ключ тот же, меняется обёртка
-	Back    *Action `json:"back"`    // «Back to settings»; nil при вынужденной — идти некуда
+	Form    Form   `json:"form"`
+	Warning Notice `json:"warning"` // вынужденная: вход по временному паролю
+	Note    Text   `json:"note"`    // строка под полями: ключ тот же, меняется обёртка
+	// Shell.Back — «Back to settings»; nil при вынужденной — идти некуда
 }
 
 type UnlockSheet struct {

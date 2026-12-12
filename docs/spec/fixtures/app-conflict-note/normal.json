@@ -28,6 +28,7 @@
     "CATEGORIES"
   ],
   "ask": "",
+  "back": null,
   "deleted": false,
   "details": null,
   "form": {
@@ -128,7 +129,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

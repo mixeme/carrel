@@ -1,14 +1,21 @@
 {
+  "cancel": {
+    "enabled": true,
+    "href": "/login",
+    "id": "wipe.cancel",
+    "label": "Cancel",
+    "method": "GET"
+  },
   "form": {
     "action": "/forgot/reset-token",
     "actions": [
       {
+        "danger": true,
         "enabled": true,
         "href": "/forgot/reset-token",
         "id": "wipe.confirm",
         "label": "Erase and set a new password",
-        "method": "POST",
-        "danger": true
+        "method": "POST"
       }
     ],
     "errors": [],
@@ -50,12 +57,5 @@
   "login": "vera",
   "notices": [],
   "step": "confirm",
-  "title": "Erase everything and start again?",
-  "cancel": {
-    "enabled": true,
-    "href": "/login",
-    "id": "wipe.cancel",
-    "label": "Cancel",
-    "method": "GET"
-  }
+  "title": "Erase everything and start again?"
 }

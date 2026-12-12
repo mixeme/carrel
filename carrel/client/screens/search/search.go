@@ -250,42 +250,81 @@ func stopAction(p *view.PollBar) (view.Action, bool) {
 	return view.Action{}, false
 }
 
-// row is a record of the result in the look of its kind (note 114), or a
-// letter of a mailbox in its own (s-mailbox-14): the mailbox's mark, the day
-// it came, the topic with what was found strong, who wrote it and to whom,
-// «letter», and where it lies.
+// row is a record of the result in the columns of its own section (the
+// owner's verdict of 09.12.2026: «Идея была показывать столбцы, как в
+// разделе»; s-find-1, s-find-4, s-mailbox-14): one row for every kind, its
+// cells the kind's — a contact's phone, email and organisation, an event's
+// day, time and place, a task's due and share, a note's excerpt and day, a
+// file's size, stamp and access, a letter's day, who wrote it and to whom —
+// and the kind's mark beside the name. The number of columns differs by
+// kind, and that is meant: the row is the section's own, not a common grid.
 func row(r view.FindRow) w.ListRow {
 	title := []w.Inline{w.Text(r.Title)}
 	if len(r.Marked) > 0 {
 		title = bind.Inlines(r.Marked)
 	}
+	c := w.ColumnRow{Mark: w.Mark{Colour: string(r.Colour)}, Href: r.Href}
 	if r.Letter {
-		return w.FindRow{Mark: w.Mark{Colour: string(r.Colour)}, Date: string(r.When), Title: title,
-			Detail: []w.Inline{w.Text(r.Detail)}, What: string(r.Caption), Source: string(r.Stamp), Href: r.Href}
+		// A letter is no kind of record (C-2.1): the day it came, the topic,
+		// who wrote it and to whom, and where it lies.
+		c.Cells = []w.ColumnCell{
+			{Column: w.ColumnDate, Text: or(r.When)},
+			{Column: w.ColumnName, Parts: title, Icon: "mail"},
+			{Column: w.ColumnDetail, Parts: []w.Inline{w.Text(string(r.Detail))}},
+			{Column: w.ColumnSource, Text: string(r.Stamp)},
+		}
+		return c
 	}
-	mark := w.Mark{Colour: string(r.Colour)}
+	icon := kindIcons[r.Kind]
 	switch r.Kind {
 	case view.KindContact:
-		f := w.FaceRow{Mark: mark, Title: title, Subtitle: or(r.Subtitle), Detail: or(r.Detail), Caption: or(r.Caption), Source: string(r.Stamp), Href: r.Href}
-		if r.Avatar != nil {
-			f.Avatar = bind.Avatar(*r.Avatar)
+		// The kind's mark beside the name, and no avatar: a result is the
+		// section's row, and the search has no room for a face (s-find-1).
+		c.Cells = []w.ColumnCell{
+			{Column: w.ColumnName, Parts: title, Icon: icon},
+			{Column: w.ColumnPhone, Text: or(r.Subtitle)},
+			{Column: w.ColumnEmail, Text: or(r.Detail)},
+			{Column: w.ColumnOrg, Text: or(r.Caption)},
+			{Column: w.ColumnSource, Text: string(r.Stamp)},
 		}
-		return f
 	case view.KindEvent:
-		return w.TimeRow{Mark: mark, Time: string(r.When), Title: title, Detail: string(r.Detail), Source: string(r.Stamp), Href: r.Href}
+		c.Cells = []w.ColumnCell{
+			{Column: w.ColumnDate, Text: or(r.When)},
+			{Column: w.ColumnName, Parts: title, Icon: icon},
+			{Column: w.ColumnDetail, Parts: []w.Inline{w.Text(string(r.Detail))}},
+			{Column: w.ColumnSource, Text: string(r.Stamp)},
+		}
 	case view.KindTask:
 		// A sign, not a button: a task is ticked in its list or on its card.
-		tick := w.Tick{Sign: true, Done: r.Done, Label: notDone}
+		c.Tick = &w.Tick{Sign: true, Done: r.Done, Label: notDone}
 		if r.Done {
-			tick.Label = done
+			c.Tick.Label = done
 		}
-		return w.DueRow{Tick: tick, Mark: mark, Title: title, Due: string(r.When), Progress: string(r.Progress), Source: string(r.Stamp), Href: r.Href}
+		c.Cells = []w.ColumnCell{
+			{Column: w.ColumnName, Parts: title, Icon: icon},
+			{Column: w.ColumnDue, Text: or(r.When)},
+			{Column: w.ColumnComplete, Text: or(r.Progress)},
+			{Column: w.ColumnSource, Text: string(r.Stamp)},
+		}
 	case view.KindNote:
-		return w.ExcerptRow{Mark: mark, Title: title, Excerpt: string(r.Detail), Date: string(r.When), Source: string(r.Stamp), Href: r.Href}
+		c.Cells = []w.ColumnCell{
+			{Column: w.ColumnName, Parts: title, Icon: icon},
+			{Column: w.ColumnExcerpt, Text: or(r.Detail)},
+			{Column: w.ColumnDate, Text: or(r.When)},
+			{Column: w.ColumnSource, Text: string(r.Stamp)},
+		}
+	default:
+		// A file: its collection's mark where a folder has its tick (note 114
+		// p. 3) — the result has no bar of actions over what is ticked.
+		c.Cells = []w.ColumnCell{
+			{Column: w.ColumnName, Parts: title, Icon: bind.Icon(r.Icon)},
+			{Column: w.ColumnValue, Text: string(r.Size)},
+			{Column: w.ColumnChanged, Text: or(r.Changed)},
+			{Column: w.ColumnDetail, Parts: []w.Inline{w.Text(string(r.Access))}},
+			{Column: w.ColumnSource, Text: string(r.Stamp)},
+		}
 	}
-	// A file: its collection's mark where a folder has its tick (note 114
-	// p. 3) — the result has no bar of actions over what is ticked.
-	return w.SizeRow{Mark: &mark, Icon: bind.Icon(r.Icon), Name: title, Bytes: string(r.Size), Time: string(r.Changed), Access: string(r.Access), Source: string(r.Stamp), Href: r.Href}
+	return c
 }
 
 // railParts is the rail of sections, the sources asked and the foot.

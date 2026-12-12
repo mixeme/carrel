@@ -432,11 +432,18 @@ func side(d view.Details) *w.Side {
 		items = append(items, fields)
 	}
 	if attach != nil || len(d.Attach) > 0 {
+		// The number of attachments is a badge of the rubric, the Attach
+		// menu beside it (s-tasks-20, s-notes-33); a panel with no Attach —
+		// the list of the combined view (s-notes-1) — names the rubric alone
+		// and counts nothing.
 		rubric := w.Rubric{Text: "Attachments"}
 		if attach != nil {
 			b := bind.Button(*attach, "")
 			b.Menu, b.Small = true, true
-			rubric.Items = []w.RubricPart{w.Drop{Trigger: b, Menu: w.Menu{Items: append(bind.MenuItems(attach.Arrow, ""), bind.Uploads(attach.Arrow, upload)...), Width: w.MenuWidth212, Pop: w.MenuUnder}}}
+			rubric.Items = []w.RubricPart{
+				w.Badge{Label: strconv.Itoa(len(d.Attach))},
+				w.Drop{Trigger: b, Menu: w.Menu{Items: append(bind.MenuItems(attach.Arrow, ""), bind.Uploads(attach.Arrow, upload)...), Width: w.MenuWidth212, Pop: w.MenuUnder}},
+			}
 		}
 		sec := []w.SecPart{rubric}
 		if len(d.Attach) > 0 {

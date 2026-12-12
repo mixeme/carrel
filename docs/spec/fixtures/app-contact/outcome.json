@@ -45,6 +45,7 @@
     "href": "/c/a-nc-home/kontakty/4f2b-9c31-a0e7/photo?size=thumb\u0026v=e53",
     "initials": "АК"
   },
+  "back": null,
   "books": [
     {
       "colour": "#a05a2c",
@@ -241,6 +242,61 @@
     "method": "GET"
   },
   "name": "Анна Ковалёва",
+  "neighbours": {
+    "at": 2,
+    "items": [
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/9a1c-03de-77f2",
+        "icon": "i-con",
+        "id": "nav.neighbour",
+        "label": "Алексей Смирнов",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7",
+        "icon": "i-con",
+        "id": "nav.neighbour",
+        "label": "Анна Ковалёва",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/c3f7-8a21-1b09",
+        "icon": "i-con",
+        "id": "nav.neighbour",
+        "label": "Артём Белов",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/a90d-5512-4e83",
+        "icon": "i-con",
+        "id": "nav.neighbour",
+        "label": "Виктор Гончаров",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/b52e-7d08-c6f1",
+        "icon": "i-con",
+        "id": "nav.neighbour",
+        "label": "Лебедева Вера",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/0b7d-41e9-c2a6",
+        "icon": "i-con",
+        "id": "nav.neighbour",
+        "label": "Михаил Енученко",
+        "method": "GET"
+      }
+    ],
+    "of": 6
+  },
   "notices": [
     {
       "actions": [],
@@ -298,7 +354,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

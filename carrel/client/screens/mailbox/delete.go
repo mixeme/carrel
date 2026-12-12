@@ -18,7 +18,7 @@ const emlWord = ".eml"
 // how many files that is; «Delete forever» — the solid danger, the form's
 // button — and Cancel with Esc.
 func DeleteSheet(p *view.MailDeleteSheet) w.Sheet {
-	s := w.Sheet{Icon: "trash", Tone: w.SheetIconDanger, Width: w.SheetWidthFull, Title: string(p.Title),
+	s := w.Sheet{Icon: "trash", Tone: w.SheetIconDanger, Width: w.SheetWidth480, Title: string(p.Title),
 		Action: p.Form.Action, Method: p.Form.Method, Fields: bind.Hidden(p.Form)}
 	if p.Subject != "" {
 		s.Head = []w.SheetHeadPart{w.Dim{Parts: []w.Inline{w.Text(p.Subject)}, Size: w.Dim11_5, Variant: w.DimWrap, Place: w.Pushed}}

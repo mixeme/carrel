@@ -1,4 +1,5 @@
 {
+  "back": null,
   "bar": {
     "actions": [
       {
@@ -300,7 +301,6 @@
         "on": true
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

@@ -1,4 +1,5 @@
 {
+  "back": null,
   "details": null,
   "doc": {
     "bar": [
@@ -632,35 +633,9 @@
     "tagsBadge": null,
     "tagsFrom": null
   },
-  "notices": [],
-  "print": {
-    "range": "",
-    "taken": "",
-    "title": ""
-  },
-  "rail": {
-    "about": {
-      "build": "0.0.1 · 786949a",
-      "enabled": true,
-      "href": "/about",
-      "id": "about",
-      "label": "Carrel",
-      "method": "GET"
-    },
-    "davloom": "davloom · running · 0 devices",
-    "foot": [],
-    "nav": [
-      {
-        "count": null,
-        "enabled": true,
-        "href": "/app/notes/a-nc-home/zapisi",
-        "icon": "i-back",
-        "id": "nav.back",
-        "label": "Back to list",
-        "method": "GET"
-      }
-    ],
-    "neighbours": [
+  "neighbours": {
+    "at": 1,
+    "items": [
       {
         "enabled": true,
         "href": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64",
@@ -788,6 +763,36 @@
         "icon": "i-note",
         "id": "nav.neighbour",
         "label": "Список к отпуску",
+        "method": "GET"
+      }
+    ],
+    "of": 16
+  },
+  "notices": [],
+  "print": {
+    "range": "",
+    "taken": "",
+    "title": ""
+  },
+  "rail": {
+    "about": {
+      "build": "0.0.1 · 786949a",
+      "enabled": true,
+      "href": "/about",
+      "id": "about",
+      "label": "Carrel",
+      "method": "GET"
+    },
+    "davloom": "davloom · running · 0 devices",
+    "foot": [],
+    "nav": [
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64",
+        "icon": "i-back",
+        "id": "nav.back",
+        "label": "Back to the card",
         "method": "GET"
       }
     ],

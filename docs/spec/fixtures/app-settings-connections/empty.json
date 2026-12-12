@@ -20,6 +20,7 @@
     }
   ],
   "add": null,
+  "back": null,
   "details": null,
   "dialogSubtitle": "",
   "dialogTitle": "",
@@ -139,7 +140,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [],
     "shortcuts": [],

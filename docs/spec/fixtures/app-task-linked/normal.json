@@ -27,6 +27,7 @@
     }
   ],
   "attendees": [],
+  "back": null,
   "body": "Зарядки, переходник, распечатать посадочный.",
   "details": null,
   "done": false,
@@ -151,6 +152,45 @@
       "value": "g-chemodan"
     }
   ],
+  "neighbours": {
+    "at": 1,
+    "items": [
+      {
+        "enabled": true,
+        "href": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84",
+        "icon": "i-task",
+        "id": "nav.neighbour",
+        "label": "Собрать чемодан",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31",
+        "icon": "i-task",
+        "id": "nav.neighbour",
+        "label": "Отправить документы в МФЦ",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703",
+        "icon": "i-task",
+        "id": "nav.neighbour",
+        "label": "Продлить страховку",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks/a-nc-home/dela/aa13-5b2e-71c0",
+        "icon": "i-task",
+        "id": "nav.neighbour",
+        "label": "Прочитать договор аренды",
+        "method": "GET"
+      }
+    ],
+    "of": 4
+  },
   "notices": [],
   "print": {
     "foot": "Carrel · task · captured 2026-08-10 17:06",
@@ -170,21 +210,111 @@
       "method": "GET"
     },
     "davloom": "davloom · running · 0 devices",
-    "foot": [],
-    "nav": [
+    "foot": [
       {
-        "count": null,
         "enabled": true,
-        "href": "/app/tasks/a-nc-home/dela",
-        "icon": "i-back",
-        "id": "nav.back",
-        "label": "Back to list",
+        "href": "/app/collections/new?kind=task",
+        "icon": "i-plus",
+        "id": "collection.new",
+        "label": "New list",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections/new",
+        "icon": "i-server",
+        "id": "account.connect",
+        "label": "Connect account",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections?op=feed",
+        "icon": "i-link",
+        "id": "feed.subscribe",
+        "label": "Subscribe to a feed",
         "method": "GET"
       }
     ],
-    "neighbours": [],
-    "note": "",
+    "nav": [
+      {
+        "count": 10,
+        "enabled": true,
+        "href": "/app/contacts",
+        "icon": "i-con",
+        "id": "nav.contacts",
+        "label": "Contacts",
+        "method": "GET"
+      },
+      {
+        "count": 11,
+        "enabled": true,
+        "href": "/app/calendar",
+        "icon": "i-cal",
+        "id": "nav.calendar",
+        "label": "Events",
+        "method": "GET"
+      },
+      {
+        "count": 2,
+        "enabled": true,
+        "href": "/app/tasks",
+        "icon": "i-task",
+        "id": "nav.tasks",
+        "label": "Tasks",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "count": 19,
+        "enabled": true,
+        "href": "/app/notes",
+        "icon": "i-note",
+        "id": "nav.notes",
+        "label": "Notes",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/files",
+        "icon": "i-file",
+        "id": "nav.files",
+        "label": "Files",
+        "method": "GET"
+      },
+      {
+        "count": 2,
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "nav.duplicates",
+        "label": "Duplicates",
+        "method": "GET"
+      }
+    ],
+    "note": "2 of 3 collections ticked",
     "sections": [
+      {
+        "account": "",
+        "accountID": "",
+        "rows": [
+          {
+            "colour": "",
+            "count": 8,
+            "detail": "",
+            "feed": false,
+            "href": "/app/tasks",
+            "label": "Combined list",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "part"
+          }
+        ],
+        "state": "ok"
+      },
       {
         "account": "nextcloud",
         "accountID": "a-nc-home",
@@ -215,11 +345,92 @@
           }
         ],
         "state": "ok"
+      },
+      {
+        "account": "Subscriptions",
+        "accountID": "",
+        "feeds": true,
+        "rows": [
+          {
+            "colour": "#8c6239",
+            "count": null,
+            "detail": "",
+            "feed": true,
+            "href": "/app/tasks/f-ru-holidays/feed",
+            "label": "Праздники РФ",
+            "on": false,
+            "readOnly": true,
+            "state": "read-only",
+            "tick": "off"
+          }
+        ],
+        "state": "ok"
       }
     ],
     "shortcuts": [],
-    "tags": [],
-    "ticks": null
+    "tags": [
+      {
+        "href": "/app/tasks/a-nc-home/dela",
+        "label": "all",
+        "on": true
+      },
+      {
+        "href": "/app/tasks/a-nc-home/dela?tag=%D0%B4%D0%BE%D0%BC",
+        "label": "дом",
+        "on": false
+      },
+      {
+        "href": "/app/tasks/a-nc-home/dela?tag=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7",
+        "label": "релиз",
+        "on": false
+      },
+      {
+        "href": "/app/tasks/a-nc-home/dela?tag=read",
+        "label": "read",
+        "on": false
+      }
+    ],
+    "ticks": {
+      "action": "/app/sources/tasks",
+      "actions": [],
+      "errors": [],
+      "method": "POST",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "_csrf",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "csrf"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "back",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "/app/tasks/a-nc-home/dela"
+            }
+          ],
+          "unfold": null
+        }
+      ],
+      "target": "rail"
+    }
   },
   "readOnly": false,
   "related": [

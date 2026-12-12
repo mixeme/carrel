@@ -271,6 +271,2021 @@
         "theme": "auto",
         "wide": false
       },
+      "neighbours": {
+        "at": 1,
+        "items": [
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1285",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Вёрстка сборника",
+            "method": "GET",
+            "on": true
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1284",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Вёрстка сборника: правки и встреча в четверг",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1283",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Смета по второму этапу",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1282",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Сентябрьская рассылка: сорок новинок осени",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1281",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Re: Миграция на копии базы",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1280",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Your storage is almost full",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1279",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Скриншоты к релизу",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1278",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Дача: ключи и счётчики",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1277",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выписка за август",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1276",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1276",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1275",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1275",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1274",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1274",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1273",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1273",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1272",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1272",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1271",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1271",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1270",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1270",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1269",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1269",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1268",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1268",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1267",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1267",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1266",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1266",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1265",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1265",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1264",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1264",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1263",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1263",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1262",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1262",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1261",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1261",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1260",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1260",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1259",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1259",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1258",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1258",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1257",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1257",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1256",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1256",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1255",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1255",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1254",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1254",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1253",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1253",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1252",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1252",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1251",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1251",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1250",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1250",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1249",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1249",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1248",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1248",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1247",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1247",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1246",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1246",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1245",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1245",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1244",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1244",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1243",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1243",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1242",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1242",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1241",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1241",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1240",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1240",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1239",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1239",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1238",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1238",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1237",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1237",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1236",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1236",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1235",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1235",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1234",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1234",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1233",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1233",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1232",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1232",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1231",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1231",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1230",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1230",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1229",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1229",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1228",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1228",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1227",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1227",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1226",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1226",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1225",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1225",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1224",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1224",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1223",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1223",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1222",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1222",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1221",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1221",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1220",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1220",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1219",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1219",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1218",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1218",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1217",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1217",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1216",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1216",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1215",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1215",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1214",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1214",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1213",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1213",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1212",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1212",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1211",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1211",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1210",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1210",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1209",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1209",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1208",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1208",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1207",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1207",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1206",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1206",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1205",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1205",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1204",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1204",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1203",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1203",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1202",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1202",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1201",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1201",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1200",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1200",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1199",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1199",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1198",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1198",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1197",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1197",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1196",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1196",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1195",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1195",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1194",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1194",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1193",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1193",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1192",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1192",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1191",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1191",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1190",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1190",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1189",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1189",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1188",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1188",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1187",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1187",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1186",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1186",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1185",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1185",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1184",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1184",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1183",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1183",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1182",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1182",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1181",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1181",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1180",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1180",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1179",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1179",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1178",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1178",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1177",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1177",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1176",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1176",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1175",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1175",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1174",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1174",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1173",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1173",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1172",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1172",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1171",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1171",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1170",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1170",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1169",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1169",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1168",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1168",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1167",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1167",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1166",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1166",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1165",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1165",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1164",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1164",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1163",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1163",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1162",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1162",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1161",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1161",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1160",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1160",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1159",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1159",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1158",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1158",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1157",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1157",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1156",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1156",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1155",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1155",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1154",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1154",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1153",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1153",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1152",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1152",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1151",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1151",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1150",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1150",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1149",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1149",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1148",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1148",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1147",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1147",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1146",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1146",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1145",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1145",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1144",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1144",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1143",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1143",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1142",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1142",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1141",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1141",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1140",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1140",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1139",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1139",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1138",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1138",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1137",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1137",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1136",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1136",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1135",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1135",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1134",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1134",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1133",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1133",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1132",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1132",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1131",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1131",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1130",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1130",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1129",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1129",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1128",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1128",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1127",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1127",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1126",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1126",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1125",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1125",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1124",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1124",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1123",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1123",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1122",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1122",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1121",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1121",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1120",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1120",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1119",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1119",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1118",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1118",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1117",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1117",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1116",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1116",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1115",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1115",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1114",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1114",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1113",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1113",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1112",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1112",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1111",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1111",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1110",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1110",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1109",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1109",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1108",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1108",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1107",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1107",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1106",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1106",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1105",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1105",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1104",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1104",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1103",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1103",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1102",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1102",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1101",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1101",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1100",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1100",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1099",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1099",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1098",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1098",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1097",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1097",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1096",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1096",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1095",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1095",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1094",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1094",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1093",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1093",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1092",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1092",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1091",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1091",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1090",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1090",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1089",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1089",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1088",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1088",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1087",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1087",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1086",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1086",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1085",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1085",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1084",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1084",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1083",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1083",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1082",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1082",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1081",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1081",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1080",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1080",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1079",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1079",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1078",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1078",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1077",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1077",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1076",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1076",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1075",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1075",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1074",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1074",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1073",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1073",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1072",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1072",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1071",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1071",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1070",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1070",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1069",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1069",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1068",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1068",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1067",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1067",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1066",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1066",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1065",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1065",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1064",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1064",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1063",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1063",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1062",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1062",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1061",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1061",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1060",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1060",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1059",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1059",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1058",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1058",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1057",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1057",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1056",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1056",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1055",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1055",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1054",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1054",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1053",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1053",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1052",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1052",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1051",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1051",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1050",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1050",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1049",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1049",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1048",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1048",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1047",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1047",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1046",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1046",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1045",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1045",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1044",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1044",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1043",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1043",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1042",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1042",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1041",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1041",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1040",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1040",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1039",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1039",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1038",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1038",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1037",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1037",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1036",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1036",
+            "method": "GET"
+          },
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1035",
+            "icon": "i-mail",
+            "id": "mail.neighbour",
+            "label": "Выпуск 1035",
+            "method": "GET"
+          }
+        ],
+        "of": 1285
+      },
       "next": null,
       "notices": [],
       "original": null,
@@ -421,7 +2436,7 @@
             "href": "/app/calendar",
             "icon": "i-cal",
             "id": "nav.calendar",
-            "label": "Calendar",
+            "label": "Events",
             "method": "GET"
           },
           {
@@ -471,7 +2486,6 @@
             "method": "GET"
           }
         ],
-        "neighbours": [],
         "note": "",
         "sections": [],
         "shortcuts": [],

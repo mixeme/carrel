@@ -16,6 +16,7 @@
       "method": "GET"
     }
   ],
+  "back": null,
   "deleted": [],
   "details": null,
   "gains": [],
@@ -65,7 +66,7 @@
         "href": "/app/calendar",
         "icon": "i-cal",
         "id": "nav.calendar",
-        "label": "Calendar",
+        "label": "Events",
         "method": "GET"
       },
       {
@@ -106,7 +107,6 @@
         "on": true
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

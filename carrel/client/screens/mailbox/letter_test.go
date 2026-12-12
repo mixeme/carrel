@@ -13,9 +13,11 @@ import (
 // refusal; the whole letter remains one download away.
 func TestLetter(t *testing.T) {
 	page := &view.MailLetterPage{
-		Shell:    view.Shell{Title: "Вёрстка сборника"},
+		// Back lives in Shell now (the way back is the head's first button,
+		// view.Shell.Back), so it is set with the shell.
+		Shell: view.Shell{Title: "Вёрстка сборника",
+			Back: &view.Action{Label: "Inbox", Icon: "i-back", Href: "/app/mail/home/inbox", Method: "GET", Enabled: true}},
 		Subtitle: view.Runs{{Text: "home · Inbox · "}, {Text: "2026-09-24 10:12", Mark: view.RunMono}},
-		Back:     &view.Action{Label: "Inbox", Icon: "i-back", Href: "/app/mail/home/inbox", Method: "GET", Enabled: true},
 		Prev:     &view.Action{Label: "Newer letter", Icon: "i-up", Href: "/app/mail/home/inbox/48214", Method: "GET", Enabled: true},
 		Next:     &view.Action{Label: "Older letter", Icon: "i-down", Href: "/app/mail/home/inbox/48190", Method: "GET", Enabled: true},
 		Download: &view.Action{Label: "Download .eml", Icon: "i-download", Href: "/app/mail/home/inbox/48213/eml", Method: "GET", Enabled: true},

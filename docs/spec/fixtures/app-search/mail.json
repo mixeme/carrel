@@ -1,4 +1,5 @@
 {
+  "back": null,
   "bar": {
     "actions": [],
     "columns": null,
@@ -6,7 +7,7 @@
     "drop": null,
     "filter": "",
     "filterForm": null,
-    "loaded": 9,
+    "loaded": 12,
     "range": null,
     "segments": [
       {
@@ -16,13 +17,37 @@
         "label": "All",
         "method": "GET",
         "on": true,
-        "tally": "9"
+        "tally": "12"
+      },
+      {
+        "enabled": true,
+        "href": "/app/search?q=%D1%81%D0%BC%D0%B5%D1%82%D0%B0\u0026kind=contact",
+        "id": "search.kind",
+        "label": "Contacts",
+        "method": "GET",
+        "tally": "1"
+      },
+      {
+        "enabled": true,
+        "href": "/app/search?q=%D1%81%D0%BC%D0%B5%D1%82%D0%B0\u0026kind=event",
+        "id": "search.kind",
+        "label": "Events",
+        "method": "GET",
+        "tally": "1"
       },
       {
         "enabled": true,
         "href": "/app/search?q=%D1%81%D0%BC%D0%B5%D1%82%D0%B0\u0026kind=task",
         "id": "search.kind",
         "label": "Tasks",
+        "method": "GET",
+        "tally": "1"
+      },
+      {
+        "enabled": true,
+        "href": "/app/search?q=%D1%81%D0%BC%D0%B5%D1%82%D0%B0\u0026kind=note",
+        "id": "search.kind",
+        "label": "Notes",
         "method": "GET",
         "tally": "1"
       },
@@ -44,7 +69,7 @@
       }
     ],
     "selected": 0,
-    "total": 9
+    "total": 12
   },
   "details": null,
   "look": {
@@ -94,16 +119,16 @@
     "poll": "/app/search/progress/t-task/poll",
     "retryAll": null,
     "running": false,
-    "short": "9 of 10 · 9 records",
+    "short": "9 of 10 · 12 records",
     "sources": [
       {
         "colour": "#4a6b52",
-        "count": 0,
+        "count": 1,
         "fromCache": false,
-        "message": "",
+        "message": "The server's search found nothing here, so Carrel sifted the address book itself",
         "retry": null,
         "stamp": "nextcloud · Контакты",
-        "state": "empty"
+        "state": "done"
       },
       {
         "colour": "#4a6b52",
@@ -116,21 +141,21 @@
       },
       {
         "colour": "#4a6b52",
-        "count": 0,
+        "count": 1,
         "fromCache": false,
         "message": "",
         "retry": null,
         "stamp": "nextcloud · Записи",
-        "state": "empty"
+        "state": "done"
       },
       {
         "colour": "#4a6b52",
-        "count": 0,
+        "count": 1,
         "fromCache": false,
         "message": "",
         "retry": null,
         "stamp": "nextcloud · Личный",
-        "state": "empty"
+        "state": "done"
       },
       {
         "colour": "#a05a2c",
@@ -199,7 +224,7 @@
     "stream": "/app/search/progress/t-task",
     "summary": [
       {
-        "text": "Searched · 9 of 10 answered · 9 records"
+        "text": "Searched · 9 of 10 answered · 12 records"
       }
     ],
     "taskID": "t-task"
@@ -237,7 +262,7 @@
         "href": "/app/calendar",
         "icon": "i-cal",
         "id": "nav.calendar",
-        "label": "Calendar",
+        "label": "Events",
         "method": "GET"
       },
       {
@@ -286,7 +311,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {
@@ -295,7 +319,7 @@
         "rows": [
           {
             "colour": "#4a6b52",
-            "count": 0,
+            "count": 1,
             "detail": "",
             "feed": false,
             "href": "",
@@ -307,7 +331,7 @@
           },
           {
             "colour": "#4a6b52",
-            "count": 0,
+            "count": 1,
             "detail": "",
             "feed": false,
             "href": "",
@@ -331,7 +355,7 @@
           },
           {
             "colour": "#4a6b52",
-            "count": 0,
+            "count": 1,
             "detail": "",
             "feed": false,
             "href": "",
@@ -436,6 +460,41 @@
   },
   "results": [
     {
+      "avatar": {
+        "colour": "#4a6b52",
+        "href": "",
+        "initials": "ПС"
+      },
+      "caption": "Смета-Проект",
+      "colour": "#4a6b52",
+      "detail": "p.smirnov@example.org",
+      "href": "/app/contacts/a-nc-home/kontakty/s14-smeta",
+      "kind": "contact",
+      "stamp": "nextcloud · Контакты",
+      "subtitle": "+79163304127",
+      "title": "Пётр Смирнов",
+      "when": ""
+    },
+    {
+      "avatar": null,
+      "colour": "#4a6b52",
+      "detail": "15:00 · Zoom",
+      "href": "/app/calendar/a-nc-home/lichnyj/s14-event",
+      "kind": "event",
+      "marked": [
+        {
+          "mark": "strong",
+          "text": "Смета"
+        },
+        {
+          "text": " подрядчика: обсуждение"
+        }
+      ],
+      "stamp": "nextcloud · Личный",
+      "title": "Смета подрядчика: обсуждение",
+      "when": "12 Aug"
+    },
+    {
       "avatar": null,
       "colour": "#4a6b52",
       "detail": "",
@@ -453,6 +512,25 @@
       "stamp": "nextcloud · Дела",
       "title": "Смета на второй этап — согласовать",
       "when": "30 Sep"
+    },
+    {
+      "avatar": null,
+      "colour": "#4a6b52",
+      "detail": "Договорились пересчитать смету к пятнице; нужны новые цены на кровлю. Смета старая — считаем заново.",
+      "href": "/app/notes/a-nc-home/zapisi/s14-note",
+      "kind": "note",
+      "marked": [
+        {
+          "mark": "strong",
+          "text": "Смета"
+        },
+        {
+          "text": " на ремонт офиса"
+        }
+      ],
+      "stamp": "nextcloud · Записи",
+      "title": "Смета на ремонт офиса",
+      "when": "10 Aug"
     },
     {
       "access": "rw",
@@ -628,7 +706,7 @@
       "when": "3 Jul"
     }
   ],
-  "subtitle": "9 found",
+  "subtitle": "12 found",
   "title": "смета · Search",
   "top": {
     "lock": null,
@@ -708,12 +786,29 @@
       "history": [
         {
           "href": "/app/search?q=%D1%81%D0%BC%D0%B5%D1%82%D0%B0",
-          "outcome": "9 found",
+          "outcome": "12 found",
           "query": "смета",
           "when": "just now"
         }
       ],
       "jump": [
+        {
+          "colour": "#4a6b52",
+          "day": "12 Aug",
+          "href": "/app/calendar/a-nc-home/lichnyj/s14-event",
+          "kind": "event",
+          "marked": [
+            {
+              "mark": "strong",
+              "text": "Смета"
+            },
+            {
+              "text": " подрядчика: обсуждение"
+            }
+          ],
+          "stamp": "nextcloud · Личный",
+          "title": "Смета подрядчика: обсуждение"
+        },
         {
           "colour": "#4a6b52",
           "href": "/app/tasks/a-nc-home/dela/fixture-smeta",
@@ -729,6 +824,22 @@
           ],
           "stamp": "nextcloud · Дела",
           "title": "Смета на второй этап — согласовать"
+        },
+        {
+          "colour": "#4a6b52",
+          "href": "/app/notes/a-nc-home/zapisi/s14-note",
+          "kind": "note",
+          "marked": [
+            {
+              "mark": "strong",
+              "text": "Смета"
+            },
+            {
+              "text": " на ремонт офиса"
+            }
+          ],
+          "stamp": "nextcloud · Записи",
+          "title": "Смета на ремонт офиса"
         },
         {
           "colour": "#a05a2c",
@@ -812,41 +923,6 @@
           ],
           "stamp": "home · Inbox",
           "title": "Смета по второму этапу"
-        },
-        {
-          "colour": "#a05a2c",
-          "href": "/app/mail/home/Sent/1",
-          "kind": "",
-          "marked": [
-            {
-              "text": "Re: "
-            },
-            {
-              "mark": "strong",
-              "text": "Смета"
-            },
-            {
-              "text": " подрядчика"
-            }
-          ],
-          "stamp": "home · Sent",
-          "title": "Re: Смета подрядчика"
-        },
-        {
-          "colour": "#3f6e8c",
-          "href": "/app/mail/office/inbox/1",
-          "kind": "",
-          "marked": [
-            {
-              "mark": "strong",
-              "text": "Смета"
-            },
-            {
-              "text": " на ремонт офиса — сводная"
-            }
-          ],
-          "stamp": "office · Inbox",
-          "title": "Смета на ремонт офиса — сводная"
         }
       ],
       "name": "q",

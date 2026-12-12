@@ -1,4 +1,5 @@
 {
+  "back": null,
   "collections": [],
   "details": null,
   "empty": {
@@ -85,7 +86,7 @@
         "href": "/app/calendar",
         "icon": "i-cal",
         "id": "nav.calendar",
-        "label": "Calendar",
+        "label": "Events",
         "method": "GET"
       },
       {
@@ -126,7 +127,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

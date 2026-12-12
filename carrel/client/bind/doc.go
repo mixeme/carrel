@@ -392,9 +392,8 @@ func Marks(r view.FormRow, ro w.Badge) w.Drop {
 	return w.Drop{Trigger: p, Menu: w.Menu{Items: items}}
 }
 
-// TreeRow is a record of the rail's tree (Rail.Neighbours: the notes of the
-// notebook beside the one open, s-notes-2) as its row: its icon, its words,
-// where it goes.
+// TreeRow is a record of the rail's tree (a published note's neighbours,
+// s-publish-4) as its row: its icon, its words, where it goes.
 func TreeRow(a view.Action) w.TreeRow {
 	return w.TreeRow{Icon: Icon(a.Icon), Label: string(a.Label), Href: a.Href}
 }

@@ -22,13 +22,44 @@ type frameAttendee struct {
 func frameAttendees(t *testing.T, id string) (count string, rows []frameAttendee) {
 	t.Helper()
 	frame := mockupFrame(t, id)
-	head := regexp.MustCompile(`<div class="tc-rubric">Attendees <span class="tc-mono[^"]*">(\d+)</span></div>\s*<ul class="tc-sec__list tc-sec__list--cols">(.*?)</ul>`).FindStringSubmatch(frame)
+	// Two drawings of one block: the agenda's list of columns with the count
+	// in tc-mono (s-agenda-1), and the card's panel — the count as a badge,
+	// the people as a column of the side section (s-agenda-2, ca67dc2).
+	// Go's regexp has no non-capturing groups: the two drawings are two
+	// patterns, the agenda's list first.
+	// (?s): the rows stand on lines of their own, and a dot must cross them.
+	head := regexp.MustCompile(`(?s)<div class="tc-rubric">Attendees <span class="tc-mono[^"]*">(\d+)</span></div>\s*<ul class="tc-sec__list tc-sec__list--cols">(.*?)</ul>`).FindStringSubmatch(frame)
+	if head == nil {
+		// The column's items are spans: the capture runs to the section's own
+		// div, which the last item's spans do not close.
+		head = regexp.MustCompile(`(?s)<div class="tc-rubric">Attendees <span class="tc-badge">(\d+)</span></div>\s*<div class="tc-stack tc-stack--tight tc-line__text">(.*?)</div>\s*</div>`).FindStringSubmatch(frame)
+	}
 	if head == nil {
 		t.Fatalf("%s draws no attendees in columns: read the frame again", id)
 	}
-	for _, li := range regexp.MustCompile(`<li>(.*?)</li>`).FindAllStringSubmatch(head[2], -1) {
+	rowsIn := head[2]
+	var items [][]string
+	for _, m := range regexp.MustCompile(`<li>(.*?)</li>`).FindAllStringSubmatch(rowsIn, -1) {
+		items = append(items, m)
+	}
+	if len(items) == 0 {
+		// A column's items are spans with spans inside them: each item runs
+		// from its opener to the next one (or the end of the capture).
+		parts := strings.Split(rowsIn, `<span class="tc-stack__item">`)
+		for _, part := range parts[1:] {
+			// The item closes with </span></span> (itself and the column's
+			// stack): what follows is the next item's whitespace.
+			if end := strings.Index(part, "</span></span>"); end >= 0 {
+				part = part[:end+len("</span>")]
+			}
+			items = append(items, []string{"", strings.TrimSpace(part)})
+		}
+	}
+	for _, li := range items {
 		known := regexp.MustCompile(`^<span class="tc-mark[^"]*" data-tc-colour="#[0-9A-Fa-f]{6}"></span> <a [^>]*>[^<]+</a> `).MatchString(li[1])
-		unknown := regexp.MustCompile(`^<span class="tc-mono">[^<@]+@[^<]+</span> `).MatchString(li[1])
+		// An address stands monospaced in the agenda's list (s-agenda-1) and
+		// accented in the card's column (s-agenda-2).
+		unknown := regexp.MustCompile(`^<span class="tc-(?:mono|dim--accent)">[^<@]+@[^<]+</span> `).MatchString(li[1])
 		status := regexp.MustCompile(`<span class="tc-dim">· ([^<]+)</span>$`).FindStringSubmatch(li[1])
 		if known == unknown || status == nil {
 			t.Fatalf("%s: an attendee the reading does not know: %s", id, li[1])

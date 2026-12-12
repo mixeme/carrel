@@ -559,26 +559,23 @@ var frameTodo = map[string]string{
 	// compare against the mockup's eight (Carrel's task 61 says it must).
 	"app-mail-folder/normal":   "Typecase's task 313: the frame check knows not a row's is-unread, and the screen's unread rows do not group with the rest",
 	"app-mail-folder/selected": "Typecase's task 313: the frame check knows not a row's is-unread, and the screen's unread rows do not group with the rest",
-	"app-mail-folder/struck":   "Typecase's task 313: the frame check knows not a row's is-unread, and the screen's unread rows do not group with the rest",
 	// Typecase's task 314: s-mailbox-2's rail carries the Mail count its
 	// sample of a read session has; the state without a mailbox has none —
 	// mailNav says the count only once the session has read (M-4).
 	"app-mail/none": "Typecase's task 314: s-mailbox-2's rail carries the Mail count of a read session, and the state without a mailbox has none",
-	// Typecase's task 316: the letter's working More menu is a Drop among the
-	// head's actions, with the details/summary pair a closed menu needs. The
-	// frame draws a bare button there and its menu outside the action run.
-	"app-mail-letter/normal": "Typecase's task 316: the working More Drop is details/summary, while the frame draws a bare button in the action run",
-	// Typecase's task 319: s-mailbox-14 writes the classes of a switched-off
-	// row's tick the other way round — «is-off tc-tickrow__tick» where the
-	// widget and every other frame write «tc-tickrow__tick is-off» —, and the
-	// shape check reads a class list as written.
+	// Typecase's task 319: s-mailbox-14 writes the off tick's classes in the
+	// other order and the shape check reads a class list as written — but the
+	// screen's own tick at that place lacks is-off while the frame draws it,
+	// so the hold stays until the frame and the screen agree.
 	"app-search/mail": "Typecase's task 319: s-mailbox-14 writes the off tick's classes in the other order",
-	// Typecase's task 321: s-mailbox-21 draws the weekly «Синк-ап по релизу»
-	// on 10 Sep, and s-contacts-7 on 10 Aug; the series starts on 10 Aug and
-	// neither frame unfolds it over the Mondays of the window. The screen
-	// shows the series' first occurrence, as s-contacts-7 does, and its
-	// September group has one row fewer.
-	"app-contact-timeline/mail": "Typecase's task 321: s-mailbox-21 moves the weekly sync's occurrence to 10 Sep, and s-contacts-7 draws it on 10 Aug",
+	// Typecase's task 325: s-find-10 still draws the search rows in the old
+	// make-up (tc-row--avatarcols) while the rest of the search frames of the
+	// same batch draw tc-row--cols with columns.
+	"app-search/stopped": "Typecase's task 325: s-find-10 draws the search rows as tc-row--avatarcols, the other search frames as tc-row--cols",
+	// Typecase's task 325: states-31 still carries the rail's Neighbours
+	// section, which variant В2 and note 258 took away (the head's Drop holds
+	// them now).
+	"app-note-edit/loss": "Typecase's task 325: states-31 keeps the rail's Neighbours section, which note 258 removed",
 }
 
 // heldBack takes out of found the differences of the fixtures frameTodo

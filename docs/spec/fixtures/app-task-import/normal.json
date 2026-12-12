@@ -11,6 +11,7 @@
       "primary": true
     }
   ],
+  "back": null,
   "counts": [],
   "details": null,
   "existing": null,
@@ -85,7 +86,6 @@
         "method": "GET"
       }
     ],
-    "neighbours": [],
     "note": "",
     "sections": [
       {

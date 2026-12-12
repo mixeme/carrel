@@ -135,6 +135,7 @@
     "contact": null,
     "contactEdit": null,
     "contacts": {
+      "back": null,
       "bar": {
         "actions": [
           {
@@ -1292,7 +1293,7 @@
             "href": "/app/calendar",
             "icon": "i-cal",
             "id": "nav.calendar",
-            "label": "Calendar",
+            "label": "Events",
             "method": "GET"
           },
           {
@@ -1332,7 +1333,6 @@
             "method": "GET"
           }
         ],
-        "neighbours": [],
         "note": "3 of 4 collections ticked",
         "sections": [
           {
