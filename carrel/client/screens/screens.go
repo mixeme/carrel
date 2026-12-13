@@ -460,9 +460,7 @@ var All = []Screen{
 			}
 			return nil // nothing on paper is pressed
 		},
-		// ждёт библиотеку: U-5.5 #23 — галка сводной строки рейла на кадре
-		// карточки без is-part.
-		Waits: []Wait{{Row: 23, Fixture: "app-contact/normal"}},
+		Waits: []Wait{},
 	},
 	{
 		Model:  func() any { return new(view.ContactTimelinePage) },
@@ -523,9 +521,7 @@ var All = []Screen{
 			return ownForm(event.Drop(model.(*view.EventPage)))
 		},
 		Forms: func(model any) []widget.PostForm { return event.Forms(model.(*view.EventPage)) },
-		// ждёт библиотеку: U-5.5 #23 — галка сводной строки рейла на кадре
-		// карточки без is-part.
-		Waits: []Wait{{Row: 23, Fixture: "app-event/normal"}},
+		Waits: []Wait{},
 	},
 	{
 		Model:  func() any { return new(view.EventEditPage) },
@@ -568,9 +564,7 @@ var All = []Screen{
 			return ownForm(task.Drop(model.(*view.TaskPage)))
 		},
 		Forms: func(model any) []widget.PostForm { return task.Forms(model.(*view.TaskPage)) },
-		// ждёт библиотеку: U-5.5 #23 — галка сводной строки рейла на кадре
-		// карточки без is-part.
-		Waits: []Wait{{Row: 23, Fixture: "app-task/normal"}},
+		Waits: []Wait{},
 	},
 	{
 		Model:  func() any { return new(view.TaskEditPage) },
@@ -622,13 +616,7 @@ var All = []Screen{
 			}
 			return nil // nothing on paper is pressed
 		},
-		// ждёт библиотеку: U-5.5 #23 — галка сводной строки рейла на кадре
-		// карточки без is-part.
-		Waits: []Wait{
-			{Row: 23, Fixture: "app-note/normal"},
-			{Row: 23, Fixture: "app-note-edit/normal"},
-			{Row: 23, Fixture: "app-note/source"},
-		},
+		Waits: []Wait{},
 	},
 	{
 		Model: func() any { return new(view.ConflictPage) },

@@ -59,23 +59,11 @@ func TestTasksAndNotesNameTheirPeople(t *testing.T) {
 		if d := openDetails(model); d != nil && d.LinkedRecord {
 			continue
 		}
-		// A state that waits for the library (U-5.5) is held to the CSS
-		// only, as the screens' own check holds it.
-		frame := l.frameOf(path)
-		if _, waiting := waits(scr, key(path)); waiting {
-			for _, f := range classFindings(l, c.fixture, html) {
-				t.Errorf("frame: %s", f)
-			}
-		} else {
-			for _, f := range htmlFindings(l, frame, c.fixture, html, "") {
-				t.Errorf("frame: %s", f)
-			}
-		}
-		// No frame draws a record's people (Typecase's task 179), so the
-		// page with them is held to nothing but the CSS: its skeleton is not
-		// the draft's — the draft knows no Attendees section at all.
-		if d := openDetails(model); d != nil && d.LinkedRecord {
-			continue
+		// No frame draws a record's people (Typecase's task 179), so the page
+		// with them is held to the CSS only: its shape is not the frame's —
+		// the frame knows no Attendees section at all.
+		for _, f := range classFindings(l, c.fixture, html) {
+			t.Errorf("frame: %s", f)
 		}
 	}
 }

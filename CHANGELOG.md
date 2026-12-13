@@ -18,6 +18,41 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.1 — 2026-12-13
+
+**The card frames' summary tick comes back, and the contact panel follows its
+frame.** Typecase `1665d7e` (note 261, accepted 12.12.2026) returned `is-part`
+to the rail's combined-row tick on the nine card frames — the six named cards
+and the three note-family copies with the same data; `s-notes-6` stays
+`is-off`, its data is empty. The client draws that mark from the server's
+data, so nothing changes in the code: six fixtures drop the «ждёт
+библиотеку» row U-5.5 #23, and the row itself leaves the client spec.
+
+The snapshot also brought two earlier fixes that reached the card shape:
+
+- The contact card's panel now stands in its frame's order (`s-contacts-6`):
+  the same person in other books, the Timeline, what Carrel keeps as the
+  server sent it, then the source. `Source` was missing from the panel
+  altogether — the frame draws it last, and a card's column now carries it.
+- `TestTasksAndNotesNameTheirPeople` holds a page with people to the CSS
+  only: no frame draws a record's people (Typecase's task 179), so its shape
+  is not the frame's to compare.
+
+`DocAttachment.Acts` left the library with the object-card candidate batch;
+the client keeps its attachments on `DocAttach.Acts`, which the letter card
+already used. Nine candidate frames `s-card-1..9` left the mockup; the
+client never named them.
+
+### For consumers
+
+Nothing in the addresses or the view models. The six card fixtures
+(`app-contact/normal`, `app-event/normal`, `app-task/normal`,
+`app-note/normal`, `app-note-edit/normal`, `app-note/source`) now compare
+against their frames again instead of being held. Typecase's task 325 stays
+open: `s-find-10` still draws the search rows in the old make-up and
+`states-31` still carries the rail's Neighbours section — both fixtures are
+held in `frameTodo`.
+
 ## v0.6.0 — 2026-12-13
 
 **The client moved to Typecase `ca67dc2`, and the object card came with it.**

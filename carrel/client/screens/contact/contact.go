@@ -230,10 +230,26 @@ func docFields(p *view.ContactPage) w.Fields {
 	return fs
 }
 
-// panel is the column beside the document (s-contacts-6): what Carrel keeps
-// as the server sent it, the same person in other books, the timeline.
+// panel is the column beside the document, in the frame's order
+// (s-contacts-6): the same person in other books, the timeline, what Carrel
+// keeps as the server sent it, the source.
 func panel(p *view.ContactPage) []w.DocmetaSec {
 	var secs []w.DocmetaSec
+	if len(p.Books) > 0 {
+		refs := w.DocRefs{}
+		for _, f := range p.Books {
+			ref := w.DocRef{Mark: &w.Mark{Colour: string(f.Colour), Size: w.MarkH11Inline}, Name: string(f.Label), Href: f.Href}
+			if f.Value != "" {
+				ref.What = w.Dim{Parts: []w.Inline{w.Text(lead + string(f.Value))}}
+			}
+			refs.Items = append(refs.Items, ref)
+		}
+		secs = append(secs, w.DocmetaSec{
+			Title: w.Rubric{Text: "The same person in other books", Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(p.Books)), Tone: w.BadgeLinked}}},
+			Items: []w.DocmetaPart{refs},
+		})
+	}
+	secs = append(secs, timelinePanel(p))
 	if p.ForeignShow != nil || len(p.Foreign) > 0 {
 		sec := w.DocmetaSec{Title: w.Rubric{Text: "Kept as the server sent them"}}
 		if p.ForeignShow != nil {
@@ -252,21 +268,14 @@ func panel(p *view.ContactPage) []w.DocmetaSec {
 		sec.Items = append(sec.Items, w.SecHint{Text: "Properties Carrel does not edit are stored byte for byte and go back untouched."})
 		secs = append(secs, sec)
 	}
-	if len(p.Books) > 0 {
-		refs := w.DocRefs{}
-		for _, f := range p.Books {
-			ref := w.DocRef{Mark: &w.Mark{Colour: string(f.Colour), Size: w.MarkH11Inline}, Name: string(f.Label), Href: f.Href}
-			if f.Value != "" {
-				ref.What = w.Dim{Parts: []w.Inline{w.Text(lead + string(f.Value))}}
-			}
-			refs.Items = append(refs.Items, ref)
+	if p.Source.Path != "" {
+		read := string(p.Source.LastRead)
+		if p.Source.Compared != "" {
+			read += " · " + string(p.Source.Compared)
 		}
-		secs = append(secs, w.DocmetaSec{
-			Title: w.Rubric{Text: "The same person in other books", Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(p.Books)), Tone: w.BadgeLinked}}},
-			Items: []w.DocmetaPart{refs},
-		})
+		secs = append(secs, w.DocmetaSec{Title: w.Rubric{Text: "Source"}, Items: []w.DocmetaPart{
+			bind.Diag(bind.DiagLine{Name: "Path", Value: string(p.Source.Path)}, bind.DiagLine{Name: "Read", Value: read})}})
 	}
-	secs = append(secs, timelinePanel(p))
 	return secs
 }
 
