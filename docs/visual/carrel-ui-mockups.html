@@ -435,6 +435,11 @@ a.tc-btn[aria-disabled=true]{opacity:.45;cursor:default}
    в тёмной теме белое на --tc-danger даёт 3.9, бумага — 5.5. */
 .tc-btn.is-danger-solid{background:var(--tc-danger);border-color:var(--tc-danger);color:var(--tc-surface)}
 .tc-btn.is-sm{height:22px;font-size:11.5px;padding:0 7px}
+/* Голая кнопка — только значок, без бумаги; коробка жмётся к значку:
+   шеврон свёртки группы у имени рубрики, как маркер дерева (владелец
+   12.12.2026: «Кнопку сворачивания надо сделать меньше. И может быть без
+   рамки, только шеврон?»). */
+.tc-btn--bare.tc-btn--bare{border:0;background:none;box-shadow:none;padding:0;height:18px;min-width:18px}
 /* Крестик — тихая кнопка в шапке, в потоке, как остальные действия. */
 .tc-close{width:24px;height:24px;padding:0;justify-content:center;flex:none;margin-left:auto;
   border-color:transparent;background:transparent;color:var(--tc-muted)}
@@ -1590,6 +1595,7 @@ label.tc-menu__item{position:relative;cursor:pointer}
   .tc-btn,.tc-in,.tc-seg,.tc-segfold__current{height:38px}
   /* маленькая кнопка на телефоне — той же мишенью, что остальные (Р-66) */
   .tc-btn.is-sm.is-sm{height:38px;min-width:38px;padding:0 10px;font-size:12.5px;justify-content:center}
+  .tc-btn--bare.tc-btn--bare{height:38px;min-width:38px;padding:0}
   .tc-segfold__item{height:40px}
   .tc-bar .tc-btn,.tc-docbar .tc-btn,.tc-head .tc-acts .tc-btn,.tc-formfoot .tc-btn,
   .tc-queue__head .tc-btn:not(.is-sm),.tc-sheet__head .tc-btn,
@@ -1685,6 +1691,7 @@ label.tc-menu__item{position:relative;cursor:pointer}
   :where(.tc-shell,.tc-overlay) .tc-nav--bottom svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:1}
   :where(.tc-shell,.tc-overlay) .tc-btn,:where(.tc-shell,.tc-overlay) .tc-in,:where(.tc-shell,.tc-overlay) .tc-seg,:where(.tc-shell,.tc-overlay) .tc-segfold__current{height:38px}
   :where(.tc-shell,.tc-overlay) .tc-btn.is-sm.is-sm{height:38px;min-width:38px;padding:0 10px;font-size:12.5px;justify-content:center}
+  :where(.tc-shell,.tc-overlay) .tc-btn--bare.tc-btn--bare{height:38px;min-width:38px;padding:0}
   :where(.tc-shell,.tc-overlay) .tc-segfold__item{height:40px}
   :where(.tc-shell,.tc-overlay) .tc-bar .tc-btn,:where(.tc-shell,.tc-overlay) .tc-docbar .tc-btn,:where(.tc-shell,.tc-overlay) .tc-head .tc-acts .tc-btn,:where(.tc-shell,.tc-overlay) .tc-formfoot .tc-btn,:where(.tc-shell,.tc-overlay) .tc-queue__head .tc-btn:not(.is-sm),:where(.tc-shell,.tc-overlay) .tc-sheet__head .tc-btn,:where(.tc-shell,.tc-overlay) .tc-form .tc-btn:not(.is-sm),:where(.tc-shell,.tc-overlay) .tc-fset .tc-btn:not(.is-sm),:where(.tc-shell,.tc-overlay) .tc-field .tc-btn:not(.is-sm),:where(.tc-shell,.tc-overlay) .tc-bar .tc-in,:where(.tc-shell,.tc-overlay) .tc-docbar .tc-in,:where(.tc-shell,.tc-overlay) .tc-head .tc-acts .tc-in,:where(.tc-shell,.tc-overlay) .tc-sheet__head .tc-in,:where(.tc-shell,.tc-overlay) .tc-bar .tc-seg,:where(.tc-shell,.tc-overlay) .tc-docbar .tc-seg,:where(.tc-shell,.tc-overlay) .tc-head .tc-acts .tc-seg{height:38px}
   :where(.tc-shell,.tc-overlay) .tc-table .tc-seg.tc-seg--h22{height:38px}
@@ -2389,6 +2396,11 @@ label.tc-field__swatch{position:relative;cursor:pointer}
   .tc-row--mailcols .tc-row__flag:not(.is-on){visibility:hidden}
   .tc-row--mailcols .tc-row__clip{display:none}
 }
+/* Свёртка групп источников в рейле (раздел-кандидат, 7.27): шеврон рубрики прячет строки группы источников —
+   коллекции подключения, папки ящика. Состояние — этого браузера, как Columns
+   (U-12): кука формой рейла, без сценариев. Отказ группы свёртка не прячет. */
+.tc-btn.is-folded > svg{transform:rotate(-90deg)}
+.tc-rubric__head{display:flex;align-items:center;gap:6px}
 /* Альбом (раздел-кандидат, 7.25): новый взгляд на материалы — не список
    строк, а лица родов (tc-face) в карточках доски (tc-board), плитках
    мозаики (tc-mosaic) и вклейках разворота (tc-spread). Роды не
@@ -12634,20 +12646,26 @@ Read  2 min ago</div>
   <div class="tc-runbar"><span class="tc-dot--dusty"></span><span class="tc-say"><span class="tc-say__full">Searched · 9 of 14 answered · 2 records · 5 stopped</span><span class="tc-say__short">9 of 14 · 2 records · 5 stopped</span></span><span class="tc-mono tc-push">just now</span></div>
   <div class="tc-list__group"><span class="tc-rubric">Contacts</span><span class="tc-num">2</span></div>
   <div class="tc-list">
-    <div class="tc-row tc-row--avatarcols">
-      <span class="tc-mark" data-tc-colour="#4A6B52"></span><span class="tc-avatar">АК</span>
-      <span class="tc-row__title">Анна <b>Ковал</b>ёва</span><span class="tc-row__excerpt tc-mono tc-row__subtitle">+7 912 445-10-88</span>
-      <span class="tc-row__excerpt tc-row__detail">a.kovaleva@example.org</span><span class="tc-row__excerpt tc-row__caption">Издательство «Слово»</span><span class="tc-row__cell tc-row__source">nextcloud · Контакты</span>
+    <div class="tc-row tc-row--cols">
+      <span class="tc-mark" data-tc-colour="#4A6B52"></span>
+      <span class="tc-row__title tc-row__name tc-col--name"><svg viewBox="0 0 24 24"><use href="#i-con"/></svg><span class="tc-row__words">Анна <b>Ковал</b>ёва</span></span>
+      <span class="tc-row__excerpt tc-mono tc-col--phone">+7 912 445-10-88</span>
+      <span class="tc-row__excerpt tc-col--email">a.kovaleva@example.org</span>
+      <span class="tc-row__excerpt tc-col--org">Издательство «Слово»</span>
+      <span class="tc-row__cell tc-col--source">nextcloud · Контакты</span>
     </div>
-    <div class="tc-row tc-row--avatarcols">
-      <span class="tc-mark" data-tc-colour="#6B4E7A"></span><span class="tc-avatar">ПК</span>
-      <span class="tc-row__title">Пётр <b>Ковал</b>ёв</span><span class="tc-row__excerpt tc-mono tc-row__subtitle">—</span>
-      <span class="tc-row__excerpt tc-row__detail">p.kovalev@example.org</span><span class="tc-row__excerpt tc-row__caption">—</span><span class="tc-row__cell tc-row__source">radicale · vps · Команда</span>
+    <div class="tc-row tc-row--cols">
+      <span class="tc-mark" data-tc-colour="#6B4E7A"></span>
+      <span class="tc-row__title tc-row__name tc-col--name"><svg viewBox="0 0 24 24"><use href="#i-con"/></svg><span class="tc-row__words">Пётр <b>Ковал</b>ёв</span></span>
+      <span class="tc-row__excerpt tc-mono tc-col--phone">—</span>
+      <span class="tc-row__excerpt tc-col--email">p.kovalev@example.org</span>
+      <span class="tc-row__excerpt tc-col--org">—</span>
+      <span class="tc-row__cell tc-col--source">radicale · vps · Команда</span>
     </div>
   </div>
   </div>
 </div>
-<figcaption>Остановленный вручную обход кончен: что нашлось — стоит, кто не успел — назван числом «5 stopped», не отказом: красного нет, ошибок не было. В рейле у остановленных числа нет. В истории запрос — с тем, что нашлось. Сегменты по родам — как у законченного: выдача есть. Строки о файлах здесь нет: хранилища были среди остановленных; ответь одно из них — строка стояла бы, как у законченного.</figcaption>
+  <figcaption>Остановленный вручную обход кончен: что нашлось — стоит, кто не успел — назван числом «5 stopped», не отказом: красного нет, ошибок не было. В рейле у остановленных числа нет. В истории запрос — с тем, что нашлось. Сегменты по родам — как у законченного: выдача есть. Строки выдачи — те же столбцы, что у законченного поиска: имя со значком рода, телефон, почта, организация, источник. Строки о файлах здесь нет: хранилища были среди остановленных; ответь одно из них — строка стояла бы, как у законченного.</figcaption>
 </figure>
 
 
@@ -33735,27 +33753,6 @@ dav: HTTP 503: the server is busy</div></div>
           <div class="tc-tickrow"><button class="tc-tickrow__tick" type="button"></button><span class="tc-mark" data-tc-colour="#6B4E7A"></span><span class="tc-tickrow__label">Дневник</span><span class="tc-tickrow__meta">3</span></div>
           <div class="tc-tickrow is-off"><button class="tc-tickrow__tick is-off" type="button"></button><span class="tc-mark" data-tc-colour="#3F6E8C"></span><span class="tc-tickrow__label">Общие с семьёй</span><span class="tc-tickrow__meta">—</span><span class="tc-badge">ro</span></div>
         </div>
-        <div class="tc-railsec">
-          <div class="tc-rubric">Neighbours</div>
-          <div class="tc-tree tc-tree--padx tc-tree--scroll">
-            <div class="is-on tc-tree__row"><svg><use href="#i-note"/></svg>Заметка со встречи</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Что почитать про CRDT</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Ремонт: что осталось</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Про сроки по сборнику</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Книги на осень</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Разбор третьей главы</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Вопросы к бухгалтеру</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Как устроить резервные копии</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Хлеб на закваске</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Заметки с конференции</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>План на квартал</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Идеи для обложки</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Что взять на дачу</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Мысли о переезде</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Пароли Wi-Fi у родителей</div>
-            <div class="tc-tree__row"><svg><use href="#i-note"/></svg>Список к отпуску</div>
-          </div>
-        </div>
         <div class="tc-railfoot"><svg class="tc-emblem" viewBox="0 0 16 16" role="img"><title>davloom · running · 3 devices</title><use href="#davloom-stroke" class="tc-emblem__stroke"/><use href="#davloom-fill" class="tc-emblem__fill"/><use href="#davloom-accent" class="tc-emblem__accent"/></svg><a class="tc-railfoot__about" href="#rest">Carrel <span class="tc-mono">0.0.1 · 786949a</span></a></div>
       </div>
       <div class="tc-main">
@@ -36615,7 +36612,7 @@ Read  2 min ago · changed on server 3 days ago</div>
             <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>Add</button><button class="tc-btn is-primary" type="button" title="More to add" aria-label="More to add"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
             <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-pencil"/></svg>Edit</button>
             <button class="tc-btn is-3rd" type="button"><svg viewBox="0 0 24 24"><use href="#i-print"/></svg>Print</button>
-            <details class="tc-drop"><summary class="tc-btn" title="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><div class="tc-menu is-pop is-right tc-menu--w212"><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-move"/></svg>Move</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-export"/></svg>Export <span class="tc-mono tc-mono--t11">.ics</span></button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-link"/></svg>Publish a link</button></div></details>
+            <details class="tc-drop"><summary class="tc-btn" title="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><div class="tc-menu is-pop is-right tc-menu--w212"><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-move"/></svg>Move</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-dup"/></svg>Copy</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-export"/></svg>Export <span class="tc-mono tc-mono--t11">.ics</span></button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-link"/></svg>Publish a link</button><span class="tc-menu__sep"></span><button class="tc-menu__item tc-menu__item--danger" type="button" role="menuitem"><svg><use href="#i-trash"/></svg>Delete album</button></div></details>
           </div>
         </div>
 <div class="tc-bar"><span class="tc-seg"><button class="is-on tc-seg__opt" type="button">Board</button><button class="tc-seg__opt" type="button">Mosaic</button><button class="tc-seg__opt" type="button">By date</button></span></div>
@@ -36673,7 +36670,7 @@ Read  2 min ago · changed on server 3 days ago</div>
             <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>Add</button><button class="tc-btn is-primary" type="button" title="More to add" aria-label="More to add"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
             <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-pencil"/></svg>Edit</button>
             <button class="tc-btn is-3rd" type="button"><svg viewBox="0 0 24 24"><use href="#i-print"/></svg>Print</button>
-            <details class="tc-drop"><summary class="tc-btn" title="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><div class="tc-menu is-pop is-right tc-menu--w212"><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-move"/></svg>Move</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-export"/></svg>Export <span class="tc-mono tc-mono--t11">.ics</span></button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-link"/></svg>Publish a link</button></div></details>
+            <details class="tc-drop"><summary class="tc-btn" title="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><div class="tc-menu is-pop is-right tc-menu--w212"><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-move"/></svg>Move</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-dup"/></svg>Copy</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-export"/></svg>Export <span class="tc-mono tc-mono--t11">.ics</span></button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-link"/></svg>Publish a link</button><span class="tc-menu__sep"></span><button class="tc-menu__item tc-menu__item--danger" type="button" role="menuitem"><svg><use href="#i-trash"/></svg>Delete album</button></div></details>
           </div>
         </div>
 <div class="tc-bar"><span class="tc-seg"><button class="tc-seg__opt" type="button">Board</button><button class="is-on tc-seg__opt" type="button">Mosaic</button><button class="tc-seg__opt" type="button">By date</button></span></div>
@@ -36731,7 +36728,7 @@ Read  2 min ago · changed on server 3 days ago</div>
             <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>Add</button><button class="tc-btn is-primary" type="button" title="More to add" aria-label="More to add"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
             <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-pencil"/></svg>Edit</button>
             <button class="tc-btn is-3rd" type="button"><svg viewBox="0 0 24 24"><use href="#i-print"/></svg>Print</button>
-            <details class="tc-drop"><summary class="tc-btn" title="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><div class="tc-menu is-pop is-right tc-menu--w212"><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-move"/></svg>Move</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-export"/></svg>Export <span class="tc-mono tc-mono--t11">.ics</span></button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-link"/></svg>Publish a link</button></div></details>
+            <details class="tc-drop"><summary class="tc-btn" title="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><div class="tc-menu is-pop is-right tc-menu--w212"><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-move"/></svg>Move</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-dup"/></svg>Copy</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-export"/></svg>Export <span class="tc-mono tc-mono--t11">.ics</span></button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-link"/></svg>Publish a link</button><span class="tc-menu__sep"></span><button class="tc-menu__item tc-menu__item--danger" type="button" role="menuitem"><svg><use href="#i-trash"/></svg>Delete album</button></div></details>
           </div>
         </div>
 <div class="tc-bar tc-bar--wide"><span class="tc-seg"><button class="tc-seg__opt" type="button">Board</button><button class="tc-seg__opt" type="button">Mosaic</button><button class="is-on tc-seg__opt" type="button">By date</button></span><form class="tc-in is-ph tc-in--h26-w200" action="#" method="get" data-tc-swap="list-main"><svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" class="tc-ico--mr6"><use href="#i-search"/></svg><input class="tc-q" type="search" name="filter" placeholder="Filter by word" aria-label="Filter by word"><span class="tc-q__ph" aria-hidden="true"><span class="tc-q__hint"><span class="tc-q__short">Filter</span><span class="tc-q__full">Filter by word</span></span></span></form><form class="tc-range" action="#" method="get"><input class="tc-in is-mono" type="text" inputmode="numeric" value="01.01.2026" name="from" aria-label="From"><i class="tc-range__dash">→</i><input class="tc-in is-mono" type="text" inputmode="numeric" value="10.11.2026" name="to" aria-label="To"><button class="tc-btn" type="submit">Show</button></form><span class="tc-segfold"><span class="tc-seg"><a class="is-on tc-seg__opt" href="#">All 15</a><a class="tc-seg__opt" href="#">Contacts 3</a><a class="tc-seg__opt" href="#">Events 2</a><a class="tc-seg__opt" href="#">Tasks 2</a><a class="tc-seg__opt" href="#">Notes 2</a><a class="tc-seg__opt" href="#">Files 4</a><a class="tc-seg__opt" href="#">Mail 2</a></span><details class="tc-segfold__pick"><summary class="tc-segfold__current">All 15</summary><div class="tc-segfold__menu"><a class="is-on tc-segfold__item" href="#">All<span class="tc-segfold__count">15</span></a><a class="tc-segfold__item" href="#">Contacts<span class="tc-segfold__count">3</span></a><a class="tc-segfold__item" href="#">Events<span class="tc-segfold__count">2</span></a><a class="tc-segfold__item" href="#">Tasks<span class="tc-segfold__count">2</span></a><a class="tc-segfold__item" href="#">Notes<span class="tc-segfold__count">2</span></a><a class="tc-segfold__item" href="#">Files<span class="tc-segfold__count">4</span></a><a class="tc-segfold__item" href="#">Mail<span class="tc-segfold__count">2</span></a></div></details></span><button class="tc-btn is-2nd" type="button"><svg viewBox="0 0 24 24"><use href="#i-cols"/></svg>Columns</button><details class="tc-drop"><summary class="tc-btn tc-bar__more" title="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><span class="tc-menu is-pop is-right" role="menu"><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-cols"/></svg>Columns</button></span></details><span class="tc-bar__right is-2nd"><span class="tc-mono">newest first</span></span></div>
@@ -36765,6 +36762,533 @@ Read  2 min ago · changed on server 3 days ago</div>
   </div>
 </div>
 <figcaption><b>By date: всё по хронологии — полоса и строки те же, что у хронологии человека</b> (<code>tc-row--find</code>): <b>Filter by word, диапазон дат, роды со счётчиками, Columns, newest first</b>; месяц с числом материалов, дата, имя значком рода, чем занят, род словом и источник. Задача отличима от письма словом рода («task» / «letter»), <b>письмо несёт метку ящика</b> — его цвет и «home · Inbox», имя файла — в столбце имени, как у всех. Слово Timeline виду не занято: оно за хронологией человека («Занятые слова») — они встретились бы на одном экране.</figcaption>
+</figure>
+<div class="frames">
+<figure style="flex:1 1 330px">
+  <div class="frame" data-frame="s-album-4">
+    <div class="frame-label"><span>Альбом · создание</span><span class="frag">кандидат</span><i>лист из New album</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <form class="tc-sheet tc-sheet--w480" action="#" method="post">
+        <div class="tc-sheet__head">
+        <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
+        <b class="tc-sheet__title">New album</b>
+        </div>
+        <div class="tc-sheet__body">
+          <div class="tc-field tc-field--w100"><label>In which collection</label>
+                <details class="tc-drop"><summary class="tc-in is-pick tc-in--t12-fill" title="In which collection"><span class="tc-mark" data-tc-colour="#4A6B52"></span>nextcloud · Альбомы</summary><div class="tc-menu is-pop is-right tc-menu--w290">
+                  <label class="is-on tc-menu__item"><input class="tc-seg__box" type="radio" role="menuitemradio" name="into" value="nextcloud/albumy" checked><span class="tc-mark" data-tc-colour="#4A6B52"></span>nextcloud · Альбомы</label>
+                  <label class="tc-menu__item"><input class="tc-seg__box" type="radio" role="menuitemradio" name="into" value="radicale/albumy"><span class="tc-mark" data-tc-colour="#6B4E7A"></span>radicale · vps · Альбомы</label>
+                </div></details></div>
+          <div class="tc-field tc-field--w100"><label>Name</label>
+                <input class="tc-in is-focus" type="text" name="name" value="Казань" aria-label="Name"></div>
+          <div class="tc-field tc-field--w100"><label>Colour</label>
+                <span class="tc-line tc-line--normal tc-field__swatches">
+                  <label data-tc-colour="#4A6B52" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#4A6B52" aria-label="#4A6B52"></label>
+                  <label data-tc-colour="#3F6E8C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#3F6E8C" aria-label="#3F6E8C"></label>
+                  <label data-tc-colour="#6B4E7A" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#6B4E7A" aria-label="#6B4E7A" checked></label>
+                  <label data-tc-colour="#A05A2C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#A05A2C" aria-label="#A05A2C"></label>
+                  <label data-tc-colour="#8C6239" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#8C6239" aria-label="#8C6239"></label>
+                  <label data-tc-colour="#9A9280" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#9A9280" aria-label="#9A9280"></label>
+                </span>
+                <span class="tc-field__hint tc-field__hint--t11-dusty">The mark goes on the album's row in the rail and its name line.</span></div>
+        </div>
+        <div class="tc-sheet__foot"><button class="tc-btn is-primary" type="submit">Create</button><kbd class="tc-kbd">Enter</kbd><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="#">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+      </form>
+    </div>
+  </div>
+  <figcaption><b>Создание: коллекция, имя и цвет метки.</b> «New album» — плюс в подвале рейла; лист спрашивает, в какой коллекции жить альбому, имя и цвет — как New calendar (сервер → имя → цвет). «Create» заводит альбом и открывает его; занятое имя — отказом под строкой, как у папки.</figcaption>
+</figure>
+<figure style="flex:1 1 330px">
+  <div class="frame" data-frame="s-album-5">
+    <div class="frame-label"><span>Альбом · правка</span><span class="frag">кандидат</span><i>лист из Edit</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <form class="tc-sheet tc-sheet--w480" action="#" method="post">
+        <div class="tc-sheet__head">
+        <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-pencil"/></svg>
+        <b class="tc-sheet__title">Edit album</b>
+        <span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">nextcloud · Альбомы / Друзья</span>
+        </div>
+        <div class="tc-sheet__body">
+          <div class="tc-field tc-field--w100"><label>Name</label>
+                <input class="tc-in is-focus" type="text" name="name" value="Друзья" aria-label="Name"></div>
+          <div class="tc-field tc-field--w100"><label>Colour</label>
+                <span class="tc-line tc-line--normal tc-field__swatches">
+                  <label data-tc-colour="#4A6B52" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#4A6B52" aria-label="#4A6B52" checked></label>
+                  <label data-tc-colour="#3F6E8C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#3F6E8C" aria-label="#3F6E8C"></label>
+                  <label data-tc-colour="#6B4E7A" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#6B4E7A" aria-label="#6B4E7A"></label>
+                  <label data-tc-colour="#A05A2C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#A05A2C" aria-label="#A05A2C"></label>
+                  <label data-tc-colour="#8C6239" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#8C6239" aria-label="#8C6239"></label>
+                  <label data-tc-colour="#9A9280" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#9A9280" aria-label="#9A9280"></label>
+                </span>
+                <span class="tc-field__hint tc-field__hint--t11-dusty">The mark goes on the album's row in the rail and its name line.</span></div>
+        </div>
+        <div class="tc-sheet__foot"><button class="tc-btn is-primary" type="submit">Save</button><kbd class="tc-kbd">Enter</kbd><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="#">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+      </form>
+    </div>
+  </div>
+  <figcaption><b>Правка: имя и цвет метки.</b> «Edit» шапки открывает лист с текущими именем и цветом; Enter — Save, Esc — отмена. Состав темы правит кнопка Add.</figcaption>
+</figure>
+<figure style="flex:0 1 250px">
+  <div class="frame" data-frame="s-album-6">
+    <div class="frame-label"><span>Альбом · меню</span><span class="frag">кандидат</span><i>под «⋯» шапки</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <div class="tc-menu tc-menu--w212">
+        <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-move"/></svg>Move</button>
+        <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-dup"/></svg>Copy</button>
+        <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-export"/></svg>Export <span class="tc-mono tc-mono--t11">.ics</span></button>
+        <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-link"/></svg>Publish a link</button>
+        <span class="tc-menu__sep"></span>
+        <button class="tc-menu__item tc-menu__item--danger" type="button" role="menuitem"><svg><use href="#i-trash"/></svg>Delete album</button>
+      </div>
+    </div>
+  </div>
+  <figcaption><b>Меню альбома.</b> Move, Copy, Export .ics, Publish a link; удаление — последним и красным, как у заметки.</figcaption>
+</figure>
+<figure style="flex:1 1 330px">
+  <div class="frame" data-frame="s-album-8">
+    <div class="frame-label"><span>Альбом · копия</span><span class="frag">кандидат</span><i>лист из Copy</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <form class="tc-sheet tc-sheet--w520" action="#" method="post">
+        <div class="tc-sheet__head">
+        <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-dup"/></svg>
+        <b class="tc-sheet__title">Copy album</b>
+        <span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">Друзья · from nextcloud · Альбомы</span>
+        </div>
+        <div class="tc-sheet__body">
+          <div class="tc-rubric">Write into</div>
+          <div class="tc-tree">
+              <label class="tc-tree__row tc-tree__row--op-55">
+<input class="tc-tree__box" type="radio" name="to" value="nextcloud/albumy" disabled>
+<span class="tc-mark" data-tc-colour="#4A6B52"></span>nextcloud · Альбомы <span class="tc-mono tc-push tc-mono--t10-dusty">already there</span>
+</label>
+              <label class="is-on tc-tree__row">
+<input class="tc-tree__box" type="radio" name="to" value="radicale/albumy" checked>
+<span class="tc-mark" data-tc-colour="#6B4E7A"></span>radicale · vps · Альбомы <span class="tc-mono tc-push tc-mono--t10-dusty">radicale · vps</span>
+</label>
+            </div>
+        </div>
+        <div class="tc-sheet__foot"><button class="tc-btn is-primary" type="submit">Copy</button><kbd class="tc-kbd">Enter</kbd><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="#">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+      </form>
+    </div>
+  </div>
+  <figcaption><b>Копия альбома.</b> Copy кладёт альбом в другую коллекцию: «Write into» — те же места, что и при создании, где имя занято — строка выключена («already there»). Имя копия носит то же.</figcaption>
+</figure>
+<figure style="flex:1 1 330px">
+  <div class="frame" data-frame="s-album-7">
+    <div class="frame-label"><span>Альбом · удаление</span><span class="frag">кандидат</span><i>лист из Delete</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <div class="tc-sheet tc-sheet--w480">
+        <div class="tc-sheet__head">
+        <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.6" fill="none" class="tc-ico--danger"><use href="#i-trash"/></svg>
+        <b class="tc-sheet__title">Delete album</b>
+        <span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">nextcloud · Альбомы / Друзья</span>
+        </div>
+        <div class="tc-sheet__body">
+          <div class="tc-msg is-alert tc-msg--flush">The album goes with its 15 links. Carrel keeps no copy: this cannot be undone.</div>
+          <div class="tc-msg tc-msg--flush">The materials stay in their collections.</div>
+        </div>
+        <div class="tc-sheet__foot"><button class="tc-btn is-danger-solid" type="button">Delete</button><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="#">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption><b>Удаление называет цену.</b> Альбом уходит со своими 15 ссылками, Carrel не хранит копию; сами материалы остаются в своих коллекциях. Delete — заливкой, как у папки.</figcaption>
+</figure>
+</div>
+<h2 id="s-fold">7.27 Свёртка групп рейла — кандидат</h2>
+<p><b>Раздел-кандидат: группы источников в рейле сворачиваются.</b> Рубрика группы — подключения с его коллекциями, Subscriptions, ящика с его папками — несёт шеврон перед именем, и строки группы прячутся, когда шеврон свёрнут: длинный рейл убирается перед работой с одним списком. <b>Состояние — этого браузера, как Columns</b> (U-12): свёртка про то, как здесь убрано, а не про данные, — её помнит кука, которую ставит сервер по форме рейла, и нажатие работает без сценариев. <b>Свёртка прячет содержимое, а не беду:</b> отказ группы остаётся под её рубрикой — слово, код и Retry («password · 401»), как у не ответившего ящика. Кадры несут метку «кандидат» и не берут <code>data-screen</code>, пока свёртка не принята.</p>
+<figure>
+<div class="frame cap340" data-frame="s-fold-1">
+  <div class="frame-label"><span>Группа источников · свёртка</span><span class="frag">кандидат</span><i>четыре состояния группы</i></div>
+  <div class="tc-root tc-root--on-surface tc-root--col tc-root--pad18-20">
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-rubric__head"><button class="tc-btn tc-btn--bare" type="button" title="Hide the collections" aria-label="Hide the collections of nextcloud"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button> nextcloud</span></div>
+          <div class="tc-tickrow"><button class="tc-tickrow__tick" type="button"></button><span class="tc-mark" data-tc-colour="#4A6B52"></span><span class="tc-tickrow__label">Личный</span><span class="tc-tickrow__meta">5</span></div>
+          <div class="tc-tickrow"><button class="tc-tickrow__tick" type="button"></button><span class="tc-mark" data-tc-colour="#3F6E8C"></span><span class="tc-tickrow__label">Работа</span><span class="tc-tickrow__meta">2</span></div>
+          <div class="tc-tickrow is-off"><button class="tc-tickrow__tick is-off" type="button"></button><span class="tc-mark" data-tc-colour="#A05A2C"></span><span class="tc-tickrow__label">Дни рождения</span><span class="tc-tickrow__meta">—</span></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-rubric__head"><button class="tc-btn is-folded tc-btn--bare" type="button" title="Show the collections" aria-label="Show the collections of radicale · vps"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button> radicale · vps</span></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-rubric__head"><button class="tc-btn is-folded tc-btn--bare" type="button" title="Show the collections" aria-label="Show the collections of baikal"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button> baikal</span></div>
+          <div class="tc-railsec__note"><span class="tc-dim--danger" title="401 Unauthorized — the saved password was refused. Open Connections to update it.">password · 401</span> <a class="tc-btn is-sm" href="?retry=baikal">Retry</a></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-rubric__head"><button class="tc-btn is-folded tc-btn--bare" type="button" title="Show the feeds" aria-label="Show the feeds of Subscriptions"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button> Subscriptions</span> <span class="tc-badge">external</span></div>
+        </div>
+  </div>
+</div>
+<figcaption><b>Четыре состояния группы.</b> Открытая несёт шеврон перед именем (▾); свёрнутая — тот же шеврон, повёрнутый вправо (▸), и её строк нет. <b>Отказ не прячется:</b> под рубрикой свёрнутого baikal стоит «password · 401» с полной причиной в подсказке и Retry — та же строка, что у не ответившего ящика. У свёрнутых Subscriptions остаётся бейдж external. Не сворачиваются: строки без рубрики (единый вид), Tags и Shortcuts.</figcaption>
+</figure>
+<figure>
+<div class="frame" data-frame="s-fold-2">
+  <div class="frame-label"><span>События · свёрнутые подключения</span><span class="frag">кандидат</span><i>радicale и baikal — свёрнуты</i></div>
+  <div class="tc-root tc-shell">
+    <div class="tc-top">
+      <div class="tc-brand"><svg class="tc-brand__logo" viewBox="4.79 -31.36 291.08 116.63" role="img" aria-label="Carrel"><use href="#logo-word" class="tc-logo__word"/><use href="#logo-shade" class="tc-logo__shade"/></svg></div>
+      <div class="tc-search" role="search"><svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-search"/></svg><input class="tc-q" type="search" placeholder="Search everything…" aria-label="Search everything…"></div>
+      <div class="tc-top__actions">
+        <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-quill"/></svg>New note</button><button class="tc-btn is-primary" type="button" title="More to create" aria-label="More to create"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
+        <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg>2 min ago</button>
+        <button class="tc-usermenu" type="button">mix<svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="tc-shell__body tc-shell__body--side">
+      <div class="tc-shell__rail">
+        <div class="tc-nav">
+          <a class="tc-nav__item" href="#"><svg><use href="#i-con"/></svg>Contacts<span class="tc-num">8</span></a>
+          <a class="is-on tc-nav__item" href="#"><svg><use href="#i-cal"/></svg>Events<span class="tc-num">10</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-task"/></svg>Tasks<span class="tc-num">2</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-note"/></svg>Notes<span class="tc-num">5</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-file"/></svg>Files</a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-dup"/></svg>Duplicates<span class="tc-num">2</span></a>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-tickrow is-all is-on"><button class="tc-tickrow__tick is-part" type="button"></button><span class="tc-mark is-multi"></span><a class="tc-tickrow__label" href="/app/calendar">Combined calendar</a><span class="tc-tickrow__meta">10</span></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-rubric__head"><button class="tc-btn tc-btn--bare" type="button" title="Hide the collections" aria-label="Hide the collections of nextcloud"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button> nextcloud</span></div>
+          <div class="tc-tickrow"><button class="tc-tickrow__tick" type="button"></button><span class="tc-mark" data-tc-colour="#4A6B52"></span><a class="tc-tickrow__label" href="/app/calendar/nextcloud/lichnyi">Личный</a><span class="tc-tickrow__meta">5</span></div>
+          <div class="tc-tickrow"><button class="tc-tickrow__tick" type="button"></button><span class="tc-mark" data-tc-colour="#3F6E8C"></span><a class="tc-tickrow__label" href="/app/calendar/nextcloud/rabota">Работа</a><span class="tc-tickrow__meta">2</span></div>
+          <div class="tc-tickrow is-off"><button class="tc-tickrow__tick is-off" type="button"></button><span class="tc-mark" data-tc-colour="#A05A2C"></span><a class="tc-tickrow__label" href="/app/calendar/nextcloud/dni-rozhdeniya">Дни рождения</a><span class="tc-tickrow__meta">—</span></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-rubric__head"><button class="tc-btn is-folded tc-btn--bare" type="button" title="Show the collections" aria-label="Show the collections of radicale · vps"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button> radicale · vps</span></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-rubric__head"><button class="tc-btn is-folded tc-btn--bare" type="button" title="Show the collections" aria-label="Show the collections of baikal"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button> baikal</span></div>
+          <div class="tc-railsec__note"><span class="tc-dim--danger" title="401 Unauthorized — the saved password was refused. Open Connections to update it.">password · 401</span> <a class="tc-btn is-sm" href="?retry=baikal">Retry</a></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-rubric__head"><button class="tc-btn tc-btn--bare" type="button" title="Hide the feeds" aria-label="Hide the feeds of Subscriptions"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button> Subscriptions</span> <span class="tc-badge">external</span></div>
+          <div class="tc-tickrow is-ext"><button class="tc-tickrow__tick" type="button"></button><span class="tc-mark" data-tc-colour="#8C6239"></span><a class="tc-tickrow__label" href="/app/calendar/prazdniki-rf/feed">Праздники РФ</a><span class="tc-tickrow__meta">3</span><span class="tc-badge">ro</span></div>
+          <div class="tc-tickrow is-ext is-off"><button class="tc-tickrow__tick is-off" type="button"></button><span class="tc-mark" data-tc-colour="#6B4E7A"></span><a class="tc-tickrow__label" href="/app/calendar/raspisanie-ligi/feed">Расписание лиги</a><span class="tc-tickrow__meta">—</span><span class="tc-badge">ro</span></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric">Tags</div>
+          <div class="tc-line tc-line--tight tc-railsec__tags">
+            <span class="tc-tag is-on">all</span><span class="tc-tag">релиз</span><span class="tc-tag">работа</span>
+          </div>
+        </div>
+        <div class="tc-railfoot">
+          <button class="tc-btn" title="New calendar" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+          <button class="tc-btn" title="Connect account" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-server"/></svg></button>
+          <button class="tc-btn" title="Subscribe to a feed" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-link"/></svg></button>
+          <svg class="tc-emblem" viewBox="0 0 16 16" role="img"><title>davloom · running · 3 devices</title><use href="#davloom-stroke" class="tc-emblem__stroke"/><use href="#davloom-fill" class="tc-emblem__fill"/><use href="#davloom-accent" class="tc-emblem__accent"/></svg>
+          <a class="tc-railfoot__about" href="#rest">Carrel <span class="tc-mono">0.0.1 · 786949a</span></a>
+        </div>
+      </div>
+
+      <div class="tc-main" id="list-main">
+        <div class="tc-head">
+          <div class="tc-head__titles">
+            <div class="tc-head__title"><span class="tc-mark is-multi tc-mark--h20"></span>Combined calendar</div>
+            <div class="tc-head__sub">5 of 7 calendars · 3 accounts · 10 – 16 August 2026 · <span class="tc-mono">Europe/Moscow</span> · 7 events</div>
+          </div>
+          <div class="tc-acts">
+            <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>New event</button><button class="tc-btn is-primary" type="button" title="More to create" aria-label="More to create"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
+            <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-import"/></svg>Import</button>
+            <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-export"/></svg>Export</button>
+            <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-print"/></svg>Print</button>
+          </div>
+        </div>
+        <div class="tc-bar tc-bar--wide">
+          <form class="tc-in is-ph tc-in--h26-w200" action="/app/calendar" method="get" data-tc-swap="list-main"><svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" class="tc-ico--mr6"><use href="#i-search"/></svg><input class="tc-q" type="search" name="filter" placeholder="Filter by word" aria-label="Filter by word"><span class="tc-q__ph" aria-hidden="true"><span class="tc-q__hint"><span class="tc-q__short">Filter</span><span class="tc-q__full">Filter by word</span></span></span></form>
+          <a class="tc-btn" href="/app/calendar?from=2026-08-03" title="Previous week"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-back"/></svg></a><a class="tc-btn" href="/app/calendar">Today</a><a class="tc-btn" href="/app/calendar?from=2026-08-17" title="Next week"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-next"/></svg></a>
+          <span class="tc-segfold tc-segfold--phone"><span class="tc-seg"><a class="tc-seg__opt" href="/app/calendar?view=day">Day</a><a class="is-on tc-seg__opt" href="/app/calendar?view=week">Week</a><a class="tc-seg__opt" href="/app/calendar?view=month">Month</a><a class="tc-seg__opt" href="/app/calendar?view=range">Range</a></span><details class="tc-segfold__pick"><summary class="tc-segfold__current">Week</summary><div class="tc-segfold__menu"><a class="tc-segfold__item" href="/app/calendar?view=day">Day</a><a class="is-on tc-segfold__item" href="/app/calendar?view=week">Week</a><a class="tc-segfold__item" href="/app/calendar?view=month">Month</a><a class="tc-segfold__item" href="/app/calendar?view=range">Range</a></div></details></span>
+          <form class="tc-range is-2nd" action="/app/calendar" method="get"><input type="hidden" name="view" value="range"><input class="tc-in is-mono" type="text" inputmode="numeric" value="10.08.2026" name="from" aria-label="From"><i class="tc-range__dash">→</i><input class="tc-in is-mono" type="text" inputmode="numeric" value="16.08.2026" name="to" aria-label="To"><button class="tc-btn" type="submit">Show</button></form>
+          <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-cols"/></svg>Columns</button>
+          <details class="tc-drop"><summary class="tc-btn tc-bar__more" title="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><span class="tc-menu is-pop is-right"><form class="tc-range tc-range--wrap" action="/app/calendar" method="get"><input type="hidden" name="view" value="range"><input class="tc-in is-mono" type="text" inputmode="numeric" value="10.08.2026" name="from" aria-label="From"><i class="tc-range__dash">→</i><input class="tc-in is-mono" type="text" inputmode="numeric" value="16.08.2026" name="to" aria-label="To"><button class="tc-btn" type="submit">Show</button></form><span class="tc-menu__sep"></span><form class="tc-checkform" action="/app/calendar" method="get"><label class="tc-menu__item" role="menuitem"><input class="tc-check__box" type="checkbox" name="compact" value="1"><span class="tc-tickrow__tick is-off"></span>Compact rows</label><span class="tc-checkform__apply"><button class="tc-btn is-sm" type="submit">Apply</button></span></form></span></details>
+          <span class="tc-bar__right is-2nd"><form class="tc-checkform" action="/app/calendar" method="get"><label class="tc-check"><input class="tc-check__box" type="checkbox" name="compact" value="1"><span class="tc-tickrow__tick is-off"></span>Compact rows</label><span class="tc-checkform__apply"><button class="tc-btn is-sm" type="submit">Apply</button></span></form></span>
+        </div>
+        <div class="tc-runbar"><span class="tc-dot--danger"></span><span class="tc-say"><span class="tc-say__full">Polled · 5 of 6 answered · 7 events ·</span><span class="tc-say__short">5 of 6 · 7 events ·</span></span><details class="tc-drop"><summary class="tc-btn is-sm is-danger">1 failed<svg viewBox="0 0 24 24"><use href="#i-chev"/></svg></summary><div class="tc-menu is-pop is-right tc-menu--w420"><div class="tc-menu__refusal"><span class="tc-mark tc-mark--h11" data-tc-colour="#9A9280"></span><span class="tc-menu__what"><span class="tc-menu__source">baikal · Общий</span><span class="tc-menu__answer">PROPFIND /dav.php/calendars/mix/ → 401 Unauthorized: the saved password was refused. Open Connections to update it.</span></span><button class="tc-btn is-sm" type="button">Retry</button></div></div></details><span class="tc-mono tc-push">from cache · 2 min ago</span></div>
+
+        <div class="tc-list__group"><span class="tc-rubric">Monday · 10 August</span><span class="tc-num">4</span></div>
+        <div class="tc-list">
+          <div class="tc-row tc-row--timecols">
+            <span class="tc-mark" data-tc-colour="#3F6E8C"></span>
+            <span class="tc-mono tc-row__lead">all day</span>
+            <span class="tc-row__title">Дежурство: первая линия</span>
+            <span class="tc-row__excerpt tc-row__detail">—</span>
+            <span class="tc-row__cell tc-row__caption"><span class="tc-badge">repeats weekly</span></span>
+            <span class="tc-row__cell tc-row__source">nextcloud · Работа</span>
+          </div>
+          <div class="tc-row tc-row--timecols">
+            <span class="tc-mark" data-tc-colour="#8C6239"></span>
+            <span class="tc-mono tc-row__lead">all day</span>
+            <span class="tc-row__title">Дежурство: первая линия</span>
+            <span class="tc-row__excerpt tc-row__detail">—</span>
+            <span class="tc-row__cell tc-row__caption"><span class="tc-badge">repeats weekly</span></span>
+            <span class="tc-row__cell tc-row__source">radicale · vps · Дежурства</span>
+          </div>
+          <div class="tc-row tc-row--timecols is-on">
+            <span class="tc-mark" data-tc-colour="#4A6B52"></span>
+            <span class="tc-mono tc-row__lead">10:00</span>
+            <span class="tc-row__title is-strong">Синк-ап по релизу</span>
+            <span class="tc-row__excerpt tc-row__detail">Переговорная 2</span>
+            <span class="tc-row__cell tc-row__caption" title="4 attendees, repeats weekly"><span class="tc-badge">4 attendees</span> <span class="tc-badge">repeats weekly</span></span>
+            <span class="tc-row__cell tc-row__source">nextcloud · Личный</span>
+          </div>
+          <div class="tc-row tc-row--timecols">
+            <span class="tc-mark" data-tc-colour="#3F6E8C"></span>
+            <span class="tc-mono tc-row__lead">15:00</span>
+            <span class="tc-row__title">Созвон с подрядчиком</span>
+            <span class="tc-row__excerpt tc-row__detail">Jitsi</span>
+            <span class="tc-row__cell tc-row__caption"><span class="tc-badge is-alert">tentative</span></span>
+            <span class="tc-row__cell tc-row__source">nextcloud · Работа</span>
+          </div>
+        </div>
+
+        <div class="tc-list__group"><span class="tc-rubric">Tuesday · 11 August</span><span class="tc-num">2</span></div>
+        <div class="tc-list">
+          <div class="tc-row tc-row--timecols">
+            <span class="tc-mark" data-tc-colour="#6B4E7A"></span>
+            <span class="tc-mono tc-row__lead">09:30</span>
+            <span class="tc-row__title">Ревью архитектуры</span>
+            <span class="tc-row__excerpt tc-row__detail">Переговорная 1</span>
+            <span class="tc-row__cell tc-row__caption"><span class="tc-badge">2 attendees</span></span>
+            <span class="tc-row__cell tc-row__source">radicale · vps · Проекты</span>
+          </div>
+          <div class="tc-row tc-row--timecols">
+            <span class="tc-mark" data-tc-colour="#4A6B52"></span>
+            <span class="tc-mono tc-row__lead">18:00</span>
+            <span class="tc-row__title">Забрать документы</span>
+            <span class="tc-row__excerpt tc-row__detail">МФЦ, Мясницкая 13</span>
+            <span class="tc-row__cell tc-row__caption"></span>
+            <span class="tc-row__cell tc-row__source">nextcloud · Личный</span>
+          </div>
+        </div>
+        <div class="tc-list__group"><span class="tc-rubric">Wednesday · 12 August</span><span class="tc-num">1</span></div>
+        <div class="tc-list">
+          <div class="tc-row tc-row--timecols">
+            <span class="tc-mark" data-tc-colour="#4A6B52"></span>
+            <span class="tc-mono tc-row__lead">all day</span>
+            <span class="tc-row__title">Поездка в Казань</span>
+            <span class="tc-row__excerpt tc-row__detail">—</span>
+            <span class="tc-row__cell tc-row__caption"><span class="tc-badge">day 1 of 3</span></span>
+            <span class="tc-row__cell tc-row__source">nextcloud · Личный</span>
+          </div>
+        </div>
+        <div class="tc-list__group"><span class="tc-rubric">Thursday · 13 August</span><span class="tc-num">1</span></div>
+        <div class="tc-list">
+          <div class="tc-row tc-row--timecols">
+            <span class="tc-mark" data-tc-colour="#4A6B52"></span>
+            <span class="tc-mono tc-row__lead">all day</span>
+            <span class="tc-row__title">Поездка в Казань</span>
+            <span class="tc-row__excerpt tc-row__detail">—</span>
+            <span class="tc-row__cell tc-row__caption"><span class="tc-badge">day 2 of 3</span></span>
+            <span class="tc-row__cell tc-row__source">nextcloud · Личный</span>
+          </div>
+        </div>
+        <div class="tc-list__group"><span class="tc-rubric">Friday · 14 August</span><span class="tc-num">1</span></div>
+        <div class="tc-list">
+          <div class="tc-row tc-row--timecols">
+            <span class="tc-mark" data-tc-colour="#4A6B52"></span>
+            <span class="tc-mono tc-row__lead">all day</span>
+            <span class="tc-row__title">Поездка в Казань</span>
+            <span class="tc-row__excerpt tc-row__detail">—</span>
+            <span class="tc-row__cell tc-row__caption"><span class="tc-badge">day 3 of 3</span></span>
+            <span class="tc-row__cell tc-row__source">nextcloud · Личный</span>
+          </div>
+        </div>
+        <div class="tc-empty tc-empty--t12-pad">What arrived in time is shown. Records from the unavailable source are missing — not “there are none”, but “we have not seen them”.</div>
+      </div>
+
+      <div class="tc-side" data-part="panel">
+        <div class="tc-head">
+          <div class="tc-head__titles">
+            <div class="tc-head__title tc-head__title--t19">Синк-ап по релизу</div>
+            <div class="tc-head__sub"><span class="tc-mark tc-mark--h11" data-tc-colour="#4A6B52"></span>nextcloud · Личный</div>
+          </div>
+          <div class="tc-acts"><button class="tc-btn is-sm" type="button">Edit</button><button class="tc-btn is-sm" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button><button class="tc-btn tc-close" title="Close the panel" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+        </div>
+        <dl class="tc-fields">
+          <dt>When</dt><dd><span class="tc-mono">10:00 – 11:00</span>, Monday, 10 August
+            <span class="tc-badge" title="Created in another time zone">created 12:00 Asia/Yekaterinburg</span></dd>
+          <dt>Repeats</dt><dd>Weekly on Mon <span class="tc-badge">until 28 December</span></dd>
+          <dt>Reminders</dt><dd>10 minutes before · 2 days before</dd>
+          <dt>Where</dt><dd>Переговорная 2</dd>
+          <dt>Status</dt><dd>Confirmed</dd>
+          <dt>Tags</dt><dd><span class="tc-tag">релиз</span> <span class="tc-tag">работа</span></dd>
+        </dl>
+        <div class="tc-sec">
+          <div class="tc-rubric">Description</div>
+          <div class="tc-prose tc-prose--t13">Обсудить оставшиеся блокеры, дату заморозки и кто пишет письмо пользователям.</div>
+        </div>
+        <div class="tc-sec">
+          <div class="tc-rubric">Attendees <span class="tc-mono tc-mono--ls0">4</span></div>
+          <ul class="tc-sec__list tc-sec__list--cols"><li><span class="tc-mark tc-mark--h11 tc-mark--inline" data-tc-colour="#4A6B52"></span> <a class="tc-dim--accent" href="#">Михаил Енученко</a> <span class="tc-dim">· organiser</span></li><li><span class="tc-mark tc-mark--h11 tc-mark--inline" data-tc-colour="#4A6B52"></span> <a class="tc-dim--accent" href="#">Анна Ковалёва</a> <span class="tc-dim">· accepted</span></li><li><span class="tc-mark tc-mark--h11 tc-mark--inline" data-tc-colour="#6B4E7A"></span> <a class="tc-dim--accent" href="#">Артём Белов</a> <span class="tc-dim">· tentative</span></li><li><span class="tc-mono">v@example.org</span> <span class="tc-dim">· no reply</span></li></ul>
+        </div>
+        <div class="tc-sec">
+          <div class="tc-rubric">Attachments <span class="tc-badge">0</span> <details class="tc-drop"><summary class="tc-btn is-sm"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg>Attach<svg viewBox="0 0 24 24"><use href="#i-chev"/></svg></summary><div class="tc-menu is-pop tc-menu--w212"><label class="tc-menu__item" role="menuitem"><svg><use href="#i-upload"/></svg>From this computer<input class="tc-file" type="file" name="file" form="post-attach" aria-label="From this computer"></label><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-file"/></svg>From Files</button><button class="tc-menu__item tc-nojs" type="submit" form="post-attach" role="menuitem">Upload</button></div></details></div><form class="tc-post" id="post-attach" action="/app/calendar/nextcloud/lichnyj/8f1c/edit?op=attach" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="7f3a91de"></form>
+          <ul class="tc-stack tc-stack--tight tc-sec__list">
+            <li><a class="tc-dim--accent" href="#">release-checklist.md</a> <span class="tc-dim">text/markdown · 3 KB</span> <span class="tc-badge">in the event</span></li>
+          </ul>
+        </div>
+        <div class="tc-sec">
+          <div class="tc-rubric">Related <span class="tc-badge">0</span></div>
+          <ul class="tc-sec__list"><li><span class="tc-dim--accent">Заметка со встречи 10.08</span> <span class="tc-dim">· note</span></li></ul>
+        </div>
+        <div class="tc-sec">
+          <div class="tc-rubric">Source</div>
+          <div class="tc-diag">Path  /remote.php/dav/calendars/mix/personal/8f1c.ics
+Read  2 min ago · changed on server 3 days ago</div>
+        </div>
+        <div class="tc-danger"><button class="tc-btn is-danger-solid" type="button">Delete event</button>Series is edited and deleted whole.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<figcaption><b>Свёртка в работе.</b> Два подключения свёрнуты, два — с шевроном перед именем; список и шапка не изменились: свёртка — про рейл, а не про то, что открыто. <b>Числа разделов в навигаторе от свёртки не зависят</b> — свёртка прячет строки групп, а число раздела складывается из его отмеченных коллекций, и её человек увидит и в списке.</figcaption>
+</figure>
+<figure>
+<div class="frame" data-frame="s-fold-3">
+  <div class="frame-label"><span>Почта · свёрнутые ящики</span><span class="frag">кандидат</span><i>папки прячутся, отказ остаётся</i></div>
+  <div class="tc-root tc-shell">
+    <div class="tc-top">
+      <div class="tc-brand"><svg class="tc-brand__logo" viewBox="4.79 -31.36 291.08 116.63" role="img" aria-label="Carrel"><use href="#logo-word" class="tc-logo__word"/><use href="#logo-shade" class="tc-logo__shade"/></svg></div>
+      <div class="tc-search" role="search"><svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-search"/></svg><input class="tc-q" type="search" placeholder="Search everything…" aria-label="Search everything…"></div>
+      <div class="tc-top__actions">
+        <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-quill"/></svg>New note</button><button class="tc-btn is-primary" type="button" title="More to create" aria-label="More to create"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
+        <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg>2 min ago</button>
+        <button class="tc-usermenu" type="button">mix<svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="tc-shell__body">
+      <div class="tc-shell__rail">
+        <div class="tc-nav">
+          <a class="tc-nav__item" href="#"><svg><use href="#i-con"/></svg>Contacts<span class="tc-num">8</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-cal"/></svg>Events<span class="tc-num">10</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-task"/></svg>Tasks<span class="tc-num">2</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-note"/></svg>Notes<span class="tc-num">5</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-file"/></svg>Files</a>
+          <a class="is-on tc-nav__item" href="#"><svg><use href="#i-mail"/></svg>Mail<span class="tc-num">12</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-dup"/></svg>Duplicates<span class="tc-num">2</span></a>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-rubric__head"><button class="tc-btn is-folded tc-btn--bare" type="button" title="Show the folders" aria-label="Show the folders of home"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button> <span class="tc-line tc-line--normal"><span class="tc-mark tc-mark--h11" data-tc-colour="#A05A2C"></span>home</span></span></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-rubric__head"><button class="tc-btn is-folded tc-btn--bare" type="button" title="Show the folders" aria-label="Show the folders of office"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button> <span class="tc-line tc-line--normal"><span class="tc-mark tc-mark--h11" data-tc-colour="#3F6E8C"></span>office</span></span></div>
+          <div class="tc-railsec__note"><span class="tc-dim--danger" title="mail.office.example:993 did not answer in 8 s. Other mailboxes and the rest of Carrel work.">no reply · 8 s</span> <a class="tc-btn is-sm" href="?retry=office">Retry</a></div>
+        </div>
+        <div class="tc-railfoot">
+          <button class="tc-btn" title="New folder" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+          <button class="tc-btn" title="Connect a mailbox" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-mail"/></svg></button>
+          <svg class="tc-emblem" viewBox="0 0 16 16" role="img"><title>davloom · running · 3 devices</title><use href="#davloom-stroke" class="tc-emblem__stroke"/><use href="#davloom-fill" class="tc-emblem__fill"/><use href="#davloom-accent" class="tc-emblem__accent"/></svg>
+          <a class="tc-railfoot__about" href="#rest">Carrel <span class="tc-mono">0.0.1 · 786949a</span></a>
+        </div>
+      </div>
+      <div class="tc-main">
+        <div class="tc-head">
+          <div class="tc-head__titles"><div class="tc-head__title">Inbox</div><div class="tc-head__sub">home · <span class="tc-mono">mix@home.example</span> · 1 284 letters · 12 unread · newest first</div></div>
+          <div class="tc-acts">
+            <button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-pencil"/></svg>Write</button>
+          </div>
+        </div>
+
+        <div class="tc-bar tc-bar--sel tc-nojs">
+          <span class="tc-bar__count">0 selected</span><span class="tc-mono tc-mono--muted">Tick letters to act on them</span>
+          <span class="tc-bar__sep"></span>
+          <button class="tc-btn is-2nd" title="Mark as read" type="button"><svg viewBox="0 0 24 24"><use href="#i-mailopen"/></svg><span class="tc-btn__label">Read</span></button>
+          <button class="tc-btn is-2nd" title="Mark as unread" type="button"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg><span class="tc-btn__label">Unread</span></button>
+          <button class="tc-btn is-2nd" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg><span class="tc-btn__label">Important</span></button>
+          <button class="tc-btn" title="Move to" type="button"><svg viewBox="0 0 24 24"><use href="#i-move"/></svg><span class="tc-btn__label">Move to</span><svg viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+          <button class="tc-btn" title="Archive" type="button"><svg viewBox="0 0 24 24"><use href="#i-archive"/></svg><span class="tc-btn__label">Archive</span></button>
+          <button class="tc-btn is-2nd" title="Spam" type="button"><svg viewBox="0 0 24 24"><use href="#i-spam"/></svg><span class="tc-btn__label">Spam</span></button>
+          <button class="tc-btn" title="Move to Trash" type="button"><svg viewBox="0 0 24 24"><use href="#i-trash"/></svg><span class="tc-btn__label">Trash</span></button>
+          <span class="tc-drop">
+            <button class="tc-btn tc-bar__more" title="More" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button>
+            <div class="tc-menu is-pop is-right tc-menu--w212">
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-mailopen"/></svg>Mark as read</button>
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-mail"/></svg>Mark as unread</button>
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-flag"/></svg>Mark as important</button>
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-spam"/></svg>Spam</button>
+            </div>
+          </span>
+          <span class="tc-bar__right"><button class="tc-btn is-sm tc-js" title="Select all" type="button"><svg viewBox="0 0 24 24"><use href="#i-selectall"/></svg><span class="tc-btn__label">Select all</span></button></span>
+        </div>
+        <div class="tc-list" data-part="page">
+          <div class="tc-row tc-row--mailcols is-unread">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag is-on" title="Important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Анна Ковалёва</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Вёрстка сборника: правки и встреча в четверг</span> — Михаил, добрый день! Прислала правки к третьей вёрстке, они в PDF и отмечены жёлтым…</span>
+            <span class="tc-row__clip" title="3 attachments"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
+            <span class="tc-row__cell tc-mono tc-row__size">2.6 MB</span>
+            <span class="tc-mono tc-row__date">2026-09-24 10:12</span>
+          </div>
+          <div class="tc-row tc-row--mailcols is-unread">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Пётр Смирнов</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Смета по второму этапу</span> — Во вложении смета, кровлю пересчитал по новым ценам, фасад без изменений…</span>
+            <span class="tc-row__clip" title="1 attachment"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
+            <span class="tc-row__cell tc-mono tc-row__size">1.1 MB</span>
+            <span class="tc-mono tc-row__date">2026-09-24 08:47</span>
+          </div>
+          <div class="tc-row tc-row--mailcols is-unread">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Книжная ярмарка</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Сентябрьская рассылка: сорок новинок осени</span> — Не видите картинки? Откройте письмо в браузере…</span>
+            <span class="tc-row__clip"></span>
+            <span class="tc-row__cell tc-mono tc-row__size">84 KB</span>
+            <span class="tc-mono tc-row__date">2026-09-23 19:30</span>
+          </div>
+          <div class="tc-row tc-row--mailcols">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Виктор Гончаров</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Re: Миграция на копии базы</span> — Прогнал на копии, всё сошлось, кроме вложений старше 2019 года…</span>
+            <span class="tc-row__clip"></span>
+            <span class="tc-row__cell tc-mono tc-row__size">12 KB</span>
+            <span class="tc-mono tc-row__date">2026-09-23 16:05</span>
+          </div>
+          <div class="tc-row tc-row--mailcols">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Nextcloud</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Your storage is almost full</span> — You are using 91% of your storage quota on cloud.example.org…</span>
+            <span class="tc-row__clip"></span>
+            <span class="tc-row__cell tc-mono tc-row__size">9 KB</span>
+            <span class="tc-mono tc-row__date">2026-09-23 03:00</span>
+          </div>
+          <div class="tc-row tc-row--mailcols">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag is-on" title="Important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Артём Белов</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Скриншоты к релизу</span> — Лови, шесть штук, как договаривались. Тёмная тема — отдельно…</span>
+            <span class="tc-row__clip" title="6 attachments"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
+            <span class="tc-row__cell tc-mono tc-row__size">5.8 MB</span>
+            <span class="tc-mono tc-row__date">2026-09-22 14:21</span>
+          </div>
+          <div class="tc-row tc-row--mailcols">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Вера Лебедева</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Дача: ключи и счётчики</span> — Ключи оставила у соседки, показания сфотографировала…</span>
+            <span class="tc-row__clip"></span>
+            <span class="tc-row__cell tc-mono tc-row__size">6 KB</span>
+            <span class="tc-mono tc-row__date">2026-09-21 11:40</span>
+          </div>
+          <div class="tc-row tc-row--mailcols">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">Банк «Пример»</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Выписка за август</span> — Выписка по счёту во вложении, пароль к файлу — последние четыре цифры…</span>
+            <span class="tc-row__clip" title="1 attachment"><svg viewBox="0 0 24 24"><use href="#i-clip"/></svg></span>
+            <span class="tc-row__cell tc-mono tc-row__size">240 KB</span>
+            <span class="tc-mono tc-row__date">2026-09-20 09:00</span>
+          </div>
+
+        </div>
+        <div class="tc-empty tc-empty--dusty tc-empty--t12-pad"><a class="tc-dim--accent" href="/app/mail/home/inbox?shown=100">Show 50 more</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+<figcaption><b>Свёртка семейства: у ящика прячутся папки, как у подключения коллекции.</b> Отказ ящика остаётся под рубрикой даже свёрнутым: «no reply · 8 s» с полной причиной в подсказке и Retry. Открытый список под свёрнутым ящиком не меняется.</figcaption>
 </figure>
 <div class="note">Файл живой: макеты — это HTML, а не картинки, поэтому классы из раздела 6 переносятся в <code>carrel.css</code> копированием, а не перерисовкой.</div>
 

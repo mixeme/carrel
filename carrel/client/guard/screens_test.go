@@ -568,14 +568,6 @@ var frameTodo = map[string]string{
 	// screen's own tick at that place lacks is-off while the frame draws it,
 	// so the hold stays until the frame and the screen agree.
 	"app-search/mail": "Typecase's task 319: s-mailbox-14 writes the off tick's classes in the other order",
-	// Typecase's task 325: s-find-10 still draws the search rows in the old
-	// make-up (tc-row--avatarcols) while the rest of the search frames of the
-	// same batch draw tc-row--cols with columns.
-	"app-search/stopped": "Typecase's task 325: s-find-10 draws the search rows as tc-row--avatarcols, the other search frames as tc-row--cols",
-	// Typecase's task 325: states-31 still carries the rail's Neighbours
-	// section, which variant В2 and note 258 took away (the head's Drop holds
-	// them now).
-	"app-note-edit/loss": "Typecase's task 325: states-31 keeps the rail's Neighbours section, which note 258 removed",
 }
 
 // heldBack takes out of found the differences of the fixtures frameTodo

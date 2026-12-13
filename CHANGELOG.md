@@ -18,6 +18,24 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.2 — 2026-12-13
+
+**The stopped search draws its rows as columns, and the note's rail loses its
+`Neighbours` section.** Typecase `2cf53a6` (note 264) closed Carrel's task
+325, the last two frames of the `ca67dc2` batch that had fallen behind the
+rest of their kind. The client code does not change — it already drew both
+right — so the two fixtures drop their «ждёт библиотеку» holds from
+`frameTodo`: `app-search/stopped` (`s-find-10`) and `app-note-edit/loss`
+(`states-31`).
+
+- `s-find-10` kept the old `tc-row--avatarcols` make-up with a caption while
+  `s-find-1`, `-4`…`-9` draw `tc-row--cols`: the name with the kind's icon,
+  phone, email, organisation, source. The row's reference record redrafted to
+  `ColumnRow`.
+- `states-31` carried the rail's `Neighbours` section, which variant В2 and
+  note 258 took away — the neighbours live in the head's Drop now, as
+  `s-notes-2`, `-20`, `-27`, `-32` draw them.
+
 ## v0.6.1 — 2026-12-13
 
 **The card frames' summary tick comes back, and the contact panel follows its
