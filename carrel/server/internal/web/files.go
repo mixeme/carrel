@@ -1024,7 +1024,7 @@ func (s *Server) filePanel(c *fileCtx, segs []string, e file.Entry, here string,
 	mt := fileType(e.Name, e.Type)
 	download := s.route(c.href("download", at, false))
 	d := &view.Details{Title: text(e.Name), Subtitle: text(string(c.stamp())), Preview: &view.Thumb{Icon: fileIcon(e), Href: s.thumbHref(c, at, e)}}
-	open := view.Action{ID: "file.view", Label: "Open", Method: "GET"}
+	open := view.Action{ID: "file.view", Label: "Open", Icon: "i-img", Method: "GET"}
 	if inlineTypes[mt] {
 		open.Enabled, open.Href = true, download+"?inline=1"
 	} else {
@@ -1035,6 +1035,7 @@ func (s *Server) filePanel(c *fileCtx, segs []string, e file.Entry, here string,
 		open,
 		writeAction(c, view.Action{ID: "file.rename", Label: "Rename", Icon: "i-pencil", Href: s.opHref(c, segs, view.FileRename, e.Name), Method: "POST", Enabled: true}),
 		writeAction(c, view.Action{ID: "file.move", Label: "Move", Icon: "i-move", Href: s.opHref(c, segs, view.FileMove, e.Name), Method: "POST", Enabled: true}),
+		writeAction(c, view.Action{ID: "file.copy", Label: "Copy", Icon: "i-dup", Href: s.opHref(c, segs, view.FileCopy, e.Name), Method: "POST", Enabled: true}),
 		writeAction(c, view.Action{ID: "file.delete", Label: "Delete", Icon: "i-trash", Href: s.opHref(c, segs, view.FileDelete, e.Name), Method: "POST", Danger: true, Enabled: true}),
 	}
 	path, _ := c.path(at, false)

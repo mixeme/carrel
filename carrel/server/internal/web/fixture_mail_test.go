@@ -230,9 +230,16 @@ func TestFixtureMail(t *testing.T) {
 	app.compare(t, "app-mail-letter/html.json", app.h.do(get(page.Rows[0].Href, app.sess)))
 
 	// An unknown charset and a text cut by the ceiling (s-mailbox-8): both
-	// are marks, with the original and the whole .eml still available.
-	letters.Append(t, "INBOX", htmlLetter("Відділ звітів", "reports@example.org", "Звіт за тиждень", "x-carrel-nowhere",
-		"<html><body><p>Добрий день! Надсилаю звіт за тиждень — таблиця у вкладенні, підсумки в кінці листа. Текст іде далі, щоб сторінка показала обрізку.</p></body></html>"),
+	// are marks, with the original and the whole .eml still available. The
+	// text part is what is shown — the HTML twin only makes «Show original»
+	// stand (M-5) without the «shown as text» notice the frame does not
+	// draw.
+	letters.Append(t, "INBOX", "From: "+mimeWord("Відділ звітів")+" <reports@example.org>\r\nTo: mix@home.example\r\n"+
+		"Subject: "+mimeWord("Звіт за тиждень")+"\r\nMIME-Version: 1.0\r\n"+
+		"Content-Type: multipart/alternative; boundary=alt\r\n\r\n"+
+		"--alt\r\nContent-Type: text/plain; charset=x-carrel-nowhere\r\n\r\n"+
+		"Добрий день! Надсилаю звіт за тиждень — таблиця у вкладенні, підсумки в кінці листа. Текст іде далі, щоб сторінка показала обрізку.\r\n"+
+		"--alt\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<html><body><p>Добрий день! Надсилаю звіт за тиждень.</p></body></html>\r\n--alt--\r\n",
 		mockupDayAt(t, "2026-09-25 12:00"), imap.FlagSeen)
 	page = decode[view.MailFolderPage](t, app.h.do(get("/app/mail/home/inbox", app.sess)))
 	letter = page.Rows[0].Href

@@ -68,7 +68,7 @@ func TestFilesRootIsTheFrame(t *testing.T) {
 const davFilesOld = davtest.FileRoot + "old/"
 
 // ФБ6, ФБ7: one file chosen opens its panel (s-files-1): preview, Download,
-// Open, Rename, Move, the fields, Delete; Details toggles it, Print is in
+// Open, Rename, Move, Copy, the fields, Delete; Details toggles it, Print is in
 // «⋯» of the head (s-files-7).
 func TestFolderPanelIsTheFrame(t *testing.T) {
 	f := filesFixture(t, true)
@@ -90,7 +90,7 @@ func TestFolderPanelIsTheFrame(t *testing.T) {
 	for _, a := range d.Actions {
 		ids = append(ids, a.ID)
 	}
-	if strings.Join(ids, ",") != "file.download,file.view,file.rename,file.move,file.delete" || !d.Actions[0].Primary || !d.Actions[4].Danger {
+	if strings.Join(ids, ",") != "file.download,file.view,file.rename,file.move,file.copy,file.delete" || !d.Actions[0].Primary || !d.Actions[5].Danger {
 		t.Errorf("panel actions = %v", ids)
 	}
 	var terms []string

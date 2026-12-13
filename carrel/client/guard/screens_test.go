@@ -539,12 +539,19 @@ func none(t *testing.T, what string, found []string) {
 
 func TestScreensMatchTheirFrames(t *testing.T) {
 	held := map[string]bool{}
-	none(t, "frame", heldBack(t, frameFindings(load(t), screens.All), held))
+	found := heldBack(t, "Typecase", frameTodo, frameFindings(load(t), screens.All), held)
+	found = heldBack(t, "server", serverTodo, found, held)
+	none(t, "frame", found)
 	// A hold whose frame now matches goes: closed, it is a line nobody
 	// reads that would let the next difference pass (check.py 9b).
 	for fixture := range frameTodo {
 		if !held[fixture] {
 			t.Errorf("frameTodo holds %q, and its screen matches its frame: take the line out", fixture)
+		}
+	}
+	for fixture := range serverTodo {
+		if !held[fixture] {
+			t.Errorf("serverTodo holds %q, and its screen matches its frame: take the line out", fixture)
 		}
 	}
 }
@@ -570,14 +577,29 @@ var frameTodo = map[string]string{
 	"app-search/mail": "Typecase's task 319: s-mailbox-14 writes the off tick's classes in the other order",
 }
 
-// heldBack takes out of found the differences of the fixtures frameTodo
-// holds, printing them, and marks in held which holds had one.
-func heldBack(t *testing.T, found []string, held map[string]bool) []string {
+// serverTodo are fixtures whose frame is right and the server is not yet: a
+// debt of Carrel's own, recorded in plan/server.md, as SERVER_TODO of
+// check.py. Their differences are printed, not red, until the server does
+// what the frame draws.
+var serverTodo = map[string]string{
+	// The owner's decision of 08.12.2026 («У почты можно создавать папки как
+	// аналог коллекций»), Typecase ab7b10b: every mail frame opens the rail's
+	// foot with New folder beside Connect a mailbox. The server sends only
+	// the mailbox one — plan/server.md, «Почта своего ящика», «Папки ящика».
+	"app-mail-folder/normal":   "the server cannot make a folder in a mailbox yet: plan/server.md, «Папки ящика»",
+	"app-mail-folder/selected": "the server cannot make a folder in a mailbox yet: plan/server.md, «Папки ящика»",
+	"app-mail-letter/normal":   "the server cannot make a folder in a mailbox yet: plan/server.md, «Папки ящика»",
+}
+
+// heldBack takes out of found the differences of the fixtures a hold map
+// holds, printing them, and marks in held which holds had one. The maps are
+// kept apart so that a line says whose side owes the fix.
+func heldBack(t *testing.T, side string, todo map[string]string, found []string, held map[string]bool) []string {
 	t.Helper()
 	var out []string
 	for _, f := range found {
 		hold := ""
-		for fixture := range frameTodo {
+		for fixture := range todo {
 			if strings.Contains(f, " on "+fixture+" (") || strings.Contains(f, " on "+fixture+".json (") {
 				hold = fixture
 			}
@@ -589,7 +611,7 @@ func heldBack(t *testing.T, found []string, held map[string]bool) []string {
 		if held != nil {
 			held[hold] = true
 		}
-		t.Logf("waits for Typecase (%s): %s", frameTodo[hold], f)
+		t.Logf("waits for %s (%s): %s", side, todo[hold], f)
 	}
 	return out
 }

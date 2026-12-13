@@ -2215,6 +2215,7 @@
   "original": {
     "enabled": true,
     "href": "/app/mail/home/inbox/1286/original",
+    "icon": "i-eye",
     "id": "mail.original",
     "label": "Show original",
     "method": "GET"

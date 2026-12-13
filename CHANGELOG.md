@@ -18,6 +18,31 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.3 — 2026-12-13
+
+**The letter's Attachments rubric carries no Attach menu, the folder's head
+names its storage, and the file panel gets its Copy.** Typecase `c75b65c`
+(note 266) closed Carrel's task 324, the two points where the frames of the
+`ca67dc2` batch disagreed with each other. Both holds leave `frameTodo` and
+the U-5.5 #24 row leaves the client spec.
+
+What the frames were right about, the server owed:
+
+- **A chosen file's panel carries Copy** before the red Delete, as `s-files-1`
+  draws it — `Details.Actions` is now `file.download, file.view, file.rename,
+  file.move, file.copy, file.delete`. The product could copy a file only from
+  the row's «⋯»; the panel now says it too.
+- **«Show original» wears the eye icon** (`mail.original` had none, while
+  every letter frame draws `i-eye`).
+- The `app-mail-letter/cut` seed made its letter HTML-only, so the screen
+  drew a «Shown as text» notice the frame does not; the letter now has a
+  text part and an HTML twin, and «Show original» stands without that notice.
+
+Still a server debt, recorded in [server.md](docs/plan/server.md), «Почта
+своего ящика»: the rail's **New folder** for a mailbox (owner 08.12.2026,
+Typecase `ab7b10b`) — IMAP `CREATE`/`RENAME`/`DELETE`, its sheet, and the
+spec line that says folders are not Carrel's to make.
+
 ## v0.6.2 — 2026-12-13
 
 **The stopped search draws its rows as columns, and the note's rail loses its

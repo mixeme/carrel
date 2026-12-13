@@ -654,14 +654,6 @@ var All = []Screen{
 		Draw:   func(model any) Root { return mailbox.Letter(model.(*view.MailLetterPage)) },
 		Title:  func(model any) string { return string(model.(*view.MailLetterPage).Title) },
 		Forms:  func(model any) []widget.PostForm { return mailbox.LetterForms(model.(*view.MailLetterPage)) },
-		// ждёт библиотеку: U-5.5 #24 — кадр рисует Attach у вложений
-		// прочитанного письма, которого нести некому.
-		Waits: []Wait{
-			{Row: 24, Fixture: "app-mail-letter/normal"},
-			{Row: 24, Fixture: "app-mail-letter/menu"},
-			{Row: 24, Fixture: "app-mail-letter/cut"},
-			{Row: 24, Fixture: "app-mail-letter/html"},
-		},
 	},
 	{
 		Model:  func() any { return new(view.MailImportSheet) },
@@ -933,15 +925,6 @@ var All = []Screen{
 				return folder.Forms(p)
 			}
 			return nil // nothing on paper is pressed
-		},
-		// ждёт библиотеку: U-5.5 #24 — кадры папки расходятся в метке
-		// хранилища перед строкой шапки.
-		Waits: []Wait{
-			{Row: 24, Fixture: "app-files-folder/normal"},
-			{Row: 24, Fixture: "app-files-folder/empty"},
-			{Row: 24, Fixture: "app-files-folder/source-error"},
-			{Row: 24, Fixture: "app-files-folder/readonly"},
-			{Row: 24, Fixture: "app-files-folder/tiles"},
 		},
 	},
 	{

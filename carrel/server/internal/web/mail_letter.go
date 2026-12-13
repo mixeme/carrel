@@ -212,7 +212,7 @@ func (s *Server) letterPage(page *view.MailLetterPage, sess *session.Session, m 
 	page.Sender = s.letterSender(sess, one)
 	// «Shown as»: what stands before the person, and the way to the original
 	// (s-mailbox-6, -11; M-5).
-	original := &view.Action{ID: "mail.original", Label: "Show original", Href: s.route(s.letterHref(m, name, uid) + "/original"), Method: "GET", Enabled: true}
+	original := &view.Action{ID: "mail.original", Label: "Show original", Icon: "i-eye", Href: s.route(s.letterHref(m, name, uid) + "/original"), Method: "GET", Enabled: true}
 	switch {
 	case one.HTML:
 		page.ShownAs = view.Runs{{Text: mailOnlyHTML}}

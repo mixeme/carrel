@@ -45,7 +45,7 @@
             "href": "",
             "kind": "para",
             "level": 0,
-            "text": "Добрий день! Надсилаю звіт за тиждень — таб�"
+            "text": "Добрий день! Надсилаю звіт за тиждень — таблиця у вк"
           }
         ],
         "href": "",
@@ -93,7 +93,7 @@
     "method": "GET",
     "target": "sheet"
   },
-  "htmlOnly": true,
+  "htmlOnly": false,
   "look": {
     "compact": false,
     "panel": true,
@@ -2121,6 +2121,7 @@
   "original": {
     "enabled": true,
     "href": "/app/mail/home/inbox/1287/original",
+    "icon": "i-eye",
     "id": "mail.original",
     "label": "Show original",
     "method": "GET"
@@ -2369,13 +2370,16 @@
   },
   "shownAs": [
     {
-      "text": "Shown as text: the letter came only as HTML, without its styles and pictures."
+      "text": "The letter's text part"
+    },
+    {
+      "text": " · it also has HTML"
     }
   ],
   "source": {
     "folder": "Inbox",
     "read": "just now",
-    "size": "508 B",
+    "size": "698 B",
     "uid": "1287"
   },
   "subtitle": [

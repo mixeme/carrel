@@ -180,7 +180,9 @@ func TestRendererDrawsBuiltScreens(t *testing.T) {
 					t.Errorf("%s (base %q): no root between the sprite and the forms", at, base)
 					continue
 				}
-				for _, f := range heldBack(t, served(l, scr, model, path, frame, fmt.Sprintf("%s (%s, page)", at, frame), root), nil) {
+				found := served(l, scr, model, path, frame, fmt.Sprintf("%s (%s, page)", at, frame), root)
+				found = heldBack(t, "Typecase", frameTodo, found, nil)
+				for _, f := range heldBack(t, "server", serverTodo, found, nil) {
 					t.Error(f)
 				}
 			}
