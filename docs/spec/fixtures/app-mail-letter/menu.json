@@ -11,7 +11,7 @@
     "value": "1285"
   },
   "attachments": {
-    "count": 2,
+    "count": 3,
     "rows": [
       {
         "actions": [
@@ -44,6 +44,15 @@
         "actions": [
           {
             "enabled": true,
+            "href": "/app/mail/home/inbox/1285/attachments/4/book",
+            "icon": "i-con",
+            "id": "mail.attach.book",
+            "label": "Add to address book",
+            "method": "GET",
+            "target": "sheet"
+          },
+          {
+            "enabled": true,
             "href": "/app/mail/home/inbox/1285/attachments/4/files",
             "icon": "i-file",
             "id": "mail.attach.files",
@@ -53,6 +62,24 @@
           }
         ],
         "href": "/app/mail/home/inbox/1285/part/4",
+        "icon": "i-con",
+        "inline": false,
+        "kind": ".vcf · 63 B",
+        "name": "petr.vcf"
+      },
+      {
+        "actions": [
+          {
+            "enabled": true,
+            "href": "/app/mail/home/inbox/1285/attachments/5/files",
+            "icon": "i-file",
+            "id": "mail.attach.files",
+            "label": "Save to files",
+            "method": "GET",
+            "target": "sheet"
+          }
+        ],
+        "href": "/app/mail/home/inbox/1285/part/5",
         "icon": "i-doc",
         "inline": false,
         "kind": ".pdf · 8 B",
@@ -2360,6 +2387,15 @@
     "foot": [
       {
         "enabled": true,
+        "href": "/app/mail/newfolder?back=%2Fapp%2Fmail%2Fhome%2Finbox\u0026mailbox=home",
+        "icon": "i-plus",
+        "id": "mail.folder.new",
+        "label": "New folder",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
         "href": "/app/settings/mailboxes/new",
         "icon": "i-mail",
         "id": "mailbox.connect",
@@ -2565,6 +2601,7 @@
     "timeline": {
       "enabled": true,
       "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline",
+      "icon": "i-all",
       "id": "mail.sender.timeline",
       "label": "Timeline",
       "method": "GET"
@@ -2582,7 +2619,7 @@
   "source": {
     "folder": "Inbox",
     "read": "just now",
-    "size": "1.6 KB",
+    "size": "1.7 KB",
     "uid": "1285"
   },
   "subtitle": [

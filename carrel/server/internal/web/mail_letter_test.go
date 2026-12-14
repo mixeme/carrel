@@ -31,6 +31,8 @@ const frame6Letter = "From: =?utf-8?B?0JDQvdC90LAg0JrQvtCy0LDQu9GR0LLQsA==?= <a.
 	"<html><body><p>HTML twin</p></body></html>\r\n" +
 	"--part\r\nContent-Type: text/calendar; name=meeting.ics\r\nContent-Disposition: attachment; filename=meeting.ics\r\n" +
 	"Content-Transfer-Encoding: base64\r\n\r\nQkVHSU46VkNBTEVOREFSDQpFTkQ6VkNBTEVOREFSDQo=\r\n" +
+	"--part\r\nContent-Type: text/vcard; name=\"petr.vcf\"\r\nContent-Disposition: attachment; filename=\"petr.vcf\"\r\n\r\n" +
+	"BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Пётр Смирнов\r\nEND:VCARD\r\n" +
 	"--part\r\nContent-Type: application/pdf; name=\"pravki.pdf\"\r\nContent-Disposition: attachment; filename=\"pravki.pdf\"\r\n\r\n" +
 	"%PDF-1.4\r\n--part--\r\n"
 
@@ -159,7 +161,7 @@ func TestALetterPage(t *testing.T) {
 	if !sawLink || !sawQuote {
 		t.Errorf("text: link=%v quote=%v (%+v)", sawLink, sawQuote, page.Doc.Rendered)
 	}
-	if page.Attachments == nil || page.Attachments.Count != 2 {
+	if page.Attachments == nil || page.Attachments.Count != 3 {
 		t.Fatalf("attachments = %+v", page.Attachments)
 	}
 	kinds := map[string]view.MailAttachmentRow{}
@@ -168,6 +170,9 @@ func TestALetterPage(t *testing.T) {
 	}
 	if r, ok := kinds["meeting.ics"]; !ok || !strings.HasPrefix(string(r.Kind), ".ics") || r.Icon != "i-cal" {
 		t.Errorf("the .ics row: %+v", page.Attachments.Rows)
+	}
+	if r, ok := kinds["petr.vcf"]; !ok || !strings.HasPrefix(string(r.Kind), ".vcf") || r.Icon != "i-con" {
+		t.Errorf("the .vcf row: %+v", page.Attachments.Rows)
 	}
 	if r, ok := kinds["pravki.pdf"]; !ok || r.Icon != "i-doc" {
 		t.Errorf("the .pdf row: %+v", page.Attachments.Rows)

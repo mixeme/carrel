@@ -144,7 +144,7 @@ func (s *Server) getMailLetter(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	boxes := s.mailRail(ctx, sess, blob, open, "", r.URL.Query().Get("refresh") != "")
-	page := view.MailLetterPage{Shell: s.mailShell(sess, blob, titleOr(one.Topic, mailLetterNoTopic), boxes)}
+	page := view.MailLetterPage{Shell: s.mailShell(sess, blob, titleOr(one.Topic, mailLetterNoTopic), boxes, &m)}
 	if err != nil {
 		short, why := s.mailFailure(m, readErr)
 		page.Notices = append(page.Notices, view.Notice{Role: view.NoticeAlert, Title: text(m.Name() + ": " + string(short)), Body: why})
@@ -481,7 +481,7 @@ func (s *Server) letterSender(sess *session.Session, one mailbox.One) view.MailL
 		}
 		out.Name, out.Href, out.Colour = text(p.name), p.href, p.colour
 		out.What, out.Email = text("· "+p.source+" · "+p.book), ""
-		out.Timeline = &view.Action{ID: "mail.sender.timeline", Label: "Timeline", Href: p.href + "/timeline", Method: "GET", Enabled: true}
+		out.Timeline = &view.Action{ID: "mail.sender.timeline", Label: "Timeline", Icon: "i-all", Href: p.href + "/timeline", Method: "GET", Enabled: true}
 		return out
 	}
 	// No book knows the address: the first ticked book of contacts takes a

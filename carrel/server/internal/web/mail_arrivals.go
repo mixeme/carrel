@@ -98,7 +98,7 @@ func (s *Server) mailArrivedEvent(w io.Writer, sess *session.Session, blob seale
 	ctx, cancel := context.WithTimeout(context.Background(), s.cfg.ProgressSourceTimeout)
 	defer cancel()
 	boxes := s.mailRail(ctx, sess, blob, nil, "", true)
-	shell := s.mailShell(sess, blob, folderLabel(m, name), boxes)
+	shell := s.mailShell(sess, blob, folderLabel(m, name), boxes, &m)
 	// The rail as the page draws it: the counts changed with the letter,
 	// and its rows are the rail's own part, not the page's.
 	rail := stampView(shell.Rail, token, s.basePath)

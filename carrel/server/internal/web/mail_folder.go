@@ -355,8 +355,13 @@ func (s *Server) mailNav(sess *session.Session, blob sealed.Blob, open bool) (vi
 }
 
 // mailShell is the shell of a page of the section: the rail of mailboxes and
-// its foot — Connect a mailbox —, the nav with Mail open and its count.
-func (s *Server) mailShell(sess *session.Session, blob sealed.Blob, title string, boxes []view.MailRailBox) view.Shell {
+// its foot — New folder of the mailbox the page shows and Connect a mailbox
+// —, the nav with Mail open and its count. open is the mailbox the page
+// shows: New folder makes its folder. With no mailbox the button is not
+// drawn at all, as the empty instance draws no button of a section
+// (states-1); the frame s-mailbox-2 still draws it, and the difference waits
+// in frameTodo until the pin takes Typecase's task 326.
+func (s *Server) mailShell(sess *session.Session, blob sealed.Blob, title string, boxes []view.MailRailBox, open *sealed.Mailbox) view.Shell {
 	sh := s.buildShell(sess, title)
 	sh.Rail.Nav = s.navRows(sess, blob, "mail")
 	sh.Rail.Mailboxes = boxes
@@ -364,8 +369,20 @@ func (s *Server) mailShell(sess *session.Session, blob sealed.Blob, title string
 		sh.Rail.Sections = []view.RailSection{{Account: mailRubric, State: view.CollectionOK, Note: mailNoBox}}
 	}
 	sh.Rail.Foot = []view.Action{s.connectMailboxAction()}
+	if open != nil {
+		sh.Rail.Foot = []view.Action{s.newMailFolderAction(open), s.connectMailboxAction()}
+	}
 	sh.Print = view.Print{Title: sh.Title}
 	return sh
+}
+
+// newMailFolderAction is New folder of the rail's foot (s-mailbox-1): it
+// opens the sheet of a folder to be made in the mailbox the page shows.
+func (s *Server) newMailFolderAction(open *sealed.Mailbox) view.Action {
+	a := view.Action{ID: "mail.folder.new", Label: "New folder", Icon: "i-plus", Method: "GET"}
+	a.Href, a.Enabled = s.route(s.mailNewFolderHref(open.Name(), s.folderHref(*open, "INBOX"))), true
+	a.Target = "sheet"
+	return a
 }
 
 func (s *Server) connectMailboxAction() view.Action {
@@ -385,7 +402,7 @@ func (s *Server) getMail(w http.ResponseWriter, r *http.Request) {
 		s.redirect(w, r, s.folderHref(blob.Mailboxes[0], "INBOX"))
 		return
 	}
-	page := view.MailFolderPage{Shell: s.mailShell(sess, blob, mailTitle, nil),
+	page := view.MailFolderPage{Shell: s.mailShell(sess, blob, mailTitle, nil, nil),
 		Subtitle: view.Runs{{Text: mailNoBox}}}
 	connect := s.connectMailboxAction()
 	connect.Icon, connect.Primary = "i-plus", true
@@ -450,7 +467,7 @@ func (s *Server) writeMailFolder(w http.ResponseWriter, r *http.Request, sess *s
 		s.boxes.ReadFolder(sess.ID(), m.ID, uids)
 	}
 	here := s.folderHref(m, name)
-	page := view.MailFolderPage{Shell: s.mailShell(sess, blob, folderLabel(m, name), boxes)}
+	page := view.MailFolderPage{Shell: s.mailShell(sess, blob, folderLabel(m, name), boxes, &m)}
 	// Letters that come while the folder is open (M-4; s-mailbox-33): the
 	// band of the page watches this stream while the tab is seen. Without
 	// the live layer nothing watches it, and the page is read anew when

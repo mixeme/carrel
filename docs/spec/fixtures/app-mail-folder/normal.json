@@ -144,6 +144,15 @@
     "foot": [
       {
         "enabled": true,
+        "href": "/app/mail/newfolder?back=%2Fapp%2Fmail%2Fhome%2Finbox\u0026mailbox=home",
+        "icon": "i-plus",
+        "id": "mail.folder.new",
+        "label": "New folder",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
         "href": "/app/settings/mailboxes/new",
         "icon": "i-mail",
         "id": "mailbox.connect",

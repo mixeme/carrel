@@ -319,6 +319,16 @@ func (c *Conn) Expunge(folder string) error {
 	return c.c.Expunge().Close()
 }
 
+// CreateFolder makes a folder of the mailbox (M-5, the owner 08.12.2026: «У
+// почты можно создавать папки как аналог коллекций»): IMAP CREATE, the name
+// as a person types it — the library encodes it as the server wants (UTF-7,
+// where the server takes no UTF8=ACCEPT). The server's refusal — the name is
+// taken, the parent is read-only — is its own error, handed to the page as
+// every mail failure is (S-21).
+func (c *Conn) CreateFolder(name string) error {
+	return c.c.Create(name, nil).Wait()
+}
+
 // attachments counts a letter's attachments: the parts said to be
 // attachments, and the files that are not the letter's text or a picture
 // shown in it.

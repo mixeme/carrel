@@ -560,36 +560,29 @@ func TestScreensMatchTheirFrames(t *testing.T) {
 // task of Carrel's to Typecase, as FRAME_TODO of check.py. Their
 // differences are printed, not red, until the frame is drawn again.
 var frameTodo = map[string]string{
-	// Typecase's task 313: the frame check lists a row's states — is-on,
-	// is-done, is-overdue — but not its is-unread, so rows with unread marks
-	// are a run of their own and the screen's page of fifty rows cannot
-	// compare against the mockup's eight (Carrel's task 61 says it must).
-	"app-mail-folder/normal":   "Typecase's task 313: the frame check knows not a row's is-unread, and the screen's unread rows do not group with the rest",
-	"app-mail-folder/selected": "Typecase's task 313: the frame check knows not a row's is-unread, and the screen's unread rows do not group with the rest",
-	// Typecase's task 314: s-mailbox-2's rail carries the Mail count its
-	// sample of a read session has; the state without a mailbox has none —
-	// mailNav says the count only once the session has read (M-4).
-	"app-mail/none": "Typecase's task 314: s-mailbox-2's rail carries the Mail count of a read session, and the state without a mailbox has none",
 	// Typecase's task 319: s-mailbox-14 writes the off tick's classes in the
 	// other order and the shape check reads a class list as written — but the
 	// screen's own tick at that place lacks is-off while the frame draws it,
 	// so the hold stays until the frame and the screen agree.
 	"app-search/mail": "Typecase's task 319: s-mailbox-14 writes the off tick's classes in the other order",
+	// Typecase's task 326: s-mailbox-2 draws New folder in the rail's foot
+	// with no mailbox to make a folder in; the screen draws no button of a
+	// section on an empty instance (states-1). The frame is fixed in
+	// cb47957, which this pin does not carry yet — it rides with the album
+	// batch. The letter's frames of the same task do not part here: a row
+	// may be longer than the frame's.
+	"app-mail/none": "Typecase's task 326 (cb47957): s-mailbox-2 draws New folder with no mailbox; the frame rides with the album batch",
 }
 
 // serverTodo are fixtures whose frame is right and the server is not yet: a
 // debt of Carrel's own, recorded in plan/server.md, as SERVER_TODO of
 // check.py. Their differences are printed, not red, until the server does
 // what the frame draws.
-var serverTodo = map[string]string{
-	// The owner's decision of 08.12.2026 («У почты можно создавать папки как
-	// аналог коллекций»), Typecase ab7b10b: every mail frame opens the rail's
-	// foot with New folder beside Connect a mailbox. The server sends only
-	// the mailbox one — plan/server.md, «Почта своего ящика», «Папки ящика».
-	"app-mail-folder/normal":   "the server cannot make a folder in a mailbox yet: plan/server.md, «Папки ящика»",
-	"app-mail-folder/selected": "the server cannot make a folder in a mailbox yet: plan/server.md, «Папки ящика»",
-	"app-mail-letter/normal":   "the server cannot make a folder in a mailbox yet: plan/server.md, «Папки ящика»",
-}
+//
+// Empty now: the last debt — New folder of a mailbox's rail (the owner
+// 08.12.2026) — was paid by /app/mail/newfolder. A new line here says what
+// the server still owes the frame.
+var serverTodo = map[string]string{}
 
 // heldBack takes out of found the differences of the fixtures a hold map
 // holds, printing them, and marks in held which holds had one. The maps are

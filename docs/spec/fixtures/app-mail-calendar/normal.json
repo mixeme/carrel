@@ -2334,6 +2334,15 @@
         "foot": [
           {
             "enabled": true,
+            "href": "/app/mail/newfolder?back=%2Fapp%2Fmail%2Fhome%2Finbox\u0026mailbox=home",
+            "icon": "i-plus",
+            "id": "mail.folder.new",
+            "label": "New folder",
+            "method": "GET",
+            "target": "sheet"
+          },
+          {
+            "enabled": true,
             "href": "/app/settings/mailboxes/new",
             "icon": "i-mail",
             "id": "mailbox.connect",
@@ -2539,6 +2548,7 @@
         "timeline": {
           "enabled": true,
           "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline",
+          "icon": "i-all",
           "id": "mail.sender.timeline",
           "label": "Timeline",
           "method": "GET"

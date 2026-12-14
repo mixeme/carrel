@@ -18,6 +18,25 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.4 — 2026-12-14
+
+**A mailbox's folder is made from the rail's foot: New folder, a sheet with one
+name, and IMAP CREATE.** The owner's decision of 08.12.2026 («У почты можно
+создавать папки как аналог коллекций») is built: the button opens
+`/app/mail/newfolder` (the sheet of `s-files-23` — one field, Create and
+Cancel), the form sends CREATE, a taken name or a server's refusal brings the
+sheet back with what was typed and why, and a folder made opens its page. With
+no mailbox connected the button stands off with its reason. Renaming and
+deleting a folder stay owed: their sheets have no frames of a mailbox yet.
+
+Two frame defects the guard found once this debt left `serverTodo` (Typecase
+`cb47957`, note 268): the card batch had taken «Save to files» from the `.ics`
+and `.vcf` rows (`s-mailbox-6`, `-9`, `-15`) while the contract gives it to
+every attachment, and `s-mailbox-2` drew New folder on with no mailbox to make
+one in. Both frames are corrected in Typecase; Carrel takes them with the
+album batch, which this pin does not carry yet. The letter's fixture also gains
+the `.vcf` part its frame draws.
+
 ## v0.6.3 — 2026-12-13
 
 **The letter's Attachments rubric carries no Attach menu, the folder's head
