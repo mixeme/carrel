@@ -656,10 +656,22 @@ func TestNewEventIsWrittenInItsZone(t *testing.T) {
 	qform.Set("summary", "Quick")
 	qform.Set("start.date", "2026-03-16")
 	qform.Set("start.time", "10:00")
+	// The quick sheet writes into the screen it stood over and comes back
+	// there (the owner, 14.12.2026), so the new record is found by the
+	// storage, not by the redirect.
+	before := f.srv.Paths(f.col)
 	rec := f.h.do(postForm(list+"/new/quick", f.sess, qform))
 	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("quick: %d %s", rec.Code, rec.Body.String())
 	}
-	loc := rec.Header().Get("Location")
-	mustContain(t, body(t, f, loc[strings.LastIndex(loc, "/")+1:]+".ics"), "DTSTART;TZID=Europe/Berlin:20260316T100000", "BEGIN:VTIMEZONE")
+	made := ""
+	for _, p := range f.srv.Paths(f.col) {
+		if !slices.Contains(before, p) {
+			made = p
+		}
+	}
+	if made == "" {
+		t.Fatalf("the quick sheet made nothing under %s", f.col)
+	}
+	mustContain(t, body(t, f, made[strings.LastIndex(made, "/")+1:]), "DTSTART;TZID=Europe/Berlin:20260316T100000", "BEGIN:VTIMEZONE")
 }

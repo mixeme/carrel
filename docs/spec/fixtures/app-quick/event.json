@@ -152,6 +152,19 @@
             "readOnly": false,
             "required": false,
             "value": ""
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "back",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "/app/contacts?task=t-task"
           }
         ],
         "unfold": null

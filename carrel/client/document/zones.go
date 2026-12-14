@@ -62,7 +62,13 @@ func Zoned(root screens.Root) screens.Root {
 		shell.Body = body
 		shell.Sheet = &EmptySheet
 	case widget.Overlay:
+		// A sheet over the page it was opened from: the sheet is the zone
+		// sheet, and the body under the scrim keeps the page's own names —
+		// its main column is main, as it is on the page without the sheet
+		// (the owner, 14.12.2026: the neighbours' menu asks the page's main,
+		// and inside a sheet it is the page under it that is replaced).
 		body.Scrim.Zone = render.TargetSheet
+		body.Body.Main.Zone = render.TargetMain
 		shell.Body = body
 	}
 	return shell

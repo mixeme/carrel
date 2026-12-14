@@ -4756,7 +4756,7 @@ func (s *Server) getKindNew(w http.ResponseWriter, r *http.Request, kind string)
 		// Nothing chosen in a combined view: the quick sheet with its
 		// fields, Save waiting for «where» (s-notes-34; Typecase's note
 		// 128 p. 1).
-		sheet := s.quickSheet(c, editState{values: s.quickValues(c, r), isNew: true, readAt: s.now()}, true)
+		sheet := s.quickSheet(c, r, editState{values: s.quickValues(c, r), isNew: true, readAt: s.now()}, true)
 		if render.WantsFragment(r) && render.FragmentTarget(r) == render.TargetSheet {
 			_ = s.render.Fragment(w, r, http.StatusOK, render.TargetSheet, sheet, nil)
 			return
@@ -4834,7 +4834,7 @@ func (s *Server) getKindQuickEntry(w http.ResponseWriter, r *http.Request, kind 
 	// waiting for it; the form posts to the way in, which writes where
 	// the person chose.
 	if c, made := s.quickBase(sess, spec); made {
-		sheet := s.quickSheet(c, editState{values: s.quickValues(c, r), isNew: true, readAt: s.now()}, true)
+		sheet := s.quickSheet(c, r, editState{values: s.quickValues(c, r), isNew: true, readAt: s.now()}, true)
 		if render.WantsFragment(r) && render.FragmentTarget(r) == render.TargetSheet {
 			_ = s.render.Fragment(w, r, http.StatusOK, render.TargetSheet, sheet, nil)
 			return
@@ -4896,7 +4896,7 @@ func (s *Server) getKindQuick(w http.ResponseWriter, r *http.Request, kind strin
 		s.notFound(w, r)
 		return
 	}
-	sheet := s.quickSheet(c, editState{values: s.quickValues(c, r), isNew: true, readAt: s.now()}, false)
+	sheet := s.quickSheet(c, r, editState{values: s.quickValues(c, r), isNew: true, readAt: s.now()}, false)
 	if render.WantsFragment(r) && render.FragmentTarget(r) == render.TargetSheet {
 		_ = s.render.Fragment(w, r, http.StatusOK, render.TargetSheet, sheet, nil)
 		return
@@ -4942,7 +4942,7 @@ func (s *Server) postKindQuickEntry(w http.ResponseWriter, r *http.Request, kind
 		return
 	}
 	if r.FormValue("into") == "" && r.URL.Query().Get("op") != "open" {
-		sheet := s.quickSheet(c, editState{values: s.submittedValues(c, r), isNew: true, readAt: s.now()}, true)
+		sheet := s.quickSheet(c, r, editState{values: s.submittedValues(c, r), isNew: true, readAt: s.now()}, true)
 		s.writePage(w, r, http.StatusUnprocessableEntity, sheet)
 		return
 	}
@@ -4971,7 +4971,13 @@ func (s *Server) quickSave(w http.ResponseWriter, r *http.Request, c *collection
 		s.writePage(w, r, http.StatusOK, s.editPage(c, editState{values: want, isNew: true, readAt: s.now()}))
 		return
 	}
-	s.createRecord(w, r, c, want, "")
+	// The screen the sheet stood over, when the form named it (quickSheet
+	// keeps it in a hidden field); else the list it wrote into.
+	done := c.listPath()
+	if back, ok := s.returnPath(r, r.FormValue("back")); ok {
+		done = back
+	}
+	s.createRecord(w, r, c, want, "", done)
 }
 
 // sameDayEnds gives a time the quick sheet draws without its date the day of
@@ -5049,7 +5055,7 @@ func quickTaskDay(kind view.Kind, vals formValues) {
 // pick is the sheet where nothing is chosen yet (s-notes-34): no collection
 // stands chosen, the form posts to the way in (/app/{kind}/quick) and Save
 // waits for the choice.
-func (s *Server) quickSheet(c *collectionCtx, st editState, pick bool) view.NewSheet {
+func (s *Server) quickSheet(c *collectionCtx, r *http.Request, st editState, pick bool) view.NewSheet {
 	sheet := s.newSheet(c, pick)
 	// «Where» is a field of the form (s-notes-5): the collection chosen in
 	// it is where Save writes, whatever the address it posts to.
@@ -5075,9 +5081,21 @@ func (s *Server) quickSheet(c *collectionCtx, st editState, pick bool) view.NewS
 		{ID: "record.open", Label: "Open the card", Icon: "i-expand", Href: s.route(quick + "?op=open"), Method: "POST", Enabled: true},
 		s.cancelAction(c, st),
 	}
+	// Where the sheet was opened from travels with the form (a hidden field,
+	// not the address: U-6.16), and Save comes back there — the sheet writes
+	// into the screen it stood over (the owner, 14.12.2026).
+	if back := s.quickBack(r); back != "" {
+		form.Sets[0].Rows = append(form.Sets[0].Rows, view.FormRow{Name: "back", Kind: view.InputHidden, Value: text(back)})
+	}
 	sheet.Form = form
 	sheet.Note = quickNotes[c.spec.kind]
 	return sheet
+}
+
+// quickBack is the page a quick sheet was opened from: the address's back,
+// else the page the link was followed from; empty — none of this instance's.
+func (s *Server) quickBack(r *http.Request) string {
+	return s.sheetBack(r, r.URL.Query().Get("back"), true)
 }
 
 // newSheet is where a new record goes: every live collection of the kind,
@@ -5193,14 +5211,14 @@ func (s *Server) postKindNew(w http.ResponseWriter, r *http.Request, kind string
 			lost: s.takeLost(c, issuedUID(r.FormValue("uid"))), noCaret: true}))
 		return
 	}
-	s.createRecord(w, r, c, want, formUID)
+	s.createRecord(w, r, c, want, formUID, "")
 }
 
 // createRecord writes a new record. The full form and the quick sheet both
 // come here: two screens, one way of saving (U-6.16). A contact's form with
 // a photo chosen names its UID (formUID): the card is created under it, with
 // the photo in it, and the draft goes (S-13, photo_new.go).
-func (s *Server) createRecord(w http.ResponseWriter, r *http.Request, c *collectionCtx, want formValues, formUID string) {
+func (s *Server) createRecord(w http.ResponseWriter, r *http.Request, c *collectionCtx, want formValues, formUID, done string) {
 	upload := formUploadOf(r)
 	st := editState{values: want, isNew: true, readAt: s.now(), formUID: formUID, notebook: newNotebook(c, r), filesChosen: upload.chosen}
 	uid, err := formUID, error(nil)
@@ -5309,7 +5327,7 @@ func (s *Server) createRecord(w http.ResponseWriter, r *http.Request, c *collect
 		clearPhotoDraft(c, formUID)
 		clearAttachDraft(c, formUID)
 	}
-	s.finishCreate(w, r, at, uid, sent)
+	s.finishCreate(w, r, at, uid, sent, done)
 }
 
 // finishCreate reads a new record back and sends the person to it. A server
@@ -5319,7 +5337,7 @@ func (s *Server) createRecord(w http.ResponseWriter, r *http.Request, c *collect
 // it was written to, and the identity found there is the one it has in Carrel
 // (S-7.1). A record that is nowhere ends as a notice: sending a person to an
 // address that does not open would be the worse answer.
-func (s *Server) finishCreate(w http.ResponseWriter, r *http.Request, c *collectionCtx, uid string, sent *model.Object) {
+func (s *Server) finishCreate(w http.ResponseWriter, r *http.Request, c *collectionCtx, uid string, sent *model.Object, done string) {
 	ctx := r.Context()
 	wr := written{uid: uid}
 	wr.got, wr.err = c.find(ctx, uid)
@@ -5360,7 +5378,14 @@ func (s *Server) finishCreate(w http.ResponseWriter, r *http.Request, c *collect
 		s.redirect(w, r, c.recordPath(wr.uid)+"/edit")
 		return
 	}
-	s.reportWrite(w, r, c, sent, c.recordPath(wr.uid), wr, nil)
+	// done — where the answer goes: the quick sheet's list, the screen it
+	// wrote into (the owner, 14.12.2026: the sheet is no way to the new
+	// record's card), else the record's page.
+	to := c.recordPath(wr.uid)
+	if done != "" && wr.err == nil {
+		to = done
+	}
+	s.reportWrite(w, r, c, sent, to, wr, nil)
 }
 
 // yearlessAgain is a new card once more, when the server kept it as vCard

@@ -18,6 +18,32 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.5 — 2026-12-14
+
+**Four defects the owner reported from a phone: the quick sheet, the
+neighbours' menu, the compact rail's foot, and a sheet's Cancel.**
+
+- **Save in the quick sheet comes back to the screen it stood over.** A
+  sheet is a way into the desk, not a way to the new record's card: the page
+  it was opened from travels with the form (a hidden `back`, never the
+  address, U-6.16) and the answer returns there — or to the list of the
+  collection the sheet wrote into when it stood over nothing.
+- **Choosing a neighbour no longer reloads the page.** The neighbours' menu
+  in the head of a card and of a letter names the zone `main` on its menu,
+  so the live layer asks for the page's main column alone. Along the way the
+  guard found a real hole: a sheet drawn over the page gave the body under
+  its scrim no zone names at all, and the card's column under it now carries
+  `main` as it does on the page without the sheet.
+- **The compact rail's foot carries no status line.** The 11 px line, in a
+  40 px column of a 56 px rail, broke its words across two lines; the rail
+  without its rows now drops it as it already dropped the build line, and
+  the davloom emblem keeps the alarm. Fixed in Typecase (`7773a19`); Carrel
+  takes it with the album batch, which this pin does not carry yet.
+- **Cancel of Connect account comes back where the button was pressed.**
+  The foot's Connect account is on every screen, and the dialog's Cancel
+  returned to Connections whatever the screen; it now reads the page the
+  dialog was opened from (a `back` of the address, else the referer).
+
 ## v0.6.4 — 2026-12-14
 
 **A mailbox's folder is made from the rail's foot: New folder, a sheet with one

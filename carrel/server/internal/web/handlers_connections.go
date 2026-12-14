@@ -49,6 +49,11 @@ type connectionForm struct {
 	// Open asks for the dialog without anything typed yet: Connect account
 	// (s-profile-2). A form with anything in it is the dialog anyway.
 	Open bool
+	// Back is the page the dialog was opened from: Cancel goes there, as
+	// every sheet's does (Лс30), instead of the connections — Connect
+	// account stands in the foot of every rail, and a person who pressed it
+	// in Contacts comes back to Contacts. Empty — the connections.
+	Back string
 }
 
 // noPasswordMark reads the mark «The server asks no password». While it is
@@ -65,7 +70,7 @@ func (s *Server) getSettingsConnections(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	f := connectionForm{Server: r.FormValue("server"), CertFingerprint: r.FormValue("certFingerprint")}
+	f := connectionForm{Server: r.FormValue("server"), CertFingerprint: r.FormValue("certFingerprint"), Back: s.dialogBack(r)}
 	f.Open = r.URL.Query().Get("op") == "add"
 	if r.URL.Query().Get("op") == "edit" {
 		key, live := sess.DataKey()
@@ -78,7 +83,8 @@ func (s *Server) getSettingsConnections(w http.ResponseWriter, r *http.Request) 
 		// A connection stored with an empty password asks none, whether it was
 		// said by the mark or before the mark existed.
 		f = connectionForm{Label: conn.Label, Server: conn.Server, Login: conn.Login, CertFingerprint: conn.CertFingerprint,
-			NoPassword: conn.NoPassword || conn.Password == "", Editing: conn.ID, Links: len(s.linksOf(sess.AccountID(), conn.ID))}
+			NoPassword: conn.NoPassword || conn.Password == "", Editing: conn.ID, Links: len(s.linksOf(sess.AccountID(), conn.ID)),
+			Back: s.dialogBack(r)}
 	}
 	page := s.connectionsPage(sess, f, nil)
 	if r.URL.Query().Get("op") == "feed" {
@@ -153,6 +159,7 @@ func (s *Server) addConnection(w http.ResponseWriter, r *http.Request) {
 		Login:           strings.TrimSpace(r.FormValue("login")),
 		CertFingerprint: strings.TrimSpace(r.FormValue("certFingerprint")),
 		NoPassword:      noPasswordMark(r),
+		Back:            s.dialogBack(r),
 	}
 	if !validServerURL(f.Server) {
 		f.ServerErr = text("Enter the full address, starting with https:// or http://.")
@@ -570,8 +577,10 @@ func (s *Server) connectionsPage(sess *session.Session, f connectionForm, notice
 		Shell: s.settingsShell(sess, "Connections", "/app/settings/connections", "/app/settings/connections"),
 	}
 	// The dialog stands over the page, and the page under it is as it is:
-	// the dialog has a head of its own (s-profile-2, s-profile-16).
-	if f.Open || f != (connectionForm{}) {
+	// the dialog has a head of its own (s-profile-2, s-profile-16). Back
+	// alone (a way in from a rail's foot) asks for nothing: the dialog is
+	// the address's op=add.
+	if f.Open || f != (connectionForm{Back: f.Back}) {
 		add := s.connectionForm(sess, f)
 		page.Add = &add
 		page.DialogTitle, page.DialogSubtitle = "Connect account", "One connection gives calendars and address books alike."
@@ -700,13 +709,22 @@ func (s *Server) connectionForm(sess *session.Session, f connectionForm) view.Fo
 	if f.Editing != "" {
 		form.Action = action
 		return withPrimary(form, id, label,
-			view.Action{ID: "connection.edit.cancel", Label: "Cancel", Href: s.route("/app/settings/connections"), Method: "GET", Enabled: true})
+			view.Action{ID: "connection.edit.cancel", Label: "Cancel", Href: s.route(f.backOr()), Method: "GET", Enabled: true})
 	}
 	// The dialog is the content of main, not a sheet over the screen: the
 	// client has nothing to close it with, so its Cancel is here (C-7.2).
 	return withPrimary(form, id, label,
 		view.Action{ID: "connection.test", Label: "Test only", Href: s.route("/app/settings/connections/new/test"), Method: "POST", Enabled: true},
-		view.Action{ID: "connection.add.cancel", Label: "Cancel", Href: s.route("/app/settings/connections"), Method: "GET", Enabled: true})
+		view.Action{ID: "connection.add.cancel", Label: "Cancel", Href: s.route(f.backOr()), Method: "GET", Enabled: true})
+}
+
+// backOr is where Cancel of the dialog goes: the page it was opened from,
+// else the connections (a form not from an address with back).
+func (f connectionForm) backOr() string {
+	if f.Back != "" {
+		return f.Back
+	}
+	return "/app/settings/connections"
 }
 
 // serverURLHint is what Server URL says under it (s-profile-2): the first
@@ -1075,9 +1093,35 @@ func catalogEntries(found []discover.Collection) []sealed.Collection {
 // nothing says what did not happen: a new connection is not saved, an
 // existing one is not changed.
 // connectHref opens the dialog Connect account (s-profile-2): the head of
-// the connections and the foot of every rail go there.
+// the connections and the foot of every rail go there. back — the page the
+// button stands on, taken back by Cancel: the rail's foot is on every
+// screen, and a person who pressed it in Contacts comes back to Contacts.
 func (s *Server) connectHref() string {
 	return s.route("/app/settings/connections/new")
+}
+
+// dialogBack is the page Cancel of the connections' dialog leads to: back of
+// the address when it is a page of the app, else the connections.
+func (s *Server) dialogBack(r *http.Request) string {
+	// The page the dialog was opened from: back of the address when a link
+	// names one, else the page the browser came from (the rail's foot is on
+	// every screen, and a person who pressed Connect account in Contacts
+	// comes back to Contacts). The dialog's own addresses are not a page
+	// to come back to.
+	for _, raw := range []string{r.URL.Query().Get("back"), r.Referer()} {
+		p, ok := s.returnPath(r, raw)
+		if !ok || isConnectionsPath(p) {
+			continue
+		}
+		return p
+	}
+	return "/app/settings/connections"
+}
+
+// isConnectionsPath says whether a path is the connections or one of their
+// dialogs: Cancel of a dialog there would come back to the dialog itself.
+func isConnectionsPath(p string) bool {
+	return p == "/app/settings/connections" || strings.HasPrefix(p, "/app/settings/connections/")
 }
 
 // The dialogs of the connections at their own addresses (s-profile-2, -24,
@@ -1128,6 +1172,8 @@ func withValues(r *http.Request, vs url.Values) *http.Request {
 // password it was not told to send.
 const missingPassword = "Type the password, or tick «The server asks no password»."
 
+// connectAction is Connect account of a rail's foot and of the empty states:
+// back is the screen the button stands on, which its Cancel comes back to.
 func (s *Server) connectAction() view.Action {
 	return view.Action{ID: "account.connect", Label: "Connect account", Icon: "i-server", Href: s.connectHref(), Method: "GET", Enabled: true}
 }

@@ -126,6 +126,9 @@ func TestConnectAccountIsInTheHead(t *testing.T) {
 	rail := decode[struct {
 		Rail view.Rail `json:"rail"`
 	}](t, f.h.do(get("/app/calendar", f.sess))).Rail
+	// The badge's address is the same on every screen; where Cancel comes
+	// back to is read from the referer when the dialog opens (the owner,
+	// 14.12.2026).
 	if a := actionByID(rail.Foot, "account.connect"); a == nil || a.Href != connect.Href {
 		t.Errorf("the rail's Connect account = %+v, want %s", a, connect.Href)
 	}

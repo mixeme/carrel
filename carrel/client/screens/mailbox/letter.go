@@ -128,9 +128,12 @@ func letterMeta(p *view.MailLetterPage) *w.HeadSub {
 		for _, a := range n.Items {
 			items = append(items, w.MenuItem{Label: string(a.Label), On: a.On, Href: a.Href})
 		}
+		// The menu names the zone its items ask: the next letter takes the
+		// page's main column's place under the live layer (the owner,
+		// 14.12.2026).
 		meta.Parts = append(meta.Parts, w.Drop{
 			Trigger: w.Button{Label: strconv.Itoa(n.At) + " of " + strconv.Itoa(n.Of), Menu: true, Small: true, Title: neighboursWord},
-			Menu:    w.Menu{Items: items, Width: w.MenuWidth212, Pop: w.MenuUnder},
+			Menu:    w.Menu{Items: items, Width: w.MenuWidth212, Pop: w.MenuUnder, Target: bind.MainZone},
 		})
 	}
 	return &meta

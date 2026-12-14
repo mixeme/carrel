@@ -415,7 +415,7 @@ func (s *Server) moveRecord(w http.ResponseWriter, r *http.Request, c, dest *col
 		// way a new one is: a server that rewrites the UID of what is written
 		// to it (SV-25: Google) keeps it under an identity of its own, and it
 		// is found at the address it was written to.
-		s.finishCreate(w, r, dest, uid, sent)
+		s.finishCreate(w, r, dest, uid, sent, "")
 		return
 	}
 	// The copy is read back by its identity; where the server gave it another

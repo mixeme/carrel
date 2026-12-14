@@ -680,7 +680,7 @@ func (s *Server) writeBack(w http.ResponseWriter, r *http.Request, c *collection
 		return
 	}
 	clearDraft(c)
-	s.finishCreate(w, r, c, d.UID, sent)
+	s.finishCreate(w, r, c, d.UID, sent, "")
 }
 
 // refusedCombination is a combination the record cannot hold (s-conflict-8):

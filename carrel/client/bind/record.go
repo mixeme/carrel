@@ -75,9 +75,12 @@ func CardMeta(colour view.Colour, stamp, when view.Text, size w.MarkSize, sep, t
 		for _, a := range n.Items {
 			items = append(items, w.MenuItem{Label: string(a.Label), On: a.On, Href: a.Href})
 		}
+		// The menu names the zone its items ask: with the live layer the
+		// next record takes the page's main column's place, and the page is
+		// not reloaded whole (the owner, 14.12.2026).
 		parts = append(parts, w.Drop{
 			Trigger: w.Button{Label: strconv.Itoa(n.At) + " " + of + " " + strconv.Itoa(n.Of), Menu: true, Small: true, Title: title},
-			Menu:    w.Menu{Items: items, Width: w.MenuWidth212, Pop: w.MenuUnder},
+			Menu:    w.Menu{Items: items, Width: w.MenuWidth212, Pop: w.MenuUnder, Target: MainZone},
 		})
 	}
 	if len(parts) == 0 {

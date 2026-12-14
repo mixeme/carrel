@@ -96,6 +96,19 @@
             "readOnly": false,
             "required": false,
             "value": ""
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "back",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "/app/calendar?from=2026-08-10\u0026task=t-task"
           }
         ],
         "unfold": null
