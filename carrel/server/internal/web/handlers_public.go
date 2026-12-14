@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"carrel.dev/carrel/server/internal/conf"
+	"carrel.dev/carrel/server/internal/store"
 	"carrel.dev/carrel/server/internal/user"
 	"carrel.dev/carrel/server/view"
 )
@@ -201,6 +202,15 @@ func (s *Server) postLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	sess.SetClient(agentLabel(r.UserAgent()), s.clientIP(r))
 	s.setSessionCookie(w, r, sess.ID())
+	// «Remember this browser», and the app's own secret: typed password is
+	// what both count their 30 days from (D-1.3, S-27.2). An app asks for
+	// its secret always; a browser only when the box was ticked.
+	switch {
+	case isDesktopApp(r.UserAgent()):
+		s.issueRemember(w, r, sess, dataKey, store.SignInFromApp)
+	case r.FormValue("remember") != "":
+		s.issueRemember(w, r, sess, dataKey, store.SignInFromBrowser)
+	}
 	// A job that runs at sign-in when its last copy is old starts now: the
 	// session holds the data key it reads with (S-24.4).
 	s.backupOnSignIn(sess)
@@ -213,8 +223,15 @@ func (s *Server) postLogin(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) postLogout(w http.ResponseWriter, r *http.Request) {
 	if sess, ok := s.sessionFrom(r); ok {
+		// Signing out ends «remember» with the session: the secret that
+		// could open the next one goes (D-1.3).
+		if id := sess.SignIn(); id != "" {
+			_ = s.users.RevokeSignInSecret(sess.AccountID(), id)
+			s.sessions.EndSignIn(sess.AccountID(), id)
+		}
 		s.sessions.End(sess.ID())
 	}
+	s.clearRememberCookie(w, r)
 	s.clearSessionCookie(w, r)
 	s.redirect(w, r, "/login")
 }

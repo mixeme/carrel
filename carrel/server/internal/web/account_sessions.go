@@ -17,6 +17,7 @@ import (
 func agentLabel(ua string) string {
 	var browser, system string
 	for _, b := range []struct{ token, name string }{
+		{"Carrel desktop/", "Carrel desktop"}, {"Carrel/", "Carrel desktop"},
 		{"Edg/", "Edge"}, {"OPR/", "Opera"}, {"YaBrowser/", "Yandex Browser"}, {"Firefox/", "Firefox"},
 		{"Chrome/", "Chrome"}, {"Safari/", "Safari"}, {"curl/", "curl"},
 	} {
@@ -96,17 +97,30 @@ func (s *Server) deleteAction(sess *session.Session) view.Action {
 }
 
 // postAccountSessions ends one session or every other; true when the op was
-// one of them.
+// one of them. A session a sign-in secret bought takes its secret with it
+// (D-1.3): End on that row means «this browser no longer enters without the
+// password», not merely «this session is over».
 func (s *Server) postAccountSessions(w http.ResponseWriter, r *http.Request, sess *session.Session) bool {
 	switch r.FormValue("op") {
 	case "end":
 		if pub := r.FormValue("s"); pub != "" && pub != sess.PublicID() {
-			if !s.sessions.EndPublic(sess.AccountID(), pub) {
+			signIn, ended := s.sessions.EndPublic(sess.AccountID(), pub)
+			if !ended {
 				s.notFound(w, r)
 				return true
 			}
+			if signIn != "" {
+				_ = s.users.RevokeSignInSecret(sess.AccountID(), signIn)
+				s.sessions.EndSignIn(sess.AccountID(), signIn)
+			}
 		}
 	case "end-others":
+		for _, id := range s.sessions.SignInsOf(sess.AccountID()) {
+			if id == sess.SignIn() {
+				continue
+			}
+			_ = s.users.RevokeSignInSecret(sess.AccountID(), id)
+		}
 		s.sessions.EndAccountExcept(sess.AccountID(), sess.ID())
 	default:
 		return false

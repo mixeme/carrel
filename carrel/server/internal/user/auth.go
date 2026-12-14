@@ -78,6 +78,9 @@ func (s *Service) Authenticate(ctx context.Context, login, password string) (str
 		x := st.UserByID(u.ID)
 		if x != nil {
 			x.LastLogin = &now
+			// A password is what a sign-in secret's 30 days count from
+			// (S-27.2): typing it once moves the day of every record.
+			extendSignInSecrets(x, now)
 		}
 		return []store.AuditEntry{{When: now, Who: u.Login, What: "login.ok", Whom: u.Login}}, nil
 	})

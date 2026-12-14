@@ -243,6 +243,47 @@ type Invite struct {
 	By string `json:"by,omitempty"`
 }
 
+// SignInSecret is one wrapper of the data key under a secret handed out at a
+// password sign-in (D-1.3, S-27.2): the desktop app keeps its secret in the
+// OS keychain, a browser in a long cookie. It lives in the account's record,
+// not in the blob: the wrapper opens before there is a data key to open the
+// blob with, and it must outlive the process — a session does not.
+type SignInSecret struct {
+	ID string `json:"id"` // "s-…"; the secret is "<id>.<32 base64url bytes>"
+	// Name is how the row is named: «Carrel desktop · Windows», «Firefox ·
+	// Windows» — what the account page shows as the browser (agentLabel).
+	Name string `json:"name"`
+	// From is the browser or the app the secret was handed to: "app" or
+	// "browser". A browser's secret rotates at every use; an app's does not.
+	From string `json:"from"`
+	// WrappedKey is the data key under a key derived from the secret itself
+	// (crypt.WrapSignInKey): the state holds no secret, only the wrapper.
+	WrappedKey []byte    `json:"wrappedKey"`
+	Created    time.Time `json:"created"`
+	// ExpiresAt is 30 days after the last password sign-in (conf.SignInSecretTTL);
+	// the day moves only when a password is typed again.
+	ExpiresAt time.Time `json:"expiresAt"`
+	LastUsed  time.Time `json:"lastUsed,omitempty"`
+}
+
+// App is the From of the secret the desktop application keeps.
+const SignInFromApp = "app"
+
+// SignedIn is what a sign-in secret opens (user.UnlockSignIn): the account,
+// the record it matched and the data key, so the caller makes the session
+// the way a password sign-in does.
+type SignedIn struct {
+	UserID   string
+	Login    string
+	DataKey  [crypt.KeyLen]byte
+	SecretID string
+	Name     string
+	From     string
+}
+
+// Browser is the From of the secret «Remember this browser» keeps.
+const SignInFromBrowser = "browser"
+
 // ProxyDevice is one davloom device: its wrapper and what it may see.
 type ProxyDevice struct {
 	ID         string        `json:"id"` // "d-…"
@@ -311,6 +352,11 @@ type User struct {
 	// under a password of its own. They live here, not in the blob — the
 	// wrapper is opened before there is a data key to open a blob with.
 	ProxyDevices []ProxyDevice `json:"proxyDevices,omitempty"`
+	// SignInSecrets are the wrappers of the data key under secrets handed out
+	// at password sign-ins (D-1.3, S-27.2): the desktop app and every browser
+	// the person asked to be remembered. Here for the same reason as the
+	// devices.
+	SignInSecrets []SignInSecret `json:"signInSecrets,omitempty"`
 	// MailDay and MailSent count the letters sent on one UTC day (S-26.2,
 	// C-12): the day as 2006-01-02 and the letters so far.
 	MailDay            string `json:"mailDay,omitempty"`

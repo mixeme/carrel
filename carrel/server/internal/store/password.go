@@ -68,7 +68,8 @@ func WipeCredentials(u *User) {
 	u.WrapKDF = kdfRecord{}
 	u.SealedBlob = nil
 	u.ConnCount = 0
-	u.ProxyDevices = nil // a device opens nothing once the data key is gone
+	u.ProxyDevices = nil  // a device opens nothing once the data key is gone
+	u.SignInSecrets = nil // nor does an app or a remembered browser
 	ClearEscrowDeposit(u)
 }
 

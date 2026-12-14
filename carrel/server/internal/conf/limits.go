@@ -15,7 +15,11 @@ const (
 	ConsoleWipeLinkTTL     = 15 * time.Minute
 	DeviceProfileLinkTTL   = 5 * time.Minute
 	PublicLinkDefaultTTL   = 30 * 24 * time.Hour
-	MaxFormBodyBytes       = 1 << 20 // 1 MiB
+	// SignInSecretTTL is how long a sign-in secret opens a session without
+	// the password (D-1.3, S-27.2): counted from the last password sign-in,
+	// the desktop app and a remembered browser alike.
+	SignInSecretTTL  = 30 * 24 * time.Hour
+	MaxFormBodyBytes = 1 << 20 // 1 MiB
 
 	LoginRatePerAccount = 5   // per minute
 	LoginRatePerIP      = 20  // per minute

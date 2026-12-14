@@ -18,6 +18,40 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.6 — 2026-12-14
+
+**A sign-in can be remembered: the desktop app and «Remember this browser»
+open a session after the server restarted.** Owner's decisions of 14.12.2026
+(D-1.3, S-27.2): the app and a remembered browser keep a secret, and under it
+the server keeps its own wrapper of the data key — the wrapper opens the
+person's credentials without their password, and a session is the same
+session it always was.
+
+- **The sign-in secret.** 32 random bytes, handed out at a password sign-in;
+  the state keeps only the wrapper (AAD `carrel.signin.v1|<login>|<id>`) and
+  the name of the row. The desktop app keeps the secret in the OS keychain, a
+  browser in the cookie `carrel_remember` (`HttpOnly`, `Secure`,
+  `SameSite=Lax`, `__Host-` where the session cookie is). Counted from the
+  last password sign-in, 30 days (`conf.SignInSecretTTL`); a password moves
+  the day of every record.
+- **«Remember this browser»** is a box under Password on `/login`, off by
+  default (the frame does not draw it yet — Typecase 327). The app needs no
+  box: its User-Agent (`Carrel desktop/…`, note 101) asks for the secret, and
+  the session list names it «Carrel desktop · Windows».
+- **A browser's secret is good once.** It rotates at every use, and a
+  rotated-out one that comes back is taken for a stolen one: the record is
+  revoked, its sessions end, the journal says `signin.stale`. An app's secret
+  does not rotate; the OS keychain is not read by extensions.
+- **The session is revived on GET and HEAD only.** A POST is checked for the
+  session's CSRF token before any handler, so a session created by that very
+  request would have been handed its own token; a POST without a session is a
+  request for the page, not a change.
+- **End means «this browser no longer enters without the password».**
+  Revoking a session that a secret opened deletes the secret too
+  (`session.EndSignIn`); signing out and wiping the account do the same.
+- Journal: `signin.issue`, `signin.use`, `signin.rotate`, `signin.revoke`,
+  `signin.stale` — the record's id and kind, never the secret.
+
 ## v0.6.5 — 2026-12-14
 
 **Four defects the owner reported from a phone: the quick sheet, the

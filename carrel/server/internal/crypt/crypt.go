@@ -121,6 +121,10 @@ func aadState(version uint32) []byte {
 	return append([]byte("carrel.state.v1|"), b[:]...)
 }
 
+func aadSignIn(login, id string) []byte {
+	return []byte("carrel.signin.v1|" + login + "|" + id)
+}
+
 func seal(key, aad, plaintext []byte) ([]byte, error) {
 	aead, err := chacha20poly1305.NewX(key)
 	if err != nil {
@@ -208,6 +212,29 @@ func RewrapDataKey(oldWrap, newWrap [KeyLen]byte, wrapped []byte, login string) 
 		return nil, err
 	}
 	return WrapDataKey(newWrap, dataKey, login)
+}
+
+// WrapSignInKey wraps the data key under a sign-in secret's own key (D-1.3,
+// S-27.2): its own AAD, so the wrapper opens neither as the login's nor as a
+// device's, nor as another secret's.
+func WrapSignInKey(wrapKey, dataKey [KeyLen]byte, login, id string) ([]byte, error) {
+	return seal(wrapKey[:], aadSignIn(login, id), dataKey[:])
+}
+
+// UnwrapSignInKey opens a sign-in wrapper.
+func UnwrapSignInKey(wrapKey [KeyLen]byte, wrapped []byte, login, id string) ([KeyLen]byte, error) {
+	var out [KeyLen]byte
+	plain, err := open(wrapKey[:], aadSignIn(login, id), wrapped)
+	if err != nil {
+		return out, err
+	}
+	if len(plain) != KeyLen {
+		Wipe(plain)
+		return out, fmt.Errorf("crypt: wrapped key length %d", len(plain))
+	}
+	copy(out[:], plain)
+	Wipe(plain)
+	return out, nil
 }
 
 // EncryptBlob seals a user's sealed blob under their data key.

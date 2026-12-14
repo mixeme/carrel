@@ -205,6 +205,14 @@ type Users interface {
 	Devices(userID string) []store.ProxyDevice
 	DeviceLastSeen(id string) time.Time
 	DavloomLastResponse(userID string) time.Time
+	// Sign-in secrets (D-1.3, S-27.2): what a password sign-in leaves so the
+	// desktop app and a remembered browser open a session without it.
+	IssueSignInSecret(ctx context.Context, userID string, dataKey [32]byte, agent, from string) (id, secret string, expires time.Time, err error)
+	UnlockSignIn(ctx context.Context, secret string) (signed store.SignedIn, ok bool)
+	RotateSignInSecret(ctx context.Context, secretID string, dataKey [32]byte) (string, error)
+	RevokeSignInSecret(userID, id string) error
+	SignInSecretOf(userID, id string) (store.SignInSecret, bool)
+	SignInSecrets(userID string) []store.SignInSecret
 	SetUploadFolder(viewerID string, dataKey [32]byte, folder sealed.AttachmentFolder) error
 	Settings() store.InstanceSettings
 	// SaveSettings stores the one form of the instance's settings, or

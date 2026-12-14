@@ -13,6 +13,17 @@ import (
 func (s *Server) requireLogin(w http.ResponseWriter, r *http.Request) (*session.Session, bool) {
 	sess, ok := s.sessionFrom(r)
 	if !ok {
+		// No session cookie, but «Remember this browser» or the app's secret
+		// may open one without the password (D-1.3, S-27.2). A fragment asks
+		// for a page's part, and a page not open on the server has no part:
+		// the revive is for whole pages only.
+		if !render.WantsFragment(r) {
+			if sess = s.reviveRemember(w, r); sess != nil {
+				ok = true
+			}
+		}
+	}
+	if !ok {
 		if render.WantsFragment(r) {
 			s.notFound(w, r)
 			return nil, false
