@@ -32,15 +32,36 @@ func main() {
 	}
 }
 
-// run starts the window. The address is an instance that already answers:
-// CARREL_DESKTOP_URL, else the local one.
+// run starts the window. The address is an instance that already answers
+// (CARREL_DESKTOP_URL); without one the application starts the server beside
+// itself (D-3) and stops it on exit (D-5.1).
 func run() error {
+	var local *localService
 	addr := os.Getenv("CARREL_DESKTOP_URL")
 	if addr == "" {
-		addr = localAddress
+		data, err := dataDir()
+		if err != nil {
+			return fmt.Errorf("data directory: %w", err)
+		}
+		local, err = startLocal(data)
+		if err != nil {
+			// The window says what went wrong rather than opening empty
+			// (D-5.1, «Служба не поднялась»): the page carries the reason.
+			slog.Error("carrel-desktop: the local server did not start: " + err.Error())
+			return err
+		}
+		if local != nil {
+			addr = local.addr
+		} else {
+			addr = localAddress
+		}
 	}
 
 	app := application.New(application.Options{Name: "Carrel"})
+	// D-5.1: the application leaves no service behind. The key is wiped by
+	// the server's own shutdown (S-28), so it is let go, not killed, when
+	// the application is asked to quit; the window closes with it.
+	app.OnShutdown(func() { _ = local.stop() })
 
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      "main",
