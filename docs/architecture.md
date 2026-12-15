@@ -114,13 +114,17 @@ Toolchain держится на последней заплате ветки: 1.
 | `github.com/emersion/go-imap/v2` | v2.0.0-beta.9 | IMAP своего ящика (M-2…M-5): клиент, а в тестах и на стенде — `imapserver` с `imapmemserver`. Решение владельца 26.11.2026: версия закреплена, как у go-webdav; v1 заморожена |
 | `github.com/emersion/go-message` | v0.18.2 | разбор и сборка MIME: кодировки частей (koi8-r, windows-1251 — через `golang.org/x/text`), `format=flowed`, вложения потоком |
 | `github.com/emersion/go-sasl` | транзитивная из go-imap | вход `PLAIN` и `LOGIN` поверх TLS (M-3) |
+| `github.com/wailsapp/wails/v3` | v3.1.0 | окно настольного приложения (D-1.5): WebView2/WebKitGTK, трей, глобальная клавиша, уведомления. В `go.mod` только модуля приложения, не сервера; требует cgo — единственное исключение из запрета ниже |
 
 Библиотеки go-ical и go-vcard строки не сворачивают, и наверху от этого
 отказались: свёртка — `model.FoldLines` (SV-31).
 
-**Запрещено:** gin, chi, echo, viper, zap, uuid-библиотеки, libvips, любой
-CGO, zipcrypto, `goldmark/v2`, `arran4/golang-ical` как хранилище объекта,
-Node, npm, CDN.
+**Запрещено:** gin, chi, echo, viper, zap, uuid-библиотеки, libvips, CGO —
+кроме модуля настольного приложения (решение владельца 15.12.2026, D-1.5:
+окно на Wails v3 требует cgo), — zipcrypto, `goldmark/v2`,
+`arran4/golang-ical` как хранилище объекта, Node, npm, CDN. Сервер и клиент
+собираются с `CGO_ENABLED=0`, как и прежде: образ (S-28) остаётся
+статической сборкой.
 
 
 ---
