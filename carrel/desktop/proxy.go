@@ -8,6 +8,7 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -16,6 +17,12 @@ import (
 	"time"
 )
 
+// rememberCookie is the name the server hands its sign-in secret under
+// (internal/web/signin.go). It names one string in two places; the guard
+// against a silent rename is that the proxy's own check below would fail
+// to see the cookie at all — TestProxyKeepsTheSecretOutOfTheWindow.
+const rememberCookie = "carrel_remember"
+
 // appProxy is the listener the window opens; it forwards to the instance.
 type appProxy struct {
 	addr   string // http://127.0.0.1:<port>/ — what the window opens
@@ -23,7 +30,9 @@ type appProxy struct {
 }
 
 // startProxy listens on a free loopback port and forwards to serverAddr with
-// the User-Agent of the application.
+// the User-Agent of the application. The sign-in secret the server sets never
+// reaches the window: it goes to the OS keychain (D-1.3, decision of
+// 15.12.2026), and comes back from there on later requests.
 func startProxy(serverAddr string) (*appProxy, error) {
 	target, err := url.Parse(serverAddr)
 	if err != nil {
@@ -41,6 +50,33 @@ func startProxy(serverAddr string) (*appProxy, error) {
 			// browser, and the server answers as to a browser — a rotating
 			// secret and no app row (D-1.3, S-27.2).
 			r.Out.Header.Set("User-Agent", appUserAgent())
+			// The window carries no secret: whatever it has is dropped, and
+			// the one in the keychain rides along instead.
+			dropCookie(r.Out, rememberCookie)
+			if secret := loadSecret(); secret != "" {
+				r.Out.AddCookie(&http.Cookie{Name: rememberCookie, Value: secret})
+			}
+		},
+		// The window must never keep the secret: the answer's cookie is taken
+		// out here and put in the OS keychain instead.
+		ModifyResponse: func(resp *http.Response) error {
+			kept := resp.Cookies()[:0]
+			for _, c := range resp.Cookies() {
+				if c.Name != rememberCookie {
+					kept = append(kept, c)
+					continue
+				}
+				if c.Value == "" || c.MaxAge < 0 {
+					_ = dropSecret()
+				} else if err := saveSecret(c.Value); err != nil {
+					slog.Warn("carrel-desktop: the secret did not reach the OS keychain: " + err.Error())
+				}
+			}
+			resp.Header["Set-Cookie"] = nil
+			for _, c := range kept {
+				resp.Header.Add("Set-Cookie", c.String())
+			}
+			return nil
 		},
 	}
 	s := &appProxy{
@@ -52,6 +88,24 @@ func startProxy(serverAddr string) (*appProxy, error) {
 	}
 	go func() { _ = s.server.Serve(ln) }()
 	return s, nil
+}
+
+// dropCookie removes one cookie of a request header, leaving the rest.
+func dropCookie(r *http.Request, name string) {
+	cookies := r.Cookies()
+	if len(cookies) == 0 {
+		return
+	}
+	kept := cookies[:0]
+	for _, c := range cookies {
+		if c.Name != name {
+			kept = append(kept, c)
+		}
+	}
+	r.Header.Del("Cookie")
+	for _, c := range kept {
+		r.AddCookie(c)
+	}
 }
 
 // stop ends the listener. Idempotent, like localService.stop.

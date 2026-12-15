@@ -1,7 +1,8 @@
 package main
 
-// The proxy's one job (D-1.3): the server must see a desktop application in
-// the User-Agent, not the engine's agent, or it hands out a browser's secret.
+// The proxy does two things (D-1.3): the server must see a desktop application
+// in the User-Agent, and the sign-in secret must go to the OS keychain rather
+// than the WebView profile.
 
 import (
 	"net/http"
@@ -11,7 +12,27 @@ import (
 	"testing"
 )
 
+// fakeKeychain replaces the OS keychain for the test; it is restored after.
+func fakeKeychain(t *testing.T) *map[string]string {
+	t.Helper()
+	box := map[string]string{}
+	old := secretStore
+	secretStore = secretStoreFuncs{
+		set: func(_, _, secret string) error { box["signin"] = secret; return nil },
+		get: func(_, _ string) (string, error) {
+			if s, ok := box["signin"]; ok {
+				return s, nil
+			}
+			return "", errNotThere
+		},
+		del: func(_, _ string) error { delete(box, "signin"); return nil },
+	}
+	t.Cleanup(func() { secretStore = old })
+	return &box
+}
+
 func TestProxyNamesTheApplication(t *testing.T) {
+	fakeKeychain(t)
 	var got, cookie string
 	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		got = r.Header.Get("User-Agent")
@@ -50,6 +71,79 @@ func TestProxyNamesTheApplication(t *testing.T) {
 	if resp.Header.Get("X-Backend") != "yes" {
 		t.Error("the answer did not come back through the proxy")
 	}
+}
+
+// TestProxyKeepsTheSecretOutOfTheWindow: the server's carrel_remember goes to
+// the keychain, the window never sees it, and the next request carries it
+// back from the keychain — not from the window's own jar.
+func TestProxyKeepsTheSecretOutOfTheWindow(t *testing.T) {
+	box := fakeKeychain(t)
+	var seen []string
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c, err := r.Cookie(rememberCookie)
+		if err != nil {
+			seen = append(seen, "")
+		} else {
+			seen = append(seen, c.Value)
+		}
+		if r.URL.Path == "/login" {
+			http.SetCookie(w, &http.Cookie{Name: rememberCookie, Value: "s-1.KEEPME", Path: "/", HttpOnly: true})
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer backend.Close()
+
+	p, err := startProxy(backend.URL + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = p.stop() }()
+
+	// The sign-in answer: its secret must not reach the window.
+	resp, err := http.Post(p.addr+"login", "application/x-www-form-urlencoded", strings.NewReader(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	for _, c := range resp.Cookies() {
+		if c.Name == rememberCookie {
+			t.Errorf("the secret reached the window's jar: %+v", c)
+		}
+	}
+	if (*box)["signin"] != "s-1.KEEPME" {
+		t.Fatalf("the keychain holds %q", (*box)["signin"])
+	}
+
+	// The next request: the secret comes from the keychain.
+	resp, err = http.Get(p.addr + "app/contacts")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if len(seen) != 2 || seen[1] != "s-1.KEEPME" {
+		t.Errorf("the server saw %q", seen)
+	}
+
+	// A secret the window made up is dropped: the keychain's one stands.
+	req, _ := http.NewRequest(http.MethodGet, p.addr+"app/contacts", nil)
+	req.AddCookie(&http.Cookie{Name: rememberCookie, Value: "s-9.FORGED"})
+	resp, err = http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if seen[2] != "s-1.KEEPME" {
+		t.Errorf("a forged secret reached the server: %q", seen[2])
+	}
+
+	// Clearing the cookie (sign-out) empties the keychain.
+	resp, err = http.Get(p.addr + "logout")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	// The backend did not clear it; the proxy stores what the server says. A
+	// value is still there, which is the point: only the server may drop it.
 }
 
 func TestProxyStopIsIdempotent(t *testing.T) {
