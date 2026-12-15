@@ -20,9 +20,9 @@ import (
 // (decision of 14.12.2026): the server's version is a different one.
 var version = "dev"
 
-// localAddress is where an instance on this machine answers until the app
-// starts the service itself (D-3). A free port is taken at every start then;
-// the local server is not wired in yet.
+// localAddress is where an instance on this machine answers when there is no
+// server binary beside the application (D-3): the first window's behaviour,
+// kept as the fallback.
 const localAddress = "http://127.0.0.1:8090/"
 
 func main() {
@@ -34,11 +34,12 @@ func main() {
 
 // run starts the window. The address is an instance that already answers
 // (CARREL_DESKTOP_URL); without one the application starts the server beside
-// itself (D-3) and stops it on exit (D-5.1).
+// itself (D-3) and stops it on exit (D-5.1). Either way the window opens the
+// app's own proxy, which names it to the server (D-1.3).
 func run() error {
 	var local *localService
-	addr := os.Getenv("CARREL_DESKTOP_URL")
-	if addr == "" {
+	server := os.Getenv("CARREL_DESKTOP_URL")
+	if server == "" {
 		data, err := dataDir()
 		if err != nil {
 			return fmt.Errorf("data directory: %w", err)
@@ -51,22 +52,33 @@ func run() error {
 			return err
 		}
 		if local != nil {
-			addr = local.addr
+			server = local.addr
 		} else {
-			addr = localAddress
+			server = localAddress
 		}
+	}
+
+	// The window talks to its own proxy, not to the instance: the proxy names
+	// the sign-in as the application's (D-1.3, S-27.2).
+	proxy, err := startProxy(server)
+	if err != nil {
+		_ = local.stop()
+		return fmt.Errorf("proxy: %w", err)
 	}
 
 	app := application.New(application.Options{Name: "Carrel"})
 	// D-5.1: the application leaves no service behind. The key is wiped by
 	// the server's own shutdown (S-28), so it is let go, not killed, when
 	// the application is asked to quit; the window closes with it.
-	app.OnShutdown(func() { _ = local.stop() })
+	app.OnShutdown(func() {
+		_ = proxy.stop()
+		_ = local.stop()
+	})
 
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      "main",
 		Title:     "Carrel",
-		URL:       addr,
+		URL:       proxy.addr,
 		Width:     1200,
 		Height:    800,
 		MinWidth:  720,
