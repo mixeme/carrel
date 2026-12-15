@@ -114,7 +114,10 @@
 - **Ворота** — `carrel/server/scripts/gates.sh` (`--fix` форматирует;
   `gofmt` сравнивается без CR, проверка `check.py`). Перед каждым коммитом.
   В них же — модуль клиента: `go vet ./...` и `go test ./...` в
-  `carrel/client`.
+  `carrel/client`. Модуля приложения ворота не гоняют: он один требует cgo —
+  `cd carrel/desktop && go vet ./... && go build ./...` с
+  `PATH="/c/msys64/ucrt64/bin:$PATH" CGO_ENABLED=1 CC=gcc` (та же строка —
+  в разделе «Windows-ловушки» ниже).
 - **Полный прогон тестов сервера** — `go test ./... -count=1 -timeout 40m` в
   `carrel/server`: на Windows пакету `internal/web` не хватает получчаса.
   Сервер и клиент — по очереди, не параллельно. Перед воротами — `gofmt -l`
