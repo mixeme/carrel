@@ -7,13 +7,18 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
+	"html"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"runtime"
+	"strings"
 	"time"
 )
 
@@ -23,17 +28,19 @@ import (
 // to see the cookie at all — TestProxyKeepsTheSecretOutOfTheWindow.
 const rememberCookie = "carrel_remember"
 
-// appProxy is the listener the window opens; it forwards to the instance.
+// appProxy is the listener the window opens; it forwards to the instance and
+// appends the status line to whole HTML pages (D-1.2).
 type appProxy struct {
-	addr   string // http://127.0.0.1:<port>/ — what the window opens
+	addr string // http://127.0.0.1:<port>/ — what the window opens
+	// status is what the line says: both versions as a pair, the address;
+	// in local mode — that the server is local and where the data live.
+	status string
 	server *http.Server
-}
-
-// startProxy listens on a free loopback port and forwards to serverAddr with
+} // startProxy listens on a free loopback port and forwards to serverAddr with
 // the User-Agent of the application. The sign-in secret the server sets never
 // reaches the window: it goes to the OS keychain (D-1.3, decision of
 // 15.12.2026), and comes back from there on later requests.
-func startProxy(serverAddr string) (*appProxy, error) {
+func startProxy(serverAddr string, status string) (*appProxy, error) {
 	target, err := url.Parse(serverAddr)
 	if err != nil {
 		return nil, fmt.Errorf("server address: %w", err)
@@ -58,7 +65,9 @@ func startProxy(serverAddr string) (*appProxy, error) {
 			}
 		},
 		// The window must never keep the secret: the answer's cookie is taken
-		// out here and put in the OS keychain instead.
+		// out here and put in the OS keychain instead. Whole HTML pages carry
+		// the status line after </body> (D-1.2): both versions as a pair, the
+		// address; fragments, streams and JSON pass untouched.
 		ModifyResponse: func(resp *http.Response) error {
 			kept := resp.Cookies()[:0]
 			for _, c := range resp.Cookies() {
@@ -76,11 +85,15 @@ func startProxy(serverAddr string) (*appProxy, error) {
 			for _, c := range kept {
 				resp.Header.Add("Set-Cookie", c.String())
 			}
+			if status != "" && isWholeHTMLPage(resp) {
+				return appendStatusLine(resp, status)
+			}
 			return nil
 		},
 	}
 	s := &appProxy{
-		addr: "http://" + ln.Addr().String() + "/",
+		addr:   "http://" + ln.Addr().String() + "/",
+		status: status,
 		server: &http.Server{
 			Handler:           proxy,
 			ReadHeaderTimeout: 20 * time.Second,
@@ -88,6 +101,55 @@ func startProxy(serverAddr string) (*appProxy, error) {
 	}
 	go func() { _ = s.server.Serve(ln) }()
 	return s, nil
+}
+
+// isWholeHTMLPage is the answer a status line is drawn under: a page of the
+// shell or outside it, not a fragment of one, not a stream, not JSON. A
+// fragment replaces a zone of the page the server named (C-7.2) — the page it
+// belongs to keeps its line, and a line of its own would double it.
+func isWholeHTMLPage(resp *http.Response) bool {
+	if !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") {
+		return false
+	}
+	return resp.Header.Get("Carrel-View") != "fragment"
+}
+
+// appendStatusLine adds the app's status line before </body> of a whole page.
+// The body is replaced with one read whole: Carrel pages are small (the
+// contract has no streams of HTML), and the line must sit before </body>,
+// which a stream has no reason to end with. A page without </body> passes
+// untouched — the line draws only where the frame draws the document's end.
+func appendStatusLine(resp *http.Response, status string) error {
+	body, err := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if err != nil {
+		return err
+	}
+	i := strings.LastIndex(string(body), "</body>")
+	if i < 0 {
+		resp.Body = io.NopCloser(bytes.NewReader(body))
+		resp.Header.Del("Content-Length")
+		return nil
+	}
+	line := []byte(statusLineHTML(status))
+	with := make([]byte, 0, len(body)+len(line))
+	with = append(with, body[:i]...)
+	with = append(with, line...)
+	with = append(with, body[i:]...)
+	resp.Body = io.NopCloser(bytes.NewReader(with))
+	resp.Header.Del("Content-Length")
+	return nil
+}
+
+// statusLineHTML is the line itself: a fixed bar at the bottom, outside the
+// product's markup — the app's own, drawn by the app's proxy. The style lives
+// in the line so the product's CSS is not touched (D-1.2: nothing of the
+// product is redrawn).
+func statusLineHTML(status string) string {
+	return fmt.Sprintf(`<div style="all:initial;position:fixed;left:0;right:0;bottom:0;z-index:2147483647;`+
+		`display:flex;gap:12px;align-items:center;padding:2px 10px;`+
+		`background:#efece4;border-top:.5px solid #c9c4b4;font:11.5px/18px monospace;color:#5a5648;">`+
+		`<span>%s</span></div>`, html.EscapeString(status))
 }
 
 // dropCookie removes one cookie of a request header, leaving the rest.
@@ -120,4 +182,45 @@ func (p *appProxy) stop() error {
 // version, and the system — «Carrel desktop/0.1.2 (windows)».
 func appUserAgent() string {
 	return fmt.Sprintf("Carrel desktop/%s (%s)", version, runtime.GOOS)
+}
+
+// statusLine is what the app's line says (D-1.2): the server's version and
+// the app's, as a pair — «app 0.1.4 · server 0.6.6» —, then the address the
+// window is on; in local mode the address is the local one, the line says
+// «local» and names the data directory, which it sometimes takes to copy.
+// The server's version is read from /api/version (C-5.1): its answer carries
+// no session and no markup. An instance that does not answer is not a
+// refusal of the line — the window still opens, the pair just names the
+// app's number alone.
+func statusLine(appVersion, serverAddr string, isLocal bool, dataDir string) string {
+	server := serverVersion(serverAddr)
+	line := fmt.Sprintf("app %s · server %s", appVersion, server)
+	if isLocal {
+		line += fmt.Sprintf(" · local %s · data %s", serverAddr, dataDir)
+	} else {
+		line += fmt.Sprintf(" · %s", serverAddr)
+	}
+	return line
+}
+
+// serverVersion reads the build of the instance the proxy forwards to.
+// «unknown» is what a server older than /api/version says: the line still
+// names the pair, one half of it honestly unknown.
+func serverVersion(serverAddr string) string {
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Get(serverAddr + "api/version")
+	if err != nil {
+		return "unknown"
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "unknown"
+	}
+	var out struct {
+		Version string `json:"version"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<10)).Decode(&out); err != nil || out.Version == "" {
+		return "unknown"
+	}
+	return out.Version
 }

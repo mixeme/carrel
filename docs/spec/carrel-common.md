@@ -352,6 +352,7 @@ spec/fixtures/<screen>/<state>.json
 | `/forgot/{token}` | GET, POST | токен | страница | `ForgotWipePage`; мёртвый секрет — `DeadLinkPage` |
 | `/about` | GET | — | страница | `AboutPage` |
 | `/healthz` | GET | — | текст | — |
+| `/api/version` | GET | — | JSON | — ; сборка сервера: `version` и `commit` — те же слова, что на `/about` (D-1.2: строка состояния окна приложения называет обе версии парой) |
 
 ### C-5.2 Публичное по секрету
 

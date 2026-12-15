@@ -35,9 +35,11 @@ func main() {
 // run starts the window. The address is an instance that already answers
 // (CARREL_DESKTOP_URL); without one the application starts the server beside
 // itself (D-3) and stops it on exit (D-5.1). Either way the window opens the
-// app's own proxy, which names it to the server (D-1.3).
+// app's own proxy, which names it to the server (D-1.3) and draws the status
+// line (D-1.2).
 func run() error {
 	var local *localService
+	var data string
 	server := os.Getenv("CARREL_DESKTOP_URL")
 	if server == "" {
 		data, err := dataDir()
@@ -59,8 +61,11 @@ func run() error {
 	}
 
 	// The window talks to its own proxy, not to the instance: the proxy names
-	// the sign-in as the application's (D-1.3, S-27.2).
-	proxy, err := startProxy(server)
+	// the sign-in as the application's (D-1.3, S-27.2) and carries the status
+	// line (D-1.2): both versions as a pair, and in local mode what the
+	// address is and where the data live.
+	status := statusLine(version, server, local != nil, data)
+	proxy, err := startProxy(server, status)
 	if err != nil {
 		_ = local.stop()
 		return fmt.Errorf("proxy: %w", err)

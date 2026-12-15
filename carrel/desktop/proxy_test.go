@@ -5,6 +5,7 @@ package main
 // than the WebView profile.
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"runtime"
@@ -44,7 +45,7 @@ func TestProxyNamesTheApplication(t *testing.T) {
 	}))
 	defer backend.Close()
 
-	p, err := startProxy(backend.URL + "/")
+	p, err := startProxy(backend.URL+"/", "")
 	if err != nil {
 		t.Fatalf("start: %v", err)
 	}
@@ -93,7 +94,7 @@ func TestProxyKeepsTheSecretOutOfTheWindow(t *testing.T) {
 	}))
 	defer backend.Close()
 
-	p, err := startProxy(backend.URL + "/")
+	p, err := startProxy(backend.URL+"/", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -149,7 +150,7 @@ func TestProxyKeepsTheSecretOutOfTheWindow(t *testing.T) {
 func TestProxyStopIsIdempotent(t *testing.T) {
 	backend := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	defer backend.Close()
-	p, err := startProxy(backend.URL + "/")
+	p, err := startProxy(backend.URL+"/", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,4 +160,69 @@ func TestProxyStopIsIdempotent(t *testing.T) {
 	if err := p.stop(); err != nil {
 		t.Fatalf("second stop: %v", err)
 	}
+}
+
+// The status line (D-1.2): a whole HTML page carries it before </body>, a
+// fragment and a JSON answer do not.
+func TestStatusLineOnWholePagesOnly(t *testing.T) {
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/page":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write([]byte("<html><body><main>page</main></body></html>"))
+		case "/fragment":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Carrel-View", "fragment")
+			_, _ = w.Write([]byte("<div>zone</div>"))
+		case "/api/version":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"version":"0.6.6","commit":"abc"}`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer backend.Close()
+
+	p, err := startProxy(backend.URL+"/", "app 0.1.4 · server 0.6.6")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = p.stop() }()
+
+	body, err := bodyOf(http.Get(p.addr + "page"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(body, "app 0.1.4 · server 0.6.6") {
+		t.Errorf("the page carries no status line:\n%s", body)
+	}
+	if i := strings.Index(body, "app 0.1.4"); strings.Index(body[:i], "</body>") >= 0 {
+		t.Error("the line sits after </body>")
+	}
+
+	body, err = bodyOf(http.Get(p.addr + "fragment"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(body, "app 0.1.4") {
+		t.Errorf("a fragment carries the line:\n%s", body)
+	}
+
+	body, err = bodyOf(http.Get(p.addr + "api/version"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(body, "app 0.1.4") {
+		t.Errorf("a JSON answer carries the line:\n%s", body)
+	}
+}
+
+// bodyOf is what an answer said, closed.
+func bodyOf(resp *http.Response, err error) (string, error) {
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	b, err := io.ReadAll(resp.Body)
+	return string(b), err
 }

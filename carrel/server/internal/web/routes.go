@@ -26,6 +26,9 @@ func (s *Server) registerRoutes() {
 	s.handle("POST /forgot/{token}", (*Server).postForgotWipe)
 	s.handle("GET /about", (*Server).getAbout)
 	s.handle("GET /healthz", (*Server).getHealthz)
+	// The desktop app's status line (D-1.2): the server's build as JSON,
+	// no session — the line names both versions before anyone signs in.
+	s.handle("GET /api/version", (*Server).getVersion)
 
 	// C-5.2 — public by secret
 	s.handle("GET /p/{token}", (*Server).getPublished)

@@ -20,6 +20,11 @@ did.
 
 ## v0.6.6 — 2026-12-14
 
+**server** — `GET /api/version` answers the build as JSON, no session: the
+desktop app's status line names both versions as a pair (D-1.2), and it reads
+the server's one here. The same words the About page says, in the same fields.
+Written for the desktop app's step (app `0.1.4`); the browser is untouched.
+
 **A sign-in can be remembered: the desktop app and «Remember this browser»
 open a session after the server restarted.** Owner's decisions of 14.12.2026
 (D-1.3, S-27.2): the app and a remembered browser keep a secret, and under it
