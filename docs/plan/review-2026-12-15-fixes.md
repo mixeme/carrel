@@ -181,6 +181,10 @@
   `internal/photo/photo.go:85` декодирует дважды. Снизить предел или
   декодировать один раз. Проверка: замер памяти на загрузке фото в
   100 Мп.
+- `internal/web/import_zip.go:56` — ограничить распакованный размер
+  элемента архива (`CARREL_IMPORT_MAX_BYTES`) и число элементов.
+  Проверка: тест на архив, чей элемент распаковывается больше предела:
+  импорт отвечает отказом, память не растёт.
 
 ## Шаг 10. Замечания без правки
 
@@ -192,13 +196,12 @@
 ## Шаг 11. Дочитать непрочитанное
 
 Порядок тот же, что в отчёте: `internal/web` — `duplicates.go`
-(остальное), `rewrite_attendees.go`, `edit_check.go`, `import.go`
-(остальное), `export.go`, `mailboxes.go`, `devices.go`, `davloom.go`,
-`install.go`, `feeds_settings.go`, `publish_files.go`,
-`handlers_escrow.go`, `duplicates_linked.go`, `duplicates_values.go`,
-`ask_series.go`, `attendees.go`, `timefmt.go`, `columns.go`,
-`contacts_list.go`, `admin_settings.go`, `files_picker.go`,
-`photo_new.go`, `mail_attach_import.go`, `mail_attach_files.go` и мелкие
-файлы; затем `view`, `render`, `cmd` и клиент (27 тыс. строк, кроме
-`guard`). Каждый заход — как этот: отчёт отдельным коммитом, план правок
-— следующим.
+(остальное), `duplicates_linked.go`, `duplicates_values.go`,
+`devices.go`, `davloom.go`, `install.go`, `feeds_settings.go`,
+`publish_files.go`, `handlers_escrow.go`, `ask_series.go`,
+`attendees.go`, `timefmt.go`, `columns.go`, `contacts_list.go`,
+`admin_settings.go`, `files_picker.go`, `photo_new.go`,
+`mail_attach_import.go`, `mail_attach_files.go` и мелкие файлы; затем
+`view`, `render`, `cmd` и клиент (27 тыс. строк, кроме `guard`).
+Каждый заход — как этот: отчёт отдельным коммитом, план правок —
+следующим.
