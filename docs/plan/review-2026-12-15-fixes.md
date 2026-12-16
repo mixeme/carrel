@@ -96,11 +96,15 @@
 ## Шаг 6. Раскрытие повторений без предела (средняя)
 
 **Где:** `internal/provider/cal/expand.go:27`; вызовы —
-`internal/web/record_view.go:1025`, `internal/web/records.go:1532`.
+`internal/web/record_view.go:1025`, `internal/web/records.go:1532`. Тот же
+ход без предела — `internal/provider/cal/series.go:65` (`dayOf`) и
+`internal/provider/cal/rewrite.go:332` (`Ended`).
 
 **Что:** ограничить число вхождений на окно (например, тысячей) и не
 раскрывать правила с шагом меньше минуты. Странице записи хватит трёх
-следующих вхождений, повестке — окна.
+следующих вхождений, повестке — окна. Предел должен стоять в общем месте:
+`dayOf` и `Ended` обходят `set.Between` и `set.After` напрямую, и правка
+только в `Expand` их не закроет.
 
 **Проверка (красная до правки):** тест в `internal/provider/cal` на
 событие с `FREQ=SECONDLY` без `COUNT` и `UNTIL`: до правки `Expand` на
@@ -187,13 +191,14 @@
 
 ## Шаг 11. Дочитать непрочитанное
 
-Порядок тот же, что в отчёте: `internal/provider/cal` (кроме `parse`,
-`encode`, `lines` и `Expand`), `internal/provider/card` (кроме `card`,
-`convert`), `internal/provider/file` (кроме `list`); затем `internal/web`
-— `duplicates.go`, `collection_delete.go`, `copies.go`, `export.go`,
-`import.go`, `mailboxes.go`, `devices.go`, `davloom.go`, `feeds*.go`,
-`files_picker.go`, `columns.go`, `attendees.go`, `rewrite_attendees.go`,
-`relink.go`, `edit_check.go`, `ask_series.go` и мелкие файлы; затем
-`view`, `render`, `cmd` и клиент (27 тыс. строк, кроме `guard`).
-Каждый заход — как этот: отчёт отдельным коммитом, план правок —
-следующим.
+Порядок тот же, что в отчёте: `internal/web` — `duplicates.go`
+(остальное), `rewrite_attendees.go`, `edit_check.go`, `import.go`
+(остальное), `export.go`, `mailboxes.go`, `devices.go`, `davloom.go`,
+`install.go`, `feeds_settings.go`, `publish_files.go`,
+`handlers_escrow.go`, `duplicates_linked.go`, `duplicates_values.go`,
+`ask_series.go`, `attendees.go`, `timefmt.go`, `columns.go`,
+`contacts_list.go`, `admin_settings.go`, `files_picker.go`,
+`photo_new.go`, `mail_attach_import.go`, `mail_attach_files.go` и мелкие
+файлы; затем `view`, `render`, `cmd` и клиент (27 тыс. строк, кроме
+`guard`). Каждый заход — как этот: отчёт отдельным коммитом, план правок
+— следующим.
