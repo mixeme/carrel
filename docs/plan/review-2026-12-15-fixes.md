@@ -197,7 +197,7 @@
 
 Порядок тот же, что в отчёте: `internal/web` — `duplicates.go`
 (остальное), `duplicates_linked.go`, `duplicates_values.go`,
-`devices.go`, `davloom.go`, `install.go`, `feeds_settings.go`,
+`install.go`, `feeds_settings.go`,
 `publish_files.go`, `handlers_escrow.go`, `ask_series.go`,
 `attendees.go`, `timefmt.go`, `columns.go`, `contacts_list.go`,
 `admin_settings.go`, `files_picker.go`, `photo_new.go`,
