@@ -199,7 +199,7 @@
 (остальное), `duplicates_linked.go`, `duplicates_values.go`,
 `install.go`, `feeds_settings.go`,
 `publish_files.go`, `handlers_escrow.go`, `ask_series.go`,
-`attendees.go`, `timefmt.go`, `columns.go`, `contacts_list.go`,
+`attendees.go`, `columns.go`, `contacts_list.go`,
 `admin_settings.go`, `files_picker.go`, `photo_new.go`,
 `mail_attach_import.go`, `mail_attach_files.go` и мелкие файлы; затем
 `view`, `render`, `cmd` и клиент (27 тыс. строк, кроме `guard`).
