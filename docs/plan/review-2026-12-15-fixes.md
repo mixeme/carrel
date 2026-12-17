@@ -30,6 +30,11 @@
 **Почему первым:** дефект уже измерен, правка маленькая, а письмо
 длиннее 50 КБ сейчас открывается секунды.
 
+Закрыт 17.12.2026 (v0.6.7): `linkAt` сравнивает схему на месте через
+`strings.EqualFold`; тесты `TestLinkifyOfALongTextWithoutLinks`,
+`TestLinkAtKeepsTheTailLinks` в `internal/mailbox/letter_test.go` —
+204 855 байт до правки 37,14 с, после 0,066 с.
+
 ## Шаг 2. Поток почты обрывается через 10 секунд (высокая)
 
 **Где:** `internal/web/mail_letter.go:547`, `:573`, `:625`;

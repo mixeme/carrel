@@ -18,6 +18,23 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.7 — 2026-12-17
+
+**server** — a letter without links no longer takes minutes to open. Step 1
+of the plan of the review of 15.12.2026 (`review-2026-12-15-fixes.md`).
+
+`linkAt` (`internal/mailbox/text.go`) looked for a link's scheme by
+lowercasing the whole tail of the text at every word's start, so `linkify`
+was quadratic in the letter's length: a solid Russian text of 200 KB took
+37.1 s in the red test (a 1 MiB letter is the default ceiling,
+`CARREL_MAILBOX_MAX_TEXT_BYTES`), and a digest of 50 KB seconds — all the
+while holding the mailbox connection. The scheme is compared in place now
+(`strings.EqualFold` over the scheme's own bytes); the search of the link's
+end is untouched. The same text is read in 60 ms; the link at the tail and a
+`mailto:` after long words stay links
+(`TestLinkifyOfALongTextWithoutLinks`, `TestLinkAtKeepsTheTailLinks`, written
+before the change).
+
 ## v0.6.6 — 2026-12-14
 
 **server** — `GET /api/version` answers the build as JSON, no session: the

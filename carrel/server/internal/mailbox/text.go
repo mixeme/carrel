@@ -238,16 +238,16 @@ func linkAt(text string, i int) (start, end int) {
 	if i > 0 && !isLinkStart(text[i-1]) {
 		return 0, 0
 	}
-	lower := strings.ToLower(text[i:])
+	// The scheme is compared in place, not by lowercasing the whole tail:
+	// otherwise linkify is quadratic in the letter's length.
 	var scheme int
-	switch {
-	case strings.HasPrefix(lower, "https://"):
-		scheme = len("https://")
-	case strings.HasPrefix(lower, "http://"):
-		scheme = len("http://")
-	case strings.HasPrefix(lower, "mailto:"):
-		scheme = len("mailto:")
-	default:
+	for _, s := range []string{"https://", "http://", "mailto:"} {
+		if len(text)-i >= len(s) && strings.EqualFold(text[i:i+len(s)], s) {
+			scheme = len(s)
+			break
+		}
+	}
+	if scheme == 0 {
 		return 0, 0
 	}
 	j := i + scheme

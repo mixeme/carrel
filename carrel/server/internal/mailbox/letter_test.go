@@ -475,6 +475,54 @@ func TestALetterCarriesItsThread(t *testing.T) {
 // UID — the next version replaces this one. Removing a letter takes it out
 // of the folder for good where the server has UIDPLUS, and leaves it marked
 // where it has not.
+// Review 15.12.2026, step 1: linkify calls linkAt from the start of every
+// word; while linkAt lowercases the whole tail, the time is quadratic — a
+// 200 KB letter without links takes over a minute. Comparing the scheme in
+// place keeps it in tens of milliseconds and leaves every link as it was.
+func TestLinkifyOfALongTextWithoutLinks(t *testing.T) {
+	// Solid Russian text without a single link: word after word, so that
+	// linkify reaches linkAt at each of them.
+	var b strings.Builder
+	word := "Проверка схема проезда записка вёрстка сборника подписи "
+	for b.Len() < 200<<10 {
+		b.WriteString(word)
+	}
+	text := b.String()
+
+	started := time.Now()
+	blocks := linkify(text)
+	if d := time.Since(started); d > 100*time.Millisecond {
+		t.Errorf("linkify of %d bytes took %s, want under 100 ms", len(text), d)
+	}
+	if len(blocks) != 1 || blocks[0].Kind != view.BlockPara {
+		t.Errorf("a text without links is one paragraph, got %d blocks", len(blocks))
+	}
+}
+
+// A link at the very end of a long text, and mailto: after it, stay links.
+func TestLinkAtKeepsTheTailLinks(t *testing.T) {
+	var b strings.Builder
+	for b.Len() < 200<<10 {
+		b.WriteString("слово ")
+	}
+	text := b.String() + "https://slovo.example/contacts."
+	start, end := linkAt(text, len(text)-len("https://slovo.example/contacts."))
+	if start == 0 && end == 0 {
+		t.Error("the link at the tail was not found")
+	}
+	if got := text[start:end]; got != "https://slovo.example/contacts" {
+		t.Errorf("link = %q, the full stop stays with the sentence", got)
+	}
+	const mail = "Напишите: mailto:ann@example.org"
+	start, end = linkAt(mail, len("Напишите: "))
+	if start == 0 && end == 0 {
+		t.Error("the mailto: link was not found")
+	}
+	if got := mail[start:end]; got != "mailto:ann@example.org" {
+		t.Errorf("mailto link = %q", got)
+	}
+}
+
 func TestAppendDraftAndRemove(t *testing.T) {
 	letter := []byte("From: mix@home.example\r\nSubject: Тема\r\n\r\nТекст.\r\n")
 	for _, caps := range []imap.CapSet{{imap.CapIMAP4rev2: {}}, {imap.CapIMAP4rev1: {}}} {
