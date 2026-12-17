@@ -70,7 +70,7 @@ func (p *Pool) Watch(session string, m sealed.Mailbox, folder string, poll time.
 		return w, nil
 	}
 	if c.watch.Load() != nil {
-		c.endWatch()
+		c.endWatch(c.watch.Load())
 	}
 	w := &Watch{c: c, folder: folder, ch: make(chan Arrival, 8), stop: make(chan struct{}), poll: poll, subs: 1}
 	c.raw.SetDeadline(time.Now().Add(watchTimeout))
@@ -132,7 +132,7 @@ func (w *Watch) Close() {
 	if w.subs > 0 {
 		return
 	}
-	c.endWatch()
+	c.endWatch(w)
 }
 
 // Reset forgets what the page showed: the letters it knows of are those it is
@@ -326,10 +326,11 @@ func (w *Watch) Read(uids []imap.UID) Arrival {
 	return got
 }
 
-// endWatch stops the watch and forgets it, with the IDLE and the folder.
-func (c *Conn) endWatch() {
-	w := c.watch.Load()
-	if w == nil {
+// endWatch stops the watch w and forgets it, with the IDLE and the folder.
+// A stale watch — one already replaced by another — is left alone: closing
+// its last tab must not end the watch that now holds the connection.
+func (c *Conn) endWatch(w *Watch) {
+	if w == nil || c.watch.Load() != w {
 		return
 	}
 	c.watch.Store(nil)

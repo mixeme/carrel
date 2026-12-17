@@ -212,8 +212,8 @@ func (c *Conn) closeNet() {
 	if c.c == nil {
 		return
 	}
-	if c.watch.Load() != nil {
-		c.endWatch()
+	if w := c.watch.Load(); w != nil {
+		c.endWatch(w)
 	}
 	_ = c.raw.SetDeadline(time.Now().Add(2 * time.Second))
 	_ = c.c.Logout().Wait()

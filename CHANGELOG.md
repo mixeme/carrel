@@ -18,6 +18,21 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.8 — 2026-12-17
+
+**server** — closing a stale folder watch no longer stops the current one.
+Step 3 of the plan of the review of 15.12.2026 (`review-2026-12-15-fixes.md`,
+finding 3, medium).
+
+Two tabs of one session: tab A watches INBOX (`w1`), tab B opens Sent, which
+ends `w1` and starts `w2`; when tab A closes, `w1.subs` falls to zero and
+`c.endWatch()` ended whatever watch stood on the connection — `w2`. Tab B's
+arrivals froze until its folder was asked again. `endWatch(w)` takes the
+watch and stands off unless it is still the one on the connection; `Close`
+passes its own. `TestClosingAStaleWatchLeavesTheCurrentOne`
+(`internal/mailbox/watch_test.go`): red before the change (no arrival for
+3 s), green after — 0.01 s.
+
 ## v0.6.7 — 2026-12-17
 
 **server** — a letter without links no longer takes minutes to open. Step 1

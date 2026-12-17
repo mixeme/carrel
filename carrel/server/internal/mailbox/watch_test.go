@@ -106,6 +106,51 @@ type errWatchEnded struct{}
 
 func (errWatchEnded) Error() string { return "the watch is gone" }
 
+// Review 15.12.2026, step 3: a stale watch's Close must not end the watch
+// that now holds the connection. Tab A watches INBOX (w1); tab B opens Sent,
+// which ends w1 and starts w2; tab A closes — w1's subs fall to zero, and
+// endWatch() used to end whatever watch stood on the connection, w2. Tab B's
+// stream of arrivals froze until the next request to its folder.
+func TestClosingAStaleWatchLeavesTheCurrentOne(t *testing.T) {
+	s := mailboxtest.StartCaps(t, "mix@home.example", "secret", map[string][]imap.MailboxAttr{"Sent": nil}, imap.CapSet{imap.CapIMAP4rev1: {}})
+	p, m := poolOver(t, s, 4)
+	w1, err := p.Watch("s1", m, "INBOX", 200*time.Millisecond)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Tab B: another folder on the same session's connection — w1 is ended
+	// and w2 takes the connection's watch.
+	w2, err := p.Watch("s1", m, "Sent", 200*time.Millisecond)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Tab A closes: the connection's watch — w2 — must keep saying what came.
+	w1.Close()
+	if w1.subs != 0 {
+		t.Errorf("w1 holds %d subscribers after Close", w1.subs)
+	}
+	s.Append(t, "Sent", plainLetter, day)
+	select {
+	case a := <-w2.Arrivals():
+		if a.New != 1 {
+			t.Errorf("the arrival on the live watch = %+v", a)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("closing the stale watch ended the current one: no arrival")
+	}
+	// And w2's own Close still ends it: after it, nothing is watched.
+	w2.Close()
+	if w2.subs != 0 {
+		t.Errorf("w2 holds %d subscribers after Close", w2.subs)
+	}
+	use(t, p, "s1", m, func(c *Conn) error {
+		if c.watching() {
+			t.Error("the connection still watches after the last watch closed")
+		}
+		return nil
+	})
+}
+
 // pageUIDs are the UIDs of the folder's letters as the page reads them.
 func pageUIDs(t *testing.T, p *Pool, sid string, m sealed.Mailbox) []imap.UID {
 	t.Helper()
