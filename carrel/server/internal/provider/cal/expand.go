@@ -10,6 +10,58 @@ import (
 	"carrel.dev/carrel/server/internal/model"
 )
 
+// Review 15.12.2026, finding 16: a recurrence is expanded at most this many
+// times per window, and the iterator is given this many scanned occurrences
+// before it is given up — a window far after DTSTART must not spend minutes
+// walking a minutely rule to reach it.
+const (
+	maxInstances = 1000
+	maxScan      = 1_000_000
+)
+
+// tooFine says the rule steps by less than a minute: FREQ=SECONDLY. Such a
+// rule is not expanded: rrule-go walks its occurrences one by one from
+// DTSTART, and a page showing three instants must not walk millions.
+func tooFine(opt *rrule.ROption) bool {
+	return opt != nil && opt.Freq == rrule.SECONDLY
+}
+
+// boundedBetween is rrule.Set.Between with both limits above: the window
+// keeps at most maxInstances, and the walk from DTSTART stops at maxScan.
+func boundedBetween(set *rrule.Set, from, to time.Time, inc bool) []time.Time {
+	next := set.Iterator()
+	out := make([]time.Time, 0)
+	for scanned := 0; scanned < maxScan; scanned++ {
+		v, ok := next()
+		if !ok || inc && v.After(to) || !inc && !v.Before(to) {
+			break
+		}
+		if inc && !v.Before(from) || !inc && v.After(from) {
+			out = append(out, v)
+			if len(out) >= maxInstances {
+				break
+			}
+		}
+	}
+	return out
+}
+
+// boundedAfter is rrule.Set.After with the same walk limit. Zero means no
+// occurrence was found before the walk was given up.
+func boundedAfter(set *rrule.Set, at time.Time, inc bool) time.Time {
+	next := set.Iterator()
+	for scanned := 0; scanned < maxScan; scanned++ {
+		v, ok := next()
+		if !ok {
+			break
+		}
+		if inc && !v.Before(at) || !inc && v.After(at) {
+			return v
+		}
+	}
+	return time.Time{}
+}
+
 // RawRRULE returns the RRULE text on the main component.
 func RawRRULE(obj *model.Object) string {
 	if obj == nil {
@@ -51,7 +103,7 @@ func Expand(obj *model.Object, from, to time.Time, loc *time.Location) ([]time.T
 		return nil, nil
 	}
 
-	raw := set.Between(from, to, true)
+	raw := boundedBetween(set, from, to, true)
 	out := make([]time.Time, len(raw))
 	for i, t := range raw {
 		out[i] = t.UTC()
@@ -91,6 +143,10 @@ func series(comp *ical.Component, loc *time.Location, leaveOut bool) (*rrule.Set
 	opt, err := comp.Props.RecurrenceRule()
 	if err != nil {
 		return nil, err
+	}
+	if opt != nil && tooFine(opt) {
+		// A rule with a second step is not expanded: see tooFine.
+		opt = nil
 	}
 	if opt != nil {
 		rule, err := rrule.NewRRule(*opt)
@@ -213,7 +269,7 @@ func NextTime(obj *model.Object, loc *time.Location) (cur, next time.Time, ok bo
 		return cur, next, false, err
 	}
 	opt, err := comp.Props.RecurrenceRule()
-	if err != nil || opt == nil {
+	if err != nil || opt == nil || tooFine(opt) {
 		return cur, next, false, err
 	}
 	opt.Dtstart = cur
@@ -234,6 +290,6 @@ func NextTime(obj *model.Object, loc *time.Location) (cur, next time.Time, ok bo
 			set.RDate(rd)
 		}
 	}
-	next = set.After(cur, false)
+	next = boundedAfter(set, cur, false)
 	return cur, next, !next.IsZero(), nil
 }

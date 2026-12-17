@@ -167,5 +167,5 @@ func Ended(obj *model.Object, now time.Time) bool {
 	case set == nil:
 		return start.Before(now)
 	}
-	return set.After(now, true).IsZero()
+	return boundedAfter(set, now, true).IsZero()
 }

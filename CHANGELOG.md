@@ -18,6 +18,27 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.10 — 2026-12-17
+
+**server** — recurrence expansion is bounded. Step 6 of the plan of the
+review of 15.12.2026 (`review-2026-12-15-fixes.md`, finding 16, medium).
+
+`Expand` handed `rrule-go`'s `set.Between` all occurrences from `DTSTART` to
+the window's end, and `dayOf` (series.go) and `Ended` (rewrite.go) walked
+the same set without any limit. A `FREQ=SECONDLY` event without `COUNT` or
+`UNTIL` — legal iCalendar — gave 86 401 instants over a day and about 31.5
+million over the record page's year window, taking memory of the process.
+
+Now `expand.go` has two shared limits: `maxInstances = 1000` per window and
+`maxScan = 1_000_000` scanned occurrences before the iterator is given up;
+`boundedBetween`/`boundedAfter` replace direct `set.Between`/`set.After` in
+`Expand`, `dayOf` and `Ended`, and a `FREQ=SECONDLY` rule is not expanded
+in `series` or `NextTime` (the rule's own start and RDATEs stay).
+`TestExpandIsBounded` (`internal/provider/cal/expand_limit_test.go`): red
+before (86 401 instances over a day), green after — 1 instance (the start),
+0.00 s; `TestExpandWeeklyFirstThreeStay` keeps the first three occurrences
+of an ordinary weekly event unchanged.
+
 ## v0.6.9 — 2026-12-17
 
 **server** — ending a person's sessions no longer holds the instance's

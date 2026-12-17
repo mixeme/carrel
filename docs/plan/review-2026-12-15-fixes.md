@@ -141,6 +141,14 @@
 **Почему здесь:** дефект измерен, правка маленькая, а страница записи
 такого события сейчас берёт память процесса.
 
+Закрыт 17.12.2026 (v0.6.10): пределы `maxInstances = 1000` и
+`maxScan = 1_000_000` в `expand.go`; `boundedBetween`/`boundedAfter`
+заменили прямые `set.Between`/`set.After` в `Expand`, `dayOf`, `Ended`;
+`FREQ=SECONDLY` в `series` и `NextTime` не раскрывается. Тесты
+`TestExpandIsBounded` (до правки 86 401 вхождение за сутки, после одно,
+0,00 с) и `TestExpandWeeklyFirstThreeStay` — в
+`internal/provider/cal/expand_limit_test.go`.
+
 ## Шаг 7. Поиск дубликатов строит все пары внутри ведра (средняя)
 
 **Где:** `internal/dupes/dupes.go:147`.

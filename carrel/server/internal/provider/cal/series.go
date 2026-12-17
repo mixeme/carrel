@@ -94,7 +94,7 @@ func dayOf(main *ical.Component, loc *time.Location) (func(time.Time) bool, erro
 		return func(at time.Time) bool { return ok && start.Equal(at) }, nil
 	}
 	return func(at time.Time) bool {
-		return len(set.Between(at.Add(-time.Second), at.Add(time.Second), true)) > 0
+		return len(boundedBetween(set, at.Add(-time.Second), at.Add(time.Second), true)) > 0
 	}, nil
 }
 
