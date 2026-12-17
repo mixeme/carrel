@@ -105,8 +105,8 @@ func filesNodeOf(id string) (connID, colPath string, segs []string, ok bool) {
 // storages of the person in the head's pick, and the folders of the one the
 // address names — the folder of attachments when it is set, else the first
 // storage — with the way to the chosen folder open. It answers the folder
-// chosen, its label, and how large the part is once decoded.
-func (s *Server) filesInto(r *http.Request, sess *session.Session, m sealed.Mailbox, name string, uid imap.UID, part mailbox.Part, here, chosen string) (view.TargetPicker, view.FileTree, *fileCtx, string, int64, error) {
+// chosen and its label; how large the part is is attachmentSize's business.
+func (s *Server) filesInto(r *http.Request, sess *session.Session, here, chosen string) (view.TargetPicker, view.FileTree, *fileCtx, string) {
 	blob := s.catalogOf(sess)
 	var picker view.TargetPicker
 	var tree view.FileTree
@@ -159,10 +159,21 @@ func (s *Server) filesInto(r *http.Request, sess *session.Session, m sealed.Mail
 		}
 	}
 	if fc == nil {
-		return picker, tree, nil, "", 0, nil
+		return picker, tree, nil, ""
 	}
-	// How large the file is once decoded: the part is read and counted, not
-	// kept (S-17).
+	return picker, tree, fc, label
+}
+
+// attachmentSize is how large a letter's attachment is once decoded. The
+// part is read and counted, not kept (S-17), and the number is kept with the
+// session: the sheet «Save to files» asks for it, and the save that follows
+// takes it from here instead of reading the part a second time (review
+// 15.12.2026, finding 34). A letter's part never changes, so no version
+// guards it.
+func (s *Server) attachmentSize(ctx context.Context, sess *session.Session, m sealed.Mailbox, name string, uid imap.UID, part mailbox.Part) (int64, error) {
+	if n, ok := sess.Cache().GetPartSize(m.ID, name, uint32(uid), part.Key()); ok {
+		return n, nil
+	}
 	var size int64
 	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
 		var err error
@@ -170,7 +181,11 @@ func (s *Server) filesInto(r *http.Request, sess *session.Session, m sealed.Mail
 		return err
 	})
 	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
-	return picker, tree, fc, label, size, err
+	if err != nil {
+		return 0, err
+	}
+	sess.Cache().PutPartSize(m.ID, name, uint32(uid), part.Key(), size)
+	return size, nil
 }
 
 // letterFilePart is the letter and the attachment an address names, read
@@ -225,14 +240,21 @@ func (s *Server) getMailAttachmentFiles(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	here := letter + "/attachments/" + part.Key() + "/files"
-	picker, tree, fc, label, size, err := s.filesInto(r, sess, m, name, uid, part, here, r.URL.Query().Get("to"))
-	if fc == nil || err != nil {
+	picker, tree, fc, label := s.filesInto(r, sess, here, r.URL.Query().Get("to"))
+	if fc == nil {
 		s.notFound(w, r)
 		return
 	}
-	base := letterAttachmentName(one.Date.In(s.timeFor(sess).tz), one.Topic, attachmentName(part))
 	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.ProgressSourceTimeout)
 	defer cancel()
+	size, err := s.attachmentSize(ctx, sess, m, name, uid, part)
+	if err != nil {
+		short, _ := s.mailFailure(m, err)
+		warnOnNextPage(sess, sentence(string(short))+": the attachment was not read.")
+		s.redirect(w, r, letter)
+		return
+	}
+	base := letterAttachmentName(one.Date.In(s.timeFor(sess).tz), one.Topic, attachmentName(part))
 	free, n, err := letterFreeName(ctx, fc, base)
 	if err != nil {
 		warnOnNextPage(sess, "The folder did not answer: the file was not saved.")
@@ -275,13 +297,19 @@ func (s *Server) postMailAttachmentFiles(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	here := letter + "/attachments/" + part.Key() + "/files"
-	_, _, fc, label, size, err := s.filesInto(r, sess, m, name, uid, part, here, r.FormValue("to"))
-	if fc == nil || err != nil {
+	_, _, fc, label := s.filesInto(r, sess, here, r.FormValue("to"))
+	if fc == nil {
 		s.notFound(w, r)
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), s.cfg.ProgressSourceTimeout)
 	defer cancel()
+	size, err := s.attachmentSize(ctx, sess, m, name, uid, part)
+	if err != nil {
+		warnOnNextPage(sess, "«"+attachmentName(part)+"» was not saved: the attachment was not read.")
+		s.redirect(w, r, letter)
+		return
+	}
 	free, _, err := letterFreeName(ctx, fc, letterAttachmentName(one.Date.In(s.timeFor(sess).tz), one.Topic, attachmentName(part)))
 	if err != nil {
 		warnOnNextPage(sess, "The folder did not answer: nothing was saved.")

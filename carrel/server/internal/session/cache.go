@@ -2,6 +2,7 @@ package session
 
 import (
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -166,6 +167,46 @@ func (c *Cache) PutImageSize(connID, path, version string, data []byte) {
 // GetImageSize returns what PutImageSize stored for that version.
 func (c *Cache) GetImageSize(connID, path, version string) ([]byte, bool) {
 	return c.get(bodyKey(connID, path, "size\x00"+version))
+}
+
+// PutPartSize stores how large a letter's attachment is once decoded, by
+// mailbox, folder, UID and part: the sheet «Save to files» reads the part
+// once to count it, and the POST that follows takes the number from here
+// instead of reading the part a second time (review 15.12.2026, finding 34).
+// A letter's part never changes, so the key needs no version.
+func (c *Cache) PutPartSize(mailbox, folder string, uid uint32, part string, size int64) {
+	c.put(kindOther, partSizeKey(mailbox, folder, uid, part), []byte(strconv.FormatInt(size, 10)))
+}
+
+// GetPartSize returns the size PutPartSize stored, if one was.
+func (c *Cache) GetPartSize(mailbox, folder string, uid uint32, part string) (int64, bool) {
+	data, ok := c.peek(partSizeKey(mailbox, folder, uid, part))
+	if !ok {
+		return 0, false
+	}
+	n, err := strconv.ParseInt(string(data), 10, 64)
+	if err != nil {
+		return 0, false
+	}
+	return n, true
+}
+
+// peek returns a stored value whatever its age: a part's size is not a
+// collection list and no TTL takes it.
+func (c *Cache) peek(key string) ([]byte, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	e, ok := c.entries[key]
+	if !ok {
+		return nil, false
+	}
+	e.seq = nextSeq()
+	e.at = time.Now()
+	return e.data, true
+}
+
+func partSizeKey(mailbox, folder string, uid uint32, part string) string {
+	return "psize\x00" + mailbox + "\x00" + folder + "\x00" + strconv.FormatUint(uint64(uid), 10) + "\x00" + part
 }
 
 // InvalidateCollectionList drops a cached collection list for one account.

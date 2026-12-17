@@ -18,6 +18,29 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.15 — 2026-12-18
+
+**server** — saving a letter's attachment to files reads the part once, not
+twice. Step 14 of the plan of the review of 15.12.2026
+(`review-2026-12-15-fixes.md`, finding 34, medium).
+
+`filesInto` read the whole part into `io.Discard` to learn its size, and
+the save's POST called `filesInto` a second time: one save read the
+attachment twice from the mailbox (a 168 466-byte letter read as 337 887
+bytes on the counted connection). The size is now measured by
+`attachmentSize` and kept in the session cache
+(`session.Cache.PutPartSize/GetPartSize`), so the POST takes the number from
+there; `filesInto` no longer touches the part's bytes.
+`TestSavingAnAttachmentReadsItOnce` (`internal/web/mail_files_slow_test.go`):
+red before (twice the letter's bytes), green after.
+
+A read error on the sheet's GET or POST now names the reason
+(`mailFailure`) and redirects to the letter instead of answering 404; the
+10 s source timeout on the stream was not confirmed — a slow line with
+`ProgressSourceTimeout` 200 ms opened the sheet before the change too,
+since `imapclient` sets its own deadlines (as in finding 2); that test is a
+characterizing one.
+
 ## v0.6.14 — 2026-12-17
 
 **server** — deleting a record no longer removes its files and copies before
