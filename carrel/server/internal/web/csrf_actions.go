@@ -25,7 +25,7 @@ type stampingRenderer struct {
 
 func (sr stampingRenderer) Page(w http.ResponseWriter, r *http.Request, status int, body any) error {
 	look := lookOf(r)
-	return sr.Renderer.Page(w, r, status, stampPanel(r, stampLook(stampView(body, sr.token(r), sr.base), look), look))
+	return sr.Renderer.Page(w, r, status, stampPanel(r, stampLook(stampView(body, sr.token(r), sr.base), look), look, sr.base))
 }
 
 func (sr stampingRenderer) Fragment(w http.ResponseWriter, r *http.Request, status int, target string, body any, extra []render.OOB) error {
@@ -37,10 +37,10 @@ func (sr stampingRenderer) Fragment(w http.ResponseWriter, r *http.Request, stat
 		// address: its rows keep opening in the panel, as the page's do.
 		// Other answers' lists are stamped where they are made.
 		if extra[i].Target == render.TargetMain && target == render.TargetDetails && r.Method == http.MethodGet {
-			extra[i].Body = stampPanel(r, extra[i].Body, look)
+			extra[i].Body = stampPanel(r, extra[i].Body, look, sr.base)
 		}
 	}
-	return sr.Renderer.Fragment(w, r, status, target, stampPanel(r, stampLook(stampView(body, token, sr.base), look), look), extra)
+	return sr.Renderer.Fragment(w, r, status, target, stampPanel(r, stampLook(stampView(body, token, sr.base), look), look, sr.base), extra)
 }
 
 // sessionToken is the CSRF token of the request's session; empty without

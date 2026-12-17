@@ -247,6 +247,13 @@
 **Почему первым из новых:** на установке в подкаталоге 404 на каждый клик
 по строке любого из четырёх списков.
 
+Закрыт 17.12.2026 (v0.6.11): `stampPanel` получает `base` (из
+`stampingRenderer.base` и `s.basePath` в `search.go`) и кладёт в `panelRows`
+`base + r.URL.EscapedPath()` — путь с префиксом, как у `open` и `Page`.
+Тест `TestPanelRowsKeepTheBasePath` (`internal/web/panel_links_test.go`):
+до правки `Href` строки был `/app/contacts/…` без `/carrel`, после —
+`/carrel/app/contacts/…` и панель открывается.
+
 ## Шаг 13. Дубликаты и удаление (находки 21, 22; средние)
 
 - 21 — `internal/web/record_delete.go:163` (`deleteChosen`): после

@@ -1653,7 +1653,7 @@ func (s *Server) pageAtTheEnd(r *http.Request, t any, query url.Values) (any, bo
 	look := lookOf(r)
 	at2 := r.Clone(r.Context())
 	at2.URL = u
-	return stampPanel(at2, stampLook(page, look), look), true
+	return stampPanel(at2, stampLook(page, look), look, s.basePath), true
 }
 
 // postSearchProgressRetry asks one source again and nobody else (S-15.1);

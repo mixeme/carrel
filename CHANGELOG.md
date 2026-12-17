@@ -18,6 +18,23 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.11 — 2026-12-17
+
+**server** — rows of the four panel lists keep `CARREL_BASE_PATH`. Step 12
+of the plan of the review of 15.12.2026 (`review-2026-12-15-fixes.md`,
+finding 28, high under a base path).
+
+`Handler()` wraps the mux in `http.StripPrefix(s.basePath, …)`, so inside a
+handler `r.URL.EscapedPath()` has no prefix; `panelRows` put that stripped
+path into the row's `Href`, while `open` and `Page` carried the original
+address with the prefix. With `CARREL_BASE_PATH=/carrel` a click on any row
+of the book, the agenda, the tasks or the notes led to `/app/…` and got 404.
+`stampPanel` now takes `base` and builds the row's path as
+`base + r.URL.EscapedPath()`; its callers pass `sr.base` and `s.basePath`.
+`TestPanelRowsKeepTheBasePath` (`internal/web/panel_links_test.go`): red
+before (`/app/contacts/…` without `/carrel`), green after — the row leads
+to `/carrel/app/contacts/…` and the panel opens.
+
 ## v0.6.10 — 2026-12-17
 
 **server** — recurrence expansion is bounded. Step 6 of the plan of the

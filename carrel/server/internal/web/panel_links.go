@@ -26,7 +26,7 @@ var panelLists = map[reflect.Type]bool{
 // panel being the list's zone —; not ticked, to the record's page. The list
 // stays the same; only the rows' addresses change. Nothing else is touched:
 // not the screen under a sheet, not the panel itself.
-func stampPanel(r *http.Request, body any, look view.Look) any {
+func stampPanel(r *http.Request, body any, look view.Look, base string) any {
 	if body == nil || !look.Panel || r == nil {
 		return body
 	}
@@ -41,7 +41,9 @@ func stampPanel(r *http.Request, body any, look view.Look) any {
 	q.Del("foreign")
 	for _, name := range []string{"Groups", "Days", "Rows"} {
 		if f := out.FieldByName(name); f.IsValid() {
-			panelRows(f, r.URL.EscapedPath(), q)
+			// Handler() strips CARREL_BASE_PATH from r.URL: the row's address
+			// is built from the stripped path and put back under the base.
+			panelRows(f, base+r.URL.EscapedPath(), q)
 		}
 	}
 	return out.Interface()
