@@ -66,7 +66,7 @@ func (s *Server) mailImportLook(sess *session.Session, dest *collectionCtx, d *i
 	for _, ig := range blob.Duplicates.Ignored {
 		apart = append(apart, ig.Members)
 	}
-	groups := dupes.Find(recs, w, threshold, apart)
+	groups, _ := dupes.Find(recs, w, threshold, apart)
 	var match dupes.Group
 	for _, g := range groups {
 		if g.Kind != view.KindContact || len(g.Members) < 2 || !hasRef(g, self) {

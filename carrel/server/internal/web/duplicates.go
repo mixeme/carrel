@@ -51,6 +51,9 @@ type dupState struct {
 	// and collection: compared, though they may hold nothing to compare
 	read  map[dupes.CollectionRef]bool
 	found []dupes.Group
+	// skipped are the keys too many records share (dupes.MaxBucket): no pair
+	// was built among them, and the screen says so.
+	skipped []dupes.Bucket
 	// apart is how many linked groups this read found come apart, their
 	// other members gone (Б16): the screen says so.
 	apart int
@@ -256,7 +259,7 @@ func (s *Server) readDuplicates(sess *session.Session, prune bool) dupState {
 		notDupes = append(notDupes, ig.Members)
 	}
 	st.weights = s.dupWeights(blob)
-	st.found = dupes.Find(recs, st.weights, st.threshold, notDupes)
+	st.found, st.skipped = dupes.Find(recs, st.weights, st.threshold, notDupes)
 	return st
 }
 
@@ -941,6 +944,25 @@ func (s *Server) duplicatesPage(sess *session.Session, st dupState, only view.Ki
 			Role:  view.NoticeInfo,
 			Title: "Nothing is loaded yet.",
 			Body:  dupNotLoadedNote,
+		})
+	}
+	if len(st.skipped) > 0 {
+		// Review 15.12.2026, finding 17: a key too many records share is not
+		// paired (dupes.MaxBucket), and the screen says which and why.
+		var parts []string
+		for _, bk := range st.skipped {
+			parts = append(parts, fmt.Sprintf("%s: %q — %d records", strings.ToLower(signalLabels[bk.Signal]), bk.Value, bk.Records))
+		}
+		title := "Too many records share one key."
+		if len(st.skipped) == 1 {
+			title = "Too many records share one key: " + parts[0] + "."
+		} else {
+			title = "Too many records share a key: " + strings.Join(parts, "; ") + "."
+		}
+		page.Notices = append(page.Notices, view.Notice{
+			Role:  view.NoticeInfo,
+			Title: text(title),
+			Body:  text(fmt.Sprintf("Records sharing one key are compared only while there are at most %d of them. Split the collection or narrow the list to compare them.", dupes.MaxBucket)),
 		})
 	}
 	page.Print = view.Print{Title: page.Title, Range: printRange(plural(st.compared, "record")+" compared", fmt.Sprintf("%d points and above", st.threshold))}

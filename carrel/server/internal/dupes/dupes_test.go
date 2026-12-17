@@ -103,7 +103,7 @@ func TestScoresAndThreshold(t *testing.T) {
 		if score != c.score || !cmp.Equal(reasons, c.reasons) {
 			t.Errorf("%s: %d %v, want %d %v", c.name, score, reasons, c.score, c.reasons)
 		}
-		groups := Find([]Record{a, b}, std, 60, nil)
+		groups, _ := Find([]Record{a, b}, std, 60, nil)
 		if (len(groups) == 1) != c.group {
 			t.Errorf("%s: groups = %+v", c.name, groups)
 		}
@@ -126,7 +126,7 @@ func TestFindEveryKind(t *testing.T) {
 		rec("s2", "/diary/", "n2", view.KindNote, ics(t, "VJOURNAL", "UID:n2", "SUMMARY:Что почитать про CRDT", "DTSTART;VALUE=DATE:20260808", "DESCRIPTION:another body")),
 		rec("s2", "/diary/", "p1", view.KindNote, ics(t, "VJOURNAL", "UID:p1", "SUMMARY:x")),
 	}
-	groups := Find(recs, std, 60, nil)
+	groups, _ := Find(recs, std, 60, nil)
 	var got []string
 	for _, g := range groups {
 		var uids []string
@@ -151,7 +151,7 @@ func TestGroupsJoinAndCountOnce(t *testing.T) {
 	a := rec("s", "/a/", "1", view.KindContact, vcard(t, "UID:1", "FN:Ada", "EMAIL:a@x.org"))
 	b := rec("s", "/b/", "2", view.KindContact, vcard(t, "UID:2", "FN:Ada", "EMAIL:a@x.org", "TEL:+44 20 7946 0000"))
 	c := rec("s", "/c/", "3", view.KindContact, vcard(t, "UID:3", "FN:Ada", "TEL:020 7946 0000"))
-	groups := Find([]Record{a, b, c, b}, std, 60, nil)
+	groups, _ := Find([]Record{a, b, c, b}, std, 60, nil)
 	if len(groups) != 1 || len(groups[0].Members) != 3 || groups[0].Score != 80 {
 		t.Fatalf("groups = %+v", groups)
 	}
@@ -172,7 +172,7 @@ func TestFindDoesNotCompareEveryPair(t *testing.T) {
 		})
 	}
 	start := time.Now()
-	if g := Find(recs, std, 60, nil); len(g) != 0 {
+	if g, _ := Find(recs, std, 60, nil); len(g) != 0 {
 		t.Fatalf("strangers grouped: %d", len(g))
 	}
 	if d := time.Since(start); d > 5*time.Second {
@@ -185,16 +185,16 @@ func TestFindDoesNotCompareEveryPair(t *testing.T) {
 func TestWeightsDecide(t *testing.T) {
 	a := rec("s", "/a/", "1", view.KindContact, vcard(t, "UID:1", "FN:Ada Lovelace", "EMAIL:office@x.org", "BDAY:1815-12-10"))
 	b := rec("s", "/b/", "2", view.KindContact, vcard(t, "UID:2", "FN:Lovelace Ada", "EMAIL:office@x.org", "BDAY:18151210"))
-	if g := Find([]Record{a, b}, std, 60, nil); len(g) != 1 || g[0].Score != 90 {
+	if g, _ := Find([]Record{a, b}, std, 60, nil); len(g) != 1 || g[0].Score != 90 {
 		t.Fatalf("defaults: %+v", g)
 	}
 	noEmail := std
 	SetWeight(&noEmail, SameEmail, 0)
-	if g := Find([]Record{a, b}, noEmail, 60, nil); len(g) != 0 {
+	if g, _ := Find([]Record{a, b}, noEmail, 60, nil); len(g) != 0 {
 		t.Errorf("email off, name and birthday 30: %+v", g)
 	}
 	SetWeight(&noEmail, SameName, 50)
-	g := Find([]Record{a, b}, noEmail, 60, nil)
+	g, _ := Find([]Record{a, b}, noEmail, 60, nil)
 	if len(g) != 1 || !cmp.Equal(g[0].Reasons, []Reason{SameName, SameBirthday}) || Weight(noEmail, SameName) != 50 {
 		t.Errorf("heavier name: %+v", g)
 	}
@@ -361,10 +361,10 @@ func TestFindKeepsAnIgnoredPairApart(t *testing.T) {
 		{Ref: ref("/home/", "s1"), Kind: view.KindContact, Keys: Keys{Phones: []string{"74951204500"}, Name: "алексей смирнов"}},
 	}
 	pair := []sealed.RecordRef{ref("/home/", "a1"), ref("/home/", "s1")}
-	if g := Find(recs, std, 60, nil); len(g) != 1 || len(g[0].Members) != 4 {
+	if g, _ := Find(recs, std, 60, nil); len(g) != 1 || len(g[0].Members) != 4 {
 		t.Fatalf("without the decision = %+v, want one group of four", g)
 	}
-	g := Find(recs, std, 60, [][]sealed.RecordRef{pair})
+	g, _ := Find(recs, std, 60, [][]sealed.RecordRef{pair})
 	if len(g) != 1 || len(g[0].Members) != 3 {
 		t.Fatalf("with the pair apart = %+v, want Анна's three alone", g)
 	}

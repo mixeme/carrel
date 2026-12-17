@@ -187,13 +187,31 @@ func Signature(kind view.Kind, refs []sealed.RecordRef) string {
 	return hex.EncodeToString(sum[:16])
 }
 
+// MaxBucket is the largest bucket Find compares: when more records than
+// this share one key — one address, one phone number, one title with its
+// day — the pairs inside are not built at all and the bucket is named to
+// the caller, who tells the person. Pairs are the square of a bucket, and a
+// corporate book with one office address in every card took 16 s and 485 MiB
+// on 5000 records (review 15.12.2026, finding 17).
+const MaxBucket = 1000
+
+// Bucket is a key too many records share: the signal, the value as the
+// screen shows it, and how many records carry it.
+type Bucket struct {
+	Signal  Reason
+	Value   string
+	Records int
+}
+
 // Find groups the records that match at threshold points or more under w.
 // Records of different kinds are never compared; a record without a UID
 // cannot be addressed and is left out, and one listed twice counts once.
 // Records the person said are not duplicates of each other (apart) do not
 // join through that pair: Анна in three books and Алексей Смирнов sharing
 // her work phone stay two matters, her group and their decision (s-dup-1).
-func Find(records []Record, w Weights, threshold int, apart [][]sealed.RecordRef) []Group {
+// The second result names the keys too many records share (MaxBucket): no
+// pair among them was built, and the caller says so.
+func Find(records []Record, w Weights, threshold int, apart [][]sealed.RecordRef) ([]Group, []Bucket) {
 	recs := make([]Record, 0, len(records))
 	seen := map[sealed.RecordRef]bool{}
 	for _, r := range records {
@@ -205,14 +223,22 @@ func Find(records []Record, w Weights, threshold int, apart [][]sealed.RecordRef
 	}
 
 	buckets := map[string][]int{}
+	keys := map[string]bucketKey{}
 	for i, r := range recs {
 		for _, k := range bucketKeys(r) {
-			buckets[k] = append(buckets[k], i)
+			buckets[k.key] = append(buckets[k.key], i)
+			keys[k.key] = k
 		}
 	}
 	type pair struct{ a, b int }
 	pairs := map[pair]bool{}
-	for _, idx := range buckets {
+	var tooMany []Bucket
+	for key, idx := range buckets {
+		if len(idx) > MaxBucket {
+			bk := keys[key]
+			tooMany = append(tooMany, Bucket{Signal: bk.signal, Value: bk.value, Records: len(idx)})
+			continue
+		}
 		for x := 0; x < len(idx); x++ {
 			for y := x + 1; y < len(idx); y++ {
 				a, b := idx[x], idx[y]
@@ -223,6 +249,15 @@ func Find(records []Record, w Weights, threshold int, apart [][]sealed.RecordRef
 			}
 		}
 	}
+	sort.Slice(tooMany, func(i, j int) bool {
+		if tooMany[i].Records != tooMany[j].Records {
+			return tooMany[i].Records > tooMany[j].Records
+		}
+		if tooMany[i].Signal != tooMany[j].Signal {
+			return tooMany[i].Signal < tooMany[j].Signal
+		}
+		return tooMany[i].Value < tooMany[j].Value
+	})
 
 	parent := make([]int, len(recs))
 	for i := range parent {
@@ -300,7 +335,7 @@ func Find(records []Record, w Weights, threshold int, apart [][]sealed.RecordRef
 		}
 		return out[i].ID < out[j].ID
 	})
-	return out
+	return out, tooMany
 }
 
 // Assess is the points and reasons of records already grouped — a decision
@@ -351,22 +386,33 @@ func Score(a, b Record, w Weights) (int, reasonBits) {
 	return score, reasons
 }
 
+// bucketKey is one strong key a record carries: the map key of the bucket,
+// and what the screen says of it when the bucket is too large.
+type bucketKey struct {
+	key    string
+	signal Reason
+	value  string
+}
+
 // bucketKeys are the strong keys of a record, the only ones that put two
 // records in front of each other. A name is weak and never a bucket.
-func bucketKeys(r Record) []string {
+func bucketKeys(r Record) []bucketKey {
 	pre := string(r.Kind) + "\x00"
-	out := []string{pre + "u\x00" + r.Ref.UID}
+	uid := pre + "u\x00" + r.Ref.UID
+	// A record is compared with itself by its own UID; a bucket of UIDs is
+	// never large, and the person is not told of one.
+	out := []bucketKey{{key: uid, signal: SameUID, value: r.Ref.UID}}
 	if r.Kind == view.KindContact {
 		for _, e := range r.Keys.Emails {
-			out = append(out, pre+"e\x00"+e)
+			out = append(out, bucketKey{key: pre + "e\x00" + e, signal: SameEmail, value: e})
 		}
 		for _, p := range r.Keys.Phones {
-			out = append(out, pre+"p\x00"+p)
+			out = append(out, bucketKey{key: pre + "p\x00" + p, signal: SamePhone, value: p})
 		}
 		return out
 	}
 	if r.Keys.Title != "" && r.Keys.When != "" {
-		out = append(out, pre+"w\x00"+r.Keys.When+"\x00"+r.Keys.Title)
+		out = append(out, bucketKey{key: pre + "w\x00" + r.Keys.When + "\x00" + r.Keys.Title, signal: SameTitleWhen, value: r.Keys.Title})
 	}
 	return out
 }

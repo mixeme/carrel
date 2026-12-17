@@ -18,6 +18,24 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.13 — 2026-12-17
+
+**server** — a bucket of records sharing one key is not paired when it is
+too large. Step 7 of the plan of the review of 15.12.2026
+(`review-2026-12-15-fixes.md`, finding 17, medium).
+
+`dupes.Find` built every pair inside a bucket (one email, one phone, one
+title with its day): 5000 cards sharing one address took 7.8 s and 485 MiB
+in the report's measurement, and the pairs were scored before the threshold
+was checked. Now `dupes.MaxBucket = 1000`: a larger bucket is not paired at
+all; `Find` returns `([]Group, []Bucket)` where a `Bucket` names the signal,
+the value and the record count, and the duplicates screen shows a notice
+«Too many records share one key…». `TestFindBoundsABucket`
+(`internal/dupes/bucket_test.go`): red before (7.77 s, 5000 records, 0
+groups), green after — 13 ms, 0 groups, 1 skipped bucket;
+`TestFindComparesASmallBucket` keeps a small bucket compared as before.
+Memory was not measured; no pairs are built for a skipped bucket.
+
 ## v0.6.12 — 2026-12-17
 
 **server** — three shell reads no longer clone the instance state. Step 5.1
