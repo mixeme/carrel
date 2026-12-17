@@ -63,7 +63,7 @@ func (s *Service) ExtendInvite(actorID, inviteID string) error {
 func (s *Service) DeleteUser(actorID, targetID, loginConfirm string) error {
 	defer s.devicesChanged(targetID) // the proxy forgets the keys it opened
 	loginConfirm = normalizeLogin(loginConfirm)
-	return s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
+	err := s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
 		u := st.UserByID(targetID)
 		if u == nil {
 			return nil, ErrNotFound
@@ -75,12 +75,18 @@ func (s *Service) DeleteUser(actorID, targetID, loginConfirm string) error {
 			return nil, ErrLastAdmin
 		}
 		login := u.Login
-		s.mgr.EndAccount(targetID)
 		removeUser(st, targetID, login)
 		return []store.AuditEntry{{
 			When: s.now(), Who: actorLogin(st, actorID), What: "user.delete", Whom: login,
 		}}, nil
 	})
+	if err != nil {
+		return err
+	}
+	// Sessions end after Mutate: their OnEnd closes mailbox connections,
+	// which must not hold the instance's state lock.
+	s.mgr.EndAccount(targetID)
+	return nil
 }
 
 // SetUserRole changes an account role; demoting the last administrator is
@@ -106,16 +112,20 @@ func (s *Service) SetUserRole(actorID, targetID string, role store.Role) error {
 
 // EndUserSessions terminates every live session of one account (S-10.6).
 func (s *Service) EndUserSessions(actorID, targetID string) error {
-	return s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
+	err := s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
 		u := st.UserByID(targetID)
 		if u == nil {
 			return nil, ErrNotFound
 		}
-		s.mgr.EndAccount(targetID)
 		return []store.AuditEntry{{
 			When: s.now(), Who: actorLogin(st, actorID), What: "user.sessions.end", Whom: u.Login,
 		}}, nil
 	})
+	if err != nil {
+		return err
+	}
+	s.mgr.EndAccount(targetID)
+	return nil
 }
 
 // AdminResetPassword is «Reset a password» (s-admin-13, S-10.6): the
@@ -138,7 +148,8 @@ func (s *Service) AdminResetPassword(ctx context.Context, actorID, targetID, tem
 			s.devicesChanged(wiped)
 		}
 	}()
-	return s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
+	var endID string
+	err := s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
 		u := st.UserByID(targetID)
 		if u == nil || u.Disabled || u.ID == actorID {
 			return nil, ErrNotFound
@@ -150,13 +161,18 @@ func (s *Service) AdminResetPassword(ctx context.Context, actorID, targetID, tem
 		u.MustChangePassword = true
 		burnWipeTokens(st, u.ID)
 		pruneTokens(st, now)
-		s.mgr.EndAccount(u.ID)
-		wiped = u.ID
+		endID = u.ID
 		store.NotePassword(u, now, "user.reset", actorLogin(st, actorID))
 		return []store.AuditEntry{{
 			When: now, Who: actorLogin(st, actorID), What: "user.reset", Whom: u.Login,
 		}}, nil
 	})
+	if err != nil {
+		return err
+	}
+	wiped = endID
+	s.mgr.EndAccount(endID)
+	return nil
 }
 
 // SetSelfRegEnabled toggles open registration on the instance.

@@ -222,6 +222,7 @@ func (s *Service) RecoverEscrow(ctx context.Context, actorID, login, masterPassw
 		}
 	}
 	now := s.now()
+	var endID string
 	err = s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
 		x := st.UserByLogin(login)
 		if x == nil || !store.UserDeposited(x) {
@@ -234,7 +235,7 @@ func (s *Service) RecoverEscrow(ctx context.Context, actorID, login, masterPassw
 		pruneTokens(st, now)
 		x.EscrowLastRecovery = &now
 		store.NotePassword(x, now, "escrow.recover", actorLogin(st, actorID))
-		s.mgr.EndAccount(x.ID)
+		endID = x.ID
 		return []store.AuditEntry{{
 			When: now, Who: actorLogin(st, actorID), What: "escrow.recover", Whom: login,
 		}}, nil
@@ -243,6 +244,7 @@ func (s *Service) RecoverEscrow(ctx context.Context, actorID, login, masterPassw
 	if err != nil {
 		return "", err
 	}
+	s.mgr.EndAccount(endID)
 	return temp, nil
 }
 

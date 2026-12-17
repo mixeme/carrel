@@ -642,12 +642,13 @@ func (s *Service) ForgotConfirmWipe(ctx context.Context, token string) error {
 	}
 	now := s.now()
 	var wiped string
+	var endID string
 	defer func() {
 		if wiped != "" {
 			s.devicesChanged(wiped)
 		}
 	}()
-	return s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
+	err = s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
 		for i := range st.Tokens {
 			t := &st.Tokens[i]
 			if !isWipeToken(t) || t.Used || !now.Before(t.ExpiresAt) || !verifyHash(t.Hash, hash) {
@@ -660,14 +661,19 @@ func (s *Service) ForgotConfirmWipe(ctx context.Context, token string) error {
 			store.WipeAccount(st, u)
 			store.NotePassword(u, now, "user.wipe", u.Login)
 			wiped = u.ID
+			endID = u.ID
 			t.Step = string(view.WipePassword)
-			s.mgr.EndAccount(u.ID)
 			return []store.AuditEntry{{
 				When: now, Who: u.Login, What: "user.wipe", Whom: u.Login,
 			}}, nil
 		}
 		return nil, ErrNotFound
 	})
+	if err != nil {
+		return err
+	}
+	s.mgr.EndAccount(endID)
+	return nil
 }
 
 // ForgotSetPassword is step two. Setting the password burns this token and
@@ -744,7 +750,7 @@ func (s *Service) IssueConsoleWipeLink(login string) (url string, err error) {
 // DisableUser disables an account; refuses last admin (S-10.6).
 func (s *Service) DisableUser(actorID, targetID string) error {
 	defer s.devicesChanged(targetID) // the proxy forgets the keys it opened
-	return s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
+	err := s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
 		u := st.UserByID(targetID)
 		if u == nil {
 			return nil, ErrNotFound
@@ -753,11 +759,15 @@ func (s *Service) DisableUser(actorID, targetID string) error {
 			return nil, ErrLastAdmin
 		}
 		u.Disabled = true
-		s.mgr.EndAccount(targetID)
 		return []store.AuditEntry{{
 			When: s.now(), Who: actorLogin(st, actorID), What: "user.disable", Whom: u.Login,
 		}}, nil
 	})
+	if err != nil {
+		return err
+	}
+	s.mgr.EndAccount(targetID)
+	return nil
 }
 
 // EnableUser lets a disabled account sign in again (S-10.6, s-admin-12):

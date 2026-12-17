@@ -18,6 +18,23 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.9 — 2026-12-17
+
+**server** — ending a person's sessions no longer holds the instance's
+state. Step 4 of the plan of the review of 15.12.2026 (`review-2026-12-15-fixes.md`,
+finding 4, medium).
+
+`s.mgr.EndAccount(...)` ran inside `s.st.Mutate` in six places —
+`DeleteUser`, `EndUserSessions`, `AdminResetPassword`, `RecoverEscrow`,
+`ForgotConfirmWipe`, `DisableUser`. `EndAccount` ends every session, and a
+session's `OnEnd` closes its mailbox connections: `Pool.forget` waits for the
+pool's turn on each connection (up to `CARREL_PROGRESS_SOURCE_TIMEOUT`) and
+logs out over the network, so every other request that needed `Snapshot`
+stood in line for the state lock. The call now stands after `Mutate`; the
+user id is taken inside. `TestDisableUserDoesNotHoldTheStateWhileSessionsEnd`
+(`internal/user/end_account_lock_test.go`): red before (`Snapshot` waits for
+the session's end), green after.
+
 ## v0.6.8 — 2026-12-17
 
 **server** — closing a stale folder watch no longer stops the current one.

@@ -90,6 +90,12 @@
 записи. Практически — тест на то, что `Mutate` вернулся до того, как
 закрылись соединения ящика (ящик на стенде `mailboxtest`).
 
+Закрыт 17.12.2026 (v0.6.9): `EndAccount` убран из замыканий `Mutate` в
+`DeleteUser`, `EndUserSessions`, `AdminResetPassword`, `RecoverEscrow`,
+`ForgotConfirmWipe`, `DisableUser` и вызывается после `Mutate`. Тест
+`TestDisableUserDoesNotHoldTheStateWhileSessionsEnd` — красный до правки,
+зелёный после.
+
 ## Шаг 5. Каталог и состояние читаются целиком на каждый вызов (средняя)
 
 **Где:** `internal/store/store.go:71`, `internal/user/catalog.go:19`,
