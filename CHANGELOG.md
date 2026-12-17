@@ -18,6 +18,23 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.12 — 2026-12-17
+
+**server** — three shell reads no longer clone the instance state. Step 5.1
+of the plan of the review of 15.12.2026 (`review-2026-12-15-fixes.md`,
+finding 5, medium).
+
+`Snapshot` clones the whole state (json.Marshal + json.Unmarshal: users with
+sealed blobs, journal, links, backup jobs). The shell's first line
+(`shell.go`), the page's clock (`timefmt.go`) and the admin check
+(`users.IsAdmin`) each took a clone to read one account field. `store` gains
+`LoginOf`, `TimePrefsOf` and `IsAdmin`, reading under `RLock` without the
+clone; the three callers use them. `TestFieldReadsDoNotCloneTheState`
+(`internal/store/field_test.go`) reads the fields right and holds the
+allocations near zero against a `Snapshot` of a 64 KiB blob. The page
+benchmark was not run in this commit; 5.2 (catalog cache per request) waits
+for the owner's decision.
+
 ## v0.6.11 — 2026-12-17
 
 **server** — rows of the four panel lists keep `CARREL_BASE_PATH`. Step 12

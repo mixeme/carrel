@@ -98,9 +98,8 @@ func warnOnNextPage(sess *session.Session, said string) {
 // puts beside the addresses it hands out (from-typecase note 22).
 func (s *Server) signedIn(sess *session.Session) view.SignedIn {
 	in := view.SignedIn{Instance: text(s.users.Settings().InstanceName()), Local: s.instanceLocal()}
-	snap := s.store.Snapshot()
-	if u := snap.UserByID(sess.AccountID()); u != nil {
-		in.Login = text(u.Login)
+	if login := s.store.LoginOf(sess.AccountID()); login != "" {
+		in.Login = text(login)
 	}
 	return in
 }

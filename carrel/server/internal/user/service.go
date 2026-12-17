@@ -85,9 +85,7 @@ func (s *Service) LoginExists(login string) bool {
 }
 
 func (s *Service) IsAdmin(accountID string) bool {
-	snap := s.st.Snapshot()
-	u := snap.UserByID(accountID)
-	return u != nil && u.Role == store.RoleAdmin && !u.Disabled
+	return s.st.IsAdmin(accountID)
 }
 
 func (s *Service) AccountRole(accountID string) store.Role {

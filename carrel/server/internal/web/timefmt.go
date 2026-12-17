@@ -29,19 +29,17 @@ type timeFmt struct {
 }
 
 // timeFor reads the account settings of the session's person. Build it once
-// per page: it takes a snapshot of the state.
+// per page: the two display fields are read without a clone of the state.
 func (s *Server) timeFor(sess *session.Session) timeFmt {
 	f := timeFmt{tz: s.tz(), week: time.Monday, now: s.now()}
 	if sess == nil {
 		return f
 	}
-	snap := s.store.Snapshot()
-	if u := snap.UserByID(sess.AccountID()); u != nil {
-		if d, ok := user.WeekStarts[u.WeekStart]; ok {
-			f.week = d
-		}
-		f.h12 = u.Clock12
+	ws, h12 := s.store.TimePrefsOf(sess.AccountID())
+	if d, ok := user.WeekStarts[ws]; ok {
+		f.week = d
 	}
+	f.h12 = h12
 	return f
 }
 

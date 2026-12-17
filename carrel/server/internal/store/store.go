@@ -86,6 +86,43 @@ func (s *Store) ConnectionCount(accountID string) int {
 	return u.ConnCount
 }
 
+// LoginOf is an account's login, and "" for an account that is not there.
+// It reads under the lock without a clone of the state: the shell's first
+// line asked for it, and a clone of a state with big blobs cost more than
+// the line (review 15.12.2026, finding 5).
+func (s *Store) LoginOf(accountID string) string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	u := s.state.userByID(accountID)
+	if u == nil {
+		return ""
+	}
+	return u.Login
+}
+
+// TimePrefsOf is an account's C-10 display settings as stored: the first
+// day of the week ("sunday", "saturday"; empty is Monday) and the 12-hour
+// clock. Both are empty for an account that is not there; the caller fills
+// the defaults.
+func (s *Store) TimePrefsOf(accountID string) (weekStart string, clock12 bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	u := s.state.userByID(accountID)
+	if u == nil {
+		return "", false
+	}
+	return u.WeekStart, u.Clock12
+}
+
+// IsAdmin reports a live administrator account: not disabled, the role
+// admin. It reads under the lock without a clone, as the two above.
+func (s *Store) IsAdmin(accountID string) bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	u := s.state.userByID(accountID)
+	return u != nil && u.Role == RoleAdmin && !u.Disabled
+}
+
 // Mutate applies fn to a copy of the state and persists atomically. On any
 // error the in-memory state and audit log stay unchanged — a failed write does
 // not leave a journal line behind (S-3).
