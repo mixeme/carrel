@@ -156,11 +156,16 @@ func (s *Server) writeDeleteSheet(w http.ResponseWriter, r *http.Request, c *col
 	s.writePage(w, r, http.StatusOK, sheet)
 }
 
-// deleteChosen does what the sheet's Delete chose beside the record: the
-// files of its links ticked, and its copies ticked (А3). The record itself
-// goes after, by the caller, unless its own copy was unticked — then false.
-// An error stops before the record is touched.
-func (s *Server) deleteChosen(ctx context.Context, r *http.Request, c *collectionCtx, uid string, obj *model.Object) (bool, error) {
+// deleteBeside does what the sheet's Delete chose beside the record: the
+// files of its links ticked, and its other copies ticked (А3). It runs after
+// the record itself went, or when its own copy was unticked and stays — a
+// refused record must find the files and copies untouched (review
+// 15.12.2026, finding 22). lc is the opened record's linked group; ok is
+// false when it is in none. A removed linked member is not forgotten here:
+// Б16 of the spec says a group that lost a member says so where the loss is
+// found — on the card opened, on the duplicates screen read — and those
+// reads call forgetMembers themselves.
+func (s *Server) deleteBeside(ctx context.Context, r *http.Request, c *collectionCtx, obj *model.Object, lc linkedCard, ok bool) error {
 	blob := s.catalogOf(c.sess)
 	folder := s.savedFolder(c.sess, blob)
 	for _, v := range r.Form[deleteFile] {
@@ -185,24 +190,23 @@ func (s *Server) deleteChosen(ctx context.Context, r *http.Request, c *collectio
 				continue
 			}
 			if err := fc.files.Delete(ctx, p, ""); err != nil && !notFoundErr(err) {
-				return false, err
+				return err
 			}
 		}
 	}
-	self := true
-	if lc, ok := s.linkedOf(ctx, c, uid); ok {
-		ticked := r.Form[copyField]
-		self = slices.Contains(ticked, copyValue(lc.self))
-		for _, m := range lc.others {
-			if m.obj == nil || m.c.col.ReadOnly || m.c.feed != nil || !slices.Contains(ticked, copyValue(m.ref)) {
-				continue
-			}
-			if err := m.c.remove(ctx, m.obj.Path, m.obj.ETag); err != nil && !notFoundErr(err) {
-				return false, err
-			}
-			m.c.noteWrite(m.obj.Path, nil)
-			s.linksGone(c.sess, placeOf(m.c, m.ref.UID))
-		}
+	if !ok {
+		return nil
 	}
-	return self, nil
+	ticked := r.Form[copyField]
+	for _, m := range lc.others {
+		if m.obj == nil || m.c.col.ReadOnly || m.c.feed != nil || !slices.Contains(ticked, copyValue(m.ref)) {
+			continue
+		}
+		if err := m.c.remove(ctx, m.obj.Path, m.obj.ETag); err != nil && !notFoundErr(err) {
+			return err
+		}
+		m.c.noteWrite(m.obj.Path, nil)
+		s.linksGone(c.sess, placeOf(m.c, m.ref.UID))
+	}
+	return nil
 }

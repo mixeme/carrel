@@ -5459,23 +5459,29 @@ func (s *Server) postKindDelete(w http.ResponseWriter, r *http.Request, kind str
 	}
 	// Something to lose: the sheet first (note 69 of Typecase, task 166);
 	// its own post says sheet=1 and what it chose.
-	if r.FormValue("sheet") != "1" {
+	chosen := r.FormValue("sheet") == "1"
+	var lc linkedCard
+	inGroup := false
+	if chosen {
+		lc, inGroup = s.linkedOf(r.Context(), c, uid)
+	}
+	if !chosen {
 		if sheet, loses := s.recordDeleteSheet(r.Context(), c, uid, obj); loses {
 			s.writeDeleteSheet(w, r, c, uid, sheet)
 			return
 		}
-	} else {
-		self, err := s.deleteChosen(r.Context(), r, c, uid, obj)
-		if err != nil {
+	} else if inGroup && !slices.Contains(r.Form[copyField], copyValue(lc.self)) {
+		// Its own copy unticked: the others and the files go, this one
+		// stays (А3).
+		if err := s.deleteBeside(r.Context(), r, c, obj, lc, inGroup); err != nil {
 			s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, uid, obj, s.writeFailure(c, "DELETE", obj.Path, err)))
 			return
 		}
-		if !self {
-			// Its own copy unticked: the others went, this one stays.
-			s.redirect(w, r, c.recordPath(uid))
-			return
-		}
+		s.redirect(w, r, c.recordPath(uid))
+		return
 	}
+	// The record itself goes first: a refused DELETE must leave the files
+	// and copies the sheet chose untouched (review 15.12.2026, finding 22).
 	err = c.remove(r.Context(), obj.Path, etag)
 	switch {
 	case dav.IsStatus(err, http.StatusPreconditionFailed):
@@ -5484,14 +5490,23 @@ func (s *Server) postKindDelete(w http.ResponseWriter, r *http.Request, kind str
 			Title: "Changed elsewhere, so nothing was deleted",
 			Body:  "This record changed after you opened it. Check the current version below and delete again if you still mean to.",
 		}))
+		return
 	case err != nil:
 		s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, uid, obj, s.writeFailure(c, "DELETE", obj.Path, err)))
-	default:
-		c.noteWrite(obj.Path, nil)
-		// Its links open nothing now (Б41).
-		s.linksGone(c.sess, placeOf(c, uid))
-		s.redirect(w, r, c.listPath())
+		return
 	}
+	c.noteWrite(obj.Path, nil)
+	// Its links open nothing now (Б41).
+	s.linksGone(c.sess, placeOf(c, uid))
+	if chosen {
+		// The linked group was read before the record went: its other
+		// members stand as they were.
+		if err := s.deleteBeside(r.Context(), r, c, obj, lc, inGroup); err != nil {
+			s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, uid, nil, s.writeFailure(c, "DELETE", obj.Path, err)))
+			return
+		}
+	}
+	s.redirect(w, r, c.listPath())
 }
 
 // writeLoss is what a write left out, the record read back whole (S-7.1):

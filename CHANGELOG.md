@@ -18,6 +18,30 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.14 — 2026-12-17
+
+**server** — deleting a record no longer removes its files and copies before
+the record's own DELETE succeeds. Step 13 of the plan of the review of
+15.12.2026 (`review-2026-12-15-fixes.md`, finding 22, medium; finding 21
+waits for the owner).
+
+The delete sheet's `deleteChosen` deleted the ticked attachment files and the
+ticked copies first, and the caller deleted the record itself after. A 412
+on the record left the file and the copy gone while the card said «Changed
+elsewhere, so nothing was deleted». Now `postKindDelete` deletes the record
+first, and the files and copies (`deleteBeside`) run only after it — a
+refused DELETE touches nothing beside it.
+`TestARefusedRecordDeleteTouchesNothing`
+(`internal/web/delete_step13_test.go`): red before (the ticked file was
+deleted), green after.
+
+Finding 21 is not applied: forgetting the linked group at deletion conflicts
+with spec Б16 (`carrel-server.md`), which says a group that lost a member
+says so where the loss is found (the card opened, the duplicates screen
+read); the attempted change broke `TestALinkedGroupThatCameApartSaysSo` and
+`TestTheDuplicatesScreenSaysGroupsCameApart`, and was reverted. The finding
+waits for the owner's decision.
+
 ## v0.6.13 — 2026-12-17
 
 **server** — a bucket of records sharing one key is not paired when it is
