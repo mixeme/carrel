@@ -496,6 +496,21 @@
 - 45 — `internal/web/publish_note_once_test.go` (со вторым чтением
   заметки 3 REPORT против 2).
 
+Закрыты 19.12.2026 (v0.6.23): 26, 27, 33, 36, 38, 51. Тесты:
+- 26 — `internal/web/duplicates_merge_fail_test.go` (отказ слияния
+  хранится и выводится, а не подменяется первой копией);
+- 27 — `internal/web/relink_deadline_test.go` (до правки запрос шёл
+  3 минуты при сроке 200 мс);
+- 33 — `internal/web/restore_block_test.go` (до правки свободный блок
+  ждал 355 мс удерживаемого);
+- 36 — `internal/web/mail_arrivals_end_test.go` (до правки поток жил
+  после конца сеанса);
+- 38 — `mail_attach_files.go` выбирает имя в обороте соединения
+  (перезаписи нет; тесты `TestAnAttachmentGoesIntoTheFiles`,
+  `TestSavingAnAttachmentCreatesTheMissingFolder`);
+- 51 — `internal/web/server_stop_test.go` (до правки поток жил после
+  остановки сервера).
+
 ## Шаг 20. Замечания без правки восьмого захода
 
 Список — в отчёте, блоки «Восьмой заход». Из них стоит поправить

@@ -324,29 +324,31 @@ func (s *Server) postMailAttachmentFiles(w http.ResponseWriter, r *http.Request)
 		s.redirect(w, r, letter)
 		return
 	}
-	free, _, err := letterFreeName(ctx, fc, letterAttachmentName(one.Date.In(s.timeFor(sess).tz), one.Topic, attachmentName(part)))
-	if err != nil {
-		warnOnNextPage(sess, "The folder did not answer: nothing was saved.")
-		s.redirect(w, r, letter)
-		return
-	}
-	target, err := fc.path(append(slices.Clone(fc.segs), free), false)
-	if err != nil {
-		warnOnNextPage(sess, "«"+free+"» was not saved: the folder has no usable name.")
-		s.redirect(w, r, letter)
-		return
-	}
+	base := letterAttachmentName(one.Date.In(s.timeFor(sess).tz), one.Topic, attachmentName(part))
 	// One pipe: the mailbox writes the decoded part into it, the storage
 	// reads it out. The connection stays held until the storage is done.
 	pr, pw := io.Pipe()
+	free := ""
 	err = s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
+		// The name is chosen inside the connection's turn: two saves of one
+		// attachment at once run one after the other, and a server that
+		// ignores If-None-Match cannot have the second overwrite the first
+		// (review 15.12.2026, finding 38).
+		var err error
+		if free, _, err = letterFreeName(ctx, fc, base); err != nil {
+			return err
+		}
+		var target string
+		if target, err = fc.path(append(slices.Clone(fc.segs), free), false); err != nil {
+			return err
+		}
 		done := make(chan struct{})
 		go func() {
 			defer close(done)
 			_, err := streamInto(func(w io.Writer) (int64, error) { return c.Stream(name, uid, part, w) }, pw)
 			_ = pw.CloseWithError(err)
 		}()
-		_, err := fc.files.UploadCreate(ctx, target, dav.Sized(dav.Typed(pr, part.Media), size))
+		_, err = fc.files.UploadCreate(ctx, target, dav.Sized(dav.Typed(pr, part.Media), size))
 		<-done
 		return err
 	})
@@ -355,7 +357,11 @@ func (s *Server) postMailAttachmentFiles(w http.ResponseWriter, r *http.Request)
 		forgetFolder(sess, fc.conn.ID, folder)
 	}
 	if err != nil {
-		warnOnNextPage(sess, "«"+free+"» was not saved: "+sentence(strings.TrimPrefix(err.Error(), "file: ")))
+		if free == "" {
+			warnOnNextPage(sess, "The folder did not answer: nothing was saved.")
+		} else {
+			warnOnNextPage(sess, "«"+free+"» was not saved: "+sentence(strings.TrimPrefix(err.Error(), "file: ")))
+		}
 		s.redirect(w, r, letter)
 		return
 	}

@@ -64,6 +64,10 @@ type linkedRecord struct {
 	// collection, and the record chosen is built on it
 	base   linkedMember
 	chosen *model.Object
+	// mergeErr is why the merge of the chosen values failed: the record is
+	// the first answered copy then, and the card says so instead of passing
+	// it off as the choice (review 15.12.2026, finding 26).
+	mergeErr error
 }
 
 // linkedRecordOf reads g and builds the record the person chose. False when
@@ -118,10 +122,23 @@ func buildLinked(tf timeFmt, k view.Kind, g sealed.LinkedGroup, members []linked
 	lr.qs = questionsOf(k, lr.asked, g.Prefs, g.Dropped)
 	merged, _, err := dupes.MergeKeeping(objs[0], objs[1:], mergeChoices(refs, objs, lr.qs), g.Dropped)
 	if err != nil {
-		merged = objs[0]
+		merged, lr.mergeErr = objs[0], err
 	}
 	lr.chosen = merged
 	return lr, true
+}
+
+// mergeNotice says the record is not the choice: the merge of the values
+// chosen failed, and this is the first copy that answered.
+func (lr linkedRecord) mergeNotice() *view.Notice {
+	if lr.mergeErr == nil {
+		return nil
+	}
+	return &view.Notice{
+		Role:  view.NoticeAlert,
+		Title: "The chosen values could not be merged",
+		Body:  text("What stands below is the first copy that answered, not the choice: " + lr.mergeErr.Error() + ". Open Duplicates and choose again, or edit a copy."),
+	}
 }
 
 // valuesAt are the values of the member at ref; nil when it did not answer.
@@ -377,7 +394,7 @@ func (s *Server) linkedPage(sess *session.Session, spec kindSpec, lr linkedRecor
 	// s-agenda-25, s-tasks-17, s-notes-32): the frame draws the titles and
 	// the actions alone. It comes from the duplicates screen, and the way
 	// there is that screen's own door, not the collection's.
-	switch p := s.recordPage(c, uid, lr.chosen).(type) {
+	switch p := s.recordPage(c, uid, lr.chosen, withNotice(nil, lr.mergeNotice())...).(type) {
 	// What any copy holds is shown (Р-78, note 123 p. 10): the timeline,
 	// what is kept as the server sent it, the attachments and Related —
 	// those of one copy marked with its collection. Only the Source (each

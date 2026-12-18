@@ -138,6 +138,10 @@ func serve(ctx context.Context, cfg *conf.Config) error {
 	}
 	sctx, cancel := context.WithTimeout(context.Background(), wait)
 	defer cancel()
+	// The streams of arrivals and of a poll leave on this before Shutdown
+	// waits: it does not cancel a running handler's context (finding 51 of
+	// the review of 15.12.2026).
+	srv.Stop()
 	var wg sync.WaitGroup
 	for _, hs := range servers {
 		wg.Add(1)

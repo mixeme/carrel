@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/emersion/go-ical"
 
@@ -95,8 +97,23 @@ func (r relinkReport) sentence() string {
 	}
 }
 
+// relinkLimit is how many records one relink reads, and its deadline is
+// CARREL_PROGRESS_TOTAL_TIMEOUT (30 s when unset), as a fanout's is: a book
+// of thousands of records held one request for tens of seconds otherwise,
+// half of them written when it was cut (review 15.12.2026, finding 27).
+const relinkLimit = 5000
+
+// relinkTimeout is the deadline of one relink.
+func (s *Server) relinkTimeout() time.Duration {
+	if d := s.cfg.ProgressTotalTimeout; d > 0 {
+		return d
+	}
+	return 30 * time.Second
+}
+
 // relink points every RELATED-TO naming one of from at to, across the ticked
-// collections.
+// collections. It works under its own deadline and record cap; what was not
+// reached is said in the report, never left silent.
 func (s *Server) relink(ctx context.Context, sess *session.Session, blob sealed.Blob, from []string, to string) relinkReport {
 	old := map[string]bool{}
 	for _, u := range from {
@@ -108,15 +125,33 @@ func (s *Server) relink(ctx context.Context, sess *session.Session, blob sealed.
 	if len(old) == 0 || to == "" {
 		return rep
 	}
+	deadline := s.relinkTimeout()
+	ctx, cancel := context.WithTimeout(ctx, deadline)
+	defer cancel()
+	read := 0
+	stop := func(label string) bool {
+		switch {
+		case ctx.Err() != nil:
+			rep.unread = append(rep.unread, label+" — the search took longer than "+deadline.String())
+			return true
+		case read >= relinkLimit:
+			rep.unread = append(rep.unread, label+" — more than "+strconv.Itoa(relinkLimit)+" records were looked at; the rest were not")
+			return true
+		}
+		return false
+	}
 	for _, c := range s.tickedCollections(sess, blob) {
 		label := collectionLabel(c.col) + " · " + connLabel(c.conn)
+		if stop(label) {
+			break
+		}
 		if c.broken != nil {
 			rep.unread = append(rep.unread, label+" — "+c.broken.Error())
 			continue
 		}
 		for _, k := range c.kinds {
 			if k == view.KindContact {
-				s.relinkCards(ctx, sess, c, label, old, to, &rep)
+				read += s.relinkCards(ctx, sess, c, label, old, to, &rep, deadline)
 				continue
 			}
 			if k != view.KindEvent && k != view.KindTask && k != view.KindNote {
@@ -127,6 +162,7 @@ func (s *Server) relink(ctx context.Context, sess *session.Session, blob sealed.
 				rep.unread = append(rep.unread, label+" — "+err.Error())
 				continue
 			}
+			read += len(items)
 			for _, it := range items {
 				obj := it.Object
 				if obj == nil {
@@ -137,6 +173,10 @@ func (s *Server) relink(ctx context.Context, sess *session.Session, blob sealed.
 					continue
 				}
 				what := titleOr(cal.Text(obj, ical.PropSummary), "Untitled") + " · " + label
+				if ctx.Err() != nil {
+					rep.skipped = append(rep.skipped, what+" — the search took longer than "+deadline.String())
+					return rep
+				}
 				if c.col.ReadOnly || c.feed != nil || c.cal == nil {
 					rep.skipped = append(rep.skipped, what+" — the collection is read-only")
 					continue
@@ -215,12 +255,13 @@ func relinkPatch(obj *model.Object, old map[string]bool, to string) (*model.Patc
 // mends RELATED-TO (Б33 of the audit of 11.10.2026): RELATED of a person
 // and MEMBER of a group that named an old UID — bare or as urn:uuid: — name
 // the kept one, written the same way and with their parameters; a card that
-// already names it loses the old line instead of gaining a second.
-func (s *Server) relinkCards(ctx context.Context, sess *session.Session, c *collectionSource, label string, old map[string]bool, to string, rep *relinkReport) {
+// already names it loses the old line instead of gaining a second. It returns
+// how many cards it read, for relink's cap.
+func (s *Server) relinkCards(ctx context.Context, sess *session.Session, c *collectionSource, label string, old map[string]bool, to string, rep *relinkReport, deadline time.Duration) int {
 	items, err := c.contacts(ctx, fanout.Query{})
 	if err != nil && !errors.Is(err, fanout.ErrIncomplete) {
 		rep.unread = append(rep.unread, label+" — "+err.Error())
-		return
+		return 0
 	}
 	for _, it := range items {
 		obj := it.Object
@@ -235,6 +276,10 @@ func (s *Server) relinkCards(ctx context.Context, sess *session.Session, c *coll
 			continue
 		}
 		what := contactName(obj) + " · " + label
+		if ctx.Err() != nil {
+			rep.skipped = append(rep.skipped, what+" — the search took longer than "+deadline.String())
+			return len(items)
+		}
 		if c.col.ReadOnly || c.feed != nil || c.card == nil {
 			rep.skipped = append(rep.skipped, what+" — the book is read-only")
 			continue
@@ -260,6 +305,7 @@ func (s *Server) relinkCards(ctx context.Context, sess *session.Session, c *coll
 		rep.changed++
 		rep.pointed = append(rep.pointed, contactName(obj)+" · contact · "+string(origin{conn: c.conn, col: c.col}.stamp()))
 	}
+	return len(items)
 }
 
 // cardRelinkOps are the patch of one property of a card that names an old

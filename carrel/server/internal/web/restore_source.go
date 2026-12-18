@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"carrel.dev/carrel/server/internal/dav"
 	"carrel.dev/carrel/server/internal/provider/file"
@@ -40,6 +41,10 @@ var errNoRange = errors.New("this server sends the whole file where a part is as
 // changed between the steps.
 var errArchiveChanged = errors.New("the archive changed on its server since it was opened; open it again")
 
+// errArchiveUnverified is an archive whose server gives no ETag: a block of
+// it could not be told from a block of another file at the same path.
+var errArchiveUnverified = errors.New("the archive's server gives no version (ETag), so the archive cannot be read safely while it may change; put it on a server that does, or upload it from this computer")
+
 // The pieces a far archive is fetched in, and how many are kept in memory:
 // the zip reader and the cipher read a few kilobytes at a time, a request
 // each would be thousands of requests.
@@ -56,10 +61,16 @@ type rangeArchive struct {
 	path  string
 	size  int64
 	etag  string
+	// deadline bounds one block's fetch: a request that hangs is given up,
+	// not held for the guard's own terms.
+	deadline time.Duration
 
 	mu     sync.Mutex
 	blocks map[int64][]byte
 	order  []int64
+	// locks are the blocks' own locks: a block is fetched once, and two
+	// readers of different blocks do not wait for each other.
+	locks map[int64]*sync.Mutex
 }
 
 // openRange opens the archive at path on files: its size and its version
@@ -77,8 +88,14 @@ func openRange(ctx context.Context, files *file.Provider, path string) (*rangeAr
 	if !ok {
 		return nil, errNoRange
 	}
-	return &rangeArchive{files: files, path: path, size: size, etag: d.ETag, blocks: map[int64][]byte{}}, nil
+	return &rangeArchive{files: files, path: path, size: size, etag: d.ETag, deadline: rangeBlockDeadline,
+		blocks: map[int64][]byte{}, locks: map[int64]*sync.Mutex{}}, nil
 }
+
+// rangeBlockDeadline bounds one block's fetch when nothing else says: the
+// guard's own request timeout is the outer bound, this keeps a hung answer
+// from holding a reader for it.
+const rangeBlockDeadline = 2 * time.Minute
 
 // rangeTotal is the whole length of a Content-Range: «bytes 0-0/1234».
 func rangeTotal(cr string) (int64, bool) {
@@ -113,16 +130,27 @@ func (a *rangeArchive) ReadAt(p []byte, off int64) (int, error) {
 }
 
 // block is the i-th block of the archive, fetched once while it is among the
-// last few read.
+// last few read. The lock is the block's own, taken for the network read
+// only by that block's readers: another block goes at once (review
+// 15.12.2026, finding 33). A block is cached only when the archive has an
+// ETag; without one a changed archive could not be told, and blocks of the
+// old and the new file would be glued silently.
 func (a *rangeArchive) block(i int64) ([]byte, error) {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if b, ok := a.blocks[i]; ok {
+	if b, ok := a.kept(i); ok {
+		return b, nil
+	}
+	lock := a.lockOf(i)
+	lock.Lock()
+	defer lock.Unlock()
+	// Another reader of this block may have fetched it meanwhile.
+	if b, ok := a.kept(i); ok {
 		return b, nil
 	}
 	start := i * rangeBlock
 	end := min(start+rangeBlock, a.size) - 1
-	d, err := a.files.Open(context.Background(), a.path, &dav.Range{Start: start, End: end})
+	ctx, cancel := context.WithTimeout(context.Background(), a.deadline)
+	defer cancel()
+	d, err := a.files.Open(ctx, a.path, &dav.Range{Start: start, End: end})
 	if err != nil {
 		return nil, err
 	}
@@ -130,7 +158,9 @@ func (a *rangeArchive) block(i int64) ([]byte, error) {
 	switch {
 	case d.Status != http.StatusPartialContent:
 		return nil, errNoRange
-	case a.etag != "" && d.ETag != "" && d.ETag != a.etag:
+	case a.etag == "" || d.ETag == "":
+		return nil, errArchiveUnverified
+	case d.ETag != a.etag:
 		return nil, errArchiveChanged
 	}
 	b, err := io.ReadAll(io.LimitReader(d.Body, end-start+2))
@@ -140,11 +170,33 @@ func (a *rangeArchive) block(i int64) ([]byte, error) {
 	if int64(len(b)) != end-start+1 {
 		return nil, errArchiveChanged
 	}
+	a.mu.Lock()
 	a.blocks[i] = b
 	a.order = append(a.order, i)
 	if len(a.order) > rangeKept {
 		delete(a.blocks, a.order[0])
 		a.order = a.order[1:]
 	}
+	a.mu.Unlock()
 	return b, nil
+}
+
+// kept is a block already in memory.
+func (a *rangeArchive) kept(i int64) ([]byte, bool) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	b, ok := a.blocks[i]
+	return b, ok
+}
+
+// lockOf is the i-th block's lock, made the first time it is asked.
+func (a *rangeArchive) lockOf(i int64) *sync.Mutex {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	l, ok := a.locks[i]
+	if !ok {
+		l = &sync.Mutex{}
+		a.locks[i] = l
+	}
+	return l
 }

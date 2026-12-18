@@ -123,6 +123,11 @@ func (c *Conn) allUIDs() ([]imap.UID, error) {
 // Arrivals are the letters that come, in order.
 func (w *Watch) Arrivals() <-chan Arrival { return w.ch }
 
+// Ended is closed when the watch is over — the last tab left, the session
+// ended, the mailbox closed: the stream following it has nothing left to
+// say and returns (review 15.12.2026, finding 36).
+func (w *Watch) Ended() <-chan struct{} { return w.stop }
+
 // Close leaves the watch: the last tab to go stops the IDLE and the folder.
 func (w *Watch) Close() {
 	c := w.c

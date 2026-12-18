@@ -277,6 +277,11 @@ type Server struct {
 	// under a browser's hands threw every signed-in person to /login when
 	// the installation check saved another address (finding 54).
 	hostOnly atomic.Pointer[bool]
+	// stopped is closed when the server shuts down: the streams of a folder's
+	// arrivals and of a poll leave with it, for Shutdown does not cancel a
+	// running handler's context (review 15.12.2026, finding 51).
+	stopped chan struct{}
+	stopOne sync.Once
 }
 
 // now is the instant this answer calls "now".
@@ -354,6 +359,7 @@ func New(cfg *conf.Config, st *store.Store, mgr *session.Manager, users Users, r
 		render:   rd,
 		limit:    NewLimiter(),
 		guard:    dav.NewGuard(cfg),
+		stopped:  make(chan struct{}),
 		version:  version,
 		commit:   commit,
 		proxies:  conf.ParseTrustedProxies(cfg.TrustedProxies),
@@ -373,6 +379,15 @@ func New(cfg *conf.Config, st *store.Store, mgr *session.Manager, users Users, r
 // MailProber is how this server reaches people's mailboxes: a test sets its
 // SRV, Fetch and Dial to servers of its own (mailboxtest).
 func (s *Server) MailProber() *mailbox.Prober { return s.mail }
+
+// Stop is the signal of a shutdown, given before http.Server.Shutdown: the
+// streams that wait on a folder's letters or a poll's changes leave with it.
+// Shutdown does not cancel a running handler's context, so without it a
+// deploy with a mail tab open waited the whole CARREL_PROGRESS_TOTAL_TIMEOUT
+// (review 15.12.2026, finding 51).
+func (s *Server) Stop() {
+	s.stopOne.Do(func() { close(s.stopped) })
+}
 
 // Handler returns the root HTTP handler: the security headers of every
 // answer around the mux, so the mux's own 404 carries them too.

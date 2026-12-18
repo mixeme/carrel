@@ -1546,6 +1546,11 @@ func (s *Server) getSearchProgressSSE(w http.ResponseWriter, r *http.Request) {
 			case <-r.Context().Done():
 				task.Cancel()
 				return
+			case <-s.stopped:
+				// The server shuts down: the stream leaves instead of
+				// holding Shutdown for the whole timeout (finding 51). The
+				// task is not cancelled: a restart may find it in the store.
+				return
 			}
 		}
 	}

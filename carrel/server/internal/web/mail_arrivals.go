@@ -76,6 +76,14 @@ func (s *Server) getMailArrivals(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-r.Context().Done():
 			return
+		case <-s.stopped:
+			// The server shuts down: its streams leave rather than hold
+			// Shutdown for the whole timeout (finding 51).
+			return
+		case <-watch.Ended():
+			// The session or the mailbox ended under the tab: the stream has
+			// nothing left to follow (finding 36).
+			return
 		case <-ping.C:
 			if _, err := io.WriteString(w, ": ping\n\n"); err != nil {
 				return

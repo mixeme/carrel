@@ -18,6 +18,39 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.23 — 2026-12-19
+
+**server** — the last six low findings of step 19 of the review plan of
+15.12.2026 (`review-2026-12-15-fixes.md`, findings 26, 27, 33, 36, 38, 51).
+
+- **26 — a merge that failed is said, not passed off as the choice**:
+  `buildLinked` keeps the error in `linkedRecord.mergeErr` and
+  `mergeNotice` shows it over the card and in the panel; the first copy
+  that answered is no longer shown as the chosen values without a word.
+- **27 — relink works under a deadline and a cap**: `relink` runs under
+  `CARREL_PROGRESS_TOTAL_TIMEOUT` (30 s unset) and reads at most 5000
+  records; what it did not reach is in the report. A book of thousands of
+  records no longer holds one request for minutes.
+- **33 — the archive's blocks are fetched in parallel and bounded**: the
+  lock is per block, a block is read under a timeout, and a server that
+  gives no ETag is refused (`errArchiveUnverified`) rather than gluing
+  blocks of two files.
+- **36 — the folder's stream ends with its session or mailbox**:
+  `Watch.Ended` is the watch's end, and the stream reads it; before, an
+  ended session left it pinging until the tab closed.
+- **38 — no race on a free name when saving an attachment**: the name is
+  chosen inside the mailbox connection's turn, so two saves at once run
+  one after the other and a server that ignores `If-None-Match` cannot
+  overwrite.
+- **51 — a shutdown no longer waits the whole timeout for a stream**:
+  `web.Server.Stop` closes a signal the arrivals and search streams read,
+  and `serve` calls it before `http.Server.Shutdown`.
+
+Each has a test red before the change and green after:
+`duplicates_merge_fail_test.go`, `relink_deadline_test.go`,
+`restore_block_test.go`, `mail_arrivals_end_test.go`,
+`server_stop_test.go`; 38's is the existing save tests.
+
 ## v0.6.22 — 2026-12-18
 
 **server** — four more low findings from step 19 of the review plan of
