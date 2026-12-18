@@ -51,15 +51,23 @@ func Paper(p *view.NotePage) w.Page {
 }
 
 // paperBlocks are the blocks of the text on paper: a heading, a paragraph
-// or a line of a list by its words, a task by its box.
+// or a line of a list by its words, a task by its box. A quotation and a
+// table go line by line — each paragraph, each row a line of its own
+// (review 15.12.2026, finding 67).
 func paperBlocks(blocks []view.Block) []w.PagePart {
 	var out []w.PagePart
 	for _, b := range blocks {
 		switch b.Kind {
 		case view.BlockHeading:
 			out = append(out, w.PrintText{Text: plain(b), Heading: true})
-		case view.BlockList:
+		case view.BlockList, view.BlockQuote:
 			out = append(out, paperBlocks(b.Children)...)
+		case view.BlockTable:
+			for _, row := range b.Children {
+				if t := plain(row); t != "" {
+					out = append(out, w.PrintText{Text: t})
+				}
+			}
 		case view.BlockTask:
 			tick := w.PrintTickOpen
 			if b.Checked {
@@ -73,11 +81,19 @@ func paperBlocks(blocks []view.Block) []w.PagePart {
 	return out
 }
 
-// plain is the words of a block, its children's after its own.
+// plain is the words of a block, its children's after its own, separated by
+// a space: a block's text never runs into its children's (finding 67).
 func plain(b view.Block) string {
 	out := string(b.Text)
 	for _, c := range b.Children {
-		out += plain(c)
+		t := plain(c)
+		if t == "" {
+			continue
+		}
+		if out != "" {
+			out += " "
+		}
+		out += t
 	}
 	return out
 }

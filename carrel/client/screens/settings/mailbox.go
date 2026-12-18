@@ -287,6 +287,10 @@ func mailboxCard(m view.MailboxCard) w.Card {
 		line = append(line, lastAnswer+string(m.Answered))
 	}
 	card.Items = append(card.Items, rubric, w.Mono{Text: joined(line, lineSep), Form: w.MonoLine, Variant: w.Mono11_5Dusty})
+	if row, ok := shownPassword(m.Password, "pw-"+m.ID); ok {
+		card.Items = append(card.Items, row)
+		card.Variant = w.CardChosen
+	}
 	if len(m.Folders) > 0 {
 		t := w.Table{Cols: []w.TableCol{{Label: colRole}, {Label: colFolderOnSrv, Main: true}, {Label: colHowFound, Rank: w.Rank3}, {Width: w.ColMenu}}}
 		for _, f := range m.Folders {

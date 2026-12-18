@@ -231,6 +231,19 @@ func msgParts(r view.Runs) []w.MsgPart {
 	return out
 }
 
+// shownPassword is a card's password once the person showed it: the field
+// under the address with Copy, on the accent edge (s-profile-4; review
+// 15.12.2026, finding 65: the server's card had it, a mailbox's and a feed's
+// only changed the button).
+func shownPassword(pw *view.SecretField, id string) (w.CardRow, bool) {
+	if pw == nil || !pw.Shown {
+		return w.CardRow{}, false
+	}
+	in := w.Input{Value: string(pw.Value), Label: passwordLabel, Mono: true, ReadOnly: true, Variant: w.InputKeySmFill, ID: id}
+	return w.CardRow{Kind: w.CardTop8, Gap: w.LineGapNormal,
+		Items: []w.CardRowPart{in, w.Button{Label: copyWord, Small: true, CopyFrom: id, Copied: copiedWord}}}, true
+}
+
 // cardButtons are a card's buttons by the order ids gives them, small;
 // Show password — or Hide password, shown — from its secret where there is
 // one; Update collection list sends the page's one form to its address
@@ -283,13 +296,8 @@ func serverCard(c view.ConnectionCard, narrow bool) w.Card {
 	}
 	addr := w.Mono{Text: joined(line, lineSep), Form: w.MonoLine, Variant: w.Mono11_5Dusty}
 	card := w.Card{Items: []w.CardPart{r, addr}}
-	if pw := c.Password; pw != nil && pw.Shown {
-		// The password under the address, with Copy; the card on an accent
-		// edge (s-profile-4).
-		id := "pw-" + c.AccountID
-		in := w.Input{Value: string(pw.Value), Label: passwordLabel, Mono: true, ReadOnly: true, Variant: w.InputKeySmFill, ID: id}
-		card.Items = append(card.Items, w.CardRow{Kind: w.CardTop8, Gap: w.LineGapNormal,
-			Items: []w.CardRowPart{in, w.Button{Label: copyWord, Small: true, CopyFrom: id, Copied: copiedWord}}})
+	if row, ok := shownPassword(c.Password, "pw-"+c.AccountID); ok {
+		card.Items = append(card.Items, row)
 		card.Variant = w.CardChosen
 	}
 	if c.Refused {
@@ -404,6 +412,9 @@ func feedCard(f view.SubscriptionCard, narrow bool) w.Card {
 	if refused {
 		r.Variant, addr.Variant = w.RubricDanger, w.Mono11_5DustyGap
 		card := w.Card{Items: []w.CardPart{r, addr}, Variant: w.CardAlert}
+		if row, ok := shownPassword(f.Password, "pw-"+f.ID); ok {
+			card.Items = append(card.Items, row)
+		}
 		if f.Trace != nil {
 			card.Items = append(card.Items, trace(f.Trace.Steps))
 		}
@@ -435,7 +446,11 @@ func feedCard(f view.SubscriptionCard, narrow bool) w.Card {
 		}
 		t.Rows = append(t.Rows, row)
 	}
-	return w.Card{Items: []w.CardPart{r, addr, t}}
+	items := []w.CardPart{r, addr}
+	if row, ok := shownPassword(f.Password, "pw-"+f.ID); ok {
+		items = append(items, row)
+	}
+	return w.Card{Items: append(items, t)}
 }
 
 // ConnectionsForms are the forms of the page's actions that post with none
@@ -461,6 +476,12 @@ func ConnectionsForms(p *view.ConnectionsPage) []w.PostForm {
 	for _, c := range p.Accounts {
 		for _, a := range c.Actions {
 			post(a)
+			// Update collection list sends conn-picks even when the account
+			// has no collections at all — the very case that asks for it
+			// (review 15.12.2026, finding 68).
+			if a.ID == rediscoverID {
+				pick(a)
+			}
 		}
 		for _, r := range c.Collections {
 			pick(r.Toggle)

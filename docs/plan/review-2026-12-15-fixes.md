@@ -406,6 +406,16 @@
   Проверка: рендер-тест страницы с `ConnectionCard` без `Collections` — в
   HTML есть `<form id="conn-picks">`.
 
+Закрыт 18.12.2026 (v0.6.18): все пять. Тесты:
+- 62 — `client/screens/agenda/agenda_test.go` (до правки паника);
+- 65 — `client/screens/settings/password_and_picks_test.go` (до правки
+  пароля нет в HTML);
+- 66 — `client/screens/timeline/timeline_test.go` (до правки все
+  столбцы, `Why` следует за названием всегда);
+- 67 — `client/screens/note/paper_test.go` (до правки склейка
+  `ParentChild`/`OneTwo`/`NameAgeBob42`);
+- 68 — `password_and_picks_test.go` (до правки формы `conn-picks` нет).
+
 ## Шаг 19. Низкие находки восьмого захода (по одной на коммит или вместе)
 
 Места — в отчёте, по номеру находки:

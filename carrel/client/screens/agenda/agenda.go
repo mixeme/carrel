@@ -544,9 +544,15 @@ func fields(fs []view.Field) w.Fields {
 	for _, f := range fs {
 		it := bind.FieldsItem(f, lead)
 		if len(f.Runs) > 0 && f.Badge.Label != "" {
-			b := it.Value[len(it.Value)-1].(w.Badge)
-			b.Title = zoneHint
-			it.Value[len(it.Value)-1] = b
+			// The badge is the last but what a linked record names after
+			// it (Field.From): search from the end, as event.go does.
+			for i := len(it.Value) - 1; i >= 0; i-- {
+				if b, ok := it.Value[i].(w.Badge); ok {
+					b.Title = zoneHint
+					it.Value[i] = b
+					break
+				}
+			}
 		}
 		out.Items = append(out.Items, it)
 	}

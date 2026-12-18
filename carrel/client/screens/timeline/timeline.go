@@ -5,6 +5,7 @@
 package timeline
 
 import (
+	"slices"
 	"strconv"
 
 	"carrel.dev/carrel/client/bind"
@@ -52,6 +53,81 @@ var timelineIcons = map[view.Kind]w.Icon{
 
 // letterIcon is the envelope of a letter's row (s-mailbox-21).
 const letterIcon w.Icon = "mail"
+
+// The columns of the timeline (s-contacts-25, -26): the title always first,
+// why the record is here (Why) after it and not a column of the menu, then
+// date, kind and source — by the person's choice.
+var (
+	timelineColumns = []string{"title", "date", "kind", "source"}
+	cells           = map[string]w.Column{
+		"title": w.ColumnName, "date": w.ColumnDate, "kind": w.ColumnKind, "source": w.ColumnSource,
+	}
+)
+
+// chosen are the columns a person chose for the timeline, by ID in their
+// order (Columns.Items on); nil while they are the frame's own.
+func chosen(c *view.Columns) []string {
+	if c == nil {
+		return nil
+	}
+	var on []string
+	for _, it := range c.Items {
+		if it.On {
+			on = append(on, it.ID)
+		}
+	}
+	if slices.Equal(on, timelineColumns) {
+		return nil
+	}
+	return on
+}
+
+// columnRow is a timeline row in the columns a person chose (s-contacts-26):
+// the mark, a cell for each column in their order, why the record is here
+// (ColumnDetail) always right after the title, leading to the record.
+func columnRow(r view.TimelineRow, shown []string) w.ColumnRow {
+	c := w.ColumnRow{Mark: w.Mark{Colour: string(r.Colour)}, Href: r.Href}
+	detail := w.ColumnCell{Column: w.ColumnDetail, Parts: []w.Inline{w.Text(r.Why)}}
+	for _, id := range shown {
+		col, ok := cells[id]
+		if !ok {
+			continue
+		}
+		cell := w.ColumnCell{Column: col}
+		switch col {
+		case w.ColumnName:
+			cell.Parts = []w.Inline{w.Text(r.Title)}
+		case w.ColumnDate:
+			cell.Text = or(string(r.When))
+		case w.ColumnKind:
+			cell.Text = timelineWhat(r)
+		case w.ColumnSource:
+			cell.Text = string(r.Stamp)
+		}
+		c.Cells = append(c.Cells, cell)
+		if col == w.ColumnName {
+			c.Cells = append(c.Cells, detail)
+		}
+	}
+	return c
+}
+
+// timelineWhat is a row's kind in its own column (s-mailbox-21): «letter»
+// for a letter, the kind's word for a record.
+func timelineWhat(r view.TimelineRow) string {
+	if r.Letter {
+		return letterWord
+	}
+	return string(r.Kind)
+}
+
+// or is a cell's words, the dash for an empty one.
+func or(s string) string {
+	if s == "" {
+		return "—"
+	}
+	return s
+}
 
 // Screen draws the timeline from its view model.
 //
@@ -109,15 +185,20 @@ func Screen(p *view.ContactTimelinePage) w.Shell {
 	if r := bind.Runbar(&p.Poll); r != nil {
 		main = append(main, *r)
 	}
+	shown := chosen(p.Bar.Columns)
 	for _, g := range p.Groups {
 		rows := make([]w.ListRow, 0, len(g.Rows))
 		for _, r := range g.Rows {
+			if shown != nil {
+				rows = append(rows, columnRow(r, shown))
+				continue
+			}
 			// A letter says «letter» in the column of its kind (M-6;
 			// s-mailbox-21); a record says its kind. The envelope marks a
 			// letter beside its name, the kind's icon every other row.
-			what, icon := string(r.Kind), timelineIcons[r.Kind]
+			what, icon := timelineWhat(r), timelineIcons[r.Kind]
 			if r.Letter {
-				what, icon = letterWord, letterIcon
+				icon = letterIcon
 			}
 			rows = append(rows, w.FindRow{
 				Mark:   w.Mark{Colour: string(r.Colour)},

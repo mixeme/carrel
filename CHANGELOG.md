@@ -18,6 +18,33 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.18 — 2026-12-18
+
+**client** — five screen fixes from step 18 of the review plan of
+15.12.2026 (`review-2026-12-15-fixes.md`, findings 62, 65, 66, 67, 68).
+
+- **62 — the agenda panel no longer panics** on a `When` field with both a
+  zone badge and `From` (a linked event made in another time zone):
+  `fields` searches `it.Value` from the end for `w.Badge`, as `event.go`
+  already did.
+- **65 — a shown mailbox or feed password is drawn** under the address
+  with Copy, on the accent edge, as on the server card: one `shownPassword`
+  helper in `connections.go`; `mailboxCard` and `feedCard` use it.
+- **66 — the timeline's Columns menu changes the rows**: `timeline.go`
+  reads `Bar.Columns` (`chosen`) and builds a `w.ColumnRow` by the chosen
+  columns; why the record is here follows the title always, as in frame
+  s-contacts-26.
+- **67 — the printed note no longer glues blocks**: `plain` joins a block's
+  own text and its children with a space, and `paperBlocks` prints a
+  quotation's paragraphs and each table row as lines of their own (was
+  `ParentChild`, `OneTwo`, `NameAgeBob42`).
+- **68 — «Update collection list» works on a connection without
+  collections**: `ConnectionsForms` prints the `conn-picks` form when a card
+  offers `connection.rediscover`, even with no collection rows.
+
+Each has a render test red before the change: `agenda_test.go`,
+`password_and_picks_test.go`, `timeline_test.go`, `paper_test.go`.
+
 ## v0.6.17 — 2026-12-18
 
 **server** — saving the public address in the installation check no longer
