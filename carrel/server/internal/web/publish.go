@@ -513,10 +513,18 @@ func (s *Server) postPublish(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	expires := s.publishExpiry(r, livesOf(c.spec.kind, false))
-	title, err := s.publishTitle(r.Context(), c, uid)
-	if err != nil {
-		s.notFound(w, r)
-		return
+	// The record is read once: the title and the attachments it carries come
+	// from the same copy, and a read that failed is an error, never a link
+	// without the files its sheet ticked (review 15.12.2026, finding 45).
+	title := collectionLabel(c.col)
+	var obj *model.Object
+	if uid != "" {
+		found, err := c.find(r.Context(), uid)
+		if err != nil {
+			s.notFound(w, r)
+			return
+		}
+		obj, title = found, recordTitle(c.spec.kind, found)
 	}
 	key, _ := sess.DataKey()
 	target := user.PublishTarget{
@@ -553,7 +561,7 @@ func (s *Server) postPublish(w http.ResponseWriter, r *http.Request) {
 	publishChoices(r.Form, c.spec.kind, uid, &target)
 	var children []user.Child
 	if c.spec.kind == view.KindNote && uid != "" && formCheck(r.Form, "attachments") == "on" {
-		children = s.attachmentChildren(r.Context(), sess, c, uid)
+		children = s.attachmentChildrenOf(sess, c, uid, obj)
 	}
 	token, err := s.users.PublishWith(sess.AccountID(), key, c.conn, target, expires, children)
 	if err != nil {

@@ -18,6 +18,32 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.22 — 2026-12-18
+
+**server** — four more low findings from step 19 of the review plan of
+15.12.2026 (`review-2026-12-15-fixes.md`, findings 35, 37, 39, 45).
+
+- **35 — a panic while streaming an attachment is an error, not the end of
+  the process**: the goroutine reading the IMAP server's answer goes
+  through `streamInto`, which recovers and closes the pipe with the error;
+  the upload fails and the letter says the file was not saved (S-21).
+- **37 — an attachment is not read into memory without a limit**: the
+  import checks `part.Size` against the letter ceiling before reading and
+  streams through a `limitWriter`, so a part larger than a letter can be is
+  refused with `errAttachmentTooLarge` and nothing of it is held (S-29.4).
+- **39 — Save to files makes the attachment folder when it is missing**:
+  `letterFreeName` runs `Stat` and creates the segments with `MKCOL` before
+  `List`, as a record's attachment does; a folder named in settings but
+  never used no longer answers «The folder did not answer».
+- **45 — a published note is read once**: `postPublish` reads the record
+  for its title and hands the same copy to `attachmentChildrenOf`, so a
+  failed second read can no longer make a link without the attachments the
+  sheet ticked.
+
+Each has a test red before the change and green after:
+`mail_attach_stream_test.go`, `mail_attach_import_limit_test.go`,
+`mail_attach_folder_test.go`, `publish_note_once_test.go`.
+
 ## v0.6.21 — 2026-12-18
 
 **server** — nine more low findings from step 19 of the review plan of

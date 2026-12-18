@@ -3,6 +3,9 @@ package web
 import (
 	"bytes"
 	"context"
+	"errors"
+	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"path"
@@ -69,12 +72,24 @@ func (s *Server) attachmentActions(sess *session.Session, m sealed.Mailbox, name
 	return out
 }
 
+// errAttachmentTooLarge is an attachment the import does not read: a letter
+// cannot hold more than the letter ceiling, and the import holds the part in
+// memory (review 15.12.2026, finding 37).
+type errAttachmentTooLarge struct{ limit int64 }
+
+func (e errAttachmentTooLarge) Error() string {
+	return fmt.Sprintf("The attachment is larger than a letter can be (%s).", formatSize(e.limit))
+}
+
 // letterPart reads one attachment of a letter whole, for the import to take
 // apart. Nothing is marked and nothing is kept: the bytes are read again
-// when the import is written.
+// when the import is written. The size is checked before reading and the
+// stream is capped: a part larger than the letter ceiling is not held in
+// memory (S-29.4; review 15.12.2026, finding 37).
 func (s *Server) letterPart(r *http.Request, sess *session.Session, m sealed.Mailbox, name string, uid imap.UID, key string) (mailbox.Part, []byte, error) {
 	var part mailbox.Part
 	var body bytes.Buffer
+	limit := s.mailPolicy().Letter
 	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.ProgressSourceTimeout)
 	defer cancel()
 	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
@@ -90,11 +105,36 @@ func (s *Server) letterPart(r *http.Request, sess *session.Session, m sealed.Mai
 		if part.Key() == "" {
 			return mailbox.ErrNoPart
 		}
-		_, err = c.Stream(name, uid, part, &body)
+		if part.Size > limit {
+			return errAttachmentTooLarge{limit}
+		}
+		_, err = c.Stream(name, uid, part, &limitWriter{w: &body, left: limit, limit: limit})
 		return err
 	})
 	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
 	return part, body.Bytes(), err
+}
+
+// limitWriter writes until limit bytes have gone, then refuses: a size the
+// server announced can lie, and the part is not read past the ceiling.
+type limitWriter struct {
+	w     io.Writer
+	left  int64
+	limit int64
+}
+
+func (l *limitWriter) Write(p []byte) (int, error) {
+	if int64(len(p)) > l.left {
+		n, err := l.w.Write(p[:l.left])
+		l.left -= int64(n)
+		if err != nil {
+			return n, err
+		}
+		return n, errAttachmentTooLarge{l.limit}
+	}
+	n, err := l.w.Write(p)
+	l.left -= int64(n)
+	return n, err
 }
 
 // importInto is the tree of collections an attachment may go into
@@ -240,6 +280,11 @@ func (s *Server) mailImportSheet(w http.ResponseWriter, r *http.Request, kind vi
 			s.notFound(w, r)
 			return
 		}
+		var tooLarge errAttachmentTooLarge
+		if errors.As(err, &tooLarge) {
+			back(tooLarge.Error() + " It was not read.")
+			return
+		}
 		short, _ := s.mailFailure(m, err)
 		back(sentence(string(short)) + ": the attachment was not read.")
 		return
@@ -314,6 +359,12 @@ func (s *Server) mailImport(w http.ResponseWriter, r *http.Request, kind view.Ki
 		}
 		part, body, err := s.letterPart(r, sess, m, name, uid, r.PathValue("part"))
 		if err != nil {
+			var tooLarge errAttachmentTooLarge
+			if errors.As(err, &tooLarge) {
+				warnOnNextPage(sess, tooLarge.Error()+" It was not read.")
+				s.redirect(w, r, s.letterHref(m, name, uid))
+				return
+			}
 			s.notFound(w, r)
 			return
 		}

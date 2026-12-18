@@ -124,11 +124,13 @@ func (s *Server) withAttachments(ctx context.Context, sess *session.Session, c *
 	sheet.Form.Sets = append(sets, sheet.Form.Sets[1:]...)
 }
 
-// attachmentChildren are the links that go with a note's when its sheet
-// ticked them: each file that can be published.
-func (s *Server) attachmentChildren(ctx context.Context, sess *session.Session, c *collectionCtx, uid string) []user.Child {
-	obj, err := c.find(ctx, uid)
-	if err != nil {
+// attachmentChildrenOf are the links that go with a note's when its sheet
+// ticked them: each file that can be published. The note is the one the
+// caller has read — the same copy its title came from, so a second read
+// cannot fail and leave the link without its files (review 15.12.2026,
+// finding 45).
+func (s *Server) attachmentChildrenOf(sess *session.Session, c *collectionCtx, uid string, obj *model.Object) []user.Child {
+	if obj == nil {
 		return nil
 	}
 	var out []user.Child

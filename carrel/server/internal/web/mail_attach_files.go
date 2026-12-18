@@ -15,6 +15,7 @@ import (
 
 	"carrel.dev/carrel/server/internal/dav"
 	"carrel.dev/carrel/server/internal/mailbox"
+	"carrel.dev/carrel/server/internal/provider/file"
 	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/internal/session"
 	"carrel.dev/carrel/server/view"
@@ -46,10 +47,23 @@ func letterAttachmentName(day time.Time, topic, original string) string {
 
 // letterFreeName is the name the file takes in the folder: the one the rule
 // gives it, or that name numbered — «правки (2).pdf» — when it is taken.
-// It answers the number it had to take, 0 when the name was free.
+// It answers the number it had to take, 0 when the name was free. The
+// folder, or the segments of it the server does not hold yet, is made first:
+// the attachment folder is made on the first attachment, and a name chosen
+// in settings before that is not there (review 15.12.2026, finding 39).
 func letterFreeName(ctx context.Context, fc *fileCtx, base string) (string, int, error) {
 	folder, err := fc.path(fc.segs, true)
 	if err != nil {
+		return "", 0, err
+	}
+	if _, err := fc.files.Stat(ctx, folder); file.NotFound(err) {
+		for i := range fc.segs {
+			p, _ := fc.path(fc.segs[:i+1], true)
+			if err := fc.files.MkCol(ctx, p); err != nil && !dav.IsStatus(err, http.StatusMethodNotAllowed) {
+				return "", 0, err
+			}
+		}
+	} else if err != nil {
 		return "", 0, err
 	}
 	entries, err := fc.files.List(ctx, folder)
@@ -329,7 +343,7 @@ func (s *Server) postMailAttachmentFiles(w http.ResponseWriter, r *http.Request)
 		done := make(chan struct{})
 		go func() {
 			defer close(done)
-			_, err := c.Stream(name, uid, part, pw)
+			_, err := streamInto(func(w io.Writer) (int64, error) { return c.Stream(name, uid, part, w) }, pw)
 			_ = pw.CloseWithError(err)
 		}()
 		_, err := fc.files.UploadCreate(ctx, target, dav.Sized(dav.Typed(pr, part.Media), size))
@@ -347,4 +361,18 @@ func (s *Server) postMailAttachmentFiles(w http.ResponseWriter, r *http.Request)
 	}
 	sayOnNextPage(sess, "Saved «"+free+"» to "+label+".")
 	s.redirect(w, r, letter)
+}
+
+// streamInto runs the streaming of a foreign server's answer and turns a
+// panic in it into the transfer's error: the goroutine that reads the
+// response must not take the process down (S-21; review 15.12.2026,
+// finding 35). The pipe is closed with the error, so the storage's upload
+// fails and the letter says the file was not saved.
+func streamInto(stream func(io.Writer) (int64, error), w io.Writer) (n int64, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("mailbox: the attachment stream failed: %v", r)
+		}
+	}()
+	return stream(w)
 }

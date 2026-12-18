@@ -486,6 +486,16 @@
 - 61 — `internal/web/account_sessions_revoke_test.go` (до правки сеанс
   завершён без предупреждения).
 
+Закрыты 18.12.2026 (v0.6.22): 35, 37, 39, 45. Тесты:
+- 35 — `internal/web/mail_attach_stream_test.go` (паника в потоке
+  вложения становится ошибкой, а не падением процесса);
+- 37 — `internal/web/mail_attach_import_limit_test.go` (до правки часть
+  580 B прочитана при потолке 200 B);
+- 39 — `internal/web/mail_attach_folder_test.go` (до правки лист уходил
+  на письмо с «The folder did not answer»);
+- 45 — `internal/web/publish_note_once_test.go` (со вторым чтением
+  заметки 3 REPORT против 2).
+
 ## Шаг 20. Замечания без правки восьмого захода
 
 Список — в отчёте, блоки «Восьмой заход». Из них стоит поправить
