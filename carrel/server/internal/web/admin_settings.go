@@ -155,7 +155,7 @@ func (s *Server) postAdminMailTest(w http.ResponseWriter, r *http.Request) {
 	var result view.MailTestResult
 	addrs, err := cmail.Addresses([]string{to})
 	switch {
-	case s.cfg.PublicURL == "":
+	case s.publicAddr() == "":
 		result.Reply = text(noPublicAddress) // А4-6
 	case relay.Host == "":
 		result.Reply = text(mailNotConfigured)
@@ -225,7 +225,7 @@ func (s *Server) adminSettingsPage(sess *session.Session, flash settingsFlash) v
 		return num(int(bytes >> 20))
 	}
 
-	origin := s.cfg.PublicURL
+	origin := s.publicAddr()
 	if origin == "" {
 		origin = "the address each request comes to"
 	}
@@ -287,7 +287,7 @@ func (s *Server) adminSettingsPage(sess *session.Session, flash settingsFlash) v
 	// are not shown at all (s-admin-3, -32, -33).
 	tick := view.FormRow{Name: "people", Label: "Let users send letters and links from Carrel", Kind: view.InputCheck, Value: text(boolStr(people)),
 		Hint: "Everyone signed in may send mail through this relay, from this domain. With self-registration on, that is an open sending form."}
-	if !cur.Configured() || s.cfg.PublicURL == "" {
+	if !cur.Configured() || s.publicAddr() == "" {
 		tick.Value, tick.Reason = "", text(s.mailOffReason(mailNotConfigured))
 	}
 	letters := view.FieldSet{Legend: "Letters from users", Rows: []view.FormRow{tick,

@@ -98,7 +98,7 @@ func (s *Server) getAdminInstall(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// The address declared, else the one this request came to (s-admin-25).
-	base := strings.TrimSpace(s.cfg.PublicURL)
+	base := strings.TrimSpace(s.publicAddr())
 	if base == "" {
 		base = s.publicOrigin(r)
 	}
@@ -113,7 +113,7 @@ func (s *Server) postAdminInstall(w http.ResponseWriter, r *http.Request) {
 	}
 	raw := strings.TrimSpace(r.FormValue("url"))
 	if raw == "" {
-		raw = strings.TrimSpace(s.cfg.PublicURL)
+		raw = strings.TrimSpace(s.publicAddr())
 	}
 	u, err := url.Parse(raw)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" {
@@ -132,13 +132,13 @@ func (s *Server) postAdminInstall(w http.ResponseWriter, r *http.Request) {
 	}
 	origin := strings.TrimSuffix(u.Scheme+"://"+u.Host+u.EscapedPath(), "/")
 	note := ""
-	if origin != strings.TrimSuffix(s.cfg.PublicURL, "/") {
+	if origin != strings.TrimSuffix(s.publicAddr(), "/") {
 		if err := conf.SaveSetting(s.cfg.DataDir, "CARREL_PUBLIC_URL", origin); err != nil {
 			note = "The address could not be written to settings.env: " + err.Error()
 		} else if conf.FromEnvironment("CARREL_PUBLIC_URL") {
 			note = "The environment of the process sets CARREL_PUBLIC_URL too, and it wins at the next start; this run uses the address given here."
 		}
-		s.cfg.PublicURL = origin
+		s.setPublicAddr(origin)
 	}
 	cookie, _ := r.Cookie(s.sidCookie())
 	start := time.Now()

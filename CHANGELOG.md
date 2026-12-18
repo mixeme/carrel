@@ -18,6 +18,35 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.17 — 2026-12-18
+
+**server** — saving the public address in the installation check no longer
+changes the cookie names and throws everyone signed in to `/login`. Step 17
+of the plan of the review of 15.12.2026 (`review-2026-12-15-fixes.md`,
+finding 54, medium; finding 55 waits for the owner's decision).
+
+`postAdminInstall` wrote `cfg.PublicURL = origin` in the middle of a request,
+and the cookie names come from that field: an instance started without
+`CARREL_PUBLIC_URL`, whose administrator entered `https://…`, read the next
+request's cookies under `__Host-` names the browser does not have — the
+admin was thrown to `/login` along with every signed-in person. And
+`cfg.PublicURL` was an unsynchronised write the handlers read on every
+request. Now the saved address lives in `Server.publicSaved` under an
+`RWMutex` (`s.publicAddr()`, `s.setPublicAddr()`), `cfg.PublicURL` is never
+written, and `s.hostCookies()` keeps its answer from the first request
+(`atomic.Pointer[bool]`), so cookie names stay as they were issued.
+`TestSavingThePublicAddressKeepsEveryCookieName`
+(`internal/web/install_cookies_test.go`): red before (admin redirected to
+`/login`), green after; the test sends one cookie, as a browser does — the
+harness's `h.do` adds the `__Host-` twin and masked the defect.
+
+Finding 55 is not applied: it conflicts with S-27.2
+(`carrel-server.md:2847`), which says a rotated-out secret coming back is
+theft and revokes the record; telling the two tabs of one browser apart from
+a thief needs a time window, which is a contract change. A draft
+`UnlockRotateSignIn` was tried and reverted; the question waits for the
+owner.
+
 ## v0.6.16 — 2026-12-18
 
 **server** — a folder-collection's move no longer deletes a folder another

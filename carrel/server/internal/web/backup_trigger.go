@@ -24,7 +24,7 @@ import (
 // publicOrigin is Carrel's address as a script outside reaches it:
 // CARREL_PUBLIC_URL, else the address this request came to.
 func (s *Server) publicOrigin(r *http.Request) string {
-	if o := strings.TrimSuffix(s.cfg.PublicURL, "/"); o != "" {
+	if o := strings.TrimSuffix(s.publicAddr(), "/"); o != "" {
 		return o
 	}
 	scheme := "http"
@@ -285,7 +285,7 @@ func (s *Server) triggerTabLinks(job sealed.BackupJob, open string) []view.Actio
 // came — or the declared one is a local name or an address of a private
 // network, a loopback, a link-local or a shared (CGNAT) one.
 func (s *Server) instanceLocal() bool {
-	u, err := url.Parse(strings.TrimSpace(s.cfg.PublicURL))
+	u, err := url.Parse(strings.TrimSpace(s.publicAddr()))
 	if err != nil || u.Hostname() == "" {
 		return true
 	}

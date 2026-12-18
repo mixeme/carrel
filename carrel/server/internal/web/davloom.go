@@ -37,7 +37,7 @@ var deviceKinds = []struct {
 // davloomAddress is the address a client is given (plan S-27): the public
 // origin's /dav/ when there is one, else the port on this host.
 func (s *Server) davloomAddress() string {
-	if o := strings.TrimSuffix(s.cfg.PublicURL, "/"); o != "" {
+	if o := strings.TrimSuffix(s.publicAddr(), "/"); o != "" {
 		return o + "/dav/"
 	}
 	return "http://127.0.0.1:" + strconv.Itoa(s.cfg.DAVloomPort) + "/"

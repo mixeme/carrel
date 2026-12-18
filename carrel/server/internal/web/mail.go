@@ -78,7 +78,7 @@ func (s *Server) mailPolicy() mailPolicy {
 // which anybody may name (audit №4, А4-6; the owner's decision of
 // 25.11.2026: without it no letter goes at all).
 func (s *Server) mailConfigured() bool {
-	return s.cfg.PublicURL != "" && s.users.SMTP().Configured()
+	return s.publicAddr() != "" && s.users.SMTP().Configured()
 }
 
 // noPublicAddress is why nothing is sent on an instance without its public
@@ -91,7 +91,7 @@ var errNoPublicAddress = errors.New(noPublicAddress)
 // mailOffReason is why mail is off: why, the relay's own reason, while there
 // is no relay; with one, the public address missing (А4-6).
 func (s *Server) mailOffReason(why string) string {
-	if s.users.SMTP().Configured() && s.cfg.PublicURL == "" {
+	if s.users.SMTP().Configured() && s.publicAddr() == "" {
 		return noPublicAddress
 	}
 	return why
@@ -107,7 +107,7 @@ func (s *Server) sendSystemMail(ctx context.Context, to, subject, body string) (
 // sendWith sends one of the instance's own letters through relay: the stored
 // one, or the one typed in the settings for the test letter (Ад37).
 func (s *Server) sendWith(ctx context.Context, relay cmail.Relay, to, subject, body string) (string, error) {
-	if s.cfg.PublicURL == "" {
+	if s.publicAddr() == "" {
 		return "", errNoPublicAddress
 	}
 	data, err := cmail.Build(relay, cmail.Message{To: []string{to}, Subject: subject, Text: body}, time.Now())

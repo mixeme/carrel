@@ -783,7 +783,7 @@ func (s *Server) forgotWipePage(w http.ResponseWriter, r *http.Request, token, l
 // Carrel's.
 func (s *Server) getOffline(w http.ResponseWriter, r *http.Request) {
 	host := "the server"
-	if u, err := url.Parse(strings.TrimSpace(s.cfg.PublicURL)); err == nil && u.Host != "" {
+	if u, err := url.Parse(strings.TrimSpace(s.publicAddr())); err == nil && u.Host != "" {
 		host = u.Host
 	}
 	s.writePage(w, r, http.StatusOK, view.OfflinePage{Plain: view.Plain{Title: "Carrel", Notices: []view.Notice{{

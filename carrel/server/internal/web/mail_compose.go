@@ -2070,7 +2070,7 @@ func (s *Server) writeLetter(r *http.Request, ls letterSender, choice mailChoice
 // relayLetter writes a letter and hands it to the relay whole: one
 // recipient refused, it goes to nobody.
 func (s *Server) relayLetter(r *http.Request, ls letterSender, to []string, subject, typed string, links []string, files []cmail.Attachment) error {
-	if s.cfg.PublicURL == "" {
+	if s.publicAddr() == "" {
 		return errNoPublicAddress // А4-6
 	}
 	d := &mailDraft{Subject: subject, Body: typed}

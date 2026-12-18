@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"net/netip"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"carrel.dev/carrel/server/internal/conf"
@@ -264,6 +266,17 @@ type Server struct {
 	// sense of now goes through it — a record's dates are the record's.
 	// Tests freeze it (SetClock) so a fixture is the same tomorrow.
 	clock func() time.Time
+	// publicMu guards publicSaved, the address the installation check saved
+	// in this run (review 15.12.2026, finding 54). cfg.PublicURL itself is
+	// never written: the proxy reads it too, and an unsynchronised write
+	// there races with it.
+	publicMu    sync.RWMutex
+	publicSaved string // "" — cfg.PublicURL stands
+	// hostOnly is whether the cookies carry the __Host- prefix. It is
+	// decided once, at the first request, and kept: a name that changed
+	// under a browser's hands threw every signed-in person to /login when
+	// the installation check saved another address (finding 54).
+	hostOnly atomic.Pointer[bool]
 }
 
 // now is the instant this answer calls "now".
@@ -388,7 +401,33 @@ func (s *Server) Static(prefix string, h http.Handler) {
 // plain name is then no session. Plain http or a base path cannot carry the
 // prefix, and keep the plain names.
 func (s *Server) hostCookies() bool {
-	return strings.HasPrefix(strings.ToLower(s.cfg.PublicURL), "https://") && s.cookiePath() == "/"
+	if v := s.hostOnly.Load(); v != nil {
+		return *v
+	}
+	v := strings.HasPrefix(strings.ToLower(s.publicAddr()), "https://") && s.cookiePath() == "/"
+	s.hostOnly.Store(&v)
+	return v
+}
+
+// publicAddr is the address links are built from: the one the installation
+// check saved in this run, else the declared one.
+func (s *Server) publicAddr() string {
+	s.publicMu.RLock()
+	held := s.publicSaved
+	s.publicMu.RUnlock()
+	if held != "" {
+		return held
+	}
+	return s.cfg.PublicURL
+}
+
+// setPublicAddr keeps the address the installation check saved. The cookie
+// names do not follow it: they were decided at the first request, and a name
+// that changed under a browser's hands is a session lost (finding 54).
+func (s *Server) setPublicAddr(origin string) {
+	s.publicMu.Lock()
+	s.publicSaved = origin
+	s.publicMu.Unlock()
 }
 
 // sidCookie is the session cookie's name.
@@ -447,7 +486,7 @@ func (s *Server) secureCookies(r *http.Request) bool {
 	if s.fromTrustedProxy(r) && strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
 		return true
 	}
-	return strings.HasPrefix(strings.ToLower(s.cfg.PublicURL), "https://")
+	return strings.HasPrefix(strings.ToLower(s.publicAddr()), "https://")
 }
 
 func (s *Server) trustedAddr(a netip.Addr) bool {
