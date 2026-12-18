@@ -188,6 +188,11 @@ func (s *Server) runInstallCheck(ctx context.Context, sess *session.Session, ori
 	defer s.probes.done(tok)
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, origin+"/healthz", nil)
 	req.Header.Set(probeHeader, tok)
+	// The session's cookie goes with the probe, so the Cookie row can tell
+	// whether it comes back through the proxy (review 15.12.2026, step 20).
+	if cookie != nil {
+		req.AddCookie(&http.Cookie{Name: cookie.Name, Value: cookie.Value})
+	}
 	start := time.Now()
 	resp, err := client.Do(req)
 	took := time.Since(start)
@@ -290,6 +295,8 @@ func (s *Server) runInstallCheck(ctx context.Context, sess *session.Session, ori
 	switch {
 	case seen == nil:
 		row("Cookie", view.CheckUnknown, "the request did not reach Carrel", "Fix the first row first.")
+	case !seen.Cookie:
+		row("Cookie", view.CheckBad, "the session cookie did not come back", "The proxy drops or rewrites Cookie: the session is lost on every request behind it.")
 	case strings.HasPrefix(origin, "https://") && !seen.Secure:
 		row("Cookie", view.CheckBad, "HttpOnly, SameSite=Lax · without Secure", "The scheme row: Carrel does not see https, so the cookie is not marked Secure.")
 	default:

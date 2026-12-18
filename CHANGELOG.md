@@ -18,6 +18,26 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.24 — 2026-12-19
+
+**server** — the Cookie row of the installation check now checks the
+cookie. Step 20 of the review plan of 15.12.2026
+(`review-2026-12-15-fixes.md`, the remark on `install.go:289`).
+
+The row said «came back» without looking: `probeSeen.Cookie` was never
+read, and the probe request carried no cookie at all, so a proxy that
+drops `Cookie` was called fine. The probe now sends the session's cookie,
+and the row reads whether it came back — «the session cookie did not come
+back», with the proxy as its advice. `TestTheCookieRowChecksThatTheCookieCameBack`
+(`internal/web/install_cookie_row_test.go`): a proxy that strips the
+cookie was «ok · came back» before, and is refused after.
+
+The other remark of that pair, `admin_settings.go:70` (`strconv.Atoi`
+without a check), was looked at and is not a defect: a non-numeric port is
+refused by `CheckSMTP` at its row and a non-numeric lifetime by
+`inRange`. A test written for it was green on the old code and was
+dropped; the report notes why.
+
 ## v0.6.23 — 2026-12-19
 
 **server** — the last six low findings of step 19 of the review plan of
