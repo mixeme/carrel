@@ -17,6 +17,7 @@ import (
 	"io"
 	"net/http"
 	"reflect"
+	"slices"
 )
 
 // ViewMode distinguishes a full page from a fragment (C-7.1). The client sends
@@ -140,9 +141,10 @@ func (JSONRenderer) JSON(w http.ResponseWriter, status int, body any) error {
 }
 
 // Event puts the fragment envelope on one data line: encoding/json writes no
-// newline inside it.
+// newline inside it. Like the other answers it folds nil lists to []
+// (C-6.1; review 15.12.2026, finding 50).
 func (JSONRenderer) Event(w io.Writer, event, target string, body any, extra []OOB) error {
-	data, err := json.Marshal(FragmentPayload{Target: target, Body: body, Extra: extra})
+	data, err := json.Marshal(withEmptyLists(FragmentPayload{Target: target, Body: body, Extra: extra}))
 	if err != nil {
 		return err
 	}
@@ -248,4 +250,11 @@ func FragmentTarget(r *http.Request) string {
 		return t
 	}
 	return TargetMain
+}
+
+// ValidTarget reports whether t names a zone of C-7.2. The list is closed:
+// a request for a zone the page does not have is an error, not an empty
+// answer (C-7.2; review 15.12.2026, finding 52).
+func ValidTarget(t string) bool {
+	return slices.Contains(Targets(), t)
 }

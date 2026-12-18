@@ -201,8 +201,10 @@ func (s *Server) letterRow(tf timeFmt, blob sealed.Blob, l *fanout.Letter) view.
 	}
 	// Which way the letter went: from the mailbox's own address it is one
 	// the person wrote — «to …»; otherwise one they received — «from …».
+	// The address is compared whole: «me@example.com» inside
+	// «notme@example.com» is another address (review 15.12.2026, finding 40).
 	who, word := l.From, "from "
-	if strings.Contains(strings.ToLower(l.From), strings.ToLower(m.Address)) {
+	if own := strings.ToLower(strings.TrimSpace(m.Address)); own != "" && fromOwnAddresses(l.From, own) {
 		who, word = l.To, "to "
 		if who == "" {
 			who = l.CC
@@ -214,6 +216,18 @@ func (s *Server) letterRow(tf timeFmt, blob sealed.Blob, l *fanout.Letter) view.
 	row.Caption = text("letter")
 	row.Href = s.route(s.letterHref(m, l.Folder, imap.UID(l.UID)))
 	return row
+}
+
+// fromOwnAddresses reports whether the From header of a letter names one of
+// the addresses own, compared whole: a header of several writers is theirs
+// if any of them is (review 15.12.2026, finding 40).
+func fromOwnAddresses(from, own string) bool {
+	for _, a := range headerAddresses(from) {
+		if strings.ToLower(strings.TrimSpace(a)) == own {
+			return true
+		}
+	}
+	return false
 }
 
 // mailSearchNote is what the results say of what the mail servers searched

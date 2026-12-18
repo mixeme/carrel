@@ -100,6 +100,12 @@ func linkPatch(obj *model.Object, props []string, moved map[string]string) (*mod
 			for name, value := range v.Params {
 				ops = append(ops, model.SetParam{Prop: prop, Index: i, Param: name, Value: value})
 			}
+			// SetValues builds a new value without its group; Apple's
+			// item1.RELATED + item1.X-ABLABEL pair would lose the label
+			// (review 15.12.2026, finding 29).
+			if v.Group != "" {
+				ops = append(ops, model.SetGroup{Prop: prop, Index: i, Group: v.Group})
+			}
 		}
 	}
 	if len(ops) == 0 {

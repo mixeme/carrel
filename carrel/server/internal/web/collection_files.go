@@ -288,11 +288,20 @@ func (s *Server) renameFolder(ctx context.Context, conn sealed.Connection, col s
 	if err != nil {
 		return sealed.Collection{}, err
 	}
-	newPath := path.Dir(strings.TrimSuffix(col.Path, "/")) + "/" + name + "/"
+	newPath := renamedFolderPath(col.Path, name)
 	if err := files.Move(ctx, col.Path, newPath, false); err != nil {
 		return sealed.Collection{}, err
 	}
 	renamed := col
 	renamed.Path, renamed.Name, renamed.ChangeTag = newPath, name, ""
 	return renamed, nil
+}
+
+// renamedFolderPath is where a folder of a storage lies after it took name:
+// beside its old place, under the root as "/name/". path.Dir of "/Docs/" is
+// "/" and joining it with "/" gave "//Docs2/" (review 15.12.2026, finding
+// 46), so the parent is trimmed of its slash first and "/" alone stays one.
+func renamedFolderPath(oldPath, name string) string {
+	parent := strings.TrimSuffix(path.Dir(strings.TrimSuffix(oldPath, "/")), "/")
+	return parent + "/" + name + "/"
 }

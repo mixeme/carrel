@@ -18,6 +18,45 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.20 — 2026-12-18
+
+**both** — eight more low findings from step 19 of the review plan of
+15.12.2026 (`review-2026-12-15-fixes.md`, findings 24, 29, 40, 46, 47, 48,
+50, 52).
+
+- **24 — duplicates do not say «removed» when the write failed**:
+  `readDuplicates` computes `apart` and `lost` only after `EditDuplicates`
+  wrote, and checks `live`; a full disk no longer shows «1 linked group
+  removed» while the store keeps the group.
+- **29 — a renamed link keeps its Apple group**: `linkPatch` adds
+  `model.SetGroup` for a changed value with a group, so `item1.RELATED`
+  and its `item1.X-ABLABEL` stay together after an import moves the UID.
+- **40 — the direction of a letter compares its whole address**:
+  `letterRow` asks `fromOwnAddresses`, so `notme@example.com` is not
+  «to» for a mailbox `me@example.com`, and an addressless mailbox never
+  says «to».
+- **46 — a renamed top-level folder has no `//` in its path**:
+  `renamedFolderPath` trims the parent's slash before joining; `/Docs/`
+  becomes `/Docs2/`, not `//Docs2/`.
+- **47 — a published folder's `?file=` refuses a folder**:
+  `publicFile` reports `e.Dir` and the page answers not found, instead of
+  a file page of 0 B with a Download that cannot work.
+- **48 — a feed recheck whose kinds were not saved is an error**:
+  `recheckFeed` checks `live`, answers 500 when `EditFeed` fails, and
+  builds the connections page once.
+- **50 — an event carries empty lists as `[]`**: `JSONRenderer.Event`
+  marshals through `withEmptyLists`, as `Page`, `Fragment` and `JSON` do
+  (C-6.1).
+- **52 — an unknown `Carrel-Target` is refused**: `render.ValidTarget`
+  checks the closed list of C-7.2 and `serve` answers 400 «unknown
+  target» instead of 200 echoing the name.
+
+Each has a test red before the change and green after:
+`duplicates_removed_write_test.go`, `import_links_group_test.go`,
+`mail_search_direction_test.go`, `rename_path_test.go`,
+`publish_folder_file_dir_test.go`, `feeds_recheck_write_test.go`,
+`event_empty_lists_test.go`, `fragment_target_test.go`.
+
 ## v0.6.19 — 2026-12-18
 
 **both** — seven low findings from step 19 of the review plan of 15.12.2026

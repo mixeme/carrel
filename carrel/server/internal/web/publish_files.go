@@ -204,7 +204,10 @@ func (s *Server) publishedFilesPage(w http.ResponseWriter, r *http.Request, link
 			return
 		}
 		page.Title = text(more[len(more)-1])
-		s.publicFile(ctx, c, p, s.route("/p/"+token+"/file/"+escapeSegs(strings.Join(more, "/"))), &page)
+		if s.publicFile(ctx, c, p, s.route("/p/"+token+"/file/"+escapeSegs(strings.Join(more, "/"))), &page) {
+			s.tokenNotFound(w, r, time.Now())
+			return
+		}
 		s.textWidth(r, s.postQuery("/p/"+token, url.Values{"file": {rel}}), &page)
 		s.writePage(w, r, http.StatusOK, page)
 		return
@@ -345,15 +348,19 @@ func itemsWord(n int) string {
 // publicFile fills a public page with one file at p (s-publish-9…11): its
 // name, type, size and day under the title, the picture or the text in the
 // page, Download at download — the link's file, or a file of its folder.
-func (s *Server) publicFile(ctx context.Context, c *fileCtx, p, download string, page *view.PublishedPage) {
+// True when p is a folder: a folder is not a file (review 15.12.2026,
+// finding 47), so ?file= on one answers not found and the page stays empty.
+func (s *Server) publicFile(ctx context.Context, c *fileCtx, p, download string, page *view.PublishedPage) bool {
 	e, err := c.files.Stat(ctx, p)
 	switch {
 	case file.NotFound(err):
 		page.Notices, page.Foot = []view.Notice{publicGone()}, nil
-		return
+		return false
 	case err != nil:
 		page.Notices = []view.Notice{publicTrouble()}
-		return
+		return false
+	case e.Dir:
+		return true
 	}
 	mt := fileType(e.Name, e.Type)
 	page.File = &view.PublishedFile{Name: text(e.Name), Size: formatSize(e.Size), Type: text(mt), Preview: view.PreviewNone, Href: download}
@@ -394,6 +401,7 @@ func (s *Server) publicFile(ctx context.Context, c *fileCtx, p, download string,
 	// main one (s-publish-10).
 	reading := page.File.Preview == view.PreviewText || page.File.Preview == view.PreviewMarkdown
 	page.Actions = []view.Action{{ID: "published.download", Label: label, Icon: "i-download", Href: download, Method: "GET", Primary: !reading, Enabled: true}}
+	return false
 }
 
 func escapeSegs(rel string) string {

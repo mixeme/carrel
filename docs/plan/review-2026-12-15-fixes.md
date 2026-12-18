@@ -452,6 +452,22 @@
 - 25 — `internal/web/duplicates_textfrom_test.go` (до правки имя
   коллекции пустой копии, после — `nil`).
 
+Закрыты 18.12.2026 (v0.6.20): 24, 29, 40, 46, 47, 48, 50, 52. Тесты:
+- 24 — `internal/web/duplicates_removed_write_test.go` (до правки «1
+  linked group removed» при ошибке записи);
+- 29 — `internal/web/import_links_group_test.go` (до правки группы
+  RELATED пусты, после — `item1`);
+- 40 — `internal/web/mail_search_direction_test.go` (до правки
+  `notme@example.com` — «to Пётр»);
+- 46 — `internal/web/rename_path_test.go` (до правки путь `//Docs2/`);
+- 47 — `internal/web/publish_folder_file_dir_test.go` (до правки 200 с
+  «· 0 B», после — 404);
+- 48 — `internal/web/feeds_recheck_write_test.go` (до правки 200 при
+  ошибке `EditFeed`, после — 500);
+- 50 — `render/event_empty_lists_test.go` (до правки `sources:null`);
+- 52 — `internal/web/fragment_target_test.go` (до правки 200 и эхо
+  цели, после — 400).
+
 ## Шаг 20. Замечания без правки восьмого захода
 
 Список — в отчёте, блоки «Восьмой заход». Из них стоит поправить

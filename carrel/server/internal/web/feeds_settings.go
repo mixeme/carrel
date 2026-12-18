@@ -408,20 +408,26 @@ func feedNameOf(addr string) string {
 }
 
 // recheckFeed reads a subscription again and says what it answered; the
-// kinds it carries now are kept.
+// kinds it carries now are kept. A write that failed is an error, not a
+// checked feed (review 15.12.2026, finding 48), and the page is built once
+// in the branch that answers it.
 func (s *Server) recheckFeed(w http.ResponseWriter, r *http.Request) {
 	sess, ok := s.requireLogin(w, r)
 	if !ok {
 		return
 	}
-	key, _ := sess.DataKey()
+	key, live := sess.DataKey()
+	if !live {
+		s.notFound(w, r)
+		return
+	}
 	f, ok := s.catalogOf(sess).Subscription(r.FormValue("feed"))
 	if !ok {
 		s.notFound(w, r)
 		return
 	}
-	page := s.connectionsPage(sess, connectionForm{}, nil)
 	if f.FeedCollection().Has(view.KindFile) {
+		page := s.connectionsPage(sess, connectionForm{}, nil)
 		n, took, err := s.probeFolder(r.Context(), f.URL, f.Login, f.Password)
 		page.Shell.Notices = append(page.Shell.Notices, folderTrace(f.URL, n, took, err))
 		s.writePage(w, r, http.StatusOK, page)
@@ -437,9 +443,12 @@ func (s *Server) recheckFeed(w http.ResponseWriter, r *http.Request) {
 	// (s-profile-1).
 	sess.NoteCheck(f.ID, feedCheckTrace(f.URL, f.Login, got, err))
 	if err == nil && len(parsed.Kinds()) > 0 {
-		_ = s.users.EditFeed(sess.AccountID(), key, f.ID, "", "", parsed.Kinds())
+		if werr := s.users.EditFeed(sess.AccountID(), key, f.ID, "", "", parsed.Kinds()); werr != nil {
+			http.Error(w, "could not save the subscription", http.StatusInternalServerError)
+			return
+		}
 	}
-	page = s.connectionsPage(sess, connectionForm{}, nil)
+	page := s.connectionsPage(sess, connectionForm{}, nil)
 	page.Shell.Notices = append(page.Shell.Notices, feedTrace(f.URL, got, parsed, err))
 	s.writePage(w, r, http.StatusOK, page)
 }

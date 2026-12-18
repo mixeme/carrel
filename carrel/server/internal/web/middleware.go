@@ -23,6 +23,10 @@ func (s *Server) handle(pattern string, h handler) {
 func (s *Server) serve(w http.ResponseWriter, r *http.Request, h handler) {
 	setSecretPathHeaders(w, r)
 	now := time.Now()
+	if t := r.Header.Get(render.HeaderTarget); t != "" && !render.ValidTarget(t) {
+		http.Error(w, "unknown target", http.StatusBadRequest)
+		return
+	}
 
 	// /healthz and /about carry no bucket at all (architecture.md): probes
 	// and the licence obligation never see 429, cookie or not.

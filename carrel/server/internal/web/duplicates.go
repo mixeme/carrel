@@ -232,14 +232,22 @@ func (s *Server) readDuplicates(sess *session.Session, prune bool) dupState {
 	apart, lost := 0, map[string][]sealed.RecordRef{}
 	if prune {
 		if kept, changed := dupes.Prune(blob.Duplicates.Linked, present); changed {
-			apart = len(blob.Duplicates.Linked) - len(kept)
-			lost = lostMembers(blob.Duplicates.Linked, kept)
-			key, _ := sess.DataKey()
-			err := s.users.EditDuplicates(sess.AccountID(), key, "", "", func(d *sealed.Duplicates) error {
-				d.Linked, _ = dupes.Prune(d.Linked, present)
-				return nil
-			})
+			key, live := sess.DataKey()
+			var err error
+			if !live {
+				err = errors.New("no data key")
+			} else {
+				err = s.users.EditDuplicates(sess.AccountID(), key, "", "", func(d *sealed.Duplicates) error {
+					d.Linked, _ = dupes.Prune(d.Linked, present)
+					return nil
+				})
+			}
+			// Count only what was written: a failed write leaves the groups
+			// in the store, and the screen must not say they were removed
+			// (review 15.12.2026, finding 24).
 			if err == nil {
+				apart = len(blob.Duplicates.Linked) - len(kept)
+				lost = lostMembers(blob.Duplicates.Linked, kept)
 				blob.Duplicates.Linked = kept
 			}
 		}
