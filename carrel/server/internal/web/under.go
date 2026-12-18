@@ -100,7 +100,11 @@ func (s *Server) sheetBack(r *http.Request, back string, referer bool) string {
 		return p
 	}
 	if p := strings.TrimPrefix(back, s.basePath); strings.HasPrefix(p, "/app/") && !strings.Contains(p, "//") && !strings.Contains(p, "..") && !strings.Contains(p, "\\") {
-		return p
+		// A path the browser cannot give back — /app/%zz — is no page to
+		// return to (review 15.12.2026, finding 41).
+		if _, err := url.Parse(p); err == nil {
+			return p
+		}
 	}
 	if p, ok := s.returnPath(r, r.Referer()); ok && referer {
 		return p

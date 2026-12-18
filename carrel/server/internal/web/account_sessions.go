@@ -1,6 +1,7 @@
 package web
 
 import (
+	"errors"
 	"net/http"
 	"net/url"
 	"sort"
@@ -8,6 +9,7 @@ import (
 	"time"
 
 	"carrel.dev/carrel/server/internal/session"
+	"carrel.dev/carrel/server/internal/user"
 	"carrel.dev/carrel/server/view"
 )
 
@@ -99,27 +101,56 @@ func (s *Server) deleteAction(sess *session.Session) view.Action {
 // postAccountSessions ends one session or every other; true when the op was
 // one of them. A session a sign-in secret bought takes its secret with it
 // (D-1.3): End on that row means «this browser no longer enters without the
-// password», not merely «this session is over».
+// password», not merely «this session is over». The secret goes before the
+// session: a record that could not be revoked would let the same browser
+// back in on its next request, so the end is refused with a warning instead
+// (review 15.12.2026, finding 61).
 func (s *Server) postAccountSessions(w http.ResponseWriter, r *http.Request, sess *session.Session) bool {
+	revoked := func(id string) bool {
+		err := s.users.RevokeSignInSecret(sess.AccountID(), id)
+		return err == nil || errors.Is(err, user.ErrNotFound)
+	}
 	switch r.FormValue("op") {
 	case "end":
 		if pub := r.FormValue("s"); pub != "" && pub != sess.PublicID() {
-			signIn, ended := s.sessions.EndPublic(sess.AccountID(), pub)
-			if !ended {
+			var signIn string
+			known := false
+			for _, in := range s.sessions.SessionsOf(sess.AccountID()) {
+				if in.PublicID == pub {
+					signIn, known = in.SignIn, true
+				}
+			}
+			if !known {
+				s.notFound(w, r)
+				return true
+			}
+			if signIn != "" && !revoked(signIn) {
+				warnOnNextPage(sess, "The session was not ended: the remembered sign-in could not be revoked.")
+				s.redirect(w, r, "/app/settings/account")
+				return true
+			}
+			if _, ended := s.sessions.EndPublic(sess.AccountID(), pub); !ended {
 				s.notFound(w, r)
 				return true
 			}
 			if signIn != "" {
-				_ = s.users.RevokeSignInSecret(sess.AccountID(), signIn)
 				s.sessions.EndSignIn(sess.AccountID(), signIn)
 			}
 		}
 	case "end-others":
+		failed := false
 		for _, id := range s.sessions.SignInsOf(sess.AccountID()) {
 			if id == sess.SignIn() {
 				continue
 			}
-			_ = s.users.RevokeSignInSecret(sess.AccountID(), id)
+			if !revoked(id) {
+				failed = true
+			}
+		}
+		if failed {
+			warnOnNextPage(sess, "The other sessions were not ended: a remembered sign-in could not be revoked.")
+			s.redirect(w, r, "/app/settings/account")
+			return true
 		}
 		s.sessions.EndAccountExcept(sess.AccountID(), sess.ID())
 	default:

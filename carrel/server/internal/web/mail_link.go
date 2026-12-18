@@ -137,7 +137,12 @@ func (s *Server) postMailSend(w http.ResponseWriter, r *http.Request) {
 		s.writeMailSheet(w, r, s.mailLinkSheet(r, sess, l, r.PostForm, err.Error()))
 		return
 	}
-	back, _ := url.Parse(s.mailLinkBack(r))
+	// The letter has gone: a back the browser cannot give back is the
+	// fallback page, never a panic after the send (review 15.12.2026, finding 41).
+	back, err := url.Parse(s.mailLinkBack(r))
+	if err != nil || back == nil {
+		back = &url.URL{Path: "/app/files/published"}
+	}
 	q := back.Query()
 	q.Set("sent", strconv.Itoa(n))
 	back.RawQuery = q.Encode()

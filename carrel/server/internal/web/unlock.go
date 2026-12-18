@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/internal/session"
 	"carrel.dev/carrel/server/render"
 	"carrel.dev/carrel/server/view"
@@ -175,15 +176,36 @@ func (s *Server) postSettingsUnlock(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	if !render.WantsFragment(r) || what == unlockDavloom || what == unlockProfile || what == unlockTrigger {
+	if !render.WantsFragment(r) || what == unlockDavloom || what == unlockProfile || what == unlockTrigger || passwordSheet(what, s.catalogOf(sess)) {
 		// A plain form goes back to the page the sheet was opened over; it
-		// draws the open window itself, and what was just issued.
+		// draws the open window itself, and what was just issued. A
+		// connection, a feed or a mailbox sent by the live layer goes there
+		// too: the page draws the shown password, while the same sheet
+		// would come again empty (review 15.12.2026, finding 56).
 		s.redirect(w, r, back)
 		return
 	}
 	top := s.buildShell(sess, "").Top
 	extraOOB := []render.OOB{{Target: render.TargetTopbar, Body: top}}
 	_ = s.render.Fragment(w, r, http.StatusOK, render.TargetSheet, s.unlockSheet(sess, "", back, what, extra), extraOOB)
+}
+
+// passwordSheet reports whether what names a saved password a connector,
+// a feed or a mailbox holds (for= is their ID): the sheet asks for the
+// person's password, and the answer is the page with it shown, not the page
+// of the same sheet.
+func passwordSheet(what string, blob sealed.Blob) bool {
+	if what == "" {
+		return false
+	}
+	if _, ok := blob.Subscription(what); ok {
+		return true
+	}
+	if _, ok := blob.Mailbox(what); ok {
+		return true
+	}
+	_, ok := blob.Connection(what)
+	return ok
 }
 
 // holdDevice keeps Add device as typed while the password's sheet is asked

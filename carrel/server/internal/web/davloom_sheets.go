@@ -58,10 +58,6 @@ func (s *Server) postDavloomScope(w http.ResponseWriter, r *http.Request) {
 	blob := s.catalogOf(sess)
 	sc := user.DeviceScope{ReadOnly: d.ReadOnly}
 	kinds := map[view.Kind]bool{}
-	for _, k := range d.ScopeKinds {
-		kinds[view.Kind(k)] = true
-		sc.Kinds = append(sc.Kinds, view.Kind(k))
-	}
 	ticked := map[string]bool{}
 	for _, v := range r.PostForm["col"] {
 		account, path, ok := strings.Cut(v, "|")
@@ -71,8 +67,10 @@ func (s *Server) postDavloomScope(w http.ResponseWriter, r *http.Request) {
 		}
 		ticked[v] = true
 		sc.Cols = append(sc.Cols, store.DeviceScope{AccountID: account, Path: path})
-		if !slices.ContainsFunc(col.Kinds, func(k view.Kind) bool { return kinds[k] }) {
-			for _, k := range col.Kinds {
+		// The kinds are the ones the ticked collections carry, no more: what
+		// is ticked is what the device sees (review 15.12.2026, finding 57).
+		for _, k := range col.Kinds {
+			if !kinds[k] {
 				kinds[k] = true
 				sc.Kinds = append(sc.Kinds, k)
 			}

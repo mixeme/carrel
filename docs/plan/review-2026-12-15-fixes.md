@@ -468,6 +468,24 @@
 - 52 — `internal/web/fragment_target_test.go` (до правки 200 и эхо
   цели, после — 400).
 
+Закрыты 18.12.2026 (v0.6.21): 31, 32, 41, 56, 57, 58, 59, 60, 61. Тесты:
+- 31 — `internal/web/deletion_refs_snapshot_test.go` (до правки 104
+  клона состояния на лист из 100 элементов);
+- 32 — `internal/web/files_follow_errors_test.go` (до правки строка
+  очереди «done» с пустой заметкой при ошибке настройки);
+- 41 — `internal/web/mail_link_back_test.go` (до правки паника после
+  отправки письма на `back=/app/%zz`);
+- 56 — `internal/web/unlock_reveal_fragment_test.go` (до правки 200 с
+  тем же листом на фрагменте);
+- 57 — `internal/web/davloom_scope_kinds_test.go` (до правки
+  `[contact file]`, после — `[contact]`);
+- 58 — `internal/web/account_cancel_pending_test.go` (до правки
+  `PendingEmail` и токен живы);
+- 59 — `internal/web/escrow_errors_test.go` (до правки уведомлений нет);
+- 60 — `internal/web/escrow_errors_test.go` (до правки ошибка у `temp`);
+- 61 — `internal/web/account_sessions_revoke_test.go` (до правки сеанс
+  завершён без предупреждения).
+
 ## Шаг 20. Замечания без правки восьмого захода
 
 Список — в отчёте, блоки «Восьмой заход». Из них стоит поправить

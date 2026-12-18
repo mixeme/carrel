@@ -264,6 +264,11 @@ func (s *Server) buildEscrowPage(r *http.Request, sess *session.Session, errText
 			page.Confirm = &sheet
 		}
 	}
+	if errText != "" && page.Confirm == nil {
+		// Any other refusal — a withdraw that did not go — is said over the
+		// page, not left without a word (review 15.12.2026, finding 59).
+		page.Notices = append(page.Notices, view.Notice{Role: view.NoticeAlert, Body: text(errText)})
+	}
 	return page
 }
 
@@ -402,7 +407,16 @@ func (s *Server) buildAdminEscrowPage(sess *session.Session, flash adminEscrowFl
 		), "escrow.master.change", "Change")
 		legend(&page.Master, "Master password")
 		if flash.masterErr != "" {
-			page.Master.Sets[0].Rows[len(page.Master.Sets[0].Rows)-1].Error = text(flash.masterErr)
+			// The master change's refusal stands at the field it concerns:
+			// the current password, else the new one (review 15.12.2026,
+			// finding 60).
+			at := len(page.Master.Sets[0].Rows) - 1
+			for i, row := range page.Master.Sets[0].Rows {
+				if row.Name == "current" {
+					at = i
+				}
+			}
+			page.Master.Sets[0].Rows[at].Error = text(flash.masterErr)
 		}
 		// The temporary password is offered, and the administrator may type
 		// another: it is what they hand over (s-admin-6).
@@ -418,7 +432,16 @@ func (s *Server) buildAdminEscrowPage(sess *session.Session, flash adminEscrowFl
 		page.Recover.Actions[0].Danger = true
 		legend(&page.Recover, "Recover an account")
 		if flash.recoverErr != "" {
+			// The refusal stands at what is wrong: the login for a self
+			// recovery, else the master password — not the temporary
+			// password a person is about to hand over (review 15.12.2026,
+			// finding 60).
 			at := len(page.Recover.Sets[0].Rows) - 1
+			for i, row := range page.Recover.Sets[0].Rows {
+				if row.Name == "master" {
+					at = i
+				}
+			}
 			if flash.recoverSelf {
 				for i, row := range page.Recover.Sets[0].Rows {
 					if row.Name == "login" {

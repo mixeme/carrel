@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 
 	"carrel.dev/carrel/server/internal/crypt"
 )
@@ -17,6 +18,7 @@ type Store struct {
 	state     State
 	firstRun  bool
 	writeFn   func(path string, data []byte) error
+	snapshots atomic.Int64
 }
 
 // FailWrites makes every later write of the state answer err, as a full
@@ -69,10 +71,16 @@ func (s *Store) FirstRun() bool {
 
 // Snapshot returns a copy of the current state.
 func (s *Store) Snapshot() State {
+	s.snapshots.Add(1)
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.state.clone()
 }
+
+// Snapshots is how many clones of the state this store handed out. A seam
+// for the tests of callers: a page that takes one per item shows here
+// (review 15.12.2026, finding 31).
+func (s *Store) Snapshots() int { return int(s.snapshots.Load()) }
 
 // ConnectionCount returns how many DAV connections an account has without
 // opening the sealed blob (S-3).

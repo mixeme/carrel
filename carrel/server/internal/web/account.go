@@ -125,12 +125,14 @@ func (s *Server) postSettingsAccount(w http.ResponseWriter, r *http.Request) {
 }
 
 // changeAddress asks to confirm the address typed in the form, unless it is
-// the one in use and confirmed or the one already waiting.
+// the one in use and confirmed or the one already waiting. The address in
+// use, typed while another waits, cancels the waiting one: RequestEmail
+// clears it (review 15.12.2026, finding 58).
 func (s *Server) changeAddress(r *http.Request, sess *session.Session, flash *accountFlash) {
 	email := strings.TrimSpace(r.FormValue("email"))
 	snap := s.store.Snapshot()
 	u := snap.UserByID(sess.AccountID())
-	if u == nil || email == "" || strings.EqualFold(email, u.Email) && (u.EmailConfirmed || u.PendingEmail == "") ||
+	if u == nil || email == "" || strings.EqualFold(email, u.Email) && u.PendingEmail == "" ||
 		strings.EqualFold(email, u.PendingEmail) {
 		return
 	}

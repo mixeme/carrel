@@ -18,6 +18,45 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.21 — 2026-12-18
+
+**server** — nine more low findings from step 19 of the review plan of
+15.12.2026 (`review-2026-12-15-fixes.md`, findings 31, 32, 41, 56, 57, 58,
+59, 60, 61).
+
+- **31 — the delete sheet reads the published links once for all its
+  items**: `deletionRefs` called `PublishedLinks` inside the loop, and each
+  call clones the instance state; a hundred files took 104 clones. They are
+  read once before the loop. `store.Store` gains `Snapshots()`, the counter
+  the test reads.
+- **32 — a move or a rename whose follow-up failed says so**: `afterPlaced`
+  checks `live` and appends the errors of `FollowPublishedFiles` and
+  `SetAttachmentFolder` to the queue row's note instead of throwing them
+  away.
+- **41 — a letter sent with a broken `back` still redirects**:
+  `postMailSend` checks the error of `url.Parse` and falls back to
+  `/app/files/published`; `sheetBack` no longer accepts a path the browser
+  cannot give back (`/app/%zz`).
+- **56 — «Show password» through the live layer leaves the sheet**: after
+  the right password for a connection, a feed or a mailbox,
+  `postSettingsUnlock` redirects to `back` as it does for davloom, profile
+  and trigger, so the page draws the shown password.
+- **57 — a davloom device's kinds come from the ticked collections**:
+  unticking every calendar no longer leaves «events» in `ScopeKinds`.
+- **58 — typing the address in use cancels a pending one**: `changeAddress`
+  no longer returns early on it, and `RequestEmail` clears `PendingEmail`
+  and burns the link.
+- **59 — a failed withdraw of the deposited key is said**: the escrow page
+  puts the refusal into its notices when no deposit sheet carries it.
+- **60 — a failed recovery stands at its own field**: `recoverErr` goes to
+  `master` (`login` for a self recovery), `masterErr` to `current` — not to
+  the temporary password or «Repeat».
+- **61 — an End whose sign-in secret could not be revoked is refused**:
+  `postAccountSessions` revokes before ending, keeps the session when the
+  write fails, and warns on the next page.
+
+Each has a test red before the change and green after.
+
 ## v0.6.20 — 2026-12-18
 
 **both** — eight more low findings from step 19 of the review plan of
