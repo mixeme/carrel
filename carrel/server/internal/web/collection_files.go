@@ -12,6 +12,7 @@ import (
 	"carrel.dev/carrel/server/internal/provider/file"
 	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/internal/session"
+	"carrel.dev/carrel/server/internal/user"
 	"carrel.dev/carrel/server/view"
 )
 
@@ -118,14 +119,20 @@ func (m *collectionMove) runFiles(ctx context.Context) (string, *view.Notice) {
 			return "", davRefusal(moveCollectionRefusal(m.title(), label), m.conn, "PROPFIND", m.col.Path, err)
 		}
 	}
-	if n, err := file.CopyTree(ctx, src, m.col.Path, dst, newPath, m.s.cfg.FilesMaxEntries); err != nil {
-		// The name was free when it was looked up: what stands there now is
-		// what this copy made, and a half copy is not left behind (S-12.2).
-		_ = dst.Delete(context.WithoutCancel(ctx), newPath, "")
+	if n, made, err := file.CopyTree(ctx, src, m.col.Path, dst, newPath, m.s.cfg.FilesMaxEntries); err != nil {
+		// What this copy made is taken back; a folder that was already there —
+		// another client made it between the look-up and the MKCOL — is not
+		// ours and stays (review 15.12.2026, finding 42).
+		if made {
+			_ = dst.Delete(context.WithoutCancel(ctx), newPath, "")
+		}
 		notice := davRefusal(moveCollectionRefusal(m.title(), label), m.dest, "PUT", newPath, err)
 		if n > 0 {
 			notice.Body = text(fmt.Sprintf("%s stopped after %s, so the new folder there was taken back. %s is as it was.",
 				connLabel(m.dest), plural(n, "entry"), label))
+		}
+		if !made {
+			notice.Body = text(fmt.Sprintf("Something already lives at %s on %s: it was made by another client while this move was starting. Nothing was copied or deleted.", newPath, connLabel(m.dest)))
 		}
 		return "", notice
 	}
@@ -152,6 +159,9 @@ func (m *collectionMove) runFiles(ctx context.Context) (string, *view.Notice) {
 		n.Details = davRefusal(moveCollectionRefusal("", label), m.conn, "DELETE", m.col.Path, err).Details
 		return "", n
 	}
+	// Its links open the new folder (Б41, review 15.12.2026, finding 43).
+	_, _ = m.s.users.FollowPublished(m.sess.AccountID(), user.Place{AccountID: m.conn.ID, Col: m.col.Path},
+		user.Place{AccountID: m.dest.ID, Col: m.placed.Path}, m.dest)
 	if err := m.place(true); err != nil {
 		return "", m.kept("Moved, but the list of collections still names the original",
 			"The folder was moved and the original deleted; run re-discovery on its connection to take it out.", nil)
@@ -263,6 +273,9 @@ func (s *Server) renameFileCollection(w http.ResponseWriter, r *http.Request, se
 		}))
 		return
 	}
+	// Its links open the new folder (Б41, review 15.12.2026, finding 43).
+	_, _ = s.users.FollowPublished(sess.AccountID(), user.Place{AccountID: conn.ID, Col: col.Path},
+		user.Place{AccountID: conn.ID, Col: renamed.Path}, conn)
 	s.redirect(w, r, "/app/settings/connections")
 }
 

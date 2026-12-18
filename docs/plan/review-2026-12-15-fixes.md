@@ -332,6 +332,18 @@
   `Refused`. Проверка: отказ, исправленный пароль, успешная проверка —
   карточка без «The feed asks for a password…».
 
+Закрыт 18.12.2026 (v0.6.16): все три.
+- 42: `file.CopyTree` возвращает `(n, made, err)`; `runFiles` и `place`
+  удаляют созданное только при `made`; чужая папка остаётся, уведомление
+  «Something already lives at …». Тест
+  `TestAFolderMadeMeanwhileOnTheDestinationIsNotDeleted`.
+- 43: `FollowPublished` в `runFiles` (после удаления оригинала) и в
+  `renameFileCollection` (после `PlaceMovedCollection`). Тест
+  `TestPublishedLinksFollowAFolderCollection`.
+- 44: `Session.NoteReading` не переносит прежний `Refused`, когда чтение
+  фида успешно (`Fetched`). Тест
+  `TestARefusedFeedIsClearAfterASuccessfulCheck`.
+
 ## Шаг 16. `carrel-wipe` при работающем сервере (находка 49; средняя)
 
 **Где:** `cmd/carrel-wipe/main.go:33`; `internal/store/store.go:36`, `:95`;

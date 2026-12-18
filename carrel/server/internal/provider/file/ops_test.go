@@ -107,9 +107,9 @@ func TestFileOperations(t *testing.T) {
 		t.Errorf("copy = %q", got)
 	}
 
-	n, err := CopyTree(ctx, p, docs+"tree/", p, docs+"tree copy/", 100)
-	if err != nil || n != 3 {
-		t.Fatalf("copy tree: %d, %v", n, err)
+	n, made, err := CopyTree(ctx, p, docs+"tree/", p, docs+"tree copy/", 100)
+	if err != nil || n != 3 || !made {
+		t.Fatalf("copy tree: %d, %v, made %v", n, err, made)
 	}
 	if one, _ := srv.File(docs + "tree copy/one.md"); one != "1" {
 		t.Errorf("one.md = %q", one)
@@ -117,11 +117,11 @@ func TestFileOperations(t *testing.T) {
 	if two, _ := srv.File(docs + "tree copy/deep/two.md"); two != "22" {
 		t.Errorf("deep/two.md = %q", two)
 	}
-	if n, err := CopyTree(ctx, p, docs+"tree/", p, docs+"tree copy/", 100); n != 0 || !dav.IsStatus(err, http.StatusMethodNotAllowed) {
-		t.Errorf("copy tree onto a taken name: %d, %v", n, err)
+	if n, made, err := CopyTree(ctx, p, docs+"tree/", p, docs+"tree copy/", 100); n != 0 || made || !dav.IsStatus(err, http.StatusMethodNotAllowed) {
+		t.Errorf("copy tree onto a taken name: %d, %v, made %v", n, err, made)
 	}
-	if n, err := CopyTree(ctx, p, docs+"tree/", p, docs+"short/", 1); n != 1 || !errors.Is(err, ErrTooMany) {
-		t.Errorf("copy tree past the cap: %d, %v", n, err)
+	if n, made, err := CopyTree(ctx, p, docs+"tree/", p, docs+"short/", 1); n != 1 || !made || !errors.Is(err, ErrTooMany) {
+		t.Errorf("copy tree past the cap: %d, %v, made %v", n, err, made)
 	}
 }
 

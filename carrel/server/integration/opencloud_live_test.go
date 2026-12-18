@@ -127,7 +127,7 @@ func TestOpenCloudFiles(t *testing.T) {
 	if _, err := p.UploadCreate(ctx, tree+"one.md", strings.NewReader("1")); err != nil {
 		t.Fatalf("seed tree: %v", err)
 	}
-	if n, err := file.CopyTree(ctx, p, tree, p, copyOf, 100); err != nil || n != 1 {
+	if n, _, err := file.CopyTree(ctx, p, tree, p, copyOf, 100); err != nil || n != 1 {
 		t.Fatalf("copy tree: %d entries, %v", n, err)
 	}
 	rc, _, err := p.Get(ctx, copyOf+"one.md", nil)

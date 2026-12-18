@@ -30,7 +30,10 @@ func readingKey(accountID, path string) string { return accountID + "\x00" + pat
 // NoteReading folds one read into the collection's reading: the later time and
 // the newer change win, so reading one kind of a calendar does not hide what
 // reading another kind saw. A fetch of a feed (Fetched) replaces the last
-// one's measure; a read that measured nothing keeps it.
+// one's measure and clears a refusal that came before it: a feed that was
+// refused and then read fine is no longer refused (review 15.12.2026,
+// finding 44). A read that measured nothing keeps the measure and the
+// refusal; the refusal is judged by its time against At.
 func (s *Session) NoteReading(accountID, path string, r Reading) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -44,15 +47,15 @@ func (s *Session) NoteReading(accountID, path string, r Reading) {
 	old := s.readings[k]
 	if !r.Fetched {
 		r.Fetched, r.Size, r.Took = old.Fetched, old.Size, old.Took
+		if r.Refused.Before(old.Refused) {
+			r.Refused, r.Unauthorized, r.Reason = old.Refused, old.Unauthorized, old.Reason
+		}
 	}
 	if r.At.Before(old.At) {
 		r.At = old.At
 	}
 	if r.Changed.Before(old.Changed) {
 		r.Changed = old.Changed
-	}
-	if r.Refused.Before(old.Refused) {
-		r.Refused, r.Unauthorized, r.Reason = old.Refused, old.Unauthorized, old.Reason
 	}
 	s.readings[k] = r
 }

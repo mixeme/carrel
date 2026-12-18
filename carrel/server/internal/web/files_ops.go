@@ -1742,8 +1742,10 @@ func (s *Server) place(ctx context.Context, sess *session.Session, dest *fileCtx
 				return err
 			}
 		}
-		if n, err := file.CopyTree(ctx, src.files, srcPath, dest.files, into, s.cfg.FilesMaxEntries); err != nil {
-			_ = dest.files.Delete(context.WithoutCancel(ctx), into, "")
+		if n, made, err := file.CopyTree(ctx, src.files, srcPath, dest.files, into, s.cfg.FilesMaxEntries); err != nil {
+			if made {
+				_ = dest.files.Delete(context.WithoutCancel(ctx), into, "")
+			}
 			if n == 0 && dav.IsStatus(err, http.StatusMethodNotAllowed) {
 				return err
 			}

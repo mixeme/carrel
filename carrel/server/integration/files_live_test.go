@@ -87,7 +87,7 @@ func runFiles(t *testing.T, client *dav.Client, p *file.Provider, root string) {
 	if _, err := p.UploadCreate(ctx, root+"tree/one.md", strings.NewReader("1")); err != nil {
 		t.Fatal(err)
 	}
-	if n, err := file.CopyTree(ctx, p, root+"tree/", p, root+"tree-copy/", 100); err != nil || n != 1 {
+	if n, _, err := file.CopyTree(ctx, p, root+"tree/", p, root+"tree-copy/", 100); err != nil || n != 1 {
 		t.Fatalf("copy tree: %d, %v", n, err)
 	}
 	rc, _, err := p.Get(ctx, root+"tree-copy/one.md", nil)

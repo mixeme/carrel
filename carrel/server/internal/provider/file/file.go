@@ -222,42 +222,44 @@ func Copy(ctx context.Context, from *Provider, src string, to *Provider, dst str
 // the folder and each folder under it, Copy for each file. The destination
 // must not exist: MKCOL of a taken name answers 405 and nothing is copied. It
 // stops after max entries with ErrTooMany. It returns how many entries it
-// copied; what arrived before a failure stays where it arrived.
-func CopyTree(ctx context.Context, from *Provider, src string, to *Provider, dst string, max int) (int, error) {
+// copied and whether it made the folder itself — made is false when the first
+// MKCOL was refused, so the caller knows that what stands there is not its
+// own and must not be taken back (review 15.12.2026, finding 42); what arrived
+// before a failure stays where it arrived.
+func CopyTree(ctx context.Context, from *Provider, src string, to *Provider, dst string, max int) (n int, made bool, err error) {
 	src, dst = strings.TrimSuffix(src, "/")+"/", strings.TrimSuffix(dst, "/")+"/"
 	if err := to.MkCol(ctx, dst); err != nil {
-		return 0, err
+		return 0, false, err
 	}
 	type level struct{ src, dst string }
 	queue := []level{{src, dst}}
-	n := 0
 	for len(queue) > 0 {
 		cur := queue[0]
 		queue = queue[1:]
 		entries, err := from.List(ctx, cur.src)
 		if err != nil {
-			return n, err
+			return n, true, err
 		}
 		for _, e := range entries {
 			if n >= max {
-				return n, TooMany{Max: max}
+				return n, true, TooMany{Max: max}
 			}
 			if err := checkSegment(e.Name); err != nil {
-				return n, err
+				return n, true, err
 			}
 			target := cur.dst + e.Name
 			if e.Dir {
 				if err := to.MkCol(ctx, target+"/"); err != nil {
-					return n, err
+					return n, true, err
 				}
 				queue = append(queue, level{e.Path, target + "/"})
 			} else if err := Copy(ctx, from, e.Path, to, target, false); err != nil {
-				return n, err
+				return n, true, err
 			}
 			n++
 		}
 	}
-	return n, nil
+	return n, true, nil
 }
 
 // TreeFile is one member of a folder's tree: where it stands under the

@@ -18,6 +18,33 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.16 — 2026-12-18
+
+**server** — a folder-collection's move no longer deletes a folder another
+client made meanwhile; its published links follow a move and a rename; a
+feed's refusal clears after a successful read. Step 15 of the plan of the
+review of 15.12.2026 (`review-2026-12-15-fixes.md`, findings 42–44, medium).
+
+- **42 — a foreign folder stays.** `file.CopyTree` now returns `(n, made,
+  err)`: `made` is false when the first `MKCOL` was refused, so what stands
+  at the destination is not this copy's. `runFiles` and `place`
+  (`files_ops.go`) delete only what they made; when the folder was made by
+  another client between the `PROPFIND` and the `MKCOL`, the move answers
+  «Something already lives at …» and leaves it whole.
+  `TestAFolderMadeMeanwhileOnTheDestinationIsNotDeleted` (red before, green
+  after).
+- **43 — links follow.** `runFiles` after deleting the original and
+  `renameFileCollection` after `PlaceMovedCollection` call
+  `FollowPublished`, as `collectionMove.run` already did for collections of
+  records: a published file inside the folder opens at the new place after
+  a move and after a rename. `TestPublishedLinksFollowAFolderCollection`
+  (red before: 404 after both).
+- **44 — a feed that answers is no longer refused.** `Session.NoteReading`
+  no longer keeps an earlier `Refused` when the feed's read succeeded
+  (`Fetched`); a read that measured nothing keeps it as before.
+  `TestARefusedFeedIsClearAfterASuccessfulCheck` (red before: the card
+  stayed «unavailable»).
+
 ## v0.6.15 — 2026-12-18
 
 **server** — saving a letter's attachment to files reads the part once, not
