@@ -241,7 +241,7 @@ func QueueForms(q view.TransferQueue) []w.PostForm {
 			// One form of the answer, multipart without a file field of its
 			// own: its file fields stand in the row (TakenID; Typecase's
 			// note 106).
-			out = append(out, w.PostForm{ID: TakenID(f.Form.Action), Action: f.Form.Action, Fields: Hidden(*f.Form), Multipart: true})
+			out = append(out, w.PostForm{ID: TakenID(f.Form.Action), Action: f.Form.Action, Target: Live(f.Form.Target), Fields: Hidden(*f.Form), Multipart: true})
 		case f != nil:
 			for _, a := range f.Options {
 				add(a)

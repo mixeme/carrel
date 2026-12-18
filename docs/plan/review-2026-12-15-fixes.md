@@ -436,6 +436,22 @@
   64 (`admin/users.go:110`, `admin/audit.go:148`, порядок столбцов), 69
   (`tasks.go:149`, `tasks/paper.go:26`, пустая рубрика).
 
+Закрыты 18.12.2026 (v0.6.19): 23, 25, 30, 53, 63, 64, 69. Тесты:
+- 69 — `screens/tasks/group_rubric_test.go` (до правки пустые
+  `<span class="tc-rubric"></span>` и `<div class="tc-print__rub"></div>`);
+- 63 — `screens/contacts/columns_test.go`
+  (`TestTurningSourceOffInTheCombinedListDropsTheStamp`: до правки
+  `chosen` без Source в общем списке возвращал `nil`);
+- 64 — `screens/admin/columns_test.go` (до правки `Login Role Created`,
+  после — `Login Created Role`; у журнала — `When Detail Action`);
+- 53 — `client/bind/form_target_test.go` (до правки `Target` пуст у
+  `Form`, `PostForm` и формы ответа очереди; после — `sheet`/`queue`);
+- 30 — `internal/web/format_size_test.go` (до правки паника на `1<<50`);
+- 23 — `internal/web/duplicates_bday_test.go` (до правки ключи
+  `19900102` и `1990-01-02`);
+- 25 — `internal/web/duplicates_textfrom_test.go` (до правки имя
+  коллекции пустой копии, после — `nil`).
+
 ## Шаг 20. Замечания без правки восьмого захода
 
 Список — в отчёте, блоки «Восьмой заход». Из них стоит поправить

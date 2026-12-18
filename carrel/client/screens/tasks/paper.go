@@ -23,7 +23,9 @@ func Paper(p *view.TasksPage) w.Page {
 		w.Mono{Text: paperDue, Variant: w.MonoFace}, w.PrintCell{Name: paperTask},
 	}}}
 	for _, g := range p.Groups {
-		rows = append(rows, w.PrintRubric{Text: string(g.Rubric)})
+		if g.Rubric != "" {
+			rows = append(rows, w.PrintRubric{Text: string(g.Rubric)})
+		}
 		for _, r := range g.Rows {
 			tick := w.PrintTickOpen
 			if r.Done {

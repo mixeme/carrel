@@ -84,7 +84,11 @@ func formatSize(n int64) view.Size {
 		return view.Size(fmt.Sprintf("%d B", n))
 	}
 	exp := int(math.Log(float64(n)) / math.Log(unit))
-	suffix := []string{"B", "KB", "MB", "GB", "TB"}[exp]
+	suffixes := []string{"B", "KB", "MB", "GB", "TB", "PB", "EB"}
+	// n comes from a foreign server's Content-Length; keep the index inside
+	// the list (int64 tops out at 8 EB, exp 6) — review 15.12.2026, finding 30.
+	exp = min(exp, len(suffixes)-1)
+	suffix := suffixes[exp]
 	val := float64(n) / math.Pow(unit, float64(exp))
 	// One decimal, as the frames write it, but not «.0» and not from a
 	// hundred up: «3 KB», «2.8 MB», «412 KB» (s-agenda-2, s-files-1).

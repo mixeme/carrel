@@ -87,7 +87,7 @@ func Screen(p *view.ContactsListPage) w.Shell {
 	single := bind.Sourceless(p.Rail, p.Look)
 	// The columns a person chose (s-contacts-23, -24), as every kind's list
 	// draws them (the owner, 27.11.2026: Columns did not change the table).
-	shown := chosen(p.Bar.Columns)
+	shown := chosen(p.Bar.Columns, single)
 	for _, g := range p.Groups {
 		rows := make([]w.ListRow, 0, len(g.Rows))
 		for _, r := range g.Rows {
@@ -382,8 +382,10 @@ var cells = map[string]w.Column{
 }
 
 // chosen are the columns a person chose for the list, by ID in their order
-// (Columns.Items on); nil where they are the frame's own row's.
-func chosen(c *view.Columns) []string {
+// (Columns.Items on); nil where they are the frame's own row's. One
+// collection has no source column, so its set without Source is the row
+// (review 15.12.2026, finding 63); the combined list keeps it.
+func chosen(c *view.Columns, single bool) []string {
 	if c == nil {
 		return nil
 	}
@@ -393,7 +395,7 @@ func chosen(c *view.Columns) []string {
 			on = append(on, it.ID)
 		}
 	}
-	if slices.Equal(on, defaultColumns) || slices.Equal(on, defaultColumns[:len(defaultColumns)-1]) {
+	if slices.Equal(on, defaultColumns) || (single && slices.Equal(on, defaultColumns[:len(defaultColumns)-1])) {
 		return nil
 	}
 	return on

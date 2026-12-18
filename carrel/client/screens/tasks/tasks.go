@@ -145,9 +145,10 @@ func Screen(p *view.TasksPage) w.Shell {
 				list.Target = r.Target
 			}
 		}
-		main = append(main,
-			w.ListGroup{Title: w.Rubric{Text: string(g.Rubric), Form: w.RubricInline}, Count: &w.Num{Value: g.Count, Alert: g.Overdue}},
-			list)
+		if g.Rubric != "" {
+			main = append(main, w.ListGroup{Title: w.Rubric{Text: string(g.Rubric), Form: w.RubricInline}, Count: &w.Num{Value: g.Count, Alert: g.Overdue}})
+		}
+		main = append(main, list)
 	}
 	if p.Empty != nil {
 		main = append(main, w.Empty{Parts: bind.EmptyParts(*p.Empty)})

@@ -26,14 +26,15 @@ const (
 // their place in the row, how soon each leaves as the page narrows, whether
 // it is of the second rank (s-admin-2), whether it is what a row's card
 // keeps on a phone — Role (TableCol.Main, Typecase's note 155, Р-66).
-var userCols = []struct {
-	id     string
+type colMeta struct {
 	rank   w.ColRank
 	second bool
 	main   bool
-}{
-	{"login", 0, false, false}, {"role", 0, false, true}, {"created", w.Rank3, true, false}, {"last-login", w.Rank4, false, false},
-	{"dav", 0, false, false}, {"sessions", 0, false, false}, {"escrow", 0, false, false}, {"address", 0, false, false},
+}
+
+var userCols = map[string]colMeta{
+	"login": {0, false, false}, "role": {0, false, true}, "created": {w.Rank3, true, false}, "last-login": {w.Rank4, false, false},
+	"dav": {0, false, false}, "sessions": {0, false, false}, "escrow": {0, false, false}, "address": {0, false, false},
 }
 
 // Users is the list of people, /admin/ (AdminUsersPage, s-admin-2, -12):
@@ -95,22 +96,20 @@ func usersBar(b view.ListBar) w.Bar {
 	return w.Bar{Items: items}
 }
 
-// usersTable is the people in the columns shown, and «⋯» of each.
+// usersTable is the people in the columns shown, and «⋯» of each. The
+// columns go in the order a person chose them (Columns.Items on), not in
+// the canonical one (review 15.12.2026, finding 64).
 func usersTable(p *view.AdminUsersPage) w.Table {
-	shown := map[string]string{}
-	if p.Bar.Columns != nil {
-		for _, it := range p.Bar.Columns.Items {
-			if it.On {
-				shown[it.ID] = string(it.Label)
-			}
-		}
-	}
 	t := w.Table{}
 	var order []string
-	for _, c := range userCols {
-		if label, ok := shown[c.id]; ok {
-			t.Cols = append(t.Cols, w.TableCol{Label: label, Rank: c.rank, Secondary: c.second, Main: c.main})
-			order = append(order, c.id)
+	if p.Bar.Columns != nil {
+		for _, it := range p.Bar.Columns.Items {
+			c, ok := userCols[it.ID]
+			if !it.On || !ok {
+				continue
+			}
+			t.Cols = append(t.Cols, w.TableCol{Label: string(it.Label), Rank: c.rank, Secondary: c.second, Main: c.main})
+			order = append(order, it.ID)
 		}
 	}
 	t.Cols = append(t.Cols, w.TableCol{})

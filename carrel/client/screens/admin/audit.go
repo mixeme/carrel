@@ -22,12 +22,8 @@ var columns = bind.ColumnWords{Name: "col", Reset: "default", Drag: "drag"}
 // Actor and Target first (s-admin-7) —, whether it is what a row's card
 // keeps on a phone — Action, the time its name (TableCol.Main, Typecase's
 // note 161, Р-66).
-var auditCols = []struct {
-	id   string
-	rank w.ColRank
-	main bool
-}{
-	{"when", 0, false}, {"action", 0, true}, {"actor", w.Rank3, false}, {"target", w.Rank4, false}, {"detail", 0, false},
+var auditCols = map[string]colMeta{
+	"when": {0, false, false}, "action": {0, false, true}, "actor": {w.Rank3, false, false}, "target": {w.Rank4, false, false}, "detail": {0, false, false},
 }
 
 // Audit is the journal of the instance, /admin/audit (AdminAuditPage,
@@ -133,22 +129,19 @@ func choice(r view.FormRow) w.Drop {
 	return w.Drop{Trigger: pick, Menu: w.Menu{Items: items, Width: w.MenuWidth290, Pop: w.MenuUnder}}
 }
 
-// auditTable is the journal's lines in the columns shown.
+// auditTable is the journal's lines in the columns shown, in the order a
+// person chose them (Columns.Items on; review 15.12.2026, finding 64).
 func auditTable(p *view.AdminAuditPage) w.Table {
-	shown := map[string]string{}
+	t := w.Table{}
 	var order []string
 	if p.Bar.Columns != nil {
 		for _, it := range p.Bar.Columns.Items {
-			if it.On {
-				shown[it.ID] = string(it.Label)
+			c, ok := auditCols[it.ID]
+			if !it.On || !ok {
+				continue
 			}
-		}
-	}
-	t := w.Table{}
-	for _, c := range auditCols {
-		if label, ok := shown[c.id]; ok {
-			t.Cols = append(t.Cols, w.TableCol{Label: label, Rank: c.rank, Main: c.main})
-			order = append(order, c.id)
+			t.Cols = append(t.Cols, w.TableCol{Label: string(it.Label), Rank: c.rank, Main: c.main})
+			order = append(order, it.ID)
 		}
 	}
 	for _, r := range p.Rows {

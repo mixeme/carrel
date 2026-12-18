@@ -242,10 +242,12 @@ func Rows(f view.Form) []view.FormRow {
 }
 
 // Form is a form of the model as a form that sends: where and how (Action,
-// Method), its hidden rows and the ID the buttons outside it name it by. What
-// stands in it and how it is laid out — Items, Variant — are the screen's.
+// Method), the zone its answer replaces (Target, C-7.2 — a form the server
+// marks as answering into a zone, as the folder's selection form), its
+// hidden rows and the ID the buttons outside it name it by. What stands in
+// it and how it is laid out — Items, Variant — are the screen's.
 func Form(f view.Form, id string) w.Form {
-	return w.Form{Action: f.Action, Method: f.Method, Fields: Hidden(f), ID: id}
+	return w.Form{Action: f.Action, Method: f.Method, Target: Live(f.Target), Fields: Hidden(f), ID: id}
 }
 
 // PostForm is a form of the model with no field a person fills in — one
@@ -254,7 +256,7 @@ func Form(f view.Form, id string) w.Form {
 // (page.Document.Forms), which the button submits by its ID from where it
 // stands.
 func PostForm(f view.Form, id string) w.PostForm {
-	return w.PostForm{ID: id, Action: f.Action, Fields: Hidden(f)}
+	return w.PostForm{ID: id, Action: f.Action, Target: Live(f.Target), Fields: Hidden(f)}
 }
 
 // Input is a row that is typed into as a field of one line (C-6.8): its name

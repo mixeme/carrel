@@ -18,6 +18,39 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.19 — 2026-12-18
+
+**both** — seven low findings from step 19 of the review plan of 15.12.2026
+(`review-2026-12-15-fixes.md`, findings 23, 25, 30, 53, 63, 64, 69).
+
+- **69 — a task group without a rubric prints no empty header**: `tasks.go`
+  and `tasks/paper.go` add the group's `ListGroup`/`PrintRubric` only when
+  `g.Rubric != ""`, as `notes` already did; sorted by priority the screen
+  drew an empty header with its count and the paper an empty line.
+- **63 — `chosen` in contacts follows `single`**: the set without Source is
+  the frame's own row only for one collection; in the combined list turning
+  Source off fell back to that row, which still drew the source stamp.
+- **64 — the admin tables follow the chosen column order**: `userCols` and
+  `auditCols` became `map[string]colMeta`; `usersTable` and `auditTable`
+  walk `Bar.Columns.Items` with `it.On`, not the canonical list.
+- **53 — `bind.Form` and `bind.PostForm` keep the form's target**:
+  `Target: Live(f.Target)` on both, and on the queue's answer form in
+  `QueueForms`; the folder's selection form now carries
+  `data-tc-target="sheet"`.
+- **30 — `formatSize` no longer panics on 1 PiB or more**: suffixes go to
+  `EB`, `exp` is capped at the last index; the value comes from a foreign
+  server's `Content-Length`.
+- **23 — a birthday compares by its normalised day**: `valuesOf` builds the
+  BDAY key through `dupes.NormBirthday`, so `19900102` and `1990-01-02` are
+  one value and no question is asked.
+- **25 — `textFrom` is nil for an empty choice**: a note linked with «—»
+  chosen no longer names the collection that holds no text.
+
+Each has a test red before the change and green after:
+`group_rubric_test.go`, `columns_test.go` (contacts), `columns_test.go`
+(admin), `form_target_test.go`, `format_size_test.go`,
+`duplicates_bday_test.go`, `duplicates_textfrom_test.go`.
+
 ## v0.6.18 — 2026-12-18
 
 **client** — five screen fixes from step 18 of the review plan of

@@ -15,7 +15,7 @@ func TestChosenColumnsDrawTheirRow(t *testing.T) {
 		{ID: "name", On: true}, {ID: "email", On: true}, {ID: "birthday", On: true}, {ID: "tags", On: true},
 		{ID: "source", On: true}, {ID: "phone"}, {ID: "org"}, {ID: "changed"},
 	}}
-	shown := chosen(cols)
+	shown := chosen(cols, false)
 	r := view.ContactRow{Name: "Анна Ковалёва", Email: "a.kovaleva@example.org", Birthday: "14.03.1987", Phone: "+7 912 445-10-88",
 		Tags: []view.Tag{{Label: "работа"}, {Label: "издательство"}}, Stamp: "nextcloud · Контакты"}
 	html := columnRow(r, shown).Render()
@@ -35,7 +35,23 @@ func TestChosenColumnsDrawTheirRow(t *testing.T) {
 	}
 	// The frame's own set is the frame's own row.
 	def := &view.Columns{Items: []view.ColumnItem{{ID: "name", On: true}, {ID: "phone", On: true}, {ID: "email", On: true}, {ID: "org", On: true}, {ID: "source", On: true}}}
-	if chosen(def) != nil {
+	if chosen(def, true) != nil {
 		t.Error("the default set is drawn as chosen columns")
+	}
+}
+
+// Review 15.12.2026, step 19 (finding 63): chosen compared the set without
+// Source to the default set even in the combined list, so turning Source off
+// fell back to the frame's row, which draws the stamp in its Source column.
+// The set without Source is the frame's row only for one collection.
+func TestTurningSourceOffInTheCombinedListDropsTheStamp(t *testing.T) {
+	cols := &view.Columns{Items: []view.ColumnItem{
+		{ID: "name", On: true}, {ID: "phone", On: true}, {ID: "email", On: true}, {ID: "org", On: true}, {ID: "source"},
+	}}
+	if chosen(cols, false) == nil {
+		t.Error("the combined list without Source fell back to the frame's row")
+	}
+	if got := chosen(cols, true); got != nil {
+		t.Errorf("one collection with Source off = %v, want the frame's row", got)
 	}
 }

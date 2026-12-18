@@ -334,10 +334,14 @@ func (lr linkedRecord) linkedHead(k view.Kind) string {
 }
 
 // textFrom is where a note's text came from, when it was a choice
-// (s-notes-32, «text from ▪ Записи»).
+// (s-notes-32, «text from ▪ Записи»). An empty choice («—») has no text
+// and no collection to name (review 15.12.2026, finding 25).
 func (lr linkedRecord) textFrom() *view.FieldFrom {
 	for _, q := range lr.qs {
 		if q.prop() == "TEXT" {
+			if o := q.opts[q.chosen]; o.none {
+				return nil
+			}
 			return lr.from(q.opts[q.chosen].holders[0].col)
 		}
 	}

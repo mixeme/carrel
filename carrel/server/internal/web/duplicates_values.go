@@ -147,7 +147,10 @@ func valuesOf(tf timeFmt, k view.Kind, o *model.Object) recValues {
 			}
 		}
 		if v := o.Prop("BDAY"); len(v) > 0 {
-			add("BDAY", recValue{Key: strings.TrimSpace(v[0].Text), Label: birthdayShown(v[0].Text, v[0].Params)})
+			// The key is the normalised day: duplicates find a person by
+			// dupes.NormBirthday, and 19900102 and 1990-01-02 are one day
+			// (review 15.12.2026, finding 23).
+			add("BDAY", recValue{Key: dupes.NormBirthday(v[0].Text), Label: birthdayShown(v[0].Text, v[0].Params)})
 		}
 		add("NOTE", recValue{Key: strings.TrimSpace(firstValue(o, "NOTE"))})
 	case view.KindEvent:
