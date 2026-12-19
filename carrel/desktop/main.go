@@ -42,7 +42,11 @@ func run() error {
 	var data string
 	server := os.Getenv("CARREL_DESKTOP_URL")
 	if server == "" {
-		data, err := dataDir()
+		// Assigned, not declared: the status line below names where the data
+		// live, and a data shadowed here left it empty (review 15.12.2026,
+		// step 8).
+		var err error
+		data, err = dataDir()
 		if err != nil {
 			return fmt.Errorf("data directory: %w", err)
 		}

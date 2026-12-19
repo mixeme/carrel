@@ -205,10 +205,12 @@ func statusLine(appVersion, serverAddr string, isLocal bool, dataDir string) str
 
 // serverVersion reads the build of the instance the proxy forwards to.
 // «unknown» is what a server older than /api/version says: the line still
-// names the pair, one half of it honestly unknown.
+// names the pair, one half of it honestly unknown. The address is normalised
+// first: «http://host:8090api/version» is nobody's address (review 15.12.2026,
+// step 8).
 func serverVersion(serverAddr string) string {
 	client := &http.Client{Timeout: 5 * time.Second}
-	resp, err := client.Get(serverAddr + "api/version")
+	resp, err := client.Get(instanceURL(serverAddr, "api/version"))
 	if err != nil {
 		return "unknown"
 	}
@@ -223,4 +225,10 @@ func serverVersion(serverAddr string) string {
 		return "unknown"
 	}
 	return out.Version
+}
+
+// instanceURL is path under the instance's address, with one slash between
+// them whatever the address ends with.
+func instanceURL(serverAddr, path string) string {
+	return strings.TrimSuffix(serverAddr, "/") + "/" + strings.TrimPrefix(path, "/")
 }

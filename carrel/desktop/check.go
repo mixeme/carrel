@@ -43,7 +43,7 @@ func checkInstance(addr string) (instanceCheck, error) {
 			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 		},
 	}
-	resp, err := client.Get(addr + "healthz")
+	resp, err := client.Get(instanceURL(addr, "healthz"))
 	if err != nil {
 		return out, fmt.Errorf("%s: no answer in 10 s: %v", addr, err)
 	}
@@ -52,7 +52,7 @@ func checkInstance(addr string) (instanceCheck, error) {
 	out.Healthz = resp.StatusCode
 
 	// The version reads even from an instance that has nobody signed in.
-	vresp, err := client.Get(addr + "api/version")
+	vresp, err := client.Get(instanceURL(addr, "api/version"))
 	if err == nil {
 		var v struct {
 			Version string `json:"version"`
