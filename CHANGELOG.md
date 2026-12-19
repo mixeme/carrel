@@ -18,6 +18,19 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.33 — 2026-12-19
+
+**server** — the walk that counts a file storage is bounded. Step 9 of the
+review plan of 15.12.2026 (`review-2026-12-15-fixes.md`, finding 15).
+
+The count of a storage walks its whole tree in the background, and nothing
+stopped it: a storage of a hundred thousand folders meant a hundred
+thousand PROPFINDs to someone else's server. Now the walk stops at
+`CARREL_FILES_MAX_ENTRIES` folders and at `CARREL_PROGRESS_TOTAL_TIMEOUT`
+for the whole walk, and the row says «Counting stopped» with which limit it
+hit instead of a number. `TestTheFileWalkHasALimitAndADeadline`
+(`internal/web/files_count_limits_test.go`) holds both, red before the fix.
+
 ## v0.6.32 — 2026-12-19
 
 **server** — the catalog is opened once per request. Step 5.2 of the review

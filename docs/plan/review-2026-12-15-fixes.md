@@ -251,6 +251,12 @@ sess)` отдаёт его, пока ревизия состояния (`store.R
 - `internal/web/files_count.go:209` — предел числа папок и общий срок
   обхода. Проверка: тест на обход с `CARREL_FILES_MAX_ENTRIES` папок и
   на срок.
+  Сделано 19.12.2026 (v0.6.33): обход хранилища идёт под
+  `context.WithTimeout(ProgressTotalTimeout)` и считает папки до
+  `FilesMaxEntries`; сверх предела или срока строка получает «Counting
+  stopped…» с причиной. Тест `TestTheFileWalkHasALimitAndADeadline`
+  (`internal/web/files_count_limits_test.go`) — до правки красный по обоим
+  случаям.
 - `internal/web/collection_move.go:488` (`takeBack`) — при ошибке
   удаления новой коллекции дописывать в уведомление, что она осталась и
   по какому адресу. Проверка: тест на назначение, которое отвечает 403

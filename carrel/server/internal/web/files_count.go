@@ -249,13 +249,27 @@ func (s *Server) countStorage(ctx context.Context, sess *session.Session, f *fil
 	files := 0
 	f.set(key, files, true)
 	defer f.set(key, 0, false)
+	// A walk of a server's tree is bounded like a fanout (review 15.12.2026,
+	// finding 15): a storage of a hundred thousand folders is not hours of
+	// PROPFINDs in the background. The folders are capped by
+	// CARREL_FILES_MAX_ENTRIES, the whole walk by CARREL_PROGRESS_TOTAL_TIMEOUT.
+	walkCtx, stop := context.WithTimeout(ctx, s.cfg.ProgressTotalTimeout)
+	defer stop()
 	queue := []string{root}
+	folders := 0
 	for len(queue) > 0 {
 		folder := queue[0]
 		queue = queue[1:]
-		entries, err := p.List(ctx, folder)
+		if folders++; folders > s.cfg.FilesMaxEntries {
+			putFilesCount(sess, conn.ID, col.Path, "!", countStopped+" more than "+strconv.Itoa(s.cfg.FilesMaxEntries)+" folders (CARREL_FILES_MAX_ENTRIES).", at)
+			return
+		}
+		entries, err := p.List(walkCtx, folder)
 		if err != nil {
-			if ctx.Err() == nil {
+			switch {
+			case walkCtx.Err() != nil && ctx.Err() == nil:
+				putFilesCount(sess, conn.ID, col.Path, "!", countStopped+" it took longer than "+s.cfg.ProgressTotalTimeout.String()+" (CARREL_PROGRESS_TOTAL_TIMEOUT).", at)
+			case ctx.Err() == nil:
 				putFilesCount(sess, conn.ID, col.Path, "!", notCounted(folder, err), at)
 			}
 			return
