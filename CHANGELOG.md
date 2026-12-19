@@ -18,6 +18,24 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.27 — 2026-12-19
+
+**server** — a refused trigger no longer writes into another job's history.
+Step 9 of the review plan of 15.12.2026 (`review-2026-12-15-fixes.md`,
+finding 13).
+
+`NoteRefusedTrigger` took the job from `?job=` and appended a refused run to
+that job's history, whatever secret came with it: anybody could fill
+another job's history by naming it. It now hashes the presented secret and
+writes only when it matches that job's `TriggerHash`. A secret that is
+wrong for its own job writes nothing either; the refusal is worth a line
+only when the job's own secret was presented and the start was refused for
+another reason (the account disabled, the job gone).
+`TestAForeignJobIsNotWrittenInTheHistoryOfARefusal`
+(`internal/web/backup_trigger_history_test.go`): the second job's history
+grew from 0 to 1 before, and stays after. The backup fixture now writes its
+refused row itself, since it has no real secret to present.
+
 ## v0.6.26 — 2026-12-19
 
 **server** — three small fixes from step 10 of the review plan of

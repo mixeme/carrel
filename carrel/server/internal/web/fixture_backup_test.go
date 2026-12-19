@@ -16,6 +16,7 @@ import (
 	"carrel.dev/carrel/server/internal/backup"
 	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/internal/store"
+	"carrel.dev/carrel/server/internal/user"
 	"carrel.dev/carrel/server/view"
 )
 
@@ -274,8 +275,22 @@ func mockupBackups(t *testing.T, app *mockupApp) (string, string) {
 		}
 	}
 	// A start the trigger refused, with somebody else's password (s-backup-1).
+	// NoteRefusedTrigger writes only a presented secret that is the job's,
+	// so the refused row goes into the history itself.
 	app.h.users.SetClock(mockupDayAt(t, "2026-08-15 21:40"))
-	app.h.users.NoteRefusedTrigger(work, "cbk_7f3a-91de", "203.0.113.7")
+	refusedAt := mockupDayAt(t, "2026-08-15 21:40")
+	if err := app.h.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
+		for i := range st.Backups {
+			if st.Backups[i].JobID != work {
+				continue
+			}
+			st.Backups[i].Runs = append(st.Backups[i].Runs, store.BackupRun{ID: "r-REFUSED001", Started: refusedAt, Finished: &refusedAt,
+				State: user.RunRefused, Trigger: "external", Password: "cbk_…91de", From: "203.0.113.7"})
+		}
+		return nil, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
 	app.h.users.SetClock(mockupNow(t))
 	return work, home
 }

@@ -170,13 +170,23 @@ func (s *Service) BackupTriggerUse(viewerID, jobID string) (TriggerUse, bool) {
 // NoteRefusedTrigger writes down a start the trigger refused (note 91): a
 // secret that is not the job's, named by its hint, and the address it came
 // from, in the history of the job the request named. A job nobody has is
-// written nowhere.
+// written nowhere, and neither is a job whose own secret was not presented:
+// anybody could fill another's history by naming its job (review 15.12.2026,
+// step 9).
 func (s *Service) NoteRefusedTrigger(jobID, secret, from string) {
+	raw, ok := strings.CutPrefix(secret, TriggerPrefix)
+	if !ok {
+		return
+	}
+	hash, err := hashToken(raw)
+	if err != nil {
+		return
+	}
 	now := s.now()
 	_ = s.st.Mutate(func(st *store.State) ([]store.AuditEntry, error) {
 		for i := range st.Backups {
 			b := &st.Backups[i]
-			if b.JobID != jobID {
+			if b.JobID != jobID || len(b.TriggerHash) == 0 || !verifyHash(b.TriggerHash, hash) {
 				continue
 			}
 			id, err := newEntityID("r-")
