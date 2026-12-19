@@ -455,7 +455,7 @@ func (s *Server) combinedPage(r *http.Request, sess *session.Session, blob seale
 		by := sortOf(r, view.KindContact)
 		sift := strings.TrimSpace(r.URL.Query().Get("filter"))
 		kept := filterContacts(shown, sift)
-		page.Groups = s.contactGroups(sess, tf, kept, spec.segment, true, by, filter)
+		page.Groups = s.contactGroups(r.Context(), sess, tf, kept, spec.segment, true, by, filter)
 		countGroups(page.Groups)
 		page.Details = s.openInPanel(r, sess, base, kept, page.Groups)
 		total := len(st.items)

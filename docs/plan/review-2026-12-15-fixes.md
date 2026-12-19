@@ -217,6 +217,8 @@
   `internal/web/reminders_by_value_test.go`.
 - `internal/web/photo.go:202`, `:220`, `:486` — контекст запроса вместо
   `context.Background()`.
+  Сделано 19.12.2026 (v0.6.31): `listAvatars` получает `ctx`, `cardPhoto`
+  и `photoBlock` читают под `collectionCtx.ctx` (ставит `openCollection`).
 - `internal/web/backup_api.go:53` — записывать отказ только когда секрет
   совпал с секретом этого задания. Проверка: чужой `?job=` с любым
   секретом не оставляет записи в истории.

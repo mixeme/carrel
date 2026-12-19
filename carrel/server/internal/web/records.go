@@ -127,6 +127,12 @@ type collectionCtx struct {
 	// change tag (S-4.2, wholeread.go), and the clock it is measured by.
 	ttl time.Duration
 	now func() time.Time
+	// ctx is the request's while it is answered, for a read it makes from
+	// the page's data alone: a photo of a card is dropped with the request,
+	// not read to the end after the person left (review 15.12.2026,
+	// finding 12). openCollection sets it; a context built for a press
+	// without a page has none.
+	ctx context.Context
 }
 
 // openCollection checks ownership and looks the collection up in the
@@ -155,6 +161,7 @@ func (s *Server) openCollection(w http.ResponseWriter, r *http.Request, segment 
 		s.notFound(w, r)
 		return nil, false
 	}
+	c.ctx = r.Context()
 	return c, true
 }
 
@@ -998,7 +1005,7 @@ func (s *Server) contactsList(r *http.Request, c *collectionCtx) view.ContactsLi
 	items := c.listed(objs)
 	shown := filterContacts(s.foldLinked(s.catalogOf(c.sess), view.KindContact, filter.keep(view.KindContact, items)), sift)
 	by := sortOf(r, view.KindContact)
-	page.Groups = s.contactGroups(c.sess, c.tf, shown, c.spec.segment, false, by, filter)
+	page.Groups = s.contactGroups(r.Context(), c.sess, c.tf, shown, c.spec.segment, false, by, filter)
 	countGroups(page.Groups)
 	page.Details = s.openInPanel(r, c.sess, c.listPath(), shown, page.Groups)
 	if total == 0 {
@@ -1021,8 +1028,8 @@ func (s *Server) contactsList(r *http.Request, c *collectionCtx) view.ContactsLi
 // every row. A row's avatar is its photo's thumbnail when there is one to show.
 // A row carries every column the Columns menu offers (s-contacts-23, -24):
 // its tags lead to the list filtered by them.
-func (s *Server) contactGroups(sess *session.Session, tf timeFmt, items []listed, segment string, mark bool, by string, filter tagFilter) []view.ContactGroup {
-	avatars := s.listAvatars(sess, items)
+func (s *Server) contactGroups(ctx context.Context, sess *session.Session, tf timeFmt, items []listed, segment string, mark bool, by string, filter tagFilter) []view.ContactGroup {
+	avatars := s.listAvatars(ctx, sess, items)
 	names := make([]string, len(items))
 	changed := make([]time.Time, len(items))
 	order := make([]int, len(items))

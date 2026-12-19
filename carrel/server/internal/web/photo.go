@@ -178,7 +178,10 @@ func (s *Server) cardPhotoSource(obj *model.Object) (photo.Source, error) {
 // (S-11). A photo a card only links to is fetched when the browser asks for
 // it, not while the list is built. A card whose photo cannot be shown keeps
 // its initials.
-func (s *Server) listAvatars(sess *session.Session, items []listed) []string {
+// listAvatars are the thumbnails of the rows' photos, read under the
+// request's context: a person who left the page does not wait for them
+// (review 15.12.2026, finding 12).
+func (s *Server) listAvatars(ctx context.Context, sess *session.Session, items []listed) []string {
 	hrefs := make([]string, len(items))
 	sem := make(chan struct{}, conf.FanoutParallelism)
 	var wg sync.WaitGroup
@@ -199,7 +202,7 @@ func (s *Server) listAvatars(sess *session.Session, items []listed) []string {
 						slog.Warn("photo: thumbnail failed", "error", r)
 					}
 				}()
-				if _, _, ok := s.photoFrom(context.Background(), sess, it.from, uid, it.obj, photoThumb); ok {
+				if _, _, ok := s.photoFrom(ctx, sess, it.from, uid, it.obj, photoThumb); ok {
 					hrefs[i] = s.photoHref(it.from, uid, it.obj.ETag, photoThumb)
 				}
 			}()
@@ -210,14 +213,20 @@ func (s *Server) listAvatars(sess *session.Session, items []listed) []string {
 }
 
 // cardPhoto is the thumbnail and the photo of a card on its own screens. A
-// linked photo is not fetched to build the page.
+// linked photo is not fetched to build the page. The read goes under the
+// request's context: a person who left the page does not wait for it
+// (review 15.12.2026, finding 12).
 func (s *Server) cardPhoto(c *collectionCtx, uid string, obj *model.Object) (thumb, full string) {
 	o := c.origin()
+	ctx := c.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	switch photoOf(obj) {
 	case linkedPhoto:
 		return s.photoHref(o, uid, obj.ETag, photoThumb), s.photoHref(o, uid, obj.ETag, photoFull)
 	case keptPhoto:
-		if _, _, ok := s.photoFrom(context.Background(), c.sess, o, uid, obj, photoThumb); ok {
+		if _, _, ok := s.photoFrom(ctx, c.sess, o, uid, obj, photoThumb); ok {
 			return s.photoHref(o, uid, obj.ETag, photoThumb), s.photoHref(o, uid, obj.ETag, photoFull)
 		}
 	}

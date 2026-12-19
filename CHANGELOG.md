@@ -18,6 +18,22 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.31 — 2026-12-19
+
+**server** — photos of a list are read under the request's context. Step 9
+of the review plan of 15.12.2026 (`review-2026-12-15-fixes.md`, finding
+12).
+
+`photoFrom(context.Background(), …)` kept reading a card's photo after the
+person left the page: each read is bounded by `CARREL_DAV_REQUEST_TIMEOUT`,
+but a list of a thousand cards against a server that answers REPORT and
+stays silent on GET could go on for 250 × 30 s. `listAvatars` takes the
+`ctx` of `contactGroups` (its callers pass `r.Context()`), and `cardPhoto`
+and `photoBlock` read under the request's context, which `openCollection`
+puts into `collectionCtx`. No separate red test: a context is cancelled only
+on a connection, and the test stand answers at once; the build and the
+contacts, photo and combined tests are green.
+
 ## v0.6.30 — 2026-12-19
 
 **server** — one refused file no longer ends a collection's restore. Step 9
