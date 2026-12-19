@@ -18,6 +18,24 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.28 — 2026-12-19
+
+**server** — a reminder takes its own alarm, not the one of the row above.
+Step 9 of the review plan of 15.12.2026 (`review-2026-12-15-fixes.md`,
+finding 11).
+
+The rows of the reminders field were matched to the record's alarms by their
+position in the form. Deleting the first reminder shifted every row up, and
+`cur[i].At(v)` carried the deleted alarm's description (and its
+`RELATED=END`) onto the reminder that moved into its place. `alarmAt` now
+matches a row to the first alarm, not yet taken by a row above, with the
+same trigger; only a row whose trigger no alarm has falls back to the row at
+its place, edited in place with `At` as before (S-11).
+`TestAReminderTakesItsOwnAlarmNotTheRowsBefore`
+(`internal/web/reminders_by_value_test.go`): with the first row removed and
+a new one added at the end, `-PT1H` took `first-one` before and keeps
+`second-one` after.
+
 ## v0.6.27 — 2026-12-19
 
 **server** — a refused trigger no longer writes into another job's history.

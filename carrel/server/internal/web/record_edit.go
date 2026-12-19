@@ -1960,6 +1960,10 @@ func (p *changePlan) walkFields() {
 			}
 			var next []cal.Alarm
 			custom := want[f.name+".custom"]
+			// taken marks the record's alarms a row has used: a reminder is
+			// matched by its trigger, so a row never takes the alarm of a row
+			// above it when the first is deleted (review 15.12.2026, step 9).
+			taken := make([]bool, len(cur))
 			for i, v := range w {
 				if v == "" {
 					continue
@@ -1981,13 +1985,15 @@ func (p *changePlan) walkFields() {
 					ch.errors[f.name] = "Choose a reminder from the list."
 					break
 				}
-				switch {
-				case i < len(cur) && cur[i].Trigger == v:
-					next = append(next, cur[i])
-				case i < len(cur):
+				switch at, exact := alarmAt(cur, taken, v, i); {
+				case exact:
+					taken[at] = true
+					next = append(next, cur[at])
+				case at >= 0:
 					// The row of a reminder the record has: the person
 					// changed when, not what it does (S-11).
-					next = append(next, cur[i].At(v))
+					taken[at] = true
+					next = append(next, cur[at].At(v))
 				default:
 					next = append(next, cal.NewAlarm(v))
 				}
@@ -1995,6 +2001,23 @@ func (p *changePlan) walkFields() {
 			ch.alarms, ch.alarmsChanged = next, true
 		}
 	}
+}
+
+// alarmAt is the index in cur of the alarm a row stands for, -1 for none,
+// and whether it is the alarm with the row's trigger: the first such alarm
+// not yet taken by a row above. A row whose trigger no alarm has is the row
+// at the same place edited in place (exact false), if no row above took it:
+// its trigger changes, the rest of the alarm stays (S-11).
+func alarmAt(cur []cal.Alarm, taken []bool, trigger string, row int) (at int, exact bool) {
+	for i, a := range cur {
+		if !taken[i] && a.Trigger == trigger {
+			return i, true
+		}
+	}
+	if row < len(cur) && !taken[row] {
+		return row, false
+	}
+	return -1, false
 }
 
 // checkChange is the checks of the change as a whole: an end that falls
