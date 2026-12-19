@@ -18,6 +18,24 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.29 — 2026-12-19
+
+**server** — a move or copy whose half-made collection could not be taken
+back says so. Step 9 of the review plan of 15.12.2026
+(`review-2026-12-15-fixes.md`, finding 18).
+
+`takeBack` deleted the new collection on the destination after a failure
+and dropped the error of the DELETE. When the server refused that too, an
+empty or half-filled collection stayed there while the person read «the new
+calendar there was taken back» and «Nothing was moved». It now answers the
+server's words on a refusal (404 is nothing to say), keeps them in
+`collectionMove.left`, and the notice names the address that stayed, with
+«Open it there»; `catalogFailure` says the same when the catalog could not
+be saved. `TestATakeBackThatCouldNotDeleteSaysWhatStayed`
+(`internal/web/collection_takeback_test.go`): with PUT and DELETE both
+refused, the notice said «taken back» before and names the new collection
+after.
+
 ## v0.6.28 — 2026-12-19
 
 **server** — a reminder takes its own alarm, not the one of the row above.

@@ -302,6 +302,9 @@ type collectionMove struct {
 
 	src, dst *collectionCtx
 	placed   sealed.Collection // the new collection as the catalog will hold it
+	// left is why the new collection could not be taken back: it stays, and
+	// the notice names it (review 15.12.2026, step 9)
+	left string
 }
 
 // transferred is one resource of the original and what became of it.
@@ -318,10 +321,16 @@ func (m *collectionMove) title() string {
 }
 
 func (m *collectionMove) newAddress() string {
-	if m.placed.Has(view.KindFile) {
-		return fileHref(m.dest.ID, m.placed.Path, "", nil, true)
+	return collectionAddress(m.dest.ID, m.placed)
+}
+
+// collectionAddress is where a collection of an account is opened: its list,
+// or the folder of a storage.
+func collectionAddress(accountID string, col sealed.Collection) string {
+	if col.Has(view.KindFile) {
+		return fileHref(accountID, col.Path, "", nil, true)
 	}
-	return "/app/" + segmentOf(m.placed.Kinds[0]) + "/" + m.dest.ID + "/" + url.PathEscape(m.placed.Path)
+	return "/app/" + segmentOf(col.Kinds[0]) + "/" + accountID + "/" + url.PathEscape(col.Path)
 }
 
 func (m *collectionMove) run(ctx context.Context) (string, *view.Notice) {
@@ -403,13 +412,21 @@ func (m *collectionMove) run(ctx context.Context) (string, *view.Notice) {
 	// collection back: a half copy is not left behind (S-12.2).
 	sent, refused := m.copyAll(ctx, before, records)
 	if len(refused) > 0 {
-		m.takeBack(ctx)
+		left := m.takeBack(ctx)
 		n := &view.Notice{
 			Role:  view.NoticeAlert,
 			Title: text(m.title()),
 			Body: text(fmt.Sprintf("%s refused %s of %d, so the new %s there was taken back. %s is as it was.",
 				connLabel(m.dest), plural(len(refused), "record"), len(before), noun, label)),
 			Details: &view.Diagnostic{Summary: text("PUT " + newPath), Lines: refused},
+		}
+		if left != "" {
+			// The DELETE was refused too: the half copy stays, and the notice
+			// must not say it went (review 15.12.2026, step 9).
+			n.Body = text(fmt.Sprintf("%s refused %s of %d, and could not delete the new %s it made. %s is as it was; the new one stays at %s: delete it there if you do not want it.",
+				connLabel(m.dest), plural(len(refused), "record"), len(before), noun, label, newPath))
+			n.Actions = []view.Action{{ID: "collection.open", Label: "Open it there", Href: m.s.route(collectionAddress(m.dest.ID, m.placed)), Method: "GET", Enabled: true}}
+			n.Details.Lines = append(n.Details.Lines, text("DELETE "+newPath+" → "+left))
 		}
 		return "", n
 	}
@@ -593,20 +610,33 @@ func (m *collectionMove) place(move bool) error {
 }
 
 // takeBack deletes the new collection after a failure, whatever the request's
-// own context says.
-func (m *collectionMove) takeBack(ctx context.Context) {
+// own context says. It answers the server's words when the deletion was
+// refused too and the collection stays, remembering them in left: the caller
+// says it, and where it is (review 15.12.2026, step 9).
+func (m *collectionMove) takeBack(ctx context.Context) string {
+	var err error
 	if m.dst != nil {
-		_ = m.dst.t.Delete(context.WithoutCancel(ctx), m.placed.Path, "")
-		return
+		err = m.dst.t.Delete(context.WithoutCancel(ctx), m.placed.Path, "")
+	} else if client, cerr := dav.NewClient(m.s.guard, m.dest.Server, m.dest.Login, m.dest.Password, m.dest.CertFingerprint); cerr == nil {
+		err = client.Delete(context.WithoutCancel(ctx), m.placed.Path, "")
+	} else {
+		err = cerr
 	}
-	if client, err := dav.NewClient(m.s.guard, m.dest.Server, m.dest.Login, m.dest.Password, m.dest.CertFingerprint); err == nil {
-		_ = client.Delete(context.WithoutCancel(ctx), m.placed.Path, "")
+	if err == nil || dav.IsStatus(err, http.StatusNotFound) {
+		return ""
 	}
+	m.left = err.Error()
+	return m.left
 }
 
+// catalogFailure is the catalog not holding the new collection: it was taken
+// back, or, the deletion refused too, it stays and is named.
 func (m *collectionMove) catalogFailure() *view.Notice {
-	return &view.Notice{Role: view.NoticeAlert, Title: text(m.title()),
-		Body: text("The list of collections could not be saved, so the new " + collectionNoun(m.col) + " was taken back.")}
+	body := "The list of collections could not be saved, so the new " + collectionNoun(m.col) + " was taken back."
+	if m.left != "" {
+		body = "The list of collections could not be saved, and the new " + collectionNoun(m.col) + " could not be deleted: it stays at " + m.placed.Path + ". Delete it there if you do not want it."
+	}
+	return &view.Notice{Role: view.NoticeAlert, Title: text(m.title()), Body: text(body)}
 }
 
 // kept is a move or copy that left both collections, with a link to the new one.
