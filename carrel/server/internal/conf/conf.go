@@ -371,10 +371,9 @@ func applyKV(c *Config, key, val string) error {
 			return err
 		}
 	case "CARREL_DUPLICATES_THRESHOLD":
-		c.DuplicatesThreshold, err = atoi(key, val)
-		if err != nil {
-			return err
-		}
+		// The same range a weight typed on the screen has (MaxDuplicatesPoints):
+		// a negative or absurd threshold matches everything or nothing.
+		return weight(key, val, &c.DuplicatesThreshold)
 	case "CARREL_DUPLICATES_WEIGHT_UID":
 		return weight(key, val, &c.DuplicatesWeights.UID)
 	case "CARREL_DUPLICATES_WEIGHT_EMAIL":

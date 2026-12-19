@@ -18,6 +18,30 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.25 — 2026-12-19
+
+**server** — three small fixes from step 9 of the review plan of
+15.12.2026 (`review-2026-12-15-fixes.md`).
+
+- **A file's thumbnail goes when its connection is edited**:
+  `InvalidateConnection` dropped `body`, `etag` and `thumb` keys but not
+  `fthumb`, so a file thumbnail outlived a connection that moved or was
+  taken out. `TestInvalidateConnectionDropsFileThumbs`
+  (`internal/session/invalidate_test.go`).
+- **`CARREL_DUPLICATES_THRESHOLD` is bounded**: it was read with a bare
+  `Atoi` while a weight typed on the screen is refused outside
+  0…`MaxDuplicatesPoints`; it now goes through the same `weight`.
+  `TestDuplicatesThresholdIsBounded` (`internal/conf/threshold_test.go`).
+- **The rate limiter's map has a hard ceiling**: the sweep ran at most once
+  a second and only above 4096 entries, so a flood of distinct keys within
+  one second grew it without limit. `maxBuckets` (65536) caps each family;
+  at the ceiling a new key is limited by a bucket that is not stored.
+  `TestLimiterMapHasAHardCeiling` (`internal/web/ratelimit_ceiling_test.go`).
+
+One point of step 9 is left for the owner: a size ceiling on a zip member of
+an import would go against S-19 and Р-73 (an import has no ceiling), so it
+was not changed.
+
 ## v0.6.24 — 2026-12-19
 
 **server** — the Cookie row of the installation check now checks the

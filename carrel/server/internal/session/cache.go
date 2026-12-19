@@ -222,9 +222,10 @@ func (c *Cache) InvalidateCollectionList(account string) {
 }
 
 // InvalidateConnection drops everything cached of one connection: bodies,
-// version maps, thumbnails and its collection list. A connection that moved
-// to another server or was taken out has nothing the session read of it
-// that still holds.
+// version maps, thumbnails of records and of files, and its collection list.
+// A connection that moved to another server or was taken out has nothing the
+// session read of it that still holds (review 15.12.2026, step 9: fthumb was
+// missing).
 func (c *Cache) InvalidateConnection(connID string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -233,7 +234,7 @@ func (c *Cache) InvalidateConnection(connID string) {
 	}
 	var drop []string
 	for k, e := range c.entries {
-		for _, kind := range []string{"body", "etag", "thumb"} {
+		for _, kind := range []string{"body", "etag", "thumb", "fthumb"} {
 			if strings.HasPrefix(e.key, kind+"\x00"+connID+"\x00") {
 				drop = append(drop, k)
 			}

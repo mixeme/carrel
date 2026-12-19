@@ -69,6 +69,12 @@ type bucketMap struct {
 const (
 	sweepAbove    = 4096
 	sweepInterval = time.Second
+	// maxBuckets is the hard ceiling of one family: keys come from the
+	// network, and a flood within one second (before the sweep may run
+	// again) must not grow the map without limit. At the ceiling a new key
+	// gets a bucket of its own that is not stored, so it is limited like any
+	// other and the map stays bounded (review 15.12.2026, step 9).
+	maxBuckets = 65536
 )
 
 func newBucketMap(perMinute int) *bucketMap {
@@ -88,7 +94,11 @@ func (m *bucketMap) get(key string, now time.Time) *bucket {
 	if !ok {
 		b = newBucket(float64(m.perMinute), m.perMinute)
 		b.last = now
-		m.buckets[key] = b
+		if len(m.buckets) < maxBuckets {
+			m.buckets[key] = b
+		}
+		// At the ceiling the bucket is still the key's for this request: it
+		// limits as a fresh one would, and is kept only if a place frees.
 	}
 	return b
 }
