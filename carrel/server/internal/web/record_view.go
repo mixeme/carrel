@@ -956,7 +956,7 @@ func (s *Server) relatedRows(c *collectionCtx, obj *model.Object) []view.Timelin
 		// itself when nothing does. No link either way — a record is opened
 		// at its own collection's address (S-11); the frames draw it as
 		// words, not a link (s-agenda-1, s-agenda-2).
-		if e, ok := s.sessionIndex(c.sess, s.catalogOf(c.sess))[target]; ok && e.Title != "" {
+		if e, ok := s.sessionIndex(c.sess, s.catalogOf(c.ctx, c.sess))[target]; ok && e.Title != "" {
 			rows = append(rows, view.TimelineRow{Kind: e.Kind, When: day(e), Title: text(e.Title), Why: "Related to · in another collection"})
 			continue
 		}

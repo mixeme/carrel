@@ -238,7 +238,7 @@ func (s *Server) getCollectionMove(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	if s.collectionMoveItems(blob, conn, col, "") == nil {
 		s.notFound(w, r)
 		return
@@ -257,7 +257,7 @@ func (s *Server) postCollectionMove(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	if s.collectionMoveItems(blob, conn, col, "") == nil {
 		s.notFound(w, r)
 		return

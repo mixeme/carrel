@@ -383,7 +383,7 @@ func (s *Server) getFilesRoot(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	page := view.FilesRootPage{Shell: s.buildShell(sess, "Files")}
 	page.Rail = s.filesRail(sess, blob, nil)
 	page.Print = view.Print{Title: page.Title}

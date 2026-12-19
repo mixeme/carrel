@@ -32,11 +32,11 @@ import (
 // order (railOrder), all but skip. A member its server says is not there is
 // gone; one whose server does not answer stays, without its record.
 func (s *Server) readMembers(ctx context.Context, sess *session.Session, spec kindSpec, g sealed.LinkedGroup, skip sealed.RecordRef) (members []linkedMember, gone []sealed.RecordRef) {
-	for _, ref := range railOrder(s.catalogOf(sess), g.Members) {
+	for _, ref := range railOrder(s.catalogOf(ctx, sess), g.Members) {
 		if ref == skip {
 			continue
 		}
-		mc, ok := s.collectionOf(sess, spec, ref.AccountID, ref.Col)
+		mc, ok := s.collectionOf(ctx, sess, spec, ref.AccountID, ref.Col)
 		if !ok {
 			gone = append(gone, ref)
 			continue
@@ -452,7 +452,7 @@ func (s *Server) getLinkedRecord(w http.ResponseWriter, r *http.Request, kind st
 		s.notFound(w, r)
 		return
 	}
-	g, ok := linkedByUID(s.catalogOf(sess), spec.kind, r.PathValue("uid"))
+	g, ok := linkedByUID(s.catalogOf(r.Context(), sess), spec.kind, r.PathValue("uid"))
 	if !ok {
 		s.notFound(w, r)
 		return
@@ -514,7 +514,7 @@ func linkedByUID(blob sealed.Blob, k view.Kind, uid string) (sealed.LinkedGroup,
 // panel of the row's copy, kept when the group cannot be read.
 func (s *Server) linkedDetails(ctx context.Context, sess *session.Session, spec kindSpec, it listed, d view.Details) view.Details {
 	ref := sealed.RecordRef{AccountID: it.from.conn.ID, Col: it.from.col.Path, UID: listedUID(spec.kind, it)}
-	g, ok := dupes.LinkedOf(s.catalogOf(sess).Duplicates.Linked, ref)
+	g, ok := dupes.LinkedOf(s.catalogOf(nil, sess).Duplicates.Linked, ref)
 	if !ok || g.Kind != spec.kind {
 		return d
 	}

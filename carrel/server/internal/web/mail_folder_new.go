@@ -34,7 +34,7 @@ func (s *Server) mailNewFolderHref(label, back string) string {
 // back to. False — no mailbox of that label, or none at all: the button of
 // the rail's foot is off while there is nothing to make a folder in.
 func (s *Server) mailNewFolderOf(r *http.Request, sess *session.Session) (box sealed.Mailbox, back string, ok bool) {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	label := r.URL.Query().Get("mailbox")
 	var m sealed.Mailbox
 	if label != "" {

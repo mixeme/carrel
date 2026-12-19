@@ -193,7 +193,7 @@ func (s *Server) davloomPage(r *http.Request, sess *session.Session, issued *iss
 	}
 	page.Actions = []view.Action{add}
 	page.Acts = s.plainForm("/app/settings/davloom", "POST", csrfField(sess))
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	tf := s.timeFor(sess)
 	devices := s.users.Devices(sess.AccountID())
 	if len(devices) == 0 {

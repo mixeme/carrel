@@ -22,6 +22,10 @@ func (s *Server) handle(pattern string, h handler) {
 
 func (s *Server) serve(w http.ResponseWriter, r *http.Request, h handler) {
 	setSecretPathHeaders(w, r)
+	// One catalog opening per request: every catalogOf below this line
+	// shares it, and a write during the request moves the revision and
+	// makes the next one open the blob again (finding 5).
+	r = r.WithContext(context.WithValue(r.Context(), catalogKey{}, &catalogCache{}))
 	now := time.Now()
 	if t := r.Header.Get(render.HeaderTarget); t != "" && !render.ValidTarget(t) {
 		http.Error(w, "unknown target", http.StatusBadRequest)

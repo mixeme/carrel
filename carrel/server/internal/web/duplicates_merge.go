@@ -70,7 +70,7 @@ type mergeRead struct {
 // its server says is not there leaves the group silently; a server that does
 // not answer is a notice, and its member is not gone (S-16).
 func (s *Server) readMerge(r *http.Request, sess *session.Session) (mergeRead, *view.Notice) {
-	mr := mergeRead{st: s.readDuplicates(sess, true), target: -1}
+	mr := mergeRead{st: s.readDuplicates(sess, s.catalogOf(r.Context(), sess), true), target: -1}
 	g, ok := mr.st.group(r.FormValue("group"))
 	if !ok {
 		return mr, &view.Notice{
@@ -82,7 +82,7 @@ func (s *Server) readMerge(r *http.Request, sess *session.Session) (mergeRead, *
 	spec := recordKinds[segmentOf(g.kind)]
 	var gone []sealed.RecordRef
 	for i, ref := range g.refs {
-		c, ok := s.collectionOf(sess, spec, ref.AccountID, ref.Col)
+		c, ok := s.collectionOf(r.Context(), sess, spec, ref.AccountID, ref.Col)
 		if !ok {
 			gone = append(gone, ref)
 			continue
@@ -553,7 +553,7 @@ func (s *Server) postDuplicatesMerge(w http.ResponseWriter, r *http.Request) {
 	for _, o := range others {
 		gone = append(gone, o.ref.UID)
 	}
-	rep := s.relink(ctx, sess, s.catalogOf(sess), gone, uid)
+	rep := s.relink(ctx, sess, s.catalogOf(r.Context(), sess), gone, uid)
 	var deleted []mergeMember
 	for i, o := range others {
 		if err := o.c.remove(ctx, o.obj.Path, o.obj.ETag); err != nil {
@@ -648,7 +648,7 @@ func (s *Server) mergeResult(w http.ResponseWriter, r *http.Request, sess *sessi
 		page.Happened = append(page.Happened, text("Still there: "+l.label()))
 	}
 	page.Subtitle = text(mergeTitle(target.c, target.obj) + " · " + plural(len(mr.members), "record"))
-	page.Rail = view.Rail{Nav: s.navRows(sess, s.catalogOf(sess), "duplicates"), About: s.aboutAction(), Davloom: s.davloomMark(sess),
+	page.Rail = view.Rail{Nav: s.navRows(sess, s.catalogOf(r.Context(), sess), "duplicates"), About: s.aboutAction(), Davloom: s.davloomMark(sess),
 		Sections: dupSources(mr.st, "")}
 	page.Target = s.member(mr.st, mr.g.kind, target.ref)
 	kept := s.openThere(target.c, target.ref.UID, "Open the kept record")

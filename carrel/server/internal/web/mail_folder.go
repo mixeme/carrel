@@ -397,7 +397,7 @@ func (s *Server) getMail(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	if len(blob.Mailboxes) > 0 {
 		s.redirect(w, r, s.folderHref(blob.Mailboxes[0], "INBOX"))
 		return
@@ -427,7 +427,7 @@ func (s *Server) getMailFolder(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	m, ok := mailboxByLabel(blob, r.PathValue("mailbox"))
 	if !ok {
 		s.notFound(w, r)
@@ -665,7 +665,7 @@ func (s *Server) postMailFolder(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	m, ok := mailboxByLabel(blob, r.PathValue("mailbox"))
 	if !ok {
 		s.notFound(w, r)

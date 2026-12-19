@@ -39,7 +39,7 @@ func (s *Server) cardBack(c *collectionCtx, uid string) view.Action {
 // screens keep the row, the frames draw it there (s-contacts-3, s-io-3,
 // s-conflict-1).
 func (s *Server) recordRail(c *collectionCtx, back view.Action) view.Rail {
-	rail := s.backRail(c.sess, s.catalogOf(c.sess), c.spec, c.conn.ID, back)
+	rail := s.backRail(c.sess, s.catalogOf(c.ctx, c.sess), c.spec, c.conn.ID, back)
 	markOpen(rail.Sections, s.route(c.listPath()))
 	return rail
 }
@@ -51,11 +51,11 @@ func (s *Server) recordRail(c *collectionCtx, back view.Action) view.Rail {
 // «what to look at» as it does on the list — sections, collections with their
 // ticks, tags, foot.
 func (s *Server) cardRail(c *collectionCtx) view.Rail {
-	rail := s.kindRail(c.sess, s.catalogOf(c.sess), c.spec, nil, c.listPath())
+	rail := s.kindRail(c.sess, s.catalogOf(c.ctx, c.sess), c.spec, nil, c.listPath())
 	// The tags are the section's, read from what the last poll of the section
 	// brought (C-6.3): the card adds no read of its own, and a section never
 	// polled in this session has no tags to filter by.
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	rail.Tags = s.tagFilter(c.listPath(), url.Values{}).rail(c.spec.kind, listedOfKind(blob, lastPoll(c.sess, c.spec.kind), c.spec.kind))
 	return rail
 }

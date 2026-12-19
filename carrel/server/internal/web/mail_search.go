@@ -149,7 +149,7 @@ func (s *Server) mailboxesOf(sess *session.Session, blob sealed.Blob) []sealed.M
 // addresses of the card in FROM, TO and CC inside the window.
 func (s *Server) mailTimelineSources(sess *session.Session, person timelinePerson) []fanout.Source {
 	var out []fanout.Source
-	for _, m := range s.mailboxesOf(sess, s.catalogOf(sess)) {
+	for _, m := range s.mailboxesOf(sess, s.catalogOf(nil, sess)) {
 		for _, folder := range mailFolders(m) {
 			out = append(out, &mailFolderSource{s: s, sess: sess, m: m, folder: folder, person: &person})
 		}

@@ -224,7 +224,7 @@ func (s *Server) canSendLetters(sess *session.Session) bool {
 	}
 	// A connected mailbox that cannot send keeps the sheet reachable: its
 	// line stands disabled with the server's reason (M-7).
-	return len(s.catalogOf(sess).Mailboxes) > 0
+	return len(s.catalogOf(nil, sess).Mailboxes) > 0
 }
 
 func (s *Server) writeMailSheet(w http.ResponseWriter, r *http.Request, sheet any) {
@@ -553,7 +553,7 @@ func (s *Server) startFromLetter(r *http.Request, sess *session.Session, d *mail
 	if !s.mailboxesOn() {
 		return notRead
 	}
-	m, ok := mailboxByLabel(s.catalogOf(sess), q.Get("mailbox"))
+	m, ok := mailboxByLabel(s.catalogOf(r.Context(), sess), q.Get("mailbox"))
 	if !ok {
 		return notRead
 	}
@@ -808,7 +808,7 @@ func (s *Server) dropLetterDraft(ctx context.Context, sess *session.Session, lab
 	if uid == 0 {
 		return nil
 	}
-	m, ok := mailboxByLabel(s.catalogOf(sess), label)
+	m, ok := mailboxByLabel(s.catalogOf(nil, sess), label)
 	if !ok || m.Folders.Drafts == "" {
 		return nil
 	}
@@ -828,7 +828,7 @@ func (s *Server) dropLetterDraft(ctx context.Context, sess *session.Session, lab
 // under To when the draft could not be read.
 func (s *Server) openDraft(r *http.Request, sess *session.Session, d *mailDraft) string {
 	q := r.URL.Query()
-	m, ok := mailboxByLabel(s.catalogOf(sess), q.Get("mailbox"))
+	m, ok := mailboxByLabel(s.catalogOf(r.Context(), sess), q.Get("mailbox"))
 	if !ok {
 		return "The draft was not found: its mailbox is not connected."
 	}
@@ -1414,7 +1414,7 @@ func (s *Server) mailSentSheet(r *http.Request, sess *session.Session, d *mailDr
 // silent list would read as "nobody by that name".
 // It answers how many books were asked too.
 func (s *Server) suggestRecipients(ctx context.Context, sess *session.Session, q string) ([]view.Recipient, []view.Stamp, int) {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	var sources []fanout.Source
 	for _, pick := range blob.Selected {
 		conn, hasConn := blob.Connection(pick.AccountID)
@@ -1609,7 +1609,7 @@ func (s *Server) partContent(ctx context.Context, sess *session.Session, p mailP
 		}
 		return io.ReadAll(io.LimitReader(body, limit+1))
 	}
-	c, ok := s.collectionOf(sess, recordKinds[k.Segment], p.Account, p.Col)
+	c, ok := s.collectionOf(ctx, sess, recordKinds[k.Segment], p.Account, p.Col)
 	if !ok || c.col.Gone {
 		return nil, errors.New("the collection is not there")
 	}
@@ -1890,7 +1890,7 @@ func joinWarnings(errs ...error) error {
 // enclosedLetter reads the letter a forward carries, whole, as it lies on
 // the server (M-7).
 func (s *Server) enclosedLetter(ctx context.Context, sess *session.Session, src mailSource) ([]byte, error) {
-	m, ok := mailboxByLabel(s.catalogOf(sess), src.Mailbox)
+	m, ok := mailboxByLabel(s.catalogOf(nil, sess), src.Mailbox)
 	if !ok {
 		return nil, errors.New("the mailbox is not connected")
 	}
@@ -1912,7 +1912,7 @@ func (s *Server) markSource(ctx context.Context, sess *session.Session, src *mai
 	if src == nil || src.Mode == mailForward && !src.Enclosed {
 		return nil
 	}
-	m, ok := mailboxByLabel(s.catalogOf(sess), src.Mailbox)
+	m, ok := mailboxByLabel(s.catalogOf(nil, sess), src.Mailbox)
 	if !ok {
 		return nil
 	}
@@ -2089,7 +2089,7 @@ func (s *Server) relayLetter(r *http.Request, ls letterSender, to []string, subj
 
 // partLink publishes an attached thing for thirty days (S-25.1).
 func (s *Server) partLink(sess *session.Session, p mailPart) (string, error) {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	conn, ok := blob.Connection(p.Account)
 	if !ok || conn.Feed {
 		return "", errors.New("not the person's connection")

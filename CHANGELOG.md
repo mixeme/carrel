@@ -18,6 +18,27 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.32 — 2026-12-19
+
+**server** — the catalog is opened once per request. Step 5.2 of the review
+plan of 15.12.2026 (`review-2026-12-15-fixes.md`, finding 5; owner's
+decision of 19.12.2026: the cache for a request now, a session's with an
+explicit reset later).
+
+A page opened the person's sealed catalog once per item: a contact list of
+a book with three hundred cards decrypted and parsed the same blob hundreds
+of times, and each opening cloned the whole instance state first. Now the
+request holds the opened catalog in its context (`catalogOf(ctx, sess)`,
+set in `serve`), and the ownership checks of a page (`checkOwnership`,
+`collectionOf`) and the duplicates reads share it. The held blob is dropped
+as soon as the state's revision moves (`store.Revision`, grown by every
+`Mutate`), so a page sees its own writes and never a stale catalog. The
+count of openings is `user.Service.CatalogOpens`, and
+`TestAPageOpensTheCatalogOnce` holds it at one per page.
+
+The goal for later, written in the plan: one cache per session with an
+explicit reset, if a measurement shows opening between requests is dear.
+
 ## v0.6.31 — 2026-12-19
 
 **server** — photos of a list are read under the request's context. Step 9

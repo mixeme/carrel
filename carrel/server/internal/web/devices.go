@@ -116,7 +116,7 @@ func qrImage(text string) string {
 // are dots and Show, which opens the same sheet over this page. Apple has
 // no password of its own: the profile is issued inside the window.
 func (s *Server) devicesPage(sess *session.Session, tab view.DeviceTab, notices ...view.Notice) view.DevicesPage {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	key, live := sess.DataKey()
 	unlocked := live && sess.UnlockUntil(s.now()) != nil
 	page := view.DevicesPage{Shell: s.settingsShell(sess, "Set up a new device", "/app/settings/devices", "/app/settings/devices"), Tab: tab,
@@ -348,7 +348,7 @@ func (s *Server) postSettingsDevices(w http.ResponseWriter, r *http.Request) {
 			}))
 			return
 		}
-		token, _, err := s.users.IssueDeviceProfile(sess.AccountID(), profileAccountIDs(s.catalogOf(sess)))
+		token, _, err := s.users.IssueDeviceProfile(sess.AccountID(), profileAccountIDs(s.catalogOf(r.Context(), sess)))
 		if errors.Is(err, user.ErrNothingToIssue) {
 			s.writePage(w, r, http.StatusOK, s.devicesPage(sess, tab, view.Notice{Role: view.NoticeAlert, Title: "Nothing to put in a profile", Body: "No included account has calendars or address books."}))
 			return
@@ -409,7 +409,7 @@ func (s *Server) getSettingsDevicesProfile(w http.ResponseWriter, r *http.Reques
 		s.notFound(w, r)
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	var parts []profileAccount
 	for _, id := range accounts {
 		conn, ok := blob.Connection(id)

@@ -443,7 +443,7 @@ func (s *Server) scanRewrite(ctx context.Context, sess *session.Session, p *rewr
 	}
 	now := s.now()
 	seen := map[string]bool{}
-	for _, c := range s.tickedCollections(sess, s.catalogOf(sess)) {
+	for _, c := range s.tickedCollections(sess, s.catalogOf(nil, sess)) {
 		where := collectionLabel(c.col)
 		kinds := slices.DeleteFunc(slices.Clone(c.kinds), func(k view.Kind) bool { return k != view.KindEvent && k != view.KindTask })
 		if len(kinds) == 0 {
@@ -802,7 +802,7 @@ func (o rewriteOutcome) notice(p *rewritePlan, a rewriteAnswer) view.Notice {
 // component, put with If-Match (S-8) and read back (S-7.1).
 func (s *Server) applyRewrite(ctx context.Context, sess *session.Session, p *rewritePlan, a rewriteAnswer) rewriteOutcome {
 	var out rewriteOutcome
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	// Only the addresses the answer sends somewhere are rewritten; the
 	// records it leaves — a group not ticked, no address chosen — are not
 	// read again (А4, А5).

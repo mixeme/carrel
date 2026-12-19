@@ -121,7 +121,7 @@ func filesNodeOf(id string) (connID, colPath string, segs []string, ok bool) {
 // storage — with the way to the chosen folder open. It answers the folder
 // chosen and its label; how large the part is is attachmentSize's business.
 func (s *Server) filesInto(r *http.Request, sess *session.Session, here, chosen string) (view.TargetPicker, view.FileTree, *fileCtx, string) {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	var picker view.TargetPicker
 	var tree view.FileTree
 	var fc *fileCtx

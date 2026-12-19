@@ -73,7 +73,7 @@ func (s *Server) getSettingsAttachments(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	s.writePage(w, r, http.StatusOK, s.attachmentsPage(r.Context(), sess, blob, s.attachFormOf(sess, blob, r.URL.Query().Get("to"))))
 }
 
@@ -86,7 +86,7 @@ func (s *Server) postSettingsAttachments(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	f := attachForm{names: r.FormValue("name"), errors: map[string]string{}, folderText: r.FormValue("folder")}
 	v := r.FormValue("monthly")
 	f.monthly = v == "on" || v == "true" || v == "1"

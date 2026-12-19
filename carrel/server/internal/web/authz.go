@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/internal/session"
 	"carrel.dev/carrel/server/render"
 	"carrel.dev/carrel/server/view"
@@ -48,26 +49,52 @@ func (s *Server) requireAdmin(w http.ResponseWriter, r *http.Request) (*session.
 }
 
 // checkOwnership returns false and writes 404 when the viewer does not own the
-// resource. Foreign and missing are indistinguishable (S-9.5).
+// resource. Foreign and missing are indistinguishable (S-9.5). The checks
+// read the catalog the request holds (finding 5): the same opening the page
+// is drawn from.
 func (s *Server) checkOwnership(w http.ResponseWriter, r *http.Request, sess *session.Session, account, col, uid string) bool {
-	key, live := sess.DataKey()
+	_, live := sess.DataKey()
 	if !live {
 		s.notFound(w, r)
 		return false
 	}
-	if account != "" && !s.users.OwnsAccount(sess.AccountID(), key, account) {
+	if account == "" && col == "" && uid == "" {
+		return true
+	}
+	blob := s.catalogOf(r.Context(), sess)
+	if account != "" && !ownedAccount(blob, account) {
 		s.notFound(w, r)
 		return false
 	}
-	if col != "" && !s.users.OwnsCollection(sess.AccountID(), key, account, col) {
+	if col != "" && !ownedCollection(blob, account, col) {
 		s.notFound(w, r)
 		return false
 	}
-	if uid != "" && !s.users.OwnsRecord(sess.AccountID(), key, account, col, uid) {
+	if uid != "" && !ownedCollection(blob, account, col) {
 		s.notFound(w, r)
 		return false
 	}
 	return true
+}
+
+// ownedAccount is user.OwnsAccount's answer from an opened catalog: a
+// connection or a subscription of the person (S-25.2).
+func ownedAccount(blob sealed.Blob, account string) bool {
+	if account == "" {
+		return false
+	}
+	_, ok := blob.Connection(account)
+	return ok
+}
+
+// ownedCollection is user.OwnsCollection's answer from an opened catalog: a
+// live entry of the account, a gone one answering like a foreign one.
+func ownedCollection(blob sealed.Blob, account, col string) bool {
+	if account == "" || col == "" {
+		return false
+	}
+	c, ok := blob.Collection(account, col)
+	return ok && !c.Gone
 }
 
 func (s *Server) rejectPathTraversal(w http.ResponseWriter, r *http.Request, path string) bool {

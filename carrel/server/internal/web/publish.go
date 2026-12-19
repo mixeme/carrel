@@ -55,7 +55,7 @@ func (s *Server) publishTarget(r *http.Request, sess *session.Session) (*collect
 	if !ok {
 		return nil, "", false
 	}
-	c, ok := s.collectionOf(sess, spec, r.FormValue("a"), r.FormValue("c"))
+	c, ok := s.collectionOf(r.Context(), sess, spec, r.FormValue("a"), r.FormValue("c"))
 	if !ok || c.col.Gone || c.feed != nil {
 		return nil, "", false
 	}
@@ -664,7 +664,7 @@ func (s *Server) getFilesPublished(w http.ResponseWriter, r *http.Request) {
 	if s.instanceLocal() {
 		page.Subtitle = append(page.Subtitle, plainRun(" · "), view.Run{Text: "this instance is local: the link opens only from your network", Mark: view.RunDanger})
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	tf := s.timeFor(sess)
 	mail := s.canSendLetters(sess)
 	for _, l := range s.users.PublishedLinks(sess.AccountID()) {
@@ -763,7 +763,7 @@ func (s *Server) publishedHref(sess *session.Session, t user.PublishTarget) stri
 	if !ok {
 		return ""
 	}
-	c, ok := s.collectionOf(sess, spec, t.AccountID, t.Col)
+	c, ok := s.collectionOf(nil, sess, spec, t.AccountID, t.Col)
 	if !ok {
 		return ""
 	}

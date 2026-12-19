@@ -144,7 +144,7 @@ func (s *Server) getKindRoot(w http.ResponseWriter, r *http.Request, segment str
 	}
 	// ?open= of every list: the panel's row is no query the list keeps.
 	r = withoutOpen(r)
-	page, err := s.combinedPage(r, sess, s.catalogOf(sess), spec)
+	page, err := s.combinedPage(r, sess, s.catalogOf(r.Context(), sess), spec)
 	if err != nil {
 		http.Error(w, "could not start the list", http.StatusInternalServerError)
 		return
@@ -1090,7 +1090,7 @@ func (s *Server) navRows(sess *session.Session, blob sealed.Blob, open string) [
 	return append(nav,
 		view.NavRow{
 			Action: view.Action{ID: "nav.duplicates", Label: "Duplicates", Icon: "i-dup", Href: s.route("/app/duplicates"), Method: "GET", Enabled: true, On: open == "duplicates"},
-			Count:  s.duplicateCount(sess),
+			Count:  s.duplicateCount(sess, blob),
 		},
 	)
 }
@@ -1266,7 +1266,7 @@ func (s *Server) postSources(w http.ResponseWriter, r *http.Request) {
 	}
 	picks := s.tickPicks(spec, r.PostForm["tick"])
 	if v := r.FormValue("toggle"); v != "" {
-		picks = s.toggled(s.catalogOf(sess), spec, v)
+		picks = s.toggled(s.catalogOf(r.Context(), sess), spec, v)
 	}
 	err := s.users.SetSelection(sess.AccountID(), key, spec.kind, picks)
 	if errors.Is(err, user.ErrNotFound) {
@@ -1297,7 +1297,7 @@ func (s *Server) postSources(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if spec.kind == view.KindFile {
-		_ = s.render.Fragment(w, r, http.StatusOK, render.TargetRail, s.filesRail(sess, s.catalogOf(sess), nil), nil)
+		_ = s.render.Fragment(w, r, http.StatusOK, render.TargetRail, s.filesRail(sess, s.catalogOf(r.Context(), sess), nil), nil)
 		return
 	}
 	if back, ok := pageReturn(r.FormValue("back"), spec.segment); !ok || back == "/app/"+spec.segment {
@@ -1306,7 +1306,7 @@ func (s *Server) postSources(w http.ResponseWriter, r *http.Request) {
 		// place, the page kept (Typecase's note 186, components-43).
 		list := r.Clone(r.Context())
 		list.Method, list.URL, list.Form, list.PostForm = http.MethodGet, &url.URL{Path: "/app/" + spec.segment}, nil, nil
-		page, err := s.combinedPage(list, sess, s.catalogOf(sess), spec)
+		page, err := s.combinedPage(list, sess, s.catalogOf(r.Context(), sess), spec)
 		if err != nil {
 			http.Error(w, "could not start the list", http.StatusInternalServerError)
 			return
@@ -1321,7 +1321,7 @@ func (s *Server) postSources(w http.ResponseWriter, r *http.Request) {
 	}
 	// A list of one collection is that collection whatever is ticked: the
 	// rail and the poll.
-	st, err := s.readCombined(r, sess, s.catalogOf(sess), spec)
+	st, err := s.readCombined(r, sess, s.catalogOf(r.Context(), sess), spec)
 	if err != nil {
 		http.Error(w, "could not start the list", http.StatusInternalServerError)
 		return

@@ -43,7 +43,7 @@ type linkedCard struct {
 // there any more.
 func (s *Server) linkedOf(ctx context.Context, c *collectionCtx, uid string) (linkedCard, bool) {
 	self := sealed.RecordRef{AccountID: c.conn.ID, Col: c.col.Path, UID: uid}
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	g, ok := dupes.LinkedOf(blob.Duplicates.Linked, self)
 	if !ok || g.Kind != c.spec.kind {
 		return linkedCard{}, false
@@ -57,7 +57,7 @@ func (s *Server) linkedOf(ctx context.Context, c *collectionCtx, uid string) (li
 	if len(gone) > 0 {
 		// Said whether the group came apart or only lost these: a group of
 		// three that lost one is a group of two (Б16, server v0.2.411).
-		lc.apart = apartNotice(s.catalogOf(c.sess), gone)
+		lc.apart = apartNotice(s.catalogOf(c.ctx, c.sess), gone)
 		s.forgetMembers(c.sess, "", gone)
 	}
 	return lc, len(lc.others) > 0

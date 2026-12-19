@@ -112,7 +112,7 @@ func (s *Server) mailboxesGate(w http.ResponseWriter, r *http.Request) (*session
 
 // ownMailbox is the mailbox {mailbox} of the person, or a missing address.
 func (s *Server) ownMailbox(w http.ResponseWriter, r *http.Request, sess *session.Session) (sealed.Mailbox, bool) {
-	m, ok := s.catalogOf(sess).Mailbox(r.PathValue("mailbox"))
+	m, ok := s.catalogOf(r.Context(), sess).Mailbox(r.PathValue("mailbox"))
 	if !ok {
 		s.notFound(w, r)
 	}
@@ -466,7 +466,7 @@ func (s *Server) postMailboxNew(w http.ResponseWriter, r *http.Request) {
 		s.writePage(w, r, http.StatusOK, s.mailboxPage(sess, f, nil))
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	if labelTaken(blob, f.Label, "") {
 		f.LabelErr = labelTakenText(f.Label)
 		s.writePage(w, r, http.StatusOK, s.mailboxPage(sess, f, nil))
@@ -539,7 +539,7 @@ func (s *Server) mailboxRefused(sess *session.Session, f mailboxForm, trace *vie
 	}
 	var stored *sealed.Mailbox
 	if f.Editing != "" {
-		if m, ok := s.catalogOf(sess).Mailbox(f.Editing); ok {
+		if m, ok := s.catalogOf(nil, sess).Mailbox(f.Editing); ok {
 			stored = &m
 		}
 	}
@@ -851,7 +851,7 @@ func (s *Server) postMailboxEdit(w http.ResponseWriter, r *http.Request) {
 	if f.Label == "" {
 		f.Label = m.Label
 	}
-	if labelTaken(s.catalogOf(sess), f.Label, m.ID) {
+	if labelTaken(s.catalogOf(r.Context(), sess), f.Label, m.ID) {
 		f.LabelErr = labelTakenText(f.Label)
 		s.writePage(w, r, http.StatusOK, s.mailboxPage(sess, f, &m))
 		return

@@ -349,7 +349,7 @@ var relatedKinds = map[view.Kind]int{view.KindEvent: 0, view.KindTask: 1, view.K
 // UID — and unloaded says so. No «Nothing»: an empty field is no relation.
 // Nothing is asked of the servers.
 func (s *Server) relatedOptions(c *collectionCtx, self string, selected []string) (opts []view.Option, unloaded bool) {
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	type loaded struct {
 		indexEntry
 		colour view.Colour
@@ -2590,7 +2590,7 @@ func (s *Server) relatedTyped(c *collectionCtx, ticked []string, typed string) [
 	}
 	if typed = strings.TrimSpace(typed); typed != "" {
 		uid := typed
-		eachIndexed(c.sess, s.catalogOf(c.sess), func(_ sealed.Collection, e indexEntry) {
+		eachIndexed(c.sess, s.catalogOf(c.ctx, c.sess), func(_ sealed.Collection, e indexEntry) {
 			if uid == typed && e.Kind != view.KindContact && e.Title == typed {
 				uid = e.UID
 			}
@@ -3196,7 +3196,7 @@ func (s *Server) notebookRow(c *collectionCtx, chosen string) view.FormRow {
 		chosen = c.listPath()
 	}
 	row := view.FormRow{Name: "notebook", Label: text(collectionWord[c.spec.kind]), Kind: view.InputSelect, Value: text(chosen)}
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	for _, conn := range blob.Connections {
 		for _, col := range blob.CollectionsOf(conn.ID) {
 			if col.Gone || !col.Has(c.spec.kind) {
@@ -3217,7 +3217,7 @@ func (s *Server) notebookRow(c *collectionCtx, chosen string) view.FormRow {
 // notebookTarget is the notebook a note's edit chose, or nil when the value
 // names none the catalog holds for notes.
 func (s *Server) notebookTarget(c *collectionCtx, value string) *collectionCtx {
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	for _, conn := range blob.Connections {
 		for _, col := range blob.CollectionsOf(conn.ID) {
 			if (origin{conn: conn, col: col}).listPath(c.spec.segment) == value {
@@ -4829,7 +4829,7 @@ func (s *Server) getKindQuickEntry(w http.ResponseWriter, r *http.Request, kind 
 		s.notFound(w, r)
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	writable := func(col sealed.Collection) bool {
 		return !col.Gone && !col.ReadOnly && col.Has(spec.kind)
 	}
@@ -4838,7 +4838,7 @@ func (s *Server) getKindQuickEntry(w http.ResponseWriter, r *http.Request, kind 
 	back := s.sheetBack(r, r.URL.Query().Get("back"), true)
 	if last, remembered := blob.LastFor(spec.kind); remembered {
 		if col, found := blob.Collection(last.AccountID, last.Path); found && writable(col) {
-			if c, made := s.collectionOf(sess, spec, last.AccountID, last.Path); made {
+			if c, made := s.collectionOf(r.Context(), sess, spec, last.AccountID, last.Path); made {
 				to := c.listPath() + "/new/quick" + carriedQuery(r)
 				if back != "" {
 					sep := "?"
@@ -4887,11 +4887,11 @@ func (s *Server) getKindQuickEntry(w http.ResponseWriter, r *http.Request, kind 
 // on — its fields, its options —, not where it writes: the one New of a
 // combined view would take (firstWritable).
 func (s *Server) quickBase(sess *session.Session, spec kindSpec) (*collectionCtx, bool) {
-	o, ok := firstWritable(s.catalogOf(sess), spec.kind)
+	o, ok := firstWritable(s.catalogOf(nil, sess), spec.kind)
 	if !ok {
 		return nil, false
 	}
-	return s.collectionOf(sess, spec, o.conn.ID, o.col.Path)
+	return s.collectionOf(nil, sess, spec, o.conn.ID, o.col.Path)
 }
 
 // quickValues are the quick sheet's fields as it opens: empty, an event's
@@ -5129,7 +5129,7 @@ func (s *Server) quickBack(r *http.Request) string {
 // combined view (?pick=1) nothing is, and the target is chosen, not guessed
 // (S-14).
 func (s *Server) newSheet(c *collectionCtx, pick bool) view.NewSheet {
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	own := s.route(c.listPath() + "/new")
 	sheet := view.NewSheet{Kind: c.spec.kind, Title: text("New " + c.spec.noun), Icon: quickIcon(c.spec.kind)}
 	last, _ := blob.LastFor(c.spec.kind)

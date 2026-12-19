@@ -102,7 +102,7 @@ func (s *Server) postMailAttach(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) attachSheet(r *http.Request, sess *session.Session, k attachKind) view.MailAttachSheet {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	account, colPath := r.FormValue("a"), r.FormValue("c")
 	if account == "" && (k.Kind == view.KindFile || attachAll[k.What] == "") {
 		// A calendar, a book, a storage: one is chosen, the first ticked
@@ -588,7 +588,7 @@ func (s *Server) linkAttachNodes(n *view.FileTreeNode, k attachKind, account, co
 func (s *Server) chosenPart(r *http.Request, sess *session.Session, k attachKind) (mailPart, error) {
 	ctx := r.Context()
 	account, colPath := r.FormValue("a"), r.FormValue("c")
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	if account == "" && (k.Kind == view.KindFile || attachAll[k.What] == "") {
 		account, colPath = firstTicked(blob, k.Kind)
 	}
@@ -652,7 +652,7 @@ func (s *Server) chosenPart(r *http.Request, sess *session.Session, k attachKind
 		return p, nil
 	}
 
-	c, ok := s.collectionOf(sess, recordKinds[k.Segment], account, colPath)
+	c, ok := s.collectionOf(r.Context(), sess, recordKinds[k.Segment], account, colPath)
 	if !ok || c.col.Gone || c.feed != nil {
 		return mailPart{}, choose
 	}

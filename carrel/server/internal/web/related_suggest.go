@@ -56,7 +56,7 @@ func (s *Server) getRelatedSuggest(w http.ResponseWriter, r *http.Request, kind 
 	}
 	var hits []hit
 	seen := map[string]bool{self: true}
-	eachIndexed(c.sess, s.catalogOf(c.sess), func(col sealed.Collection, e indexEntry) {
+	eachIndexed(c.sess, s.catalogOf(nil, c.sess), func(col sealed.Collection, e indexEntry) {
 		if seen[e.UID] || e.Kind == view.KindContact {
 			return
 		}

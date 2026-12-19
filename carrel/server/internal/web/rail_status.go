@@ -58,7 +58,7 @@ func (s *Server) settingsStatus(sess *session.Session) []view.RailStatus {
 	// Nothing connected, nothing to say of davloom or the copies
 	// (s-profile-25).
 	if sess != nil {
-		if b := s.catalogOf(sess); len(b.Connections) == 0 && len(b.Subscriptions) == 0 {
+		if b := s.catalogOf(nil, sess); len(b.Connections) == 0 && len(b.Subscriptions) == 0 {
 			return nil
 		}
 	}
@@ -90,7 +90,7 @@ func (s *Server) davloomStatus(sess *session.Session) view.RailStatus {
 
 // backupStatus is the newest copy of any job; nothing when there is no job.
 func (s *Server) backupStatus(sess *session.Session) (view.RailStatus, bool) {
-	if sess == nil || len(s.catalogOf(sess).BackupJobs) == 0 {
+	if sess == nil || len(s.catalogOf(nil, sess).BackupJobs) == 0 {
 		return view.RailStatus{}, false
 	}
 	var newest *struct {

@@ -38,7 +38,7 @@ func (s *Server) getMailArrivals(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	m, ok := mailboxByLabel(blob, r.PathValue("mailbox"))
 	if !ok {
 		s.notFound(w, r)

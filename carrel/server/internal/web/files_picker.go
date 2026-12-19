@@ -70,7 +70,7 @@ func (s *Server) getAttachPicker(w http.ResponseWriter, r *http.Request, sess *s
 	if fresh == "" && !s.checkOwnership(w, r, sess, account, col, uid) {
 		return
 	}
-	c, ok := s.collectionOf(sess, spec, account, col)
+	c, ok := s.collectionOf(r.Context(), sess, spec, account, col)
 	if !ok || c.col.ReadOnly || c.feed != nil || c.cal == nil {
 		s.notFound(w, r)
 		return
@@ -81,7 +81,7 @@ func (s *Server) getAttachPicker(w http.ResponseWriter, r *http.Request, sess *s
 			return
 		}
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	var at *fileCtx
 	name := ""
 	switch to := q.Get("to"); {
@@ -153,7 +153,7 @@ func (s *Server) getAttachPicker(w http.ResponseWriter, r *http.Request, sess *s
 // folder» goes back to the settings with it, where Save stores it. A
 // read-only storage is shown and not chosen.
 func (s *Server) attachmentsPicker(r *http.Request, sess *session.Session) view.FilePickerSheet {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	var chosen *fileCtx
 	if to := r.FormValue("to"); to != "" {
 		chosen, _ = s.folderAddress(sess, to)
@@ -255,7 +255,7 @@ func (s *Server) uploadFolder(sess *session.Session, blob sealed.Blob) *fileCtx 
 // one, beside it — never in its place (s-files-19). open says the line of a
 // new folder's name stands; fresh is the folder New folder just made.
 func (s *Server) uploadPicker(r *http.Request, sess *session.Session, chosen *fileCtx, failure *view.Notice, open bool, fresh string) view.FilePickerSheet {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	if chosen == nil {
 		chosen = s.uploadFolder(sess, blob)
 	}
@@ -304,7 +304,7 @@ func (s *Server) uploadPicker(r *http.Request, sess *session.Session, chosen *fi
 // chosen; Choose takes the job typed back to its page with this folder,
 // Cancel takes it back as it was. job names the job (its ID, «new»).
 func (s *Server) backupFolderPicker(r *http.Request, sess *session.Session) view.FilePickerSheet {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	key := r.FormValue("job")
 	var chosen *fileCtx
 	if to := r.FormValue("to"); to != "" {

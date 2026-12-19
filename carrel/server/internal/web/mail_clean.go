@@ -41,7 +41,7 @@ func (s *Server) mailCleanOf(r *http.Request, sess *session.Session) (sealed.Mai
 	if q.Get("folder") == "" {
 		return sealed.Mailbox{}, "", "", false
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	m, ok := mailboxByLabel(blob, q.Get("mailbox"))
 	if !ok {
 		return sealed.Mailbox{}, "", "", false
@@ -78,7 +78,7 @@ func (s *Server) postMailClean(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	m, name, back, ok := s.mailCleanOf(r, sess)
 	if !ok {
 		s.notFound(w, r)

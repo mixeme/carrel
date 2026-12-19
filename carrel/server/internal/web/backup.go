@@ -365,7 +365,7 @@ func (s *Server) streamBackup(ctx context.Context, w http.ResponseWriter, userID
 // backupOnSignIn runs the jobs whose last whole copy is older than they
 // allow, now that a session holds the data key.
 func (s *Server) backupOnSignIn(sess *session.Session) {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	runs := s.users.BackupRuns(sess.AccountID())
 	for _, job := range blob.BackupJobs {
 		if job.Off || job.OnSignInDays <= 0 || job.Mode == sealed.BackupToDownload {
@@ -409,7 +409,7 @@ func (s *Server) backupPage(sess *session.Session, editing *sealed.BackupJob, er
 }
 
 func (s *Server) backupPageWith(sess *session.Session, editing *sealed.BackupJob, errs map[string]view.Text, commands, secrets map[string]string, notices ...view.Notice) view.BackupPage {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	tf, now := s.timeFor(sess), s.now()
 	page := view.BackupPage{Shell: s.settingsShell(sess, "Backup", "/app/settings/backup", "/app/settings/backup")}
 	page.Notices = append(page.Notices, notices...)
@@ -763,7 +763,7 @@ func (s *Server) getSettingsBackup(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	q := r.URL.Query()
 	// New job has an address of its own (s-backup-19); ?job=new is the
 	// same, as Browse comes back to it.
@@ -861,7 +861,7 @@ func (s *Server) postSettingsBackup(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	id := r.URL.Query().Get("job")
 	if id == "new" {
 		id = "" // Browse of a job not made yet (note 85)

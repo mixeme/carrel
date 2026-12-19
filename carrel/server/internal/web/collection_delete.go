@@ -258,7 +258,7 @@ func (s *Server) postCollectionDelete(w http.ResponseWriter, r *http.Request) {
 // copy jobs by name (s-profile-9, s-profile-19).
 func (s *Server) collectionReferences(sess *session.Session, conn sealed.Connection, col sealed.Collection) []view.Reference {
 	refs := []view.Reference{}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	// The attachment folder in a folder of a storage (s-profile-19).
 	if a := blob.Attachments; a != nil && a.AccountID == conn.ID && a.Path == col.Path {
 		refs = append(refs, view.Reference{What: "Attachments", Then: "the attachment folder is in it; new attachments will have nowhere to go"})
@@ -316,7 +316,7 @@ func (s *Server) collectionArchive(sess *session.Session, conn sealed.Connection
 	var last time.Time
 	copied := false
 	runs := s.users.BackupRuns(sess.AccountID())
-	for _, j := range s.catalogOf(sess).BackupJobs {
+	for _, j := range s.catalogOf(nil, sess).BackupJobs {
 		if !slices.ContainsFunc(j.Sources, func(src sealed.Selection) bool { return src.AccountID == conn.ID && src.Path == col.Path }) {
 			continue
 		}

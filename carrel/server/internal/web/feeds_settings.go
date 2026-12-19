@@ -421,7 +421,7 @@ func (s *Server) recheckFeed(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
-	f, ok := s.catalogOf(sess).Subscription(r.FormValue("feed"))
+	f, ok := s.catalogOf(r.Context(), sess).Subscription(r.FormValue("feed"))
 	if !ok {
 		s.notFound(w, r)
 		return
@@ -503,7 +503,7 @@ func (s *Server) subscriptionCard(sess *session.Session, tf timeFmt, f sealed.Su
 	}
 	// Lands in: a row a kind of the feed, in the order of the sections
 	// (Нс26).
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	for _, k := range []view.Kind{view.KindEvent, view.KindTask, view.KindNote, view.KindContact} {
 		if !col.Has(k) {
 			continue

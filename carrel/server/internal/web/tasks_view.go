@@ -32,7 +32,7 @@ func (s *Server) openRow(r *http.Request, sess *session.Session, base string, sp
 		if s.route(it.from.recordPath(spec.segment, uid)) != open {
 			continue
 		}
-		c, ok := s.collectionOf(sess, spec, it.from.conn.ID, it.from.col.Path)
+		c, ok := s.collectionOf(r.Context(), sess, spec, it.from.conn.ID, it.from.col.Path)
 		if !ok {
 			return nil
 		}

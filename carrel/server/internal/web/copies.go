@@ -278,7 +278,7 @@ func (s *Server) getLinkedCopies(w http.ResponseWriter, r *http.Request, kind st
 		return
 	}
 	uid := r.PathValue("uid")
-	for _, g := range s.catalogOf(sess).Duplicates.Linked {
+	for _, g := range s.catalogOf(r.Context(), sess).Duplicates.Linked {
 		if g.Kind != spec.kind {
 			continue
 		}
@@ -551,7 +551,7 @@ func (s *Server) taskTickAnswer(w http.ResponseWriter, r *http.Request, c *colle
 		get.URL = u
 	}
 	if get.URL.Path == "/app/tasks" {
-		if page, err := s.combinedPage(get, c.sess, s.catalogOf(c.sess), recordKinds["tasks"]); err == nil {
+		if page, err := s.combinedPage(get, c.sess, s.catalogOf(c.ctx, c.sess), recordKinds["tasks"]); err == nil {
 			return page
 		}
 		return s.tasksList(get, c)

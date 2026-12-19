@@ -35,7 +35,7 @@ func (s *Server) afterPlaced(sess *session.Session, t *transfer) {
 	if t.state != view.OpDone || (t.kind != "move" && t.kind != "rename") {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	to := append(append(slices.Clone(t.folder), t.rel...), t.name)
 	if conn, ok := blob.Connection(t.account); ok {
 		if _, err := s.users.FollowPublishedFiles(sess.AccountID(),
@@ -75,7 +75,7 @@ func addNote(t *transfer, note string) {
 // what is deleted, counted. The links are read once for the whole sheet: each
 // read of them clones the instance state (review 15.12.2026, finding 31).
 func (s *Server) deletionRefs(c *fileCtx, items []file.Entry) []view.Reference {
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(nil, c.sess)
 	links := s.users.PublishedLinks(c.sess.AccountID())
 	var refs []view.Reference
 	counted := 0

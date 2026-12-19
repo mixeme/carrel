@@ -55,7 +55,7 @@ func (s *Server) postDavloomScope(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = readForm(r)
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	sc := user.DeviceScope{ReadOnly: d.ReadOnly}
 	kinds := map[view.Kind]bool{}
 	ticked := map[string]bool{}
@@ -106,7 +106,7 @@ func (s *Server) davloomScopeSheet(sess *session.Session, d store.ProxyDevice, t
 			ticked[selValue(c.AccountID, c.Path)] = true
 		}
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	homes := deviceHomes(d)
 	var opts []view.Option
 	for _, conn := range blob.Connections {
@@ -149,7 +149,7 @@ func (s *Server) getDavloomTree(w http.ResponseWriter, r *http.Request) {
 	}
 	sheet := view.DavloomTreeSheet{
 		Address: text(s.davloomAddress()),
-		Tree:    clientTree(s.catalogOf(sess)),
+		Tree:    clientTree(s.catalogOf(r.Context(), sess)),
 		Actions: []view.Action{{ID: "davloom.tree.close", Label: "Close", Href: s.route("/app/settings/davloom"), Method: "GET", Enabled: true}},
 	}
 	if render.WantsFragment(r) && render.FragmentTarget(r) == render.TargetSheet {

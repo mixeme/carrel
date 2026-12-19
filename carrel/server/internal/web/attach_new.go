@@ -252,7 +252,7 @@ func (s *Server) newAttachAction(c *collectionCtx, uid string) view.Action {
 func (s *Server) draftRows(c *collectionCtx, d attachDraft) []view.AttachRow {
 	var rows []view.AttachRow
 	var folder *fileCtx
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	for i, f := range d.Files {
 		row := view.AttachRow{Name: text(f.Name), Type: text(fileType(f.Name, f.Type)), Inline: f.Data != nil, State: view.RecordOK}
 		size := f.Size

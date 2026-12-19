@@ -29,7 +29,7 @@ func (c mailChoice) own() bool { return c.Box != nil }
 // composeChoice is the choice an ID names, or the default when it names
 // nothing usable: the first working mailbox, else the relay (M-7).
 func (s *Server) composeChoice(sess *session.Session, u *store.User, id string) mailChoice {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	for _, m := range blob.Mailboxes {
 		if m.ID == id && m.CanSend() {
 			box := m
@@ -81,7 +81,7 @@ func (s *Server) composeChoiceStrict(sess *session.Session, u *store.User, id st
 		}
 		return mailChoice{Sender: s.senderOf(u), Relay: s.relay()}, nil
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	for _, m := range blob.Mailboxes {
 		if m.ID != id {
 			continue
@@ -104,7 +104,7 @@ func (s *Server) composeChoices(sess *session.Session, u *store.User) []sealed.M
 	if !s.mailboxesOn() {
 		return nil
 	}
-	return s.catalogOf(sess).Mailboxes
+	return s.catalogOf(nil, sess).Mailboxes
 }
 
 // chooseFrom normalises an unusable draft choice to the default, so the

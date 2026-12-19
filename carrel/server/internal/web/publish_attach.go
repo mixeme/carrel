@@ -58,7 +58,7 @@ func (s *Server) noteFiles(sess *session.Session, obj *model.Object) []noteFile 
 			f.name = linkName(a)
 			if sess != nil {
 				if !loaded {
-					blob, loaded = s.catalogOf(sess), true
+					blob, loaded = s.catalogOf(nil, sess), true
 				}
 				if account, col, segs, ok := attachLinkAt(blob, a.URI); ok {
 					f.conn, _ = blob.Connection(account)

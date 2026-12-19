@@ -41,7 +41,7 @@ type bookPerson struct {
 // bookPeople are the addresses of the cards of the ticked address books the
 // session has read, a row per address, in the catalog's order.
 func (s *Server) bookPeople(sess *session.Session) []bookPerson {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	var out []bookPerson
 	for _, col := range blob.Collections {
 		conn, ok := blob.Connection(col.AccountID)

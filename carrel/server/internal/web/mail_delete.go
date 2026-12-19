@@ -47,7 +47,7 @@ func (s *Server) mailDeleteOf(r *http.Request, sess *session.Session) (sealed.Ma
 	if q.Get("folder") == "" {
 		return sealed.Mailbox{}, "", nil, "", false
 	}
-	m, ok := mailboxByLabel(s.catalogOf(sess), q.Get("mailbox"))
+	m, ok := mailboxByLabel(s.catalogOf(r.Context(), sess), q.Get("mailbox"))
 	if !ok {
 		return sealed.Mailbox{}, "", nil, "", false
 	}
@@ -138,7 +138,7 @@ func (s *Server) postMailDelete(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	_ = readForm(r)
 	q := r.URL.Query()
 	if q.Get("folder") == "" {
@@ -205,7 +205,7 @@ func (s *Server) getMailEml(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
-	m, ok := mailboxByLabel(s.catalogOf(sess), q.Get("mailbox"))
+	m, ok := mailboxByLabel(s.catalogOf(r.Context(), sess), q.Get("mailbox"))
 	if !ok || q.Get("folder") == "" {
 		s.notFound(w, r)
 		return

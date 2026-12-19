@@ -58,7 +58,7 @@ func (s *Server) unlockSheet(sess *session.Session, errText view.Text, back, wha
 		Warning: text("Unlocks stored credentials for " + durationWords(s.cfg.UnlockTTL) + "."),
 	}
 	act := view.Action{ID: "unlock.submit", Label: "Confirm", Method: "POST", Primary: true, Enabled: true}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	sheet.For = map[string]view.UnlockFor{unlockProfile: view.UnlockForProfile, unlockDavloom: view.UnlockForDavloom,
 		unlockDelete: view.UnlockForDelete, unlockTrigger: view.UnlockForTrigger}[what]
 	if sheet.For == "" {
@@ -149,7 +149,7 @@ func (s *Server) postSettingsUnlock(w http.ResponseWriter, r *http.Request) {
 	}
 	switch what {
 	case unlockProfile:
-		token, _, err := s.users.IssueDeviceProfile(sess.AccountID(), profileAccountIDs(s.catalogOf(sess)))
+		token, _, err := s.users.IssueDeviceProfile(sess.AccountID(), profileAccountIDs(s.catalogOf(r.Context(), sess)))
 		if err == nil {
 			// The card is the page's while the link lives (Нс40).
 			sess.SetDraft(session.DraftProfileLink, []byte(token))
@@ -169,14 +169,14 @@ func (s *Server) postSettingsUnlock(w http.ResponseWriter, r *http.Request) {
 			back = "/app/settings/davloom"
 		}
 	case unlockTrigger:
-		if job, ok := s.catalogOf(sess).BackupJob(r.FormValue("job")); ok {
+		if job, ok := s.catalogOf(r.Context(), sess).BackupJob(r.FormValue("job")); ok {
 			key, _ := sess.DataKey()
 			if secret, err := s.users.EnableBackupTrigger(sess.AccountID(), key, job.ID); err == nil {
 				sess.SetDraft(session.DraftIssuedTrigger, []byte(job.ID+"\x00"+secret))
 			}
 		}
 	}
-	if !render.WantsFragment(r) || what == unlockDavloom || what == unlockProfile || what == unlockTrigger || passwordSheet(what, s.catalogOf(sess)) {
+	if !render.WantsFragment(r) || what == unlockDavloom || what == unlockProfile || what == unlockTrigger || passwordSheet(what, s.catalogOf(r.Context(), sess)) {
 		// A plain form goes back to the page the sheet was opened over; it
 		// draws the open window itself, and what was just issued. A
 		// connection, a feed or a mailbox sent by the live layer goes there

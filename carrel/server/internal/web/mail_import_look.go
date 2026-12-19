@@ -28,7 +28,7 @@ func (s *Server) mailImportLook(sess *session.Session, dest *collectionCtx, d *i
 	if err != nil {
 		return nil
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	tf := s.timeFor(sess)
 	// The card has no identity in the book yet: the file's UID is the book's to
 	// keep or to change, so it is no reason to call two cards one. The weight

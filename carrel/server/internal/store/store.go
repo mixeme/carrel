@@ -19,6 +19,7 @@ type Store struct {
 	firstRun  bool
 	writeFn   func(path string, data []byte) error
 	snapshots atomic.Int64
+	revision  atomic.Int64
 }
 
 // FailWrites makes every later write of the state answer err, as a full
@@ -81,6 +82,12 @@ func (s *Store) Snapshot() State {
 // for the tests of callers: a page that takes one per item shows here
 // (review 15.12.2026, finding 31).
 func (s *Store) Snapshots() int { return int(s.snapshots.Load()) }
+
+// Revision is a number that grows with every saved change of the state. A
+// reader that keeps what it read for a while compares it to know the state
+// has moved on (review 15.12.2026, finding 5: a catalog held for one
+// request must not outlive a write made during it).
+func (s *Store) Revision() int64 { return s.revision.Load() }
 
 // ConnectionCount returns how many DAV connections an account has without
 // opening the sealed blob (S-3).
@@ -163,6 +170,7 @@ func (s *Store) Mutate(fn func(*State) ([]AuditEntry, error)) error {
 	}
 	s.state = next
 	s.firstRun = false
+	s.revision.Add(1)
 	return nil
 }
 

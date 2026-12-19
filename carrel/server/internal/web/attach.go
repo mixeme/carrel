@@ -208,7 +208,7 @@ func (s *Server) attachRows(c *collectionCtx, uid string, obj *model.Object, eta
 			row.Href = s.route(attachHref(c.conn.ID, c.col.Path, []string{uid, strconv.Itoa(a.Index)}))
 		} else {
 			if !loaded {
-				blob, loaded = s.catalogOf(c.sess), true
+				blob, loaded = s.catalogOf(c.ctx, c.sess), true
 				folder = s.savedFolder(c.sess, blob)
 			}
 			name = linkName(a)
@@ -377,9 +377,9 @@ func (s *Server) attachDrop(c *collectionCtx, obj *model.Object, attach *view.Ac
 	}
 	over := "Over " + sizeText(attachLimit(c.col))
 	d := &view.AttachDrop{Lead: "Drop to attach", Line: join("to ", strongRun(recordTitle(c.spec.kind, obj)))}
-	fc := s.savedFolder(c.sess, s.catalogOf(c.sess))
+	fc := s.savedFolder(c.sess, s.catalogOf(c.ctx, c.sess))
 	switch {
-	case fc == nil && s.catalogOf(c.sess).Attachments == nil:
+	case fc == nil && s.catalogOf(c.ctx, c.sess).Attachments == nil:
 		d.Note = join(over + " it is not attached: no folder for attachments is chosen")
 	case fc == nil:
 		d.Note = join(over + " it is not attached: the folder for attachments is not available")
@@ -883,9 +883,9 @@ func (s *Server) placeAttachment(ctx context.Context, c *collectionCtx, obj *mod
 			reason: title + ".",
 		}
 	}
-	fc := s.savedFolder(c.sess, s.catalogOf(c.sess))
+	fc := s.savedFolder(c.sess, s.catalogOf(c.ctx, c.sess))
 	switch {
-	case fc == nil && s.catalogOf(c.sess).Attachments == nil:
+	case fc == nil && s.catalogOf(c.ctx, c.sess).Attachments == nil:
 		return refuse("no folder for attachments is chosen", "Choose that folder once in Settings → Attachments.")
 	case fc == nil:
 		return refuse("the folder for attachments is not available", "Its storage is no longer among your collections. Choose another folder in Settings → Attachments.")
@@ -896,7 +896,7 @@ func (s *Server) placeAttachment(ctx context.Context, c *collectionCtx, obj *mod
 		return nil, &attachRefused{notice: s.fileFailure(fc, "Nothing was attached", method, p, err), reason: fileReason(err)}
 	}
 	day := attachmentDay(c, obj)
-	if af := s.catalogOf(c.sess).Attachments; af != nil && af.Monthly {
+	if af := s.catalogOf(c.ctx, c.sess).Attachments; af != nil && af.Monthly {
 		// A subfolder per month (attachments-1): the month the dated name
 		// carries, made on first use like the folder itself.
 		fc = fc.at(append(slices.Clone(fc.segs), day.Format("2006-01")))
@@ -915,7 +915,7 @@ func (s *Server) placeAttachment(ctx context.Context, c *collectionCtx, obj *mod
 	} else if err != nil {
 		return failed("PROPFIND", folder, err)
 	}
-	base := attachmentFileName(s.catalogOf(c.sess).AttachNames, day, attachmentTitle(c, obj), name)
+	base := attachmentFileName(s.catalogOf(c.ctx, c.sess).AttachNames, day, attachmentTitle(c, obj), name)
 	for n := 1; n <= attachNameTries; n++ {
 		candidate := base
 		if n > 1 {
@@ -1047,7 +1047,7 @@ func (s *Server) getAttach(w http.ResponseWriter, r *http.Request) {
 	if !s.checkOwnership(w, r, sess, account, col, "") {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	entry, ok := blob.Collection(account, col)
 	if !ok || entry.Gone {
 		s.notFound(w, r)

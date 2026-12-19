@@ -63,7 +63,7 @@ func (s *Server) mailLinkSheet(r *http.Request, sess *session.Session, l user.Pu
 	sheet := view.MailLinkSheet{Subject: text(publishedTitle(l.Target))}
 	kind, icon := publishedKind(l.Target)
 	sheet.Icon = icon
-	if col, ok := s.catalogOf(sess).Collection(l.Target.AccountID, l.Target.Col); ok && icon == "" {
+	if col, ok := s.catalogOf(r.Context(), sess).Collection(l.Target.AccountID, l.Target.Col); ok && icon == "" {
 		sheet.Colour = catalogColour(col)
 	}
 	if u := s.letterUser(sess); u != nil {
@@ -155,7 +155,7 @@ func (s *Server) postMailSend(w http.ResponseWriter, r *http.Request) {
 func (s *Server) linkMadeSheet(r *http.Request, sess *session.Session, l user.PublishedLink) view.PublishSheet {
 	kind, _ := publishedKind(l.Target)
 	host, label := l.Target.AccountID, l.Target.Col
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	if conn, ok := blob.Connection(l.Target.AccountID); ok {
 		host = connLabel(conn)
 	}

@@ -195,7 +195,7 @@ func (s *Server) getBackupTrigger(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	job, has := s.catalogOf(sess).BackupJob(r.URL.Query().Get("job"))
+	job, has := s.catalogOf(r.Context(), sess).BackupJob(r.URL.Query().Get("job"))
 	if !has {
 		s.notFound(w, r)
 		return
@@ -228,7 +228,7 @@ func (s *Server) postBackupTrigger(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	key, live := sess.DataKey()
-	job, has := s.catalogOf(sess).BackupJob(r.URL.Query().Get("job"))
+	job, has := s.catalogOf(r.Context(), sess).BackupJob(r.URL.Query().Get("job"))
 	if !live || !has {
 		s.notFound(w, r)
 		return

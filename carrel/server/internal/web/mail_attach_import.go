@@ -59,7 +59,7 @@ func (s *Server) attachmentActions(sess *session.Session, m sealed.Mailbox, name
 		}
 	}
 	// Any attachment goes into the files, when there is a storage to take it.
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	for _, conn := range blob.Connections {
 		for _, col := range blob.CollectionsOf(conn.ID) {
 			if !col.Gone && !col.ReadOnly && col.Has(view.KindFile) {
@@ -143,7 +143,7 @@ func (l *limitWriter) Write(p []byte) (int, error) {
 // on. The value of a row is «connection/collection».
 func (s *Server) importInto(sess *session.Session, spec kindSpec, chosen string) (view.TargetPicker, *collectionCtx) {
 	picker := view.TargetPicker{Field: "into"}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	var first *collectionCtx
 	for _, conn := range blob.Connections {
 		for _, col := range blob.CollectionsOf(conn.ID) {
@@ -160,7 +160,7 @@ func (s *Server) importInto(sess *session.Session, spec kindSpec, chosen string)
 			if col.ReadOnly {
 				continue
 			}
-			dest, ok := s.collectionOf(sess, spec, conn.ID, col.Path)
+			dest, ok := s.collectionOf(nil, sess, spec, conn.ID, col.Path)
 			if !ok {
 				continue
 			}

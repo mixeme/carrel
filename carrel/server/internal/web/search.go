@@ -57,7 +57,7 @@ func (s *Server) getSearch(w http.ResponseWriter, r *http.Request) {
 	page := view.SearchPage{Shell: s.buildShell(sess, "Search")}
 	// The rail without numbers until there is a search to count them from;
 	// the page with one gets its rail from it below.
-	page.Rail = s.searchRail(sess, s.catalogOf(sess), nil)
+	page.Rail = s.searchRail(sess, s.catalogOf(r.Context(), sess), nil)
 	ticked := plural(railRows(page.Rail), "collection") + " ticked"
 	if q == "" {
 		// An empty query searches nothing and is not written (S-15.3): the
@@ -166,7 +166,7 @@ func (s *Server) getSearchSuggest(w http.ResponseWriter, r *http.Request) {
 	}
 	if q != "" {
 		out.All = s.route(searchHref(q))
-		if jump, whole := s.jumpRows(sess, s.catalogOf(sess), q); len(jump) > 0 {
+		if jump, whole := s.jumpRows(sess, s.catalogOf(r.Context(), sess), q); len(jump) > 0 {
 			out.Jump, out.Whole = jump, whole
 		}
 	}
@@ -199,7 +199,7 @@ func (s *Server) searchOptions(sess *session.Session) fanout.Options {
 		Parallelism:   conf.FanoutParallelism,
 		SourceTimeout: s.cfg.ProgressSourceTimeout,
 		TotalTimeout:  s.cfg.ProgressTotalTimeout,
-		Key:           searchKey(s.tz(), s.catalogOf(sess)),
+		Key:           searchKey(s.tz(), s.catalogOf(nil, sess)),
 		Acquire:       sess.AcquireFanout,
 		Release:       sess.ReleaseFanout,
 		Finished:      func(snap fanout.Snapshot) { sess.AddHistory(historyEntry(snap)) },
@@ -1470,9 +1470,39 @@ func (s *Server) openSearchTask(w http.ResponseWriter, r *http.Request) (*sessio
 	return nil, nil, pollOwner{}, false
 }
 
-func (s *Server) catalogOf(sess *session.Session) sealed.Blob {
+// catalogKey holds the request's catalog cache in its context (finding 5:
+// the catalog is opened once per request, not once per item of a page).
+type catalogKey struct{}
+
+// catalogCache is the person's sealed catalog as it was opened during one
+// request. The request's own writes are the only ones a page must not miss:
+// the state's revision grows with every saved change, and an opening whose
+// revision differs from the held one re-opens the blob. The data key is
+// not held here: it lives in the session, and a rotated one goes through
+// Mutate, which moves the revision.
+type catalogCache struct {
+	accountID string
+	revision  int64
+	blob      sealed.Blob
+}
+
+// catalogOf returns the viewer's catalog, held for this request (finding 5,
+// owner's decision of 19.12.2026: the cache for a request now, the goal
+// later is one for a session with an explicit reset). A nil ctx — a press
+// built from a page, a background task — reads it fresh, as before.
+func (s *Server) catalogOf(ctx context.Context, sess *session.Session) sealed.Blob {
 	key, _ := sess.DataKey()
+	var cache *catalogCache
+	if ctx != nil {
+		cache, _ = ctx.Value(catalogKey{}).(*catalogCache)
+	}
+	if cache != nil && cache.accountID == sess.AccountID() && cache.revision == s.store.Revision() {
+		return cache.blob
+	}
 	blob, _ := s.users.Catalog(sess.AccountID(), key)
+	if cache != nil {
+		*cache = catalogCache{accountID: sess.AccountID(), revision: s.store.Revision(), blob: blob}
+	}
 	return blob
 }
 
@@ -1502,7 +1532,7 @@ func (s *Server) getSearchProgressSSE(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = rc.Flush()
 
-	blob, tf, token := s.catalogOf(sess), s.timeFor(sess), sess.CSRFToken()
+	blob, tf, token := s.catalogOf(r.Context(), sess), s.timeFor(sess), sess.CSRFToken()
 	ping := time.NewTicker(sseKeepAlive)
 	defer ping.Stop()
 	for {
@@ -1579,7 +1609,7 @@ func (s *Server) getSearchProgressPoll(w http.ResponseWriter, r *http.Request) {
 				render.OOB{Target: render.TargetTopbar, Body: page})
 		}
 	}
-	_ = s.render.Fragment(w, r, http.StatusOK, render.TargetPoll, s.pollBar(s.timeFor(sess), s.catalogOf(sess), snap, owner), extra)
+	_ = s.render.Fragment(w, r, http.StatusOK, render.TargetPoll, s.pollBar(s.timeFor(sess), s.catalogOf(r.Context(), sess), snap, owner), extra)
 }
 
 // railAtTheEnd is the rail of the page a finished poll stands on, as that
@@ -1587,13 +1617,13 @@ func (s *Server) getSearchProgressPoll(w http.ResponseWriter, r *http.Request) {
 // the rows that did not answer, are the poll's (C-7.3). query is the page's
 // (PollBar.Stream carries it). nil — the page is not there any more.
 func (s *Server) railAtTheEnd(sess *session.Session, t any, snap fanout.Snapshot, query url.Values) *view.Rail {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	var rail view.Rail
 	switch v := t.(type) {
 	case *fanout.Task:
 		rail = s.searchRail(sess, blob, &snap)
 	case *timelineTask:
-		c, ok := s.collectionOf(sess, recordKinds["contacts"], v.account, v.col)
+		c, ok := s.collectionOf(nil, sess, recordKinds["contacts"], v.account, v.col)
 		if !ok {
 			return nil
 		}
@@ -1702,7 +1732,7 @@ func (s *Server) answerPollAction(w http.ResponseWriter, r *http.Request, sess *
 		return
 	}
 	snap := task.Snapshot()
-	bar := s.pollBar(s.timeFor(sess), s.catalogOf(sess), snap, owner)
+	bar := s.pollBar(s.timeFor(sess), s.catalogOf(r.Context(), sess), snap, owner)
 	if errors.Is(err, fanout.ErrBusy) {
 		for i, st := range snap.Sources {
 			if st.ID == source {

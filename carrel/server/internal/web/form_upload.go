@@ -39,7 +39,7 @@ type formFile struct {
 // A file can precede the fields that decide its name and monthly folder.
 // Remember the naming inputs so it is placed again only when those change.
 func (s *Server) formFileName(c *collectionCtx, obj *model.Object, name string) string {
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	day := attachmentDay(c, obj)
 	base := attachmentFileName(blob.AttachNames, day, attachmentTitle(c, obj), name)
 	if blob.Attachments != nil && blob.Attachments.Monthly {

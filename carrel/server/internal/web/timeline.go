@@ -425,7 +425,7 @@ func (s *Server) contactTimeline(w http.ResponseWriter, r *http.Request) (view.C
 	if r.URL.Query().Get("again") == "" {
 		task = keptTimeline(c.sess, c.conn.ID, c.col.Path, uid, from, last)
 	} else {
-		dropAllWholeReads(c.sess, s.catalogOf(c.sess)) // what the servers hold now (S-4.2)
+		dropAllWholeReads(c.sess, s.catalogOf(nil, c.sess)) // what the servers hold now (S-4.2)
 	}
 	var notices []view.Notice
 	if task == nil {
@@ -464,7 +464,7 @@ func (s *Server) contactTimeline(w http.ResponseWriter, r *http.Request) (view.C
 
 func (s *Server) startTimeline(sess *session.Session, person timelinePerson, from, to time.Time) (*timelineTask, error) {
 	var sources []fanout.Source
-	for _, cs := range s.tickedCollections(sess, s.catalogOf(sess)) {
+	for _, cs := range s.tickedCollections(sess, s.catalogOf(nil, sess)) {
 		sources = append(sources, &timelineSource{collectionSource: cs, person: person, tz: s.tz()})
 	}
 	// The mailboxes look for the person too, by an address of the card, in
@@ -617,7 +617,7 @@ func (s *Server) timelineLetter(tf timeFmt, blob sealed.Blob, l *fanout.Letter, 
 // row their sum; a feed shows «ro» and is not in the sum; what did not answer
 // says why, with Retry. Apply comes back here and asks again.
 func (s *Server) timelineRail(c *collectionCtx, snap *fanout.Snapshot, back string) view.Rail {
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	found := map[string]int{}
 	if snap != nil {
 		for _, st := range snap.Sources {
@@ -815,7 +815,7 @@ func (s *Server) timelinePage(ctx context.Context, c *collectionCtx, obj *model.
 	// gives, the first of its emails. Without a mailbox — s-contacts-7 — there
 	// is no such button: the relay writes from the instance, not from the
 	// person's mail.
-	if addr := person.first; addr != "" && s.mailboxesOn() && len(s.catalogOf(c.sess).Mailboxes) > 0 && s.canSendLetters(c.sess) {
+	if addr := person.first; addr != "" && s.mailboxesOn() && len(s.catalogOf(c.ctx, c.sess).Mailboxes) > 0 && s.canSendLetters(c.sess) {
 		page.Actions = append(page.Actions, view.Action{ID: "timeline.letter", Label: "Write a letter", Icon: "i-mail",
 			Href: s.postQuery("/app/mail/compose", url.Values{"to": {addr}}), Method: "GET", Enabled: true})
 	}
@@ -833,7 +833,7 @@ func (s *Server) timelinePage(ctx context.Context, c *collectionCtx, obj *model.
 		return page
 	}
 	snap := task.Snapshot()
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	page.Rail = s.timelineRail(c, &snap, card+"/timeline")
 	owner := timelineOwner(task)
 	page.Poll = s.pollBar(tf, blob, snap, owner)
@@ -909,7 +909,7 @@ func (s *Server) timelineInset(c *collectionCtx, uid string, obj *model.Object) 
 		return nil, nil
 	}
 	var out []view.TimelineRow
-	rows := s.timelineRows(c.tf, s.catalogOf(c.sess), task.Snapshot(), personOf(uid, obj).and(task.person))
+	rows := s.timelineRows(c.tf, s.catalogOf(c.ctx, c.sess), task.Snapshot(), personOf(uid, obj).and(task.person))
 	for _, r := range rows {
 		if len(out) == timelineInsetRows {
 			break

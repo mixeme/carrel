@@ -265,7 +265,7 @@ func (s *Server) importAction(c *collectionCtx) view.Action {
 // address names, or the one the wizard was opened on when it can be written.
 func (s *Server) importTarget(c *collectionCtx, to, into string) *collectionCtx {
 	if to != "" && into != "" {
-		if dest, ok := s.collectionOf(c.sess, c.spec, to, into); ok && !dest.col.Gone && !dest.col.ReadOnly {
+		if dest, ok := s.collectionOf(c.ctx, c.sess, c.spec, to, into); ok && !dest.col.Gone && !dest.col.ReadOnly {
 			return dest
 		}
 		return nil
@@ -291,8 +291,8 @@ func (s *Server) importTargets(c *collectionCtx, dest *collectionCtx) view.Targe
 		ID: "import.collection.new", Label: newCollectionLabels[c.spec.kind], Icon: "i-plus", Method: "GET", Enabled: true,
 		Href: s.postQuery("/app/collections/new", url.Values{"kind": {string(c.spec.kind)}, "back": {c.listPath() + "/import"}}),
 	}}
-	for _, conn := range s.catalogOf(c.sess).Connections {
-		for _, col := range s.catalogOf(c.sess).CollectionsOf(conn.ID) {
+	for _, conn := range s.catalogOf(c.ctx, c.sess).Connections {
+		for _, col := range s.catalogOf(c.ctx, c.sess).CollectionsOf(conn.ID) {
 			if col.Gone || !col.Has(c.spec.kind) {
 				continue
 			}
@@ -326,7 +326,7 @@ func (s *Server) importTargets(c *collectionCtx, dest *collectionCtx) view.Targe
 // collection, no second source.
 func (s *Server) noteFolders(c *collectionCtx, st importState) (*view.FileTree, *view.TargetPicker, *view.Action) {
 	to, into := targetOf(st.dest)
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	preview := &view.Action{ID: "import.folder", Label: "Preview folder", Method: "POST", Primary: true,
 		Reason: "Choose a folder in the tree first."}
 	link := func(acc, colPath string, segs []string, op string) string {
@@ -690,13 +690,13 @@ func (s *Server) getKindImportEntry(w http.ResponseWriter, r *http.Request, kind
 // first that takes records of the kind. Its address carries the wizard
 // only; «Into» is the person's to choose. nil — none takes any.
 func (s *Server) importHost(sess *session.Session, spec kindSpec) *collectionCtx {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	for _, conn := range blob.Connections {
 		for _, col := range blob.CollectionsOf(conn.ID) {
 			if col.Gone || col.ReadOnly || conn.Feed || !col.Has(spec.kind) {
 				continue
 			}
-			if c, made := s.collectionOf(sess, spec, conn.ID, col.Path); made {
+			if c, made := s.collectionOf(nil, sess, spec, conn.ID, col.Path); made {
 				return c
 			}
 		}
@@ -761,7 +761,7 @@ func (s *Server) getKindExportEntry(w http.ResponseWriter, r *http.Request, kind
 	if v := q.Get("c"); v != "" {
 		account, col, _ := strings.Cut(v, "/")
 		path, err := url.PathUnescape(col)
-		c, ok := s.collectionOf(sess, spec, account, path)
+		c, ok := s.collectionOf(r.Context(), sess, spec, account, path)
 		if err != nil || !ok || c.col.Gone {
 			s.notFound(w, r)
 			return
@@ -778,7 +778,7 @@ func (s *Server) getKindExportEntry(w http.ResponseWriter, r *http.Request, kind
 		s.redirect(w, r, s.postQuery(c.listPath()+"/export", out))
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	ext := exportFormats[spec.kind].ext
 	download := view.Action{ID: "export.download", Label: text("Download " + ext), Icon: "i-download", Method: "GET", Primary: true, Enabled: true, Submits: true}
 	sheet := view.ExportSheet{Kind: spec.kind, Title: "Export", Subject: text(combinedTitles[spec.kind]), Rubric: exportRubrics[spec.kind], Actions: []view.Action{download,
@@ -1375,7 +1375,7 @@ func (s *Server) takeFolder(w http.ResponseWriter, r *http.Request, c *collectio
 		s.notFound(w, r)
 		return
 	}
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	conn, hasConn := blob.Connection(account)
 	col, hasCol := blob.Collection(account, folder)
 	if !hasConn || !hasCol || col.Gone || !col.Has(view.KindFile) {
@@ -2203,5 +2203,5 @@ func firstLine(body []byte) string {
 // combinedBackRail is the rail of the wizard opened from a combined view:
 // the way back is that view, and no collection is open on it.
 func (s *Server) combinedBackRail(c *collectionCtx) view.Rail {
-	return s.backRail(c.sess, s.catalogOf(c.sess), c.spec, c.conn.ID, s.backAction(c.spec, "", "/app/"+c.spec.segment))
+	return s.backRail(c.sess, s.catalogOf(c.ctx, c.sess), c.spec, c.conn.ID, s.backAction(c.spec, "", "/app/"+c.spec.segment))
 }

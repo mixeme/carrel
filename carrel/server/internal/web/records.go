@@ -156,7 +156,7 @@ func (s *Server) openCollection(w http.ResponseWriter, r *http.Request, segment 
 	if !s.checkOwnership(w, r, sess, account, col, uid) {
 		return nil, false
 	}
-	c, ok := s.collectionOf(sess, spec, account, col)
+	c, ok := s.collectionOf(r.Context(), sess, spec, account, col)
 	if !ok || (c.feed != nil && !feedRoute(r)) {
 		s.notFound(w, r)
 		return nil, false
@@ -168,12 +168,12 @@ func (s *Server) openCollection(w http.ResponseWriter, r *http.Request, segment 
 // collectionOf opens a collection of the person's catalog that holds records
 // of the kind, or reports that there is none: a foreign, gone-from-catalog or
 // other-kind collection is the same "no".
-func (s *Server) collectionOf(sess *session.Session, spec kindSpec, account, col string) (*collectionCtx, bool) {
-	key, live := sess.DataKey()
-	blob, opened := s.users.Catalog(sess.AccountID(), key)
+func (s *Server) collectionOf(ctx context.Context, sess *session.Session, spec kindSpec, account, col string) (*collectionCtx, bool) {
+	_, live := sess.DataKey()
+	blob := s.catalogOf(ctx, sess)
 	conn, hasConn := blob.Connection(account)
 	entry, hasCol := blob.Collection(account, col)
-	if !live || !opened || !hasConn || !hasCol || !entry.Has(spec.kind) {
+	if !live || !hasConn || !hasCol || entry.Gone || !entry.Has(spec.kind) {
 		return nil, false
 	}
 	c, err := s.newCollectionCtx(sess, spec, conn, entry)
@@ -824,7 +824,7 @@ func (s *Server) kindListPage(w http.ResponseWriter, r *http.Request, c *collect
 	// The rail is built after the list: the list is what fills its counts.
 	// The list leaves the tags of what it read in the shell's rail.
 	rail := func(tags []view.Tag) view.Rail {
-		rl := s.kindRail(c.sess, s.catalogOf(c.sess), c.spec, nil, c.listPath())
+		rl := s.kindRail(c.sess, s.catalogOf(c.ctx, c.sess), c.spec, nil, c.listPath())
 		rl.Tags = tags
 		if c.spec.kind != view.KindFile {
 			rl.Tags = s.sectionTags(c, r)
@@ -902,7 +902,7 @@ func (s *Server) sectionTags(c *collectionCtx, r *http.Request) []view.Tag {
 	for _, it := range c.read {
 		have[listedUID(c.spec.kind, it)] = true
 	}
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	for _, it := range listedOfKind(blob, lastPoll(c.sess, c.spec.kind), c.spec.kind) {
 		own := it.from.conn.ID == c.conn.ID && it.from.col.Path == c.col.Path
 		switch {
@@ -1003,7 +1003,7 @@ func (s *Server) contactsList(r *http.Request, c *collectionCtx) view.ContactsLi
 	}
 	page.Subtitle = text(bookSubtitle(c, total, true))
 	items := c.listed(objs)
-	shown := filterContacts(s.foldLinked(s.catalogOf(c.sess), view.KindContact, filter.keep(view.KindContact, items)), sift)
+	shown := filterContacts(s.foldLinked(s.catalogOf(c.ctx, c.sess), view.KindContact, filter.keep(view.KindContact, items)), sift)
 	by := sortOf(r, view.KindContact)
 	page.Groups = s.contactGroups(r.Context(), c.sess, c.tf, shown, c.spec.segment, false, by, filter)
 	countGroups(page.Groups)
@@ -1287,7 +1287,7 @@ func (s *Server) openInAgenda(r *http.Request, sess *session.Session, base strin
 		if s.route(it.from.recordPath(segment, uid)) != open {
 			continue
 		}
-		c, ok := s.collectionOf(sess, recordKinds[segment], it.from.conn.ID, it.from.col.Path)
+		c, ok := s.collectionOf(r.Context(), sess, recordKinds[segment], it.from.conn.ID, it.from.col.Path)
 		if !ok {
 			return nil
 		}
@@ -1416,7 +1416,7 @@ func (s *Server) agenda(r *http.Request, c *collectionCtx) view.AgendaPage {
 	items := c.listed(objs)
 	// The calendar shows events and nothing else (Typecase Р-56, note 45):
 	// tasks and notes live in their own sections.
-	shown := kindedAll(s.foldLinked(s.catalogOf(c.sess), view.KindEvent, filter.keep(view.KindEvent, items)), view.KindEvent)
+	shown := kindedAll(s.foldLinked(s.catalogOf(c.ctx, c.sess), view.KindEvent, filter.keep(view.KindEvent, items)), view.KindEvent)
 	var more []unreadable
 	page.Days, page.Bar.Loaded, more = s.agendaDays(tf, shown, from, to, c.spec.segment, false, filter.tags)
 	events := eventsIn(page.Days)
@@ -1820,7 +1820,7 @@ func (s *Server) tasksList(r *http.Request, c *collectionCtx) view.TasksPage {
 	// «Filter by word», as the notes' (s-tasks-15; note 69, task 167).
 	sift := strings.TrimSpace(r.URL.Query().Get("filter"))
 	page.Bar.Filter, page.Bar.FilterForm = text(sift), s.listFilter(c.listPath(), r.URL.Query(), sift)
-	shown := filterByWord(linkedElsewhere(s.catalogOf(c.sess), view.KindTask, s.foldLinked(s.catalogOf(c.sess), view.KindTask, filter.keep(view.KindTask, items))), sift)
+	shown := filterByWord(linkedElsewhere(s.catalogOf(c.ctx, c.sess), view.KindTask, s.foldLinked(s.catalogOf(c.ctx, c.sess), view.KindTask, filter.keep(view.KindTask, items))), sift)
 	page.Groups, open, done, page.Bar.Loaded, more = s.taskGroups(c.sess, c.tf, show, shown, c.spec.segment, false, filter, c.tf.now, by, retryPath(c, r))
 	page.Subtitle = text(bookSubtitle(c, len(objs), true))
 	if len(objs) == 0 && len(bad) == 0 {
@@ -2065,7 +2065,7 @@ func (s *Server) notesList(r *http.Request, c *collectionCtx) view.NotesPage {
 	items := c.listed(objs)
 	var more []unreadable
 	by := sortOf(r, view.KindNote)
-	shown := filterByWord(linkedElsewhere(s.catalogOf(c.sess), view.KindNote, s.foldLinked(s.catalogOf(c.sess), view.KindNote, filter.keep(view.KindNote, items))), sift)
+	shown := filterByWord(linkedElsewhere(s.catalogOf(c.ctx, c.sess), view.KindNote, s.foldLinked(s.catalogOf(c.ctx, c.sess), view.KindNote, filter.keep(view.KindNote, items))), sift)
 	page.Groups, page.Bar.Loaded, more = s.noteGroups(c.tf, shown, c.spec.segment, false, filter, by)
 	page.Subtitle = text(oneNotebookSubtitle(c, len(objs), true))
 	if len(objs) == 0 && len(bad) == 0 {

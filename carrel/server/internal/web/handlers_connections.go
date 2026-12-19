@@ -188,7 +188,7 @@ func (s *Server) addConnection(w http.ResponseWriter, r *http.Request) {
 		s.writePage(w, r, http.StatusOK, page)
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	if f.Label != "" && labelTaken(blob, f.Label, "") {
 		f.LabelErr = labelTakenText(f.Label)
 		s.writePage(w, r, http.StatusOK, s.connectionsPage(sess, f, nil))

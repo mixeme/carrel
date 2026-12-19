@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"carrel.dev/carrel/server/internal/conf"
@@ -30,6 +31,10 @@ type Service struct {
 	seen deviceSeen
 	// opens are the opens of published links not yet written (linkOpens).
 	opens linkOpens
+	// catalogOpens counts the opens of a sealed catalog. A seam for the
+	// tests of callers: a page that opens it per item shows here (review
+	// 15.12.2026, finding 5).
+	catalogOpens atomic.Int64
 
 	dummyOnce sync.Once
 	dummySalt []byte

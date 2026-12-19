@@ -226,8 +226,7 @@ func lostMembers(before, kept []sealed.LinkedGroup) map[string][]sealed.RecordRe
 // readDuplicates finds the groups among what is loaded. A linked member the
 // loaded lists say is gone leaves its group silently, and the blob is written
 // without a journal line (S-16).
-func (s *Server) readDuplicates(sess *session.Session, prune bool) dupState {
-	blob := s.catalogOf(sess)
+func (s *Server) readDuplicates(sess *session.Session, blob sealed.Blob, prune bool) dupState {
 	loaded, present, read := s.loadedRecords(sess, blob)
 	apart, lost := 0, map[string][]sealed.RecordRef{}
 	if prune {
@@ -296,8 +295,7 @@ const dupCountKept = "dupcount"
 // records again (review 30.11.2026: «разовый расчёт числа дубликатов на
 // каждый список»). A load, a decision or a new weight changes the digest,
 // and the number is counted again.
-func (s *Server) duplicateCount(sess *session.Session) *int {
-	blob := s.catalogOf(sess)
+func (s *Server) duplicateCount(sess *session.Session, blob sealed.Blob) *int {
 	sum := sha256.New()
 	for _, p := range loadedIndexes(sess, blob) {
 		fmt.Fprintf(sum, "%s\x00%s\x00%d\x00", p.conn.ID, p.key, len(p.data))
@@ -318,7 +316,7 @@ func (s *Server) duplicateCount(sess *session.Session) *int {
 			}
 		}
 	}
-	st := s.readDuplicates(sess, false)
+	st := s.readDuplicates(sess, blob, false)
 	kept := -1
 	var out *int
 	if st.compared != 0 {
@@ -982,7 +980,7 @@ func (s *Server) getDuplicates(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	s.writePage(w, r, http.StatusOK, s.duplicatesPage(sess, s.readDuplicates(sess, true), kindFilter(r)))
+	s.writePage(w, r, http.StatusOK, s.duplicatesPage(sess, s.readDuplicates(sess, s.catalogOf(r.Context(), sess), true), kindFilter(r)))
 }
 
 // postDuplicatesDecide takes one decision: do=link, unlink, ignore or again
@@ -1092,7 +1090,7 @@ func (s *Server) postDuplicatesDecide(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	st := s.readDuplicates(sess, true)
+	st := s.readDuplicates(sess, s.catalogOf(r.Context(), sess), true)
 	g, found := st.group(r.FormValue("group"))
 	var notice *view.Notice
 	var err error
@@ -1207,7 +1205,7 @@ func (s *Server) postDuplicatesDecide(w http.ResponseWriter, r *http.Request) {
 		s.redirect(w, r, duplicatesBack(r))
 		return
 	}
-	page := s.duplicatesPage(sess, s.readDuplicates(sess, false), kindFilter(r))
+	page := s.duplicatesPage(sess, s.readDuplicates(sess, s.catalogOf(r.Context(), sess), false), kindFilter(r))
 	if notice != nil {
 		page.Notices = append(page.Notices, *notice)
 	}
@@ -1218,7 +1216,7 @@ func (s *Server) postDuplicatesDecide(w http.ResponseWriter, r *http.Request) {
 // taken: the screen as it stands, and why — said of the screen, which holds
 // what stays.
 func (s *Server) duplicatesRefused(w http.ResponseWriter, r *http.Request, sess *session.Session, why func(*view.DuplicatesPage) view.Notice) {
-	page := s.duplicatesPage(sess, s.readDuplicates(sess, false), kindFilter(r))
+	page := s.duplicatesPage(sess, s.readDuplicates(sess, s.catalogOf(r.Context(), sess), false), kindFilter(r))
 	page.Notices = append(page.Notices, why(&page))
 	s.writePage(w, r, http.StatusOK, page)
 }

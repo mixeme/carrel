@@ -41,7 +41,7 @@ func (s *Server) recordDeleteSheet(ctx context.Context, c *collectionCtx, uid st
 		Warning:    "Carrel keeps no copy: this cannot be undone.",
 		References: []view.Reference{}, Attachments: []view.Reference{},
 	}
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 
 	// What is pointing at it now: its published links, and the records
 	// related to it among those this session has loaded.
@@ -166,7 +166,7 @@ func (s *Server) writeDeleteSheet(w http.ResponseWriter, r *http.Request, c *col
 // found — on the card opened, on the duplicates screen read — and those
 // reads call forgetMembers themselves.
 func (s *Server) deleteBeside(ctx context.Context, r *http.Request, c *collectionCtx, obj *model.Object, lc linkedCard, ok bool) error {
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	folder := s.savedFolder(c.sess, blob)
 	for _, v := range r.Form[deleteFile] {
 		i, err := strconv.Atoi(v)

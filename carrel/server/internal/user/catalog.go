@@ -16,6 +16,7 @@ import (
 // and the selection. False for a missing or disabled account and for a key
 // that does not open the blob.
 func (s *Service) Catalog(viewerID string, dataKey [crypt.KeyLen]byte) (sealed.Blob, bool) {
+	s.catalogOpens.Add(1)
 	snap := s.st.Snapshot()
 	u := snap.UserByID(viewerID)
 	if u == nil || u.Disabled {
@@ -27,6 +28,11 @@ func (s *Service) Catalog(viewerID string, dataKey [crypt.KeyLen]byte) (sealed.B
 	}
 	return blob, true
 }
+
+// CatalogOpens is how many times a sealed catalog was opened. A seam for
+// the tests of callers: a page that opens it per item shows here (review
+// 15.12.2026, finding 5).
+func (s *Service) CatalogOpens() int { return int(s.catalogOpens.Load()) }
 
 // AddConnection appends a discovered connection and its collections to the
 // catalog and returns the new connection ID (C-4.1: issued here, never derived

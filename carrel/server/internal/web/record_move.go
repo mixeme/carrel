@@ -39,7 +39,7 @@ func (s *Server) moveTarget(c *collectionCtx, to, into string) *collectionCtx {
 	if to == "" || into == "" {
 		return nil
 	}
-	dest, ok := s.collectionOf(c.sess, c.spec, to, into)
+	dest, ok := s.collectionOf(c.ctx, c.sess, c.spec, to, into)
 	if !ok || dest.col.Gone {
 		return nil
 	}
@@ -121,7 +121,7 @@ var moveCollectionNouns = map[view.Kind]string{
 // read.
 func (s *Server) moveSheet(c *collectionCtx, uid, title string, copying bool, dest *collectionCtx, invited bool) view.MoveSheet {
 	address := c.recordPath(uid) + "/move"
-	blob := s.catalogOf(c.sess)
+	blob := s.catalogOf(c.ctx, c.sess)
 	verb := "Move "
 	if copying {
 		verb = "Copy "
@@ -468,7 +468,7 @@ func (s *Server) moveRecord(w http.ResponseWriter, r *http.Request, c, dest *col
 		// drop out of it without a word. Its links go with it (Б41).
 		c.noteWrite(obj.Path, nil)
 		s.followLinks(c.sess, placeOf(c, uid), dest, landed)
-		rep := s.relink(ctx, c.sess, s.catalogOf(c.sess), []string{uid}, landed)
+		rep := s.relink(ctx, c.sess, s.catalogOf(nil, c.sess), []string{uid}, landed)
 		n := view.Notice{
 			Role:  view.NoticeAlert,
 			Title: "Moved, but the server gave it another identity",
@@ -533,7 +533,7 @@ func (s *Server) moveOnServer(w http.ResponseWriter, r *http.Request, c, dest *c
 		if moved := arrived(ctx, dest, before); moved != nil {
 			if renamed := card.UID(moved); renamed != "" {
 				s.followLinks(c.sess, placeOf(c, uid), dest, renamed)
-				rep := s.relink(ctx, c.sess, s.catalogOf(c.sess), []string{uid}, renamed)
+				rep := s.relink(ctx, c.sess, s.catalogOf(nil, c.sess), []string{uid}, renamed)
 				n := view.Notice{
 					Role:  view.NoticeAlert,
 					Title: "Moved, but the server gave it another identity",

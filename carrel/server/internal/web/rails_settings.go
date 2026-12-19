@@ -18,7 +18,7 @@ import (
 // settingsRail is the rail of every screen under /app/settings (account-1
 // and every frame beside it). open is the route of the screen showing.
 func (s *Server) settingsRail(sess *session.Session, open string) view.Rail {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	rail := view.Rail{About: s.aboutAction(), Davloom: s.davloomMark(sess), Nav: []view.NavRow{
 		{Action: view.Action{ID: "settings.back", Label: "Back to app", Icon: "i-back",
 			Href: s.route("/app/contacts"), Method: "GET", Enabled: true}},
@@ -121,7 +121,7 @@ func (s *Server) settingsShell(sess *session.Session, title, open, here string) 
 	// reading of a collection, as the files' root says it —: «2 min ago»
 	// in every settings frame (acceptance round 7, 24.11.2026).
 	var last time.Time
-	for _, col := range s.catalogOf(sess).Collections {
+	for _, col := range s.catalogOf(nil, sess).Collections {
 		if r, ok := sess.ReadingOf(col.AccountID, col.Path); ok && r.At.After(last) {
 			last = r.At
 		}

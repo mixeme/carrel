@@ -39,7 +39,7 @@ const (
 // mailLetterOf is the letter an address names: the mailbox, its folder and
 // the UID.
 func (s *Server) mailLetterOf(r *http.Request, sess *session.Session) (sealed.Mailbox, string, imap.UID, bool) {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	m, ok := mailboxByLabel(blob, r.PathValue("mailbox"))
 	if !ok {
 		return sealed.Mailbox{}, "", 0, false
@@ -92,7 +92,7 @@ func (s *Server) getMailLetter(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	m, name, uid, ok := s.mailLetterOf(r, sess)
 	if !ok {
 		s.notFound(w, r)
@@ -486,7 +486,7 @@ func (s *Server) letterSender(sess *session.Session, one mailbox.One) view.MailL
 	}
 	// No book knows the address: the first ticked book of contacts takes a
 	// new card with the header's name and address.
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	for _, pick := range blob.Selected {
 		conn, hasConn := blob.Connection(pick.AccountID)
 		col, hasCol := blob.Collection(pick.AccountID, pick.Path)

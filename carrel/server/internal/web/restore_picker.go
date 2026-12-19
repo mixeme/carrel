@@ -19,7 +19,7 @@ import (
 func (s *Server) browseRestore(w http.ResponseWriter, r *http.Request, sess *session.Session) {
 	_ = readForm(r)
 	q := url.Values{"for": {"restore"}}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	acc, col, _ := strings.Cut(r.PostFormValue("store"), "|")
 	if c, ok := blob.Collection(acc, col); ok && c.Has(view.KindFile) {
 		var segs []string
@@ -38,7 +38,7 @@ func (s *Server) browseRestore(w http.ResponseWriter, r *http.Request, sess *ses
 // ?to= opening a folder or choosing a file; Choose takes the file to the
 // step, Cancel goes back to it.
 func (s *Server) restorePicker(r *http.Request, sess *session.Session) view.FilePickerSheet {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	q := r.URL.Query()
 	var at *fileCtx
 	name := ""

@@ -1551,7 +1551,7 @@ func sameFile(ctx context.Context, files *file.Provider, p string, zf *zip.File)
 // matching of the archive open; notices over it.
 func (s *Server) restorePage(sess *session.Session, from, run string, notices ...view.Notice) view.BackupPage {
 	page := s.backupPage(sess, nil, nil, notices...)
-	page.Restore = s.restoreBlock(sess, s.catalogOf(sess), from, run, nil)
+	page.Restore = s.restoreBlock(sess, s.catalogOf(nil, sess), from, run, nil)
 	page.Restore.Open = true
 	return page
 }
@@ -1562,7 +1562,7 @@ func (s *Server) restorePage(sess *session.Session, from, run string, notices ..
 func (s *Server) refusedStep(sess *session.Session, source string, typed url.Values, why view.Runs) view.BackupPage {
 	page := s.backupPage(sess, nil, nil)
 	from := map[string]string{"run": "job", "webdav": "server", "upload": "file"}[source]
-	page.Restore = s.restoreBlock(sess, s.catalogOf(sess), from, typed.Get("run"), typed)
+	page.Restore = s.restoreBlock(sess, s.catalogOf(nil, sess), from, typed.Get("run"), typed)
 	page.Restore.Open, page.Restore.Refusal = true, why
 	return page
 }
@@ -1580,7 +1580,7 @@ func (s *Server) getBackupRestore(w http.ResponseWriter, r *http.Request) {
 	// the open archive until Restore.
 	if v, ok := existingChoice(q.Get("existing")); ok {
 		if t := restoreOf(sess); t != nil {
-			c := t.choiceOf(s.catalogOf(sess))
+			c := t.choiceOf(s.catalogOf(r.Context(), sess))
 			c.existing = v
 			t.keep(c)
 		}
@@ -1588,7 +1588,7 @@ func (s *Server) getBackupRestore(w http.ResponseWriter, r *http.Request) {
 	page := s.restorePage(sess, q.Get("from"), q.Get("run"))
 	if q.Get("store") != "" || q.Get("path") != "" {
 		// Back from Browse with the archive chosen (s-backup-17).
-		page.Restore = s.restoreBlock(sess, s.catalogOf(sess), q.Get("from"), q.Get("run"), q)
+		page.Restore = s.restoreBlock(sess, s.catalogOf(r.Context(), sess), q.Get("from"), q.Get("run"), q)
 		page.Restore.Open = true
 	}
 	s.writePage(w, r, http.StatusOK, page)
@@ -1613,7 +1613,7 @@ func (s *Server) postBackupRestore(w http.ResponseWriter, r *http.Request) {
 		s.restoreRanges(w, r, sess)
 		return
 	}
-	s.openRestore(w, r, sess, s.catalogOf(sess))
+	s.openRestore(w, r, sess, s.catalogOf(r.Context(), sess))
 }
 
 // restoreOp is the op a press of the matching sends: in the address
@@ -1638,7 +1638,7 @@ func (s *Server) postBackupRestoreMatch(w http.ResponseWriter, r *http.Request) 
 		s.notFound(w, r)
 		return
 	}
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(r.Context(), sess)
 	switch restoreOp(r, restoreFields(r)) {
 	case "restore":
 		s.runRestore(w, r, sess, key, blob)

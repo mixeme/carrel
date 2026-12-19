@@ -197,7 +197,7 @@ func (s *Server) restoreRanges(w http.ResponseWriter, r *http.Request, sess *ses
 // chooses need and that have not come, and whether all of them fit what a
 // session holds of it.
 func (s *Server) restoreSpans(sess *session.Session, t *restoreTask, a *partsArchive, fields url.Values) ([]backup.Span, bool) {
-	blob := s.catalogOf(sess)
+	blob := s.catalogOf(nil, sess)
 	choice := postedChoice(fields, blob, t, t.choiceOf(blob))
 	var dirs []string
 	for i, e := range t.manifest.Collections {

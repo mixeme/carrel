@@ -173,7 +173,7 @@ func (s *Server) openInPanel(r *http.Request, sess *session.Session, base string
 				if card.UID(it.obj) != row.UID || s.route(it.from.recordPath("contacts", row.UID)) != open {
 					continue
 				}
-				c, ok := s.collectionOf(sess, recordKinds["contacts"], it.from.conn.ID, it.from.col.Path)
+				c, ok := s.collectionOf(r.Context(), sess, recordKinds["contacts"], it.from.conn.ID, it.from.col.Path)
 				if !ok {
 					return nil
 				}
