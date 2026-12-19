@@ -738,12 +738,21 @@ func (s *Server) jobFromForm(r *http.Request, blob sealed.Blob, job sealed.Backu
 	if job.Encrypted && job.Password == "" {
 		errs["password"] = "An encrypted archive needs its own password."
 	}
-	job.OnSignInDays, _ = strconv.Atoi(strings.TrimSpace(r.PostFormValue("signin")))
+	// A day count that is not a number is refused at its row, not read as
+	// zero: the tick would be on with no days (review 15.12.2026, step 10).
+	if raw := strings.TrimSpace(r.PostFormValue("signin")); raw != "" {
+		days, err := strconv.Atoi(raw)
+		switch {
+		case err != nil:
+			errs["signin"] = "Days are a whole number."
+		case days < 0:
+			errs["signin"] = "Days cannot be negative."
+		default:
+			job.OnSignInDays = days
+		}
+	}
 	// The tick off is never; the days stay a field of it (note 85).
 	if v := r.PostFormValue("signin.on"); v != "on" && v != "true" {
-		job.OnSignInDays = 0
-	}
-	if job.OnSignInDays < 0 {
 		job.OnSignInDays = 0
 	}
 	return job, errs

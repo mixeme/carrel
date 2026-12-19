@@ -257,6 +257,16 @@
 `internal/mailbox/letter.go:317` и `strconv.Atoi` без проверки в
 `internal/web/backup.go:741`; остальные — по желанию владельца.
 
+19.12.2026 (v0.6.26): все три сделаны.
+- `plainBlocks` больше не заменяет `"\nr\n"` (это была мёртвая строка:
+  `unflow` уже сводит CRLF) — одиночный `\r` читается как перенос строки.
+  Тест `TestALoneCarriageReturnIsALineBreak` (`internal/mailbox/plain_cr_test.go`):
+  до правки CR оставался в тексте блока.
+- `letter.go`: мёртвый цикл по флагам удалён, `Unread` считает
+  `slices.Contains`.
+- `backup.go`: `signin` без числа отвергается на своей строке («Days are a
+  whole number.»), а не читается как «никогда».
+
 ## Шаг 11. Дочитать непрочитанное
 
 Закрыт 17.12.2026: восьмой заход прочитал оставшийся код; находки 21–69

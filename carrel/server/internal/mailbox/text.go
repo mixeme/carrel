@@ -116,7 +116,11 @@ func unflow(b []byte) []byte {
 // it (s-mailbox-6). The signature («-- » alone) stays a paragraph of its own,
 // as a letter writes it.
 func plainBlocks(text string) []view.Block {
-	text = strings.ReplaceAll(text, "\nr\n", "\n")
+	// A lone CR is a line break too: unflow turns CRLF into LF, and a letter
+	// written on an old Mac keeps its bare CRs. (The old replacement of
+	// "\nr\n" was a leftover — review 15.12.2026, step 10.)
+	text = strings.ReplaceAll(text, "\r\n", "\n")
+	text = strings.ReplaceAll(text, "\r", "\n")
 	var out []view.Block
 	var para []string
 	quoted, bullets := false, false

@@ -314,11 +314,6 @@ func (c *Conn) search(folder string, crit *imap.SearchCriteria, limit int) ([]Se
 	out := make([]Searched, 0, len(msgs))
 	for _, m := range msgs {
 		f := Searched{UID: m.UID, Date: m.InternalDate, Size: m.RFC822Size}
-		for _, fl := range m.Flags {
-			if fl == imap.FlagSeen {
-				f.Unread = false
-			}
-		}
 		f.Unread = !slices.Contains(m.Flags, imap.FlagSeen)
 		if e := m.Envelope; e != nil {
 			f.Topic = strings.TrimSpace(e.Subject)

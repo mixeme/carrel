@@ -18,6 +18,22 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.26 — 2026-12-19
+
+**server** — three small fixes from step 10 of the review plan of
+15.12.2026 (`review-2026-12-15-fixes.md`).
+
+- **A lone CR in a letter's plain text is a line break**: `plainBlocks`
+  replaced `"\nr\n"`, a leftover (unflow already turns CRLF into LF), and
+  left a bare CR of an old-Mac letter in the text. It now reads CRLF and
+  CR as line breaks. `TestALoneCarriageReturnIsALineBreak`
+  (`internal/mailbox/plain_cr_test.go`).
+- **The dead flag loop in `letter.go` is gone**: `Unread` is set once from
+  `slices.Contains`.
+- **A sign-in backup's day count is checked**: `signin` that is not a
+  number is refused at its row («Days are a whole number.») instead of
+  being read as zero and shown as «never».
+
 ## v0.6.25 — 2026-12-19
 
 **server** — three small fixes from step 9 of the review plan of
