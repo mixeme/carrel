@@ -20,6 +20,9 @@ type Store struct {
 	writeFn   func(path string, data []byte) error
 	snapshots atomic.Int64
 	revision  atomic.Int64
+	// lockFile holds the state's advisory lock while this store is open
+	// (lock.go): one process writes a state at a time.
+	lockFile *os.File
 }
 
 // FailWrites makes every later write of the state answer err, as a full
@@ -36,8 +39,20 @@ func (s *Store) FailWrites(err error) {
 }
 
 // Open loads state.enc or enters first-run mode when the file is absent.
+// It holds the state's lock until the store is closed: a second process on
+// the same volume gets ErrInUse instead of writing over it (finding 49).
 func Open(dataDir string, serverKey [crypt.KeyLen]byte) (*Store, error) {
-	return openAt(filepath.Join(dataDir, StateFile), serverKey, atomicWrite)
+	held, err := lock(dataDir)
+	if err != nil {
+		return nil, err
+	}
+	st, err := openAt(filepath.Join(dataDir, StateFile), serverKey, atomicWrite)
+	if err != nil {
+		held.Close()
+		return nil, err
+	}
+	st.lockFile = held
+	return st, nil
 }
 
 func openAt(path string, serverKey [crypt.KeyLen]byte, write func(string, []byte) error) (*Store, error) {

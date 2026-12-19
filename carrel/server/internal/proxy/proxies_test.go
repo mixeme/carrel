@@ -32,6 +32,7 @@ func TestFailedSignInsBehindTrustedProxyKeyOnTheClient(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(func() { st.Close() })
 	cfg, err := conf.Load()
 	if err != nil {
 		t.Fatal(err)

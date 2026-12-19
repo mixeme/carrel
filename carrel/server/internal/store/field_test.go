@@ -12,7 +12,7 @@ import (
 // and a clone of it shows in the allocations.
 func TestFieldReadsDoNotCloneTheState(t *testing.T) {
 	dir := t.TempDir()
-	st, err := Open(dir, testKey(t))
+	st, err := openStore(t, dir, testKey(t))
 	if err != nil {
 		t.Fatal(err)
 	}

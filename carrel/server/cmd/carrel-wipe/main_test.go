@@ -44,6 +44,9 @@ func TestIssueConsoleWipeLink(t *testing.T) {
 		t.Fatalf("build: %v\n%s", err, out)
 	}
 
+	// The server is not running: its store is closed before the command.
+	st.Close()
+
 	cmd := exec.Command(bin, "admin")
 	cmd.Env = append(os.Environ(), "CARREL_DATA_DIR="+dir)
 	var stdout, stderr bytes.Buffer
@@ -65,6 +68,7 @@ func TestIssueConsoleWipeLink(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer st2.Close()
 	snap := st2.Snapshot()
 	admin := snap.UserByLogin("admin")
 	if admin == nil {
@@ -102,5 +106,58 @@ func TestIssueConsoleWipeLink(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(empty, crypt.ServerKey)); !os.IsNotExist(err) {
 		t.Fatalf("server.key created in an empty data dir (stat err = %v)", err)
+	}
+}
+
+// Review 15.12.2026, finding 49: with the server running, the command used
+// to write its old copy of the state over the file and print a link the
+// server never saw. It now refuses while the server holds the state's lock,
+// and the file is left as it was.
+func TestTheCommandRefusesWhileTheServerHoldsTheState(t *testing.T) {
+	dir := t.TempDir()
+	key, err := crypt.CreateServerKey(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The "server": its store open on the volume.
+	server, err := store.Open(dir, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer server.Close()
+	cfg, err := conf.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.DataDir = dir
+	svc := user.New(server, session.NewManager(cfg), cfg)
+	if err := svc.SetupFirstAdmin(context.Background(), "admin", "password123"); err != nil {
+		t.Fatal(err)
+	}
+	state, err := os.ReadFile(filepath.Join(dir, store.StateFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	bin := filepath.Join(t.TempDir(), "carrel-wipe.exe")
+	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
+		t.Fatalf("build: %v\n%s", err, out)
+	}
+	cmd := exec.Command(bin, "admin")
+	cmd.Env = append(os.Environ(), "CARREL_DATA_DIR="+dir)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err == nil {
+		t.Fatalf("the command ran while the server held the state: link %q", strings.TrimSpace(stdout.String()))
+	}
+	if !strings.Contains(stderr.String(), "another process") && !strings.Contains(stderr.String(), "in use") {
+		t.Errorf("the refusal does not say the server is running: %q", stderr.String())
+	}
+	after, err := os.ReadFile(filepath.Join(dir, store.StateFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(state, after) {
+		t.Error("the refused command changed the state file")
 	}
 }

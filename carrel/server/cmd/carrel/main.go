@@ -84,6 +84,7 @@ func serve(ctx context.Context, cfg *conf.Config) error {
 	if err != nil {
 		return err
 	}
+	defer st.Close()
 	if st.FirstRun() {
 		slog.Info("carrel: first-run mode", "dataDir", cfg.DataDir)
 	}

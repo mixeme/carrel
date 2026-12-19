@@ -18,10 +18,21 @@ func testKey(t *testing.T) [crypt.KeyLen]byte {
 	return key
 }
 
+// openStore opens the state and closes it at the test's end: on Windows an
+// open lock file keeps the temporary directory from being removed.
+func openStore(t *testing.T, dir string, key [crypt.KeyLen]byte) (*Store, error) {
+	t.Helper()
+	st, err := Open(dir, key)
+	if st != nil {
+		t.Cleanup(func() { st.Close() })
+	}
+	return st, err
+}
+
 func TestFirstRunEmptyVolume(t *testing.T) {
 	dir := t.TempDir()
 	key := testKey(t)
-	st, err := Open(dir, key)
+	st, err := openStore(t, dir, key)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +47,7 @@ func TestFirstRunEmptyVolume(t *testing.T) {
 func TestMutatePersistsAndReloads(t *testing.T) {
 	dir := t.TempDir()
 	key := testKey(t)
-	st, err := Open(dir, key)
+	st, err := openStore(t, dir, key)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +75,13 @@ func TestMutatePersistsAndReloads(t *testing.T) {
 		t.Fatal("first-run should be false after write")
 	}
 
-	st2, err := Open(dir, key)
+	// One process writes a state at a time: the second opener is refused
+	// while the first holds it, and the reload is the first's closed.
+	if _, err := Open(dir, key); !errors.Is(err, ErrInUse) {
+		t.Fatalf("a second open while the first is held: %v", err)
+	}
+	st.Close()
+	st2, err := openStore(t, dir, key)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -155,15 +172,19 @@ func TestOpenTheFormatBeforeMailboxes(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, StateFile), payload, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Open(dir, key); err != nil {
+	st, err := openStore(t, dir, key)
+	if err != nil {
 		t.Fatalf("a file of format 1: %v", err)
+	}
+	if st.FirstRun() {
+		t.Error("a file of format 1 read as first-run")
 	}
 }
 
 func TestConnectionCountWithoutOpeningBlob(t *testing.T) {
 	dir := t.TempDir()
 	key := testKey(t)
-	st, err := Open(dir, key)
+	st, err := openStore(t, dir, key)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -194,7 +215,8 @@ func TestConnectionCountWithoutOpeningBlob(t *testing.T) {
 		t.Fatalf("count = %d", st.ConnectionCount("a-carol0001"))
 	}
 	// Prove we never needed the data key: reload and read count only.
-	st2, err := Open(dir, key)
+	st.Close()
+	st2, err := openStore(t, dir, key)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -210,7 +232,7 @@ func TestConnectionCountWithoutOpeningBlob(t *testing.T) {
 func TestAuditRejectsSecrets(t *testing.T) {
 	dir := t.TempDir()
 	key := testKey(t)
-	st, err := Open(dir, key)
+	st, err := openStore(t, dir, key)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -249,7 +271,7 @@ func TestAtomicWriteUsesTempFile(t *testing.T) {
 func TestAuditAllowsIdentitiesThatLookLikeKeywords(t *testing.T) {
 	dir := t.TempDir()
 	key := testKey(t)
-	st, err := Open(dir, key)
+	st, err := openStore(t, dir, key)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -272,7 +294,7 @@ func TestAuditAllowsIdentitiesThatLookLikeKeywords(t *testing.T) {
 // arrives through it.
 func TestAuditWhatMustBeAnEventCode(t *testing.T) {
 	dir := t.TempDir()
-	st, err := Open(dir, testKey(t))
+	st, err := openStore(t, dir, testKey(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -286,7 +308,7 @@ func TestAuditWhatMustBeAnEventCode(t *testing.T) {
 
 func TestMutateRejectsInvalidKDF(t *testing.T) {
 	dir := t.TempDir()
-	st, err := Open(dir, testKey(t))
+	st, err := openStore(t, dir, testKey(t))
 	if err != nil {
 		t.Fatal(err)
 	}

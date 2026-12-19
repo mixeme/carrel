@@ -18,6 +18,24 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.34 — 2026-12-19
+
+**server** — `carrel-wipe` refuses while the server runs. Step 16 of the
+review plan of 15.12.2026 (`review-2026-12-15-fixes.md`, finding 49; owner's
+decision of 19.12.2026: the lock now, the "ask the running server" way kept
+as a goal in the plan).
+
+The console command opened the state as a second process: with the server
+running it printed a `/forgot/…` link the server never saw, and its write of
+an old copy could drop what the server had saved meanwhile (a person, a
+password, a connection, a journal line). The server now holds an advisory
+lock on `carrel.lock` in the data directory for its whole life
+(`store.Open`, dropped by the system when the process ends), and a second
+opener gets `store.ErrInUse` with a message saying the server may be
+running. The command then exits with an error and writes nothing.
+`TestTheCommandRefusesWhileTheServerHoldsTheState` holds it, and the state
+file is checked unchanged.
+
 ## v0.6.33 — 2026-12-19
 
 **server** — the walk that counts a file storage is bounded. Step 9 of the
