@@ -1479,7 +1479,14 @@ func (s *Server) restoreFiles(ctx context.Context, blob sealed.Blob, zr *zip.Rea
 				}
 			}
 			if at == "" {
-				return done, fmt.Errorf("%s: every name beside it is taken", rel)
+				// One refused file, not the end of the collection: the files
+				// after it go, and the report says what was not written
+				// (review 15.12.2026, finding 14).
+				done.Refused++
+				if done.Why == "" {
+					done.Why = rel + ": every name beside it is taken"
+				}
+				continue
 			}
 			renamed = append(renamed, strings.Join(segs, "/")+" → "+path.Base(at)+": changed there since the copy")
 			p = at

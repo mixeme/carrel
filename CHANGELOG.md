@@ -18,6 +18,20 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.30 — 2026-12-19
+
+**server** — one refused file no longer ends a collection's restore. Step 9
+of the review plan of 15.12.2026 (`review-2026-12-15-fixes.md`, finding 14).
+
+In `restoreFiles`, a file whose name and nine «(restored …)» copies were all
+taken returned an error, and the rest of the collection was not written. It
+is counted as refused now (`done.Refused`, the reason in `done.Why`) and the
+next file goes, as for a file the server would not take.
+`TestOneFileWithEveryNameTakenDoesNotEndTheRest`
+(`internal/web/restore_refused_file_test.go`): two files of one collection,
+every name of the first taken — the second was not restored before, and is
+after, with the first named in the report.
+
 ## v0.6.29 — 2026-12-19
 
 **server** — a move or copy whose half-made collection could not be taken
