@@ -112,15 +112,24 @@ func TestImportNotesFromAZip(t *testing.T) {
 		t.Errorf("a name out of the archive = %q", row)
 	}
 
-	// No ceiling of an import (Р-73): more members than the restore's
-	// ceiling are read. A member is read as far as the archive says it is
-	// long: one that says it is small and is not is a row that failed.
+	// The archive is somebody else's file (S-29.4), and what it unpacks is
+	// held to the ceilings of an import (review 15.12.2026, finding 20; the
+	// owner's decision of 20.12.2026, B): more Markdown files than the
+	// members' ceiling is a refusal, and one member that unpacks past the
+	// bytes' ceiling is too. The file itself has no ceiling (Р-73).
 	f.h.cfg.ImportMaxRecords = 2
 	page = freshImport(t, f)
 	page = decode[view.ImportPage](t, f.h.do(importRequest(actionHref(t, page.Actions, "import.choose"), f.sess, false, "many.zip", zipOf(t, "a.md", "# A", "b.md", "# B", "c.md", "# C"))))
-	if page.Step != view.ImportStepPreview || len(page.Notices) != 0 {
-		t.Errorf("three members: step %q, %+v", page.Step, page.Notices)
+	if page.Step != view.ImportStepSource || len(page.Notices) != 1 || !strings.Contains(string(page.Notices[0].Body), "an import takes (2)") {
+		t.Errorf("three members over a ceiling of two: step %q, %+v", page.Step, page.Notices)
 	}
+	f.h.cfg.ImportMaxBytes = 64
+	page = freshImport(t, f)
+	page = decode[view.ImportPage](t, f.h.do(importRequest(actionHref(t, page.Actions, "import.choose"), f.sess, false, "heavy.zip", zipOf(t, "big.md", "# Big\n\n"+strings.Repeat("a", 200)))))
+	if page.Step != view.ImportStepSource || len(page.Notices) != 1 || !strings.Contains(string(page.Notices[0].Body), "larger than an import takes") {
+		t.Errorf("a member unpacking past the ceiling: step %q, %+v", page.Step, page.Notices)
+	}
+	f.h.cfg.ImportMaxBytes = 16 << 20
 	var liar bytes.Buffer
 	zw := zip.NewWriter(&liar)
 	body := "# Big\n\n" + strings.Repeat("a", 4<<10)

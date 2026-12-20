@@ -18,6 +18,19 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.37 — 2026-12-20
+
+**server** — a zip of notes is read within the import's ceilings. Finding 20
+of the review plan of 15.12.2026 (`review-2026-12-15-fixes.md`; owner's
+decision of 20.12.2026, B).
+
+The file itself has no ceiling (Р-73, S-19), but what the archive unpacks did
+not either: a few kilobytes of zip with a member that unpacks to gigabytes was
+read whole into memory. Each member is now read at most
+`CARREL_IMPORT_MAX_BYTES` long, and more Markdown files than
+`CARREL_IMPORT_MAX_RECORDS` refuses the archive, both with a notice naming the
+limit. The same ceilings the restore of an archive already uses.
+
 ## v0.6.36 — 2026-12-20
 
 **server** — two tabs of one browser no longer revoke «Remember this

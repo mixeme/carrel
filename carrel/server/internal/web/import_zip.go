@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -12,11 +13,13 @@ import (
 // A zip of Markdown files is the notes' other file (s-io-8): every .md in
 // it, its folders too, is a note, and the row names the file. The archive is
 // somebody else's (S-29.4): it is told by its content, not its name. An
-// import has no ceiling of its own (Р-73, the owner's decision of
-// 22.10.2026), so a member is read as far as the archive says it is long: one
-// that says it is small and is not stops there, a row that failed. Nothing
-// in it is unpacked anywhere — a name is a label of a row, never a path, and
-// one that would climb out of the archive is named and left out.
+// import has no ceiling of its own on the file (Р-73, the owner's decision of
+// 22.10.2026), but what the archive unpacks is held to the import's ceilings
+// (review 15.12.2026, finding 20; the owner's decision of 20.12.2026, B):
+// a member past CARREL_IMPORT_MAX_BYTES is refused, and more Markdown files
+// than CARREL_IMPORT_MAX_RECORDS is too. Nothing in it is unpacked anywhere
+// — a name is a label of a row, never a path, and one that would climb out
+// of the archive is named and left out.
 
 // zipMagic is how a zip archive begins.
 var zipMagic = []byte("PK\x03\x04")
@@ -67,13 +70,18 @@ func (s *Server) readZipNotes(c *collectionCtx, name string, body []byte) (*impo
 			continue
 		}
 		markdown++
+		if markdown > s.cfg.ImportMaxRecords {
+			return nil, errRead{"The archive holds more Markdown files than an import takes (" + strconv.Itoa(s.cfg.ImportMaxRecords) + ")."}
+		}
 		rc, err := zf.Open()
 		if err != nil {
 			d.Skipped = append(d.Skipped, importSkip{What: label, Reason: err.Error(), Failed: true})
 			continue
 		}
-		// The reader stops where the archive says the member ends.
-		text, err := io.ReadAll(rc)
+		// The reader stops where the archive says the member ends, and at the
+		// import's ceiling of bytes, unpacked (S-29.4: what a file says of
+		// itself is not what it is).
+		text, err := io.ReadAll(io.LimitReader(rc, s.cfg.ImportMaxBytes+1))
 		rc.Close()
 		if errors.Is(err, zip.ErrFormat) {
 			d.Skipped = append(d.Skipped, importSkip{What: label, Reason: "The archive says it holds " + string(formatSize(int64(zf.UncompressedSize64))) + "; it holds more.", Failed: true})
@@ -82,6 +90,9 @@ func (s *Server) readZipNotes(c *collectionCtx, name string, body []byte) (*impo
 		if err != nil {
 			d.Skipped = append(d.Skipped, importSkip{What: label, Reason: err.Error(), Failed: true})
 			continue
+		}
+		if int64(len(text)) > s.cfg.ImportMaxBytes {
+			return nil, errRead{"«" + label + "» is larger than an import takes (" + string(formatSize(s.cfg.ImportMaxBytes)) + ")."}
 		}
 		// A file without front matter is dated by its own time in the
 		// archive, as a file of a folder is (s-io-4). DOS date 0 is no time:
