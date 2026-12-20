@@ -18,6 +18,22 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.35 — 2026-12-20
+
+**server** — a copy deleted through the Delete sheet forgets its linked group
+at once, and the next page says so. Finding 21 of the review plan of
+15.12.2026 (`review-2026-12-15-fixes.md`; owner's decision of 20.12.2026,
+B: change the spec and the notice rather than leave the stale row).
+
+Before, the row of the copy left kept «linked ×2» with the stamp of a book
+that no longer had the record, until the card or the duplicates screen was
+first opened. Now `deleteBeside` forgets the deleted members (and the record
+itself, when it went) right away, and when fewer than two are left it puts
+the card's own words on the next page: «Link removed. The linked copy in
+‹where› is no longer at its address (deleted or moved). This record is
+unchanged.» A group of three that lost one is still a group of two and says
+nothing. Б16 of the spec is rewritten to match.
+
 ## v0.6.34 — 2026-12-19
 
 **server** — `carrel-wipe` refuses while the server runs. Step 16 of the

@@ -11,6 +11,7 @@ import (
 	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/internal/provider/cal"
 	"carrel.dev/carrel/server/internal/sealed"
+	"carrel.dev/carrel/server/internal/session"
 	"carrel.dev/carrel/server/render"
 	"carrel.dev/carrel/server/view"
 )
@@ -161,11 +162,11 @@ func (s *Server) writeDeleteSheet(w http.ResponseWriter, r *http.Request, c *col
 // the record itself went, or when its own copy was unticked and stays — a
 // refused record must find the files and copies untouched (review
 // 15.12.2026, finding 22). lc is the opened record's linked group; ok is
-// false when it is in none. A removed linked member is not forgotten here:
-// Б16 of the spec says a group that lost a member says so where the loss is
-// found — on the card opened, on the duplicates screen read — and those
-// reads call forgetMembers themselves.
-func (s *Server) deleteBeside(ctx context.Context, r *http.Request, c *collectionCtx, obj *model.Object, lc linkedCard, ok bool) error {
+// false when it is in none; ownGone is whether the record itself was deleted
+// too. A removed linked member is forgotten here, at the delete, and the next
+// page says it (the owner's decision of 20.12.2026, B, on finding 21): a
+// group Carrel itself broke is not left standing until a read finds it.
+func (s *Server) deleteBeside(ctx context.Context, r *http.Request, c *collectionCtx, obj *model.Object, lc linkedCard, ok, ownGone bool) error {
 	blob := s.catalogOf(c.ctx, c.sess)
 	folder := s.savedFolder(c.sess, blob)
 	for _, v := range r.Form[deleteFile] {
@@ -198,6 +199,7 @@ func (s *Server) deleteBeside(ctx context.Context, r *http.Request, c *collectio
 		return nil
 	}
 	ticked := r.Form[copyField]
+	var gone []sealed.RecordRef
 	for _, m := range lc.others {
 		if m.obj == nil || m.c.col.ReadOnly || m.c.feed != nil || !slices.Contains(ticked, copyValue(m.ref)) {
 			continue
@@ -207,6 +209,26 @@ func (s *Server) deleteBeside(ctx context.Context, r *http.Request, c *collectio
 		}
 		m.c.noteWrite(m.obj.Path, nil)
 		s.linksGone(c.sess, placeOf(m.c, m.ref.UID))
+		gone = append(gone, m.ref)
 	}
+	if ownGone {
+		gone = append(gone, lc.self)
+	}
+	s.forgetBrokenGroup(c.sess, blob, lc, gone)
 	return nil
+}
+
+// forgetBrokenGroup forgets the copies gone from lc's group and, when fewer
+// than two are left, says so on the next page in the card's own words (Б16,
+// the owner's decision of 20.12.2026 on finding 21). A group of three that
+// lost one stays a group of two and is not said.
+func (s *Server) forgetBrokenGroup(sess *session.Session, blob sealed.Blob, lc linkedCard, gone []sealed.RecordRef) {
+	if len(gone) == 0 {
+		return
+	}
+	s.forgetMembers(sess, "", gone)
+	if len(lc.group.Members)-len(gone) >= 2 {
+		return
+	}
+	sayOnNextPage(sess, "Link removed. "+goneSentence(blob, gone)+" This record is unchanged.")
 }

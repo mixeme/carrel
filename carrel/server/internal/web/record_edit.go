@@ -5496,7 +5496,7 @@ func (s *Server) postKindDelete(w http.ResponseWriter, r *http.Request, kind str
 	} else if inGroup && !slices.Contains(r.Form[copyField], copyValue(lc.self)) {
 		// Its own copy unticked: the others and the files go, this one
 		// stays (А3).
-		if err := s.deleteBeside(r.Context(), r, c, obj, lc, inGroup); err != nil {
+		if err := s.deleteBeside(r.Context(), r, c, obj, lc, inGroup, false); err != nil {
 			s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, uid, obj, s.writeFailure(c, "DELETE", obj.Path, err)))
 			return
 		}
@@ -5524,7 +5524,7 @@ func (s *Server) postKindDelete(w http.ResponseWriter, r *http.Request, kind str
 	if chosen {
 		// The linked group was read before the record went: its other
 		// members stand as they were.
-		if err := s.deleteBeside(r.Context(), r, c, obj, lc, inGroup); err != nil {
+		if err := s.deleteBeside(r.Context(), r, c, obj, lc, inGroup, true); err != nil {
 			s.writePage(w, r, http.StatusOK, s.cardAnswer(r, c, uid, nil, s.writeFailure(c, "DELETE", obj.Path, err)))
 			return
 		}
