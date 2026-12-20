@@ -108,8 +108,11 @@ func TestSignInSecretExpiresAndRotates(t *testing.T) {
 		t.Fatalf("the rotated-in secret did not open: %v", ok)
 	}
 
-	// A rotated-out secret coming back is a stolen one (S-27.2): the record
-	// is revoked and the journal names it.
+	// A rotated-out secret coming back later is a stolen one (S-27.2): the
+	// record is revoked and the journal names it. Right after the rotation it
+	// is taken for the other tab of one browser instead (finding 55, E) — see
+	// signin_race_test.go.
+	f.advance(signInRaceWindow + time.Second)
 	if _, ok := f.svc.UnlockSignIn(ctx, secret); ok {
 		t.Error("the rotated-out secret opened")
 	}

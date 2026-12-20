@@ -18,6 +18,23 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.36 — 2026-12-20
+
+**server** — two tabs of one browser no longer revoke «Remember this
+browser». Finding 55 of the review plan of 15.12.2026
+(`review-2026-12-15-fixes.md`; owner's decision of 20.12.2026, E).
+
+After a server restart two tabs arrive with the same remember cookie; both
+opened a session and both rotated the secret, the second overwriting the
+first. The next request of the losing tab looked like a stolen secret, so
+the record was revoked and the journal said there had been a theft. Now a
+rotated-out browser secret that comes back within 10 seconds of a rotation
+(`signInRaceWindow`) is taken for the other tab: it opens no session and is
+handed nothing, but the record stands and the journal stays quiet. Past the
+window the old rule returns: revoked, with the line. S-27.2 says so too.
+`TestAStaleSecretRightAfterARotationIsARace` holds it, and the two tests
+that held the old rule are rewritten.
+
 ## v0.6.35 — 2026-12-20
 
 **server** — a copy deleted through the Delete sheet forgets its linked group

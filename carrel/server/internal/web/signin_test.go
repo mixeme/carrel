@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"carrel.dev/carrel/server/internal/store"
 	"carrel.dev/carrel/server/view"
@@ -86,9 +87,12 @@ func TestRememberThisBrowserOpensASession(t *testing.T) {
 	}
 }
 
-// A rotated-out secret coming back is a stolen one (S-27.2): the record is
-// revoked, and the secret the thief did not get dies with it. The browser it
-// belonged to signs in again with the password — which is the point.
+// A rotated-out secret coming back right after the rotation is the other tab
+// of one browser (finding 55, the owner's decision of 20.12.2026, E): it
+// opens nothing, but the record stands, the journal is quiet, and the
+// browser's next load carries the winner's cookie. Coming back later, it is
+// a stolen one (S-27.2): the record is revoked, the secret the thief did not
+// get dies with it, and the browser signs in again with the password.
 func TestAStaleRememberedSecretIsRevoked(t *testing.T) {
 	h := newHarness(t)
 	h.admin("alice", "password123")
@@ -104,13 +108,29 @@ func TestAStaleRememberedSecretIsRevoked(t *testing.T) {
 	if revived == nil {
 		t.Fatal("no rotation")
 	}
-	// Now the old one turns up again.
+	// The old one turns up again at once: a race, not a theft.
 	req = get("/app/contacts", nil)
 	req.AddCookie(remember)
 	if rec := h.do(req); rec.Code != http.StatusSeeOther {
 		t.Errorf("the stale secret opened: %d", rec.Code)
 	}
 	snap := h.st.Snapshot()
+	if n := len(snap.UserByLogin("alice").SignInSecrets); n != 1 {
+		t.Errorf("a race left %d records, want the browser's one", n)
+	}
+	for _, e := range snap.Audit {
+		if e.What == "signin.stale" {
+			t.Errorf("a race wrote a theft line: %+v", e)
+		}
+	}
+	// Past the window (the user service's clock moves), it is a theft.
+	h.users.SetClock(time.Now().Add(11 * time.Second))
+	req = get("/app/contacts", nil)
+	req.AddCookie(remember)
+	if rec := h.do(req); rec.Code != http.StatusSeeOther {
+		t.Errorf("the stale secret opened past the window: %d", rec.Code)
+	}
+	snap = h.st.Snapshot()
 	if n := len(snap.UserByLogin("alice").SignInSecrets); n != 0 {
 		t.Errorf("the record of the stale secret stands: %d", n)
 	}

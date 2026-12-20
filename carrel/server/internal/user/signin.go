@@ -28,6 +28,11 @@ const (
 	maxSignInSecrets = 20
 	// signInSecretBytes is the secret's own length: the wrapper's key.
 	signInSecretBytes = crypt.KeyLen
+	// signInRaceWindow is how long after a rotation a rotated-out browser
+	// secret counts as the other tab of one browser, not a theft (finding 55;
+	// the owner's decision of 20.12.2026, E). Two tabs of one cookie jar
+	// arrive within moments of each other; a kept copy comes later.
+	signInRaceWindow = 10 * time.Second
 )
 
 // NewSignInSecretID returns s- + 10 Crockford chars.
@@ -143,7 +148,14 @@ func (s *Service) UnlockSignIn(ctx context.Context, secret string) (signed store
 		// (S-27.2). The record goes and the journal says why. The app's secret
 		// never rotates, so a mismatch there is a corrupted record, not a
 		// theft, and nothing is revoked on its word.
-		if rec.From == store.SignInFromBrowser {
+		//
+		// Right after a rotation it is the other tab of one browser more
+		// likely than a theft (review 15.12.2026, finding 55; the owner's
+		// decision of 20.12.2026, E): the tabs share one cookie jar, and the
+		// loser still carries the secret the winner just rotated out. It
+		// opens nothing and is handed nothing; the record stands, and the
+		// next load of the browser carries the winner's cookie.
+		if rec.From == store.SignInFromBrowser && now.Sub(rec.LastUsed) >= signInRaceWindow {
 			s.revokeStale(u.Login, u.ID, id)
 		}
 		return signed, false
