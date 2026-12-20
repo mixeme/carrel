@@ -18,6 +18,17 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.38 — 2026-12-21
+
+**server** — the photo cap is 25 megapixels, not 100. Finding 19 of the
+review plan of 15.12.2026 (`review-2026-12-15-fixes.md`).
+
+A photo is decoded whole, and a list of cards decodes four at once
+(`listAvatars`, `FanoutParallelism`); at 100 Mpx that was more than a
+gigabyte of RGBA. `CARREL_PHOTO_MAX_PIXELS` still sets it, and the default is
+25 Mpx now. A photo over it is refused with the number on the page, as
+before. `TestThePhotoCapIsTwentyFiveMegapixels` holds the default.
+
 ## v0.6.37 — 2026-12-20
 
 **server** — a zip of notes is read within the import's ceilings. Finding 20

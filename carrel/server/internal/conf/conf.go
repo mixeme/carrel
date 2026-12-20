@@ -148,9 +148,13 @@ func defaults() *Config {
 		CacheMaxFileThumbBytes:   64 << 20,
 		CacheMaxFileThumbEntries: 2048,
 
-		PhotoMaxSide:        512,
-		PhotoJPEGQuality:    85,
-		PhotoMaxPixels:      100_000_000,
+		PhotoMaxSide:     512,
+		PhotoJPEGQuality: 85,
+		// 25 Mpx: a photo is decoded whole, and four at once (listAvatars,
+		// FanoutParallelism) at 100 Mpx held more than a gigabyte of RGBA
+		// (review 15.12.2026, finding 19). A phone's photo is 12–50 Mpx; a
+		// larger one is refused with the number on the page.
+		PhotoMaxPixels:      25_000_000,
 		PhotoThumbSide:      96,
 		PhotoMaxUploadBytes: 64 << 20,
 
