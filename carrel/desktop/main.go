@@ -77,9 +77,14 @@ func run() error {
 	// The window talks to its own proxy, not to the instance: the proxy names
 	// the sign-in as the application's (D-1.3, S-27.2) and carries the status
 	// line (D-1.2): both versions as a pair, and in local mode what the
-	// address is and where the data live.
+	// address is and where the data live. The notice above it (D-8) is the
+	// app-newer-than-server warning, read once here.
 	status := statusLine(version, server, local != nil, data)
-	proxy, err := startProxy(server, status, data, startErr)
+	notice := ""
+	if startErr == "" {
+		notice = newerAppNotice(version, serverVersion(server))
+	}
+	proxy, err := startProxy(server, status, notice, data, startErr)
 	if err != nil {
 		_ = local.stop()
 		return fmt.Errorf("proxy: %w", err)

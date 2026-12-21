@@ -18,6 +18,7 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -48,8 +49,9 @@ type appProxy struct {
 // When the local server did not start (startErr not empty), nothing is
 // forwarded: every page is the failure's, saying what was started, how it
 // ended, where the log is and what to try (D-5.1, «Служба не поднялась»).
-// dataDir is where the server's data and its log live.
-func startProxy(serverAddr string, status, dataDir, startErr string) (*appProxy, error) {
+// dataDir is where the server's data and its log live; notice is the warning
+// above the status line (D-8: the app newer than the server), empty for none.
+func startProxy(serverAddr string, status, notice, dataDir, startErr string) (*appProxy, error) {
 	target, err := url.Parse(serverAddr)
 	if err != nil {
 		return nil, fmt.Errorf("server address: %w", err)
@@ -119,7 +121,7 @@ func startProxy(serverAddr string, status, dataDir, startErr string) (*appProxy,
 				s.onQuickSheetSaved()
 			}
 			if status != "" && isWholeHTMLPage(resp) {
-				return appendStatusLine(resp, status)
+				return appendStatusLine(resp, status, notice)
 			}
 			return nil
 		},
@@ -148,7 +150,7 @@ func isWholeHTMLPage(resp *http.Response) bool {
 // contract has no streams of HTML), and the line must sit before </body>,
 // which a stream has no reason to end with. A page without </body> passes
 // untouched — the line draws only where the frame draws the document's end.
-func appendStatusLine(resp *http.Response, status string) error {
+func appendStatusLine(resp *http.Response, status, notice string) error {
 	body, err := io.ReadAll(resp.Body)
 	_ = resp.Body.Close()
 	if err != nil {
@@ -160,7 +162,7 @@ func appendStatusLine(resp *http.Response, status string) error {
 		resp.Header.Del("Content-Length")
 		return nil
 	}
-	line := []byte(statusLineHTML(status))
+	line := []byte(statusLineHTML(status) + noticeHTML(notice))
 	with := make([]byte, 0, len(body)+len(line))
 	with = append(with, body[:i]...)
 	with = append(with, line...)
@@ -179,6 +181,71 @@ func statusLineHTML(status string) string {
 		`display:flex;gap:12px;align-items:center;padding:2px 10px;`+
 		`background:#efece4;border-top:.5px solid #c9c4b4;font:11.5px/18px monospace;color:#5a5648;">`+
 		`<span>%s</span></div>`, html.EscapeString(status))
+}
+
+// newerAppNotice is the warning D-8 names as the case usually forgotten: the
+// app is newer than the server. It names both numbers, says that what both
+// know still works, and gives the one action there is. Empty when the app is
+// not newer, or when either number is not a number («unknown», «dev»).
+func newerAppNotice(app, server string) string {
+	cmp, ok := compareVersions(app, server)
+	if !ok || cmp <= 0 {
+		return ""
+	}
+	return fmt.Sprintf("Carrel %s (this app) is newer than the server, %s. Everything both know still works; what the app added is not there yet. To fix it, update the server where it runs.", app, server)
+}
+
+// compareVersions orders dotted numbers («0.6.10» after «0.6.9»): -1, 0 or 1.
+// false when either is not a number (an empty one, «unknown», «dev»).
+func compareVersions(a, b string) (int, bool) {
+	pa, okA := versionParts(a)
+	pb, okB := versionParts(b)
+	if !okA || !okB {
+		return 0, false
+	}
+	for i := 0; i < len(pa) || i < len(pb); i++ {
+		var x, y int
+		if i < len(pa) {
+			x = pa[i]
+		}
+		if i < len(pb) {
+			y = pb[i]
+		}
+		if x != y {
+			if x < y {
+				return -1, true
+			}
+			return 1, true
+		}
+	}
+	return 0, true
+}
+
+func versionParts(v string) ([]int, bool) {
+	v = strings.TrimPrefix(strings.TrimSpace(v), "v")
+	if v == "" {
+		return nil, false
+	}
+	var out []int
+	for _, p := range strings.Split(v, ".") {
+		n, err := strconv.Atoi(p)
+		if err != nil || n < 0 {
+			return nil, false
+		}
+		out = append(out, n)
+	}
+	return out, true
+}
+
+// noticeHTML is the warning above the status line: the app's own bar, as the
+// line is, in the alert's tone (D-1.2: nothing of the product is redrawn).
+func noticeHTML(notice string) string {
+	if notice == "" {
+		return ""
+	}
+	return fmt.Sprintf(`<div style="all:initial;position:fixed;left:0;right:0;bottom:18px;z-index:2147483647;`+
+		`padding:4px 10px;background:#f4e4e0;border-top:.5px solid #c9a49c;font:11.5px/18px system-ui,sans-serif;color:#5a2a20;">`+
+		`<span>%s</span></div>`, html.EscapeString(notice))
 }
 
 // failurePage is the page of a local server that did not start (D-5.1): what

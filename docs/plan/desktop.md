@@ -90,6 +90,13 @@
       напоминание дважды не кладётся. Тесты
       `TestTheInstanceSaysWhatIsComingDue` и `TestThePollFillsTheQueue`.
 
+      *21.12.2026 (приложение 0.1.19).* D-8: когда приложение новее сервера,
+      над строкой состояния стоит уведомление с обеими версиями и советом
+      обновить сервер там, где он запущен; версия сервера читается один раз
+      в `run()`. Самообновления в первом выпуске нет (D-8: обновляет
+      установщик). Тесты `TestANewerAppSaysSoOnThePage` и
+      `TestTheNewerAppNoticeIsOnWholePagesOnly`.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo

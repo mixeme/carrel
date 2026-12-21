@@ -12,7 +12,7 @@ import (
 // to try — not an empty screen, and not no window at all.
 func TestProxySaysWhyTheServiceDidNotStart(t *testing.T) {
 	startErr := "listen tcp 127.0.0.1:8090: bind: address already in use"
-	p, err := startProxy("http://127.0.0.1:1/", "", "C:\\data\\carrel", startErr)
+	p, err := startProxy("http://127.0.0.1:1/", "", "", "C:\\data\\carrel", startErr)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func TestProxySaysWhyTheServiceDidNotStart(t *testing.T) {
 		_, _ = w.Write([]byte("the product"))
 	}))
 	defer backend.Close()
-	good, err := startProxy(backend.URL+"/", "", "", "")
+	good, err := startProxy(backend.URL+"/", "", "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
