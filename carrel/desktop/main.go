@@ -174,11 +174,12 @@ func run() error {
 	tray.SetMenu(menu)
 	tray.AttachWindow(win)
 
-	// A global key for the quick note (D-1.1 #1): the sheet itself is opened
-	// by the page, so the key brings the window forward for now.
-	if err := app.GlobalShortcut.Register("Ctrl+Alt+N", func() {
-		win.Show()
-		win.Focus()
+	// The global key is the quick note's (D-1.1 #1, D-5.3; the frames name it
+	// Ctrl+Shift+N): it opens the same quick sheet the tray's item does, in
+	// its own window over everything, without raising the main one — the key
+	// is pressed not looking at the screen.
+	if err := app.GlobalShortcut.Register("Ctrl+Shift+N", func() {
+		openQuick("New note", "app/notes/quick/")
 	}); err != nil {
 		slog.Warn("carrel-desktop: the global key is taken by another program: " + err.Error())
 	}
