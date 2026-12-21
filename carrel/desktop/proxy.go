@@ -30,13 +30,15 @@ import (
 const rememberCookie = "carrel_remember"
 
 // appProxy is the listener the window opens; it forwards to the instance and
-// appends the status line to whole HTML pages (D-1.2).
+// appends the status line to whole HTML pages (D-1.2). It also serves the
+// app's own settings page (app-settings, settings_page.go).
 type appProxy struct {
 	addr string // http://127.0.0.1:<port>/ — what the window opens
 	// status is what the line says: both versions as a pair, the address;
 	// in local mode — that the server is local and where the data live.
-	status string
-	server *http.Server
+	status  string
+	dataDir string // where desktop.json lives: the settings page reads and saves it
+	server  *http.Server
 	// onQuickSheetSaved is called when the quick sheet's POST was saved:
 	// the server redirects to the list, and the sheet's own window closes
 	// (D-5.3). A variable for the tests and for the application to set.
@@ -61,8 +63,9 @@ func startProxy(serverAddr string, status, notice, dataDir, startErr string) (*a
 		return nil, fmt.Errorf("proxy port: %w", err)
 	}
 	s := &appProxy{
-		addr:   "http://" + ln.Addr().String() + "/",
-		status: status,
+		addr:    "http://" + ln.Addr().String() + "/",
+		status:  status,
+		dataDir: dataDir,
 	}
 	if startErr != "" {
 		failure := &http.Server{
@@ -126,8 +129,15 @@ func startProxy(serverAddr string, status, notice, dataDir, startErr string) (*a
 			return nil
 		},
 	}
+	// The app's own settings page is served here, before the instance: it is
+	// the app's, not the product's (settings_page.go).
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !s.serveAppSettings(w, r) {
+			proxy.ServeHTTP(w, r)
+		}
+	})
 	s.server = &http.Server{
-		Handler:           proxy,
+		Handler:           handler,
 		ReadHeaderTimeout: 20 * time.Second,
 	}
 	go func() { _ = s.server.Serve(ln) }()

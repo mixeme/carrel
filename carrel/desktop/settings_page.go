@@ -1,0 +1,96 @@
+// The app's settings page (frame desktop-13): what the web version does not
+// have. Wails draws no text field, so the app serves a small HTML form from
+// its own proxy at /app-settings: GET shows what desktop.json holds, POST
+// saves it. This file is the page and its form; where the settings live is
+// settings.go.
+package main
+
+import (
+	"html"
+	"net/http"
+	"net/url"
+	"strings"
+)
+
+// appSettingsPath is the page's address on the proxy.
+const appSettingsPath = "/app-settings"
+
+// serveAppSettings answers the settings page: GET the form, POST the saved
+// form back to the page the person came from.
+func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool {
+	if r.URL.Path != appSettingsPath {
+		return false
+	}
+	dir := s.dataDir
+	if r.Method == http.MethodPost {
+		// A page of the loopback is reachable from any page a browser has
+		// open: a POST from another site is refused, not saved.
+		if origin := r.Header.Get("Origin"); origin != "" && !sameOrigin(origin, r) {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return true
+		}
+		_ = r.ParseForm()
+		form := r.PostForm
+		set := loadSettings(dir)
+		set.Server = strings.TrimSpace(form.Get("server"))
+		set.UseSaved = form.Get("useSaved") != ""
+		set.CloseToTray = form.Get("closeToTray") != ""
+		set.QuietFrom = strings.TrimSpace(form.Get("quietFrom"))
+		set.QuietTo = strings.TrimSpace(form.Get("quietTo"))
+		set.ShowReminderTitle = form.Get("showReminderTitle") != ""
+		if err := saveSettings(dir, set); err != nil {
+			http.Error(w, "could not save the settings", http.StatusInternalServerError)
+			return true
+		}
+		http.Redirect(w, r, appSettingsPath, http.StatusSeeOther)
+		return true
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write([]byte(settingsPageHTML(loadSettings(dir))))
+	return true
+}
+
+// sameOrigin tells whether a POST's Origin is this proxy's own.
+func sameOrigin(origin string, r *http.Request) bool {
+	u, err := url.Parse(origin)
+	return err == nil && u.Host == r.Host
+}
+
+// settingsPageHTML is the page: the frame's groups that are the app's, each
+// as a labelled field, and one Save. What is not here (updates, the
+// certificate) is not the app's to set yet.
+func settingsPageHTML(s appSettings) string {
+	esc := html.EscapeString
+	tick := func(name, label string, on bool) string {
+		checked := ""
+		if on {
+			checked = " checked"
+		}
+		return `<label style="display:block;margin:0 0 6px;"><input type="checkbox" name="` + name + `"` + checked + `> ` + esc(label) + `</label>`
+	}
+	field := func(name, label, value, placeholder string) string {
+		return `<label style="display:block;margin:12px 0 4px;">` + esc(label) + `</label>` +
+			`<input type="text" name="` + name + `" value="` + esc(value) + `" placeholder="` + esc(placeholder) + `" style="width:100%;max-width:460px;font:14px/1.4 monospace;padding:4px 6px;border:.5px solid #c9c4b4;background:#fff;">`
+	}
+	h := func(title string) string {
+		return `<h2 style="font-size:15px;margin:28px 0 8px;">` + esc(title) + `</h2>`
+	}
+	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Application settings</title></head>` +
+		`<body style="margin:0;font:14px/1.5 system-ui,sans-serif;color:#2f2b22;background:#f6f4ee;">` +
+		`<main style="max-width:640px;margin:8vh auto;padding:0 24px;">` +
+		`<h1 style="font-size:20px;margin:0 0 4px;">Application settings</h1>` +
+		`<p style="margin:0;color:#5a5648;">What the web version does not have. Account and collection settings are inside, in Settings.</p>` +
+		`<form method="post" action="` + appSettingsPath + `">` +
+		h("Connection") +
+		field("server", "Instance address", s.Server, "http://host:8090/") +
+		tick("useSaved", "Use the saved instance instead of the local server (at the next start)", s.UseSaved) +
+		h("Behaviour") +
+		tick("closeToTray", "Closing the window hides to the tray", s.CloseToTray) +
+		h("Reminders") +
+		field("quietFrom", "Quiet hours, from", s.QuietFrom, "22:00") +
+		field("quietTo", "Quiet hours, to", s.QuietTo, "08:00") +
+		tick("showReminderTitle", "Show the record's title in a notification (on a locked screen others read it)", s.ShowReminderTitle) +
+		`<div style="margin:28px 0 0;"><button type="submit" style="font:14px system-ui,sans-serif;padding:6px 14px;border:.5px solid #8a8474;background:#efece4;">Save</button></div>` +
+		`</form></main></body></html>`
+}

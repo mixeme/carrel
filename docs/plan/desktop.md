@@ -97,6 +97,14 @@
       установщик). Тесты `TestANewerAppSaysSoOnThePage` и
       `TestTheNewerAppNoticeIsOnWholePagesOnly`.
 
+      *21.12.2026 (приложение 0.1.20).* Экран настроек приложения, первый круг
+      (кадр `desktop-13`): прокси отдаёт `/app-settings` формой с адресом
+      экземпляра, «Use the saved instance», «Closing the window hides to the
+      tray», тихими часами и «показывать название»; POST с чужого Origin
+      отклоняется. Тесты `TestTheAppSettingsPageReadsAndSaves` и
+      `TestTheAppSettingsPageRefusesAForeignOrigin`. Остальное из кадра
+      (обновления, сертификат, меню «Application settings» в шапке) ещё нет.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo
