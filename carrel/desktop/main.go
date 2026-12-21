@@ -75,7 +75,21 @@ func run() error {
 		return fmt.Errorf("proxy: %w", err)
 	}
 
-	app := application.New(application.Options{Name: "Carrel"})
+	// One application per user (D-5.1): a second launch hands itself to the
+	// first, which shows its window, and exits.
+	var win *application.WebviewWindow
+	app := application.New(application.Options{
+		Name: "Carrel",
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID: "ru.mixdep.carrel.desktop",
+			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
+				if win != nil {
+					win.Show()
+					win.Focus()
+				}
+			},
+		},
+	})
 	// D-5.1: the application leaves no service behind. The key is wiped by
 	// the server's own shutdown (S-28), so it is let go, not killed, when
 	// the application is asked to quit; the window closes with it.
@@ -84,7 +98,7 @@ func run() error {
 		_ = local.stop()
 	})
 
-	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
+	win = app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      "main",
 		Title:     "Carrel",
 		URL:       proxy.addr,
