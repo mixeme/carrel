@@ -143,6 +143,16 @@ func run() error {
 	menu.Add("New note").OnClick(func(*application.Context) { openQuick("New note", "app/notes/quick/") })
 	menu.Add("New event").OnClick(func(*application.Context) { openQuick("New event", "app/calendar/quick/") })
 	menu.AddSeparator()
+	// «Start at sign-in» (D-5.1, frame desktop-13): the system's registration,
+	// ticked as it stands. A refusal is said in the log and the tick stays.
+	startAtSignIn := menu.AddCheckbox("Start at sign-in", autostartOn(app.Autostart))
+	startAtSignIn.OnClick(func(*application.Context) {
+		if err := setAutostart(app.Autostart, !autostartOn(app.Autostart)); err != nil {
+			slog.Warn("carrel-desktop: start at sign-in was not changed: " + err.Error())
+		}
+		startAtSignIn.SetChecked(autostartOn(app.Autostart))
+	})
+	menu.AddSeparator()
 	menu.Add("Open Carrel").OnClick(func(*application.Context) {
 		win.Show()
 		win.Focus()
