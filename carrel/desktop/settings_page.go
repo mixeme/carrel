@@ -16,8 +16,25 @@ import (
 const appSettingsPath = "/app-settings"
 
 // serveAppSettings answers the settings page: GET the form, POST the saved
-// form back to the page the person came from.
+// form back to the page the person came from, and GET .../check the check of
+// an instance's address (D-2).
 func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool {
+	if r.URL.Path == appSettingsPath+"/check" {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		addr := strings.TrimSpace(r.URL.Query().Get("addr"))
+		if addr == "" {
+			_, _ = w.Write([]byte("no address to check.\n"))
+			return true
+		}
+		got, err := checkInstance(addr)
+		if err != nil {
+			_, _ = w.Write([]byte(err.Error() + "\n"))
+			return true
+		}
+		_, _ = w.Write([]byte(checkSentence(addr, got) + "\n"))
+		return true
+	}
 	if r.URL.Path != appSettingsPath {
 		return false
 	}
@@ -84,6 +101,16 @@ func settingsPageHTML(s appSettings) string {
 		`<form method="post" action="` + appSettingsPath + `">` +
 		h("Connection") +
 		field("server", "Instance address", s.Server, "http://host:8090/") +
+		// The check of that address (D-2): the answer is what answered, not
+		// «could not connect». A GET of its own, outside the form's Save.
+		`<p style="margin:6px 0 6px;"><a href="#" onclick="checkInstance(); return false;" style="color:#2f2b22;">Check</a> ` +
+		`<span id="check-answer" style="color:#5a5648;"></span></p>` +
+		`<script>function checkInstance(){` +
+		`var a=document.querySelector('input[name=server]').value;` +
+		`var o=document.getElementById('check-answer');o.textContent='checking…';` +
+		`fetch('` + appSettingsPath + `/check?addr='+encodeURIComponent(a)).then(function(r){return r.text()})` +
+		`.then(function(t){o.textContent=t.trim()}).catch(function(e){o.textContent='the check did not run: '+e});}` +
+		`</script>` +
 		tick("useSaved", "Use the saved instance instead of the local server (at the next start)", s.UseSaved) +
 		// The sign-out is the product's own (its POST carries the session's
 		// CSRF token, which the app's proxy does not have): the page leads to

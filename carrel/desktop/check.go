@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -82,4 +83,23 @@ func checkInstance(addr string) (instanceCheck, error) {
 		}
 	}
 	return out, nil
+}
+
+// checkSentence is what the check learned, in one line: the address, the
+// health code, the server's version and commit, the certificate's issuer and
+// day when there is one. The words of the settings page's Check (D-2).
+func checkSentence(addr string, c instanceCheck) string {
+	out := fmt.Sprintf("%s: healthz %d", strings.TrimSuffix(addr, "/"), c.Healthz)
+	switch {
+	case c.Version != "" && c.Commit != "":
+		out += ", server " + c.Version + " (" + c.Commit + ")"
+	case c.Version != "":
+		out += ", server " + c.Version
+	default:
+		out += ", server names no version"
+	}
+	if !c.CertExpires.IsZero() {
+		out += fmt.Sprintf(", certificate %s, until %s", c.CertIssuer, c.CertExpires.Format("2006-01-02"))
+	}
+	return out
 }
