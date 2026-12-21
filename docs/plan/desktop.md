@@ -78,6 +78,11 @@
       `go.mod`/`go.sum` через `go mod tidy`. Осталось: наполнение очереди из
       VALARM и выбор коллекций.
 
+      *21.12.2026 (приложение 0.1.17).* Тихие часы из настроек: `quietFrom`
+      и `quietTo` в `desktop.json`, очередь их читает (`setQuietClock`);
+      неразбираемая половина — тихих часов нет. Тест
+      `TestQuietHoursAreASetting`.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo

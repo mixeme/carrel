@@ -50,6 +50,19 @@ func (q *reminderQueue) add(r reminder) { q.items = append(q.items, r) }
 // is no quiet hours.
 func (q *reminderQueue) setQuiet(from, to time.Time) { q.quietFrom, q.quietTo = from, to }
 
+// setQuietClock sets the quiet hours from the settings' «22:00» and «08:00».
+// A half that does not parse leaves the hours unset: a broken setting is no
+// quiet hours, never a reason the app stops.
+func (q *reminderQueue) setQuietClock(from, to string) {
+	f, errF := time.Parse("15:04", from)
+	t, errT := time.Parse("15:04", to)
+	if errF != nil || errT != nil {
+		q.quietFrom, q.quietTo = time.Time{}, time.Time{}
+		return
+	}
+	q.setQuiet(f, t)
+}
+
 // hasQuiet tells whether the quiet hours were set at all: one end or the
 // other left at zero is none.
 func (q *reminderQueue) hasQuiet() bool {

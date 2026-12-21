@@ -27,6 +27,10 @@ type appSettings struct {
 	// (D-5.4): off by default, since a notification is read by whoever sees
 	// the screen.
 	ShowReminderTitle bool `json:"showReminderTitle,omitempty"`
+	// QuietFrom and QuietTo are the quiet hours, «22:00» and «08:00»: what
+	// comes due between them waits for their end (D-5.4). Empty is none.
+	QuietFrom string `json:"quietFrom,omitempty"`
+	QuietTo   string `json:"quietTo,omitempty"`
 }
 
 // defaultSettings is what a fresh app has: the window lives in the tray.

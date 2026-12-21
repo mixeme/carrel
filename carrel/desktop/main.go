@@ -109,6 +109,7 @@ func run() error {
 	// stops with the app.
 	reminders := newReminderQueue(systemNotifier{ns: ns})
 	reminders.showTitle = settings.ShowReminderTitle
+	reminders.setQuietClock(settings.QuietFrom, settings.QuietTo)
 	stopReminders := make(chan struct{})
 	go func() {
 		t := time.NewTicker(time.Minute)
