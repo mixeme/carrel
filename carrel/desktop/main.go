@@ -41,6 +41,10 @@ func main() {
 func run() error {
 	var local *localService
 	var data string
+	// startErr is why the local server is not there: the window then says it,
+	// with its log and what to try, instead of the program ending unseen
+	// (D-5.1, «Служба не поднялась»).
+	startErr := ""
 	server := os.Getenv("CARREL_DESKTOP_URL")
 	if server == "" {
 		// Assigned, not declared: the status line below names where the data
@@ -53,12 +57,10 @@ func run() error {
 		}
 		local, err = startLocal(data)
 		if err != nil {
-			// The window says what went wrong rather than opening empty
-			// (D-5.1, «Служба не поднялась»): the page carries the reason.
 			slog.Error("carrel-desktop: the local server did not start: " + err.Error())
-			return err
-		}
-		if local != nil {
+			startErr = err.Error()
+			server = localAddress
+		} else if local != nil {
 			server = local.addr
 		} else {
 			server = localAddress
@@ -70,7 +72,7 @@ func run() error {
 	// line (D-1.2): both versions as a pair, and in local mode what the
 	// address is and where the data live.
 	status := statusLine(version, server, local != nil, data)
-	proxy, err := startProxy(server, status)
+	proxy, err := startProxy(server, status, data, startErr)
 	if err != nil {
 		_ = local.stop()
 		return fmt.Errorf("proxy: %w", err)

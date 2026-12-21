@@ -45,7 +45,7 @@ func TestProxyNamesTheApplication(t *testing.T) {
 	}))
 	defer backend.Close()
 
-	p, err := startProxy(backend.URL+"/", "")
+	p, err := startProxy(backend.URL+"/", "", "", "")
 	if err != nil {
 		t.Fatalf("start: %v", err)
 	}
@@ -94,7 +94,7 @@ func TestProxyKeepsTheSecretOutOfTheWindow(t *testing.T) {
 	}))
 	defer backend.Close()
 
-	p, err := startProxy(backend.URL+"/", "")
+	p, err := startProxy(backend.URL+"/", "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +150,7 @@ func TestProxyKeepsTheSecretOutOfTheWindow(t *testing.T) {
 func TestProxyStopIsIdempotent(t *testing.T) {
 	backend := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	defer backend.Close()
-	p, err := startProxy(backend.URL+"/", "")
+	p, err := startProxy(backend.URL+"/", "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -178,7 +178,7 @@ func TestProxyClosesTheQuickSheetAfterSave(t *testing.T) {
 		}
 	}))
 	defer backend.Close()
-	p, err := startProxy(backend.URL+"/", "")
+	p, err := startProxy(backend.URL+"/", "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -229,7 +229,7 @@ func TestStatusLineOnWholePagesOnly(t *testing.T) {
 	}))
 	defer backend.Close()
 
-	p, err := startProxy(backend.URL+"/", "app 0.1.4 · server 0.6.6")
+	p, err := startProxy(backend.URL+"/", "app 0.1.4 · server 0.6.6", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}

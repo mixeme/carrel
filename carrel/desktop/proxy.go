@@ -44,7 +44,12 @@ type appProxy struct {
 // the User-Agent of the application. The sign-in secret the server sets never
 // reaches the window: it goes to the OS keychain (D-1.3, decision of
 // 15.12.2026), and comes back from there on later requests.
-func startProxy(serverAddr string, status string) (*appProxy, error) {
+//
+// When the local server did not start (startErr not empty), nothing is
+// forwarded: every page is the failure's, saying what was started, how it
+// ended, where the log is and what to try (D-5.1, «Служба не поднялась»).
+// dataDir is where the server's data and its log live.
+func startProxy(serverAddr string, status, dataDir, startErr string) (*appProxy, error) {
 	target, err := url.Parse(serverAddr)
 	if err != nil {
 		return nil, fmt.Errorf("server address: %w", err)
@@ -56,6 +61,19 @@ func startProxy(serverAddr string, status string) (*appProxy, error) {
 	s := &appProxy{
 		addr:   "http://" + ln.Addr().String() + "/",
 		status: status,
+	}
+	if startErr != "" {
+		failure := &http.Server{
+			Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.WriteHeader(http.StatusServiceUnavailable)
+				_, _ = io.WriteString(w, failurePage(dataDir, startErr))
+			}),
+			ReadHeaderTimeout: 20 * time.Second,
+		}
+		s.server = failure
+		go func() { _ = failure.Serve(ln) }()
+		return s, nil
 	}
 	proxy := &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
@@ -161,6 +179,36 @@ func statusLineHTML(status string) string {
 		`display:flex;gap:12px;align-items:center;padding:2px 10px;`+
 		`background:#efece4;border-top:.5px solid #c9c4b4;font:11.5px/18px monospace;color:#5a5648;">`+
 		`<span>%s</span></div>`, html.EscapeString(status))
+}
+
+// failurePage is the page of a local server that did not start (D-5.1): what
+// was started, how it ended, where the log is, and what to try. It is the
+// app's own page, in the frames' plain look, and it says nothing of the
+// product's data beyond where it lies.
+func failurePage(dataDir, startErr string) string {
+	logFile := dataDir
+	esc := html.EscapeString
+	return `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
+		`<title>Carrel did not start</title></head>` +
+		`<body style="margin:0;font:14px/1.5 system-ui,sans-serif;color:#2f2b22;background:#f6f4ee;">` +
+		`<main style="max-width:640px;margin:12vh auto;padding:0 24px;">` +
+		`<h1 style="font-size:20px;margin:0 0 12px;">The local Carrel server did not start</h1>` +
+		`<p style="margin:0 0 12px;">The app started the server beside itself, on this computer, and it stopped:</p>` +
+		`<pre style="white-space:pre-wrap;background:#efece4;border:.5px solid #c9c4b4;padding:10px 12px;font:12px/1.5 monospace;">` + esc(startErr) + `</pre>` +
+		`<p style="margin:0 0 6px;">The server's log is in <code style="font:12px monospace;">` + esc(logFile) + `</code>:</p>` +
+		`<pre style="white-space:pre-wrap;background:#efece4;border:.5px solid #c9c4b4;padding:10px 12px;font:12px/1.5 monospace;">` + esc(summaryOf(startErr)) + `</pre>` +
+		`<p style="margin:12px 0 6px;font-weight:600;">Try:</p>` +
+		`<ul style="margin:0;padding-left:20px;">` +
+		`<li>Close the other Carrel, or anything else on the port, and open the app again.</li>` +
+		`<li>Check that <code style="font:12px monospace;">` + esc(logFile) + `</code> can be written by this account.</li>` +
+		`<li>Quit from the tray and open the app again; the log there has the whole story.</li>` +
+		`</ul></main></body></html>`
+}
+
+// summaryOf is the error as the log would hold it: the first line, whole.
+func summaryOf(err string) string {
+	line, _, _ := strings.Cut(err, "\n")
+	return line
 }
 
 // dropCookie removes one cookie of a request header, leaving the rest.
