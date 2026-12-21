@@ -17,6 +17,12 @@ type appSettings struct {
 	// CloseToTray is «Closing the window hides to the tray»: on, a close
 	// hides the window; off, it ends the program, as a window does.
 	CloseToTray bool `json:"closeToTray"`
+	// Server is the address of the instance the app was last switched to
+	// (D-2), «http://host:port/»; empty is the local server beside the app.
+	// The switcher in the tray sets it, and the next start opens it.
+	Server string `json:"server,omitempty"`
+	// UseSaved chooses Server over the local server at the next start.
+	UseSaved bool `json:"useSaved,omitempty"`
 }
 
 // defaultSettings is what a fresh app has: the window lives in the tray.

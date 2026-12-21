@@ -46,15 +46,19 @@ func run() error {
 	// (D-5.1, «Служба не поднялась»).
 	startErr := ""
 	server := os.Getenv("CARREL_DESKTOP_URL")
+	// The data directory is read first: it holds the app's settings, and the
+	// address of the instance the app was last on (D-2) is one of them.
+	data, err := dataDir()
+	if err != nil {
+		return fmt.Errorf("data directory: %w", err)
+	}
+	settings := loadSettings(data)
+	if server == "" && settings.UseSaved {
+		// The saved address, chosen in the tray (D-2): the window is on it, and
+		// there is no local service to stop. Empty falls back to the local one.
+		server = settings.Server
+	}
 	if server == "" {
-		// Assigned, not declared: the status line below names where the data
-		// live, and a data shadowed here left it empty (review 15.12.2026,
-		// step 8).
-		var err error
-		data, err = dataDir()
-		if err != nil {
-			return fmt.Errorf("data directory: %w", err)
-		}
 		local, err = startLocal(data)
 		if err != nil {
 			slog.Error("carrel-desktop: the local server did not start: " + err.Error())
@@ -116,7 +120,6 @@ func run() error {
 	// frame desktop-13's «Closing the window hides to the tray»): the product
 	// lives in the tray, and Quit there is the way out. Unticked, the close is
 	// the end, as a window's close is.
-	settings := loadSettings(data)
 	win.OnWindowEvent(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		if !loadSettings(data).CloseToTray {
 			return
@@ -173,6 +176,22 @@ func run() error {
 	hideToTray.OnClick(func(*application.Context) {
 		settings.CloseToTray = !settings.CloseToTray
 		hideToTray.SetChecked(settings.CloseToTray)
+		if err := saveSettings(data, settings); err != nil {
+			slog.Warn("carrel-desktop: the setting was not saved: " + err.Error())
+		}
+	})
+	// The instance the window is on (D-2, the switcher of the account menu):
+	// the local server beside the app, or the address saved in the settings.
+	// Wails has no text prompt, so the address itself is set in desktop.json;
+	// this tick only chooses between the two, and says that the next start
+	// opens it.
+	useSaved := menu.AddCheckbox("Use the saved instance", settings.UseSaved && settings.Server != "")
+	useSaved.SetEnabled(settings.Server != "")
+	useSaved.OnClick(func(*application.Context) {
+		if settings.Server == "" {
+			return
+		}
+		settings.UseSaved = useSaved.Checked()
 		if err := saveSettings(data, settings); err != nil {
 			slog.Warn("carrel-desktop: the setting was not saved: " + err.Error())
 		}
