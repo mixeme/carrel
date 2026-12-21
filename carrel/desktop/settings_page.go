@@ -85,6 +85,12 @@ func settingsPageHTML(s appSettings) string {
 		h("Connection") +
 		field("server", "Instance address", s.Server, "http://host:8090/") +
 		tick("useSaved", "Use the saved instance instead of the local server (at the next start)", s.UseSaved) +
+		// The sign-out is the product's own (its POST carries the session's
+		// CSRF token, which the app's proxy does not have): the page leads to
+		// it where it lives, as the frame draws the group.
+		`<p style="margin:8px 0 6px;">Signed in as this window's session. ` +
+		`<a href="/app/settings/account" style="color:#2f2b22;">Sign out…</a></p>` +
+		`<p style="margin:0;color:#5a5648;">Nothing is deleted: the app returns to the first screen.</p>` +
 		h("Behaviour") +
 		tick("closeToTray", "Closing the window hides to the tray", s.CloseToTray) +
 		h("Reminders") +
