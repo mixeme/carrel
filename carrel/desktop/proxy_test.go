@@ -162,6 +162,52 @@ func TestProxyStopIsIdempotent(t *testing.T) {
 	}
 }
 
+// The quick sheet of the tray (D-5.2/D-5.3) is its own window, and after Save
+// the server redirects to the list: the window closes itself, and the proxy
+// is what sees that answer. Only the POST of a quick sheet closes it; the GET
+// that opens it, and any other POST, do not.
+func TestProxyClosesTheQuickSheetAfterSave(t *testing.T) {
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/app/") && strings.Contains(r.URL.Path, "/quick"):
+			http.Redirect(w, r, "/app/notes/nextcloud/x/", http.StatusSeeOther)
+		case r.Method == http.MethodPost:
+			http.Redirect(w, r, "/app/contacts/nextcloud/x/", http.StatusSeeOther)
+		default:
+			_, _ = w.Write([]byte("ok"))
+		}
+	}))
+	defer backend.Close()
+	p, err := startProxy(backend.URL+"/", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = p.stop() }()
+	closed := 0
+	p.onQuickSheetSaved = func() { closed++ }
+
+	send := func(method, path string) {
+		t.Helper()
+		req, _ := http.NewRequest(method, p.addr+strings.TrimPrefix(path, "/"), strings.NewReader("into=x"))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+		resp, err := client.Do(req)
+		if err != nil {
+			t.Fatalf("%s %s: %v", method, path, err)
+		}
+		_ = resp.Body.Close()
+	}
+	send(http.MethodGet, "/app/notes/quick")    // opening it
+	send(http.MethodPost, "/app/contacts/x/y/") // another save
+	if closed != 0 {
+		t.Fatalf("closed %d windows before a quick sheet was saved", closed)
+	}
+	send(http.MethodPost, "/app/notes/quick") // saving it
+	if closed != 1 {
+		t.Errorf("closed %d windows after the quick sheet's save, want 1", closed)
+	}
+}
+
 // The status line (D-1.2): a whole HTML page carries it before </body>, a
 // fragment and a JSON answer do not.
 func TestStatusLineOnWholePagesOnly(t *testing.T) {

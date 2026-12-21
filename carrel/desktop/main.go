@@ -96,10 +96,39 @@ func run() error {
 		Windows:   application.WindowsWindow{Theme: application.SystemDefault},
 	})
 
+	// The quick sheet of the tray (D-5.2, D-5.3) is the product's own sheet,
+	// in a window of the system over everything: the same address the top
+	// bar's button opens. The main window is not raised for it, and the sheet
+	// window closes itself once saved (the proxy sees the POST's redirect).
+	quick := app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:        "quick",
+		Title:       "New note",
+		URL:         proxy.addr,
+		Width:       560,
+		Height:      480,
+		Hidden:      true,
+		AlwaysOnTop: true,
+		Mac:         application.MacWindow{TitleBar: application.MacTitleBarHiddenInset},
+		Windows:     application.WindowsWindow{HiddenOnTaskbar: true},
+	})
+	proxy.onQuickSheetSaved = func() { quick.Close() }
+	openQuick := func(title, path string) {
+		quick.SetTitle(title)
+		quick.SetURL(proxy.addr + path)
+		quick.Show()
+		quick.Focus()
+	}
+
 	// The tray: the product is visible when the window is closed (D-1.1 #2).
 	// A click toggles the window, a right click opens the menu — Wails'
-	// defaults for a tray with an attached window and a menu.
+	// defaults for a tray with an attached window and a menu. The items of
+	// the frame (desktop-8) that need no server read: the two quick sheets,
+	// the window, the end. «Today» and «Poll now» wait for the tray to read
+	// the instance.
 	menu := application.NewMenu()
+	menu.Add("New note").OnClick(func(*application.Context) { openQuick("New note", "app/notes/quick/") })
+	menu.Add("New event").OnClick(func(*application.Context) { openQuick("New event", "app/calendar/quick/") })
+	menu.AddSeparator()
 	menu.Add("Open Carrel").OnClick(func(*application.Context) {
 		win.Show()
 		win.Focus()

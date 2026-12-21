@@ -36,6 +36,10 @@ type appProxy struct {
 	// in local mode — that the server is local and where the data live.
 	status string
 	server *http.Server
+	// onQuickSheetSaved is called when the quick sheet's POST was saved:
+	// the server redirects to the list, and the sheet's own window closes
+	// (D-5.3). A variable for the tests and for the application to set.
+	onQuickSheetSaved func()
 } // startProxy listens on a free loopback port and forwards to serverAddr with
 // the User-Agent of the application. The sign-in secret the server sets never
 // reaches the window: it goes to the OS keychain (D-1.3, decision of
@@ -48,6 +52,10 @@ func startProxy(serverAddr string, status string) (*appProxy, error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, fmt.Errorf("proxy port: %w", err)
+	}
+	s := &appProxy{
+		addr:   "http://" + ln.Addr().String() + "/",
+		status: status,
 	}
 	proxy := &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
@@ -85,19 +93,22 @@ func startProxy(serverAddr string, status string) (*appProxy, error) {
 			for _, c := range kept {
 				resp.Header.Add("Set-Cookie", c.String())
 			}
+			// The quick sheet was saved: its window closes itself (D-5.3).
+			// The server answers the POST with a redirect to the list, and
+			// only that POST does.
+			if resp.StatusCode == http.StatusSeeOther && resp.Request.Method == http.MethodPost &&
+				strings.Contains(resp.Request.URL.Path, "/quick") && s.onQuickSheetSaved != nil {
+				s.onQuickSheetSaved()
+			}
 			if status != "" && isWholeHTMLPage(resp) {
 				return appendStatusLine(resp, status)
 			}
 			return nil
 		},
 	}
-	s := &appProxy{
-		addr:   "http://" + ln.Addr().String() + "/",
-		status: status,
-		server: &http.Server{
-			Handler:           proxy,
-			ReadHeaderTimeout: 20 * time.Second,
-		},
+	s.server = &http.Server{
+		Handler:           proxy,
+		ReadHeaderTimeout: 20 * time.Second,
 	}
 	go func() { _ = s.server.Serve(ln) }()
 	return s, nil
