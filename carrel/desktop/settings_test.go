@@ -49,3 +49,24 @@ func TestQuietHoursAreASetting(t *testing.T) {
 		t.Errorf("quiet hours read back as %q–%q", got.QuietFrom, got.QuietTo)
 	}
 }
+
+// A tray tick flips what the file holds now, not what it held at start: the
+// settings page may have saved it meanwhile (it writes desktop.json too).
+func TestATrayTickFlipsTheSavedValue(t *testing.T) {
+	dir := t.TempDir()
+	if err := saveSettings(dir, appSettings{CloseToTray: true}); err != nil {
+		t.Fatal(err)
+	}
+	// The page saves «hide to tray» off while the app runs.
+	if err := saveSettings(dir, appSettings{CloseToTray: false}); err != nil {
+		t.Fatal(err)
+	}
+	// The tick reads the file, flips it and saves: it goes on, not off.
+	got, err := flipSetting(dir, func(s *appSettings) *bool { return &s.CloseToTray })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got || !loadSettings(dir).CloseToTray {
+		t.Error("the tick flipped the copy from start, not the saved value")
+	}
+}

@@ -108,6 +108,12 @@
       *21.12.2026 (приложение 0.1.21).* «Application settings…» в меню трея
       открывает ту же страницу в окне листа.
 
+      *21.12.2026 (приложение 0.1.22).* Отметки трея («Closing the window
+      hides to the tray», «Use the saved instance») переключают значение,
+      как оно сохранено сейчас (`flipSetting`), а не копию с момента старта:
+      страница настроек пишет тот же `desktop.json`. Тест
+      `TestATrayTickFlipsTheSavedValue`.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo

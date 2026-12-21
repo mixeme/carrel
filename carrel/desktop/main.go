@@ -216,13 +216,15 @@ func run() error {
 	})
 	// «Closing the window hides to the tray» (frame desktop-13), the next line
 	// of the app's settings: the tick saves the choice, and the close reads it.
+	// Each tick flips the file as it stands (flipSetting), not the copy read at
+	// start: the settings page saves the same file while the app runs.
 	hideToTray := menu.AddCheckbox("Closing the window hides to the tray", settings.CloseToTray)
 	hideToTray.OnClick(func(*application.Context) {
-		settings.CloseToTray = !settings.CloseToTray
-		hideToTray.SetChecked(settings.CloseToTray)
-		if err := saveSettings(data, settings); err != nil {
+		on, err := flipSetting(data, func(s *appSettings) *bool { return &s.CloseToTray })
+		if err != nil {
 			slog.Warn("carrel-desktop: the setting was not saved: " + err.Error())
 		}
+		hideToTray.SetChecked(on)
 	})
 	// The instance the window is on (D-2, the switcher of the account menu):
 	// the local server beside the app, or the address saved in the settings.
@@ -232,13 +234,14 @@ func run() error {
 	useSaved := menu.AddCheckbox("Use the saved instance", settings.UseSaved && settings.Server != "")
 	useSaved.SetEnabled(settings.Server != "")
 	useSaved.OnClick(func(*application.Context) {
-		if settings.Server == "" {
+		if loadSettings(data).Server == "" {
 			return
 		}
-		settings.UseSaved = useSaved.Checked()
-		if err := saveSettings(data, settings); err != nil {
+		on, err := flipSetting(data, func(s *appSettings) *bool { return &s.UseSaved })
+		if err != nil {
 			slog.Warn("carrel-desktop: the setting was not saved: " + err.Error())
 		}
+		useSaved.SetChecked(on)
 	})
 	menu.AddSeparator()
 	menu.Add("Open Carrel").OnClick(func(*application.Context) {

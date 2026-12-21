@@ -63,3 +63,16 @@ func saveSettings(dir string, s appSettings) error {
 	}
 	return os.Rename(tmp, path)
 }
+
+// flipSetting flips one setting as the file holds it now, saves it and
+// returns the new value. A tray tick goes through it: the settings page may
+// have saved the file since the app started, and a tick that flipped the
+// copy from start would undo the page's choice.
+func flipSetting(dir string, field func(*appSettings) *bool) (bool, error) {
+	s := loadSettings(dir)
+	if field(&s) == nil {
+		return false, nil
+	}
+	*field(&s) = !*field(&s)
+	return *field(&s), saveSettings(dir, s)
+}
