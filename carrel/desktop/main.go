@@ -11,6 +11,7 @@ package main
 import (
 	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
 	"time"
 
@@ -110,6 +111,9 @@ func run() error {
 	reminders := newReminderQueue(systemNotifier{ns: ns})
 	reminders.showTitle = settings.ShowReminderTitle
 	reminders.setQuietClock(settings.QuietFrom, settings.QuietTo)
+	// What is coming due is the instance's to count (GET /api/reminders, a
+	// session through the proxy); every tick reads it and says what is due.
+	poll := reminderPoll{client: &http.Client{Timeout: 20 * time.Second}, base: server, queue: reminders}
 	stopReminders := make(chan struct{})
 	go func() {
 		t := time.NewTicker(time.Minute)
@@ -117,6 +121,9 @@ func run() error {
 		for {
 			select {
 			case <-t.C:
+				if err := poll.once(); err != nil {
+					slog.Debug("carrel-desktop: reminders not read: " + err.Error())
+				}
 				reminders.tick(time.Now())
 			case <-stopReminders:
 				return

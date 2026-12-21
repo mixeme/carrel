@@ -6,6 +6,9 @@
 package main
 
 import (
+	"encoding/json"
+	"fmt"
+	"net/http"
 	"sort"
 	"time"
 
@@ -37,14 +40,26 @@ type reminder struct {
 type reminderQueue struct {
 	out       notifier
 	items     []reminder
-	showTitle bool // «показывать название на заблокированном экране», off by default
+	seen      map[string]bool // by what was queued: a poll does not queue it twice
+	showTitle bool            // «показывать название на заблокированном экране», off by default
 	quietFrom time.Time
 	quietTo   time.Time
 }
 
-func newReminderQueue(out notifier) *reminderQueue { return &reminderQueue{out: out} }
+func newReminderQueue(out notifier) *reminderQueue {
+	return &reminderQueue{out: out, seen: map[string]bool{}}
+}
 
-func (q *reminderQueue) add(r reminder) { q.items = append(q.items, r) }
+// add puts a reminder in the queue unless one like it is there or was said:
+// the poll sees the same record on every call.
+func (q *reminderQueue) add(r reminder) {
+	k := r.At.UTC().Format(time.RFC3339) + "\x00" + r.Title + "\x00" + r.Body
+	if q.seen[k] {
+		return
+	}
+	q.seen[k] = true
+	q.items = append(q.items, r)
+}
 
 // setQuiet sets the quiet hours by their ends of a day; the same ends for both
 // is no quiet hours.
@@ -117,4 +132,40 @@ func (q *reminderQueue) tick(now time.Time) {
 		_ = q.out.Send("Carrel", body)
 	}
 	q.items = kept
+}
+
+// reminderPoll asks the instance for what is coming due and puts it in the
+// queue (D-5.4). The instance counts the times (GET /api/reminders, a session
+// through the proxy); the app schedules them. A failed read changes nothing.
+type reminderPoll struct {
+	client *http.Client
+	base   string // the instance's address, as startProxy has it
+	queue  *reminderQueue
+}
+
+// once is one read: the answer is a JSON list of {at, title, body}.
+func (p reminderPoll) once() error {
+	if p.client == nil || p.queue == nil {
+		return nil
+	}
+	resp, err := p.client.Get(instanceURL(p.base, "api/reminders"))
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("reminders: %s", resp.Status)
+	}
+	var due []struct {
+		At    time.Time `json:"at"`
+		Title string    `json:"title"`
+		Body  string    `json:"body"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&due); err != nil {
+		return err
+	}
+	for _, d := range due {
+		p.queue.add(reminder{At: d.At, Title: d.Title, Body: d.Body})
+	}
+	return nil
 }

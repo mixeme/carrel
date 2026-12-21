@@ -83,6 +83,13 @@
       неразбираемая половина — тихих часов нет. Тест
       `TestQuietHoursAreASetting`.
 
+      *21.12.2026 (приложение 0.1.18, сервер 0.6.39).* Очередь наполняется
+      из экземпляра: `GET /api/reminders` (сеанс нужен; события с окном,
+      задачи без окна и отбор по сроку — окно go-webdav знает только
+      события) и `reminderPoll` в приложении раз в минуту; то же
+      напоминание дважды не кладётся. Тесты
+      `TestTheInstanceSaysWhatIsComingDue` и `TestThePollFillsTheQueue`.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo
