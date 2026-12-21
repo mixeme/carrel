@@ -8,11 +8,22 @@ package main
 import (
 	"sort"
 	"time"
+
+	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 )
 
 // notifier is the system's notifications, one call.
 type notifier interface {
 	Send(title, body string) error
+}
+
+// systemNotifier shows a notification through Wails' notification service.
+type systemNotifier struct {
+	ns *notifications.NotificationService
+}
+
+func (n systemNotifier) Send(title, body string) error {
+	return n.ns.SendNotification(notifications.NotificationOptions{Title: title, Body: body})
 }
 
 // reminder is one thing to say at a time.

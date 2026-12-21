@@ -23,6 +23,10 @@ type appSettings struct {
 	Server string `json:"server,omitempty"`
 	// UseSaved chooses Server over the local server at the next start.
 	UseSaved bool `json:"useSaved,omitempty"`
+	// ShowReminderTitle is «показывать название на заблокированном экране»
+	// (D-5.4): off by default, since a notification is read by whoever sees
+	// the screen.
+	ShowReminderTitle bool `json:"showReminderTitle,omitempty"`
 }
 
 // defaultSettings is what a fresh app has: the window lives in the tray.

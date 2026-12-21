@@ -12,9 +12,11 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 )
 
 // version is set from VERSION at build time; the number is the app's own
@@ -85,8 +87,12 @@ func run() error {
 	// One application per user (D-5.1): a second launch hands itself to the
 	// first, which shows its window, and exits.
 	var win *application.WebviewWindow
+	ns := notifications.New()
 	app := application.New(application.Options{
 		Name: "Carrel",
+		Services: []application.Service{
+			application.NewService(ns),
+		},
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID: "ru.mixdep.carrel.desktop",
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
@@ -97,10 +103,31 @@ func run() error {
 			},
 		},
 	})
+	// Reminders (D-5.4): the queue says what is due, once a minute, through
+	// the system's notifications. What fills it from the instance's records
+	// is a next step; the hidden title comes from the app's settings. The tick
+	// stops with the app.
+	reminders := newReminderQueue(systemNotifier{ns: ns})
+	reminders.showTitle = settings.ShowReminderTitle
+	stopReminders := make(chan struct{})
+	go func() {
+		t := time.NewTicker(time.Minute)
+		defer t.Stop()
+		for {
+			select {
+			case <-t.C:
+				reminders.tick(time.Now())
+			case <-stopReminders:
+				return
+			}
+		}
+	}()
+
 	// D-5.1: the application leaves no service behind. The key is wiped by
 	// the server's own shutdown (S-28), so it is let go, not killed, when
 	// the application is asked to quit; the window closes with it.
 	app.OnShutdown(func() {
+		close(stopReminders)
 		_ = proxy.stop()
 		_ = local.stop()
 	})
