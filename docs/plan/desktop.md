@@ -105,6 +105,9 @@
       `TestTheAppSettingsPageRefusesAForeignOrigin`. Остальное из кадра
       (обновления, сертификат, меню «Application settings» в шапке) ещё нет.
 
+      *21.12.2026 (приложение 0.1.21).* «Application settings…» в меню трея
+      открывает ту же страницу в окне листа.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo
