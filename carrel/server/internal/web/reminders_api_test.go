@@ -59,4 +59,19 @@ func TestTheInstanceSaysWhatIsComingDue(t *testing.T) {
 	if rec := f.h.do(get("/api/reminders", nil)); rec.Code != http.StatusUnauthorized {
 		t.Errorf("no session: %d", rec.Code)
 	}
+
+	// The collections are the person's choice, the same tick as everywhere
+	// (D-5.4: reminding everything means reminders stop being read). Unticked,
+	// nothing reminds.
+	editBlob(t, f.h, f.sess, func(b *sealed.Blob) { b.Selected = nil })
+	rec = f.h.do(get("/api/reminders", f.sess))
+	var none []struct {
+		At time.Time `json:"at"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &none); err != nil {
+		t.Fatal(err)
+	}
+	if len(none) != 0 {
+		t.Errorf("unticked, still %d reminders", len(none))
+	}
 }
