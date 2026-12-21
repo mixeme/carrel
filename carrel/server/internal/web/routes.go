@@ -29,6 +29,9 @@ func (s *Server) registerRoutes() {
 	// The desktop app's status line (D-1.2): the server's build as JSON,
 	// no session — the line names both versions before anyone signs in.
 	s.handle("GET /api/version", (*Server).getVersion)
+	// The desktop app's reminders (D-5.4): what is coming due in the ticked
+	// collections, as JSON, for the app to notify. A session is needed.
+	s.handle("GET /api/reminders", (*Server).getReminders)
 
 	// C-5.2 — public by secret
 	s.handle("GET /p/{token}", (*Server).getPublished)

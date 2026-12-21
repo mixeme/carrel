@@ -18,6 +18,17 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.39 — 2026-12-21
+
+**server** — `GET /api/reminders` for the desktop app's reminders (D-5.4).
+
+The app has no data of its own, so the instance says what is coming due in
+the collections the person ticked, as JSON `[{at, title, body}]`, soonest
+first: an event's reminder (its VALARM, from the start or the end), a task's
+due time. A week ahead. A session is needed; without one the answer is a
+plain 401. Tasks are read whole and sifted here, because go-webdav's window
+filter knows only events. `TestTheInstanceSaysWhatIsComingDue`.
+
 ## v0.6.38 — 2026-12-21
 
 **server** — the photo cap is 25 megapixels, not 100. Finding 19 of the
