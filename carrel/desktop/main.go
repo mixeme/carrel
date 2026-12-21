@@ -14,6 +14,7 @@ import (
 	"os"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 // version is set from VERSION at build time; the number is the app's own
@@ -108,6 +109,13 @@ func run() error {
 		MinHeight: 480,
 		Mac:       application.MacWindow{TitleBar: application.MacTitleBarHiddenInset},
 		Windows:   application.WindowsWindow{Theme: application.SystemDefault},
+	})
+	// Closing the window hides it to the tray (D-5.1, frame desktop-13's «Closing
+	// the window hides to the tray»): the product lives in the tray, and Quit
+	// there is the way out. The close is cancelled, not left to the system.
+	win.OnWindowEvent(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		e.Cancel()
+		win.Hide()
 	})
 
 	// The quick sheet of the tray (D-5.2, D-5.3) is the product's own sheet,
