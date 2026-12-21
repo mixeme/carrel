@@ -1,0 +1,51 @@
+// The app's own settings (frame desktop-13: what the web version does not
+// have). They live beside the app's data as a small JSON file; the product's
+// settings stay in the product.
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+)
+
+// settingsFile is the name under the app's directory.
+const settingsFile = "desktop.json"
+
+// appSettings are the app's own choices, as the frame lists them.
+type appSettings struct {
+	// CloseToTray is «Closing the window hides to the tray»: on, a close
+	// hides the window; off, it ends the program, as a window does.
+	CloseToTray bool `json:"closeToTray"`
+}
+
+// defaultSettings is what a fresh app has: the window lives in the tray.
+func defaultSettings() appSettings { return appSettings{CloseToTray: true} }
+
+// loadSettings reads the app's settings from dir; a missing or broken file is
+// the defaults (a setting is never a reason the app does not start).
+func loadSettings(dir string) appSettings {
+	data, err := os.ReadFile(filepath.Join(dir, settingsFile))
+	if err != nil {
+		return defaultSettings()
+	}
+	s := defaultSettings()
+	if err := json.Unmarshal(data, &s); err != nil {
+		return defaultSettings()
+	}
+	return s
+}
+
+// saveSettings writes them whole, as a small file replaced atomically.
+func saveSettings(dir string, s appSettings) error {
+	data, err := json.MarshalIndent(s, "", "  ")
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(dir, settingsFile)
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, append(data, '\n'), 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}

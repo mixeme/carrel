@@ -112,10 +112,15 @@ func run() error {
 		Mac:       application.MacWindow{TitleBar: application.MacTitleBarHiddenInset},
 		Windows:   application.WindowsWindow{Theme: application.SystemDefault},
 	})
-	// Closing the window hides it to the tray (D-5.1, frame desktop-13's «Closing
-	// the window hides to the tray»): the product lives in the tray, and Quit
-	// there is the way out. The close is cancelled, not left to the system.
+	// Closing the window hides it to the tray when the setting says so (D-5.1,
+	// frame desktop-13's «Closing the window hides to the tray»): the product
+	// lives in the tray, and Quit there is the way out. Unticked, the close is
+	// the end, as a window's close is.
+	settings := loadSettings(data)
 	win.OnWindowEvent(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		if !loadSettings(data).CloseToTray {
+			return
+		}
 		e.Cancel()
 		win.Hide()
 	})
@@ -161,6 +166,16 @@ func run() error {
 			slog.Warn("carrel-desktop: start at sign-in was not changed: " + err.Error())
 		}
 		startAtSignIn.SetChecked(autostartOn(app.Autostart))
+	})
+	// «Closing the window hides to the tray» (frame desktop-13), the next line
+	// of the app's settings: the tick saves the choice, and the close reads it.
+	hideToTray := menu.AddCheckbox("Closing the window hides to the tray", settings.CloseToTray)
+	hideToTray.OnClick(func(*application.Context) {
+		settings.CloseToTray = !settings.CloseToTray
+		hideToTray.SetChecked(settings.CloseToTray)
+		if err := saveSettings(data, settings); err != nil {
+			slog.Warn("carrel-desktop: the setting was not saved: " + err.Error())
+		}
 	})
 	menu.AddSeparator()
 	menu.Add("Open Carrel").OnClick(func(*application.Context) {
