@@ -686,6 +686,12 @@ go-message `v0.18.2` (решение владельца 26.11.2026, [architectur
       `splitUIDRef`). Тесты `TestLinkRefsReadsWhatRenderMarkdownDrops`,
       `TestMentionRefsReadLinksOfUIDs`. Дальше: `MEMBER`/`RELATED` карточки,
       экран `…/{uid}/mentions`, врезка на карточке.
+
+      *22.12.2026 (продукт 0.6.43, второй срез ядра).* `RELATED`, `MEMBER`
+      и `X-ADDRESSBOOKSERVER-MEMBER` карточки читает `cardRefs`: UID'ы в
+      порядке свойств, по одному, голый UID и `urn:uuid:` — одно и то же
+      (`splitUIDRef`). Тест `TestCardRefsReadTheCardsLinkProperties`. Дальше:
+      экран `…/{uid}/mentions` и врезка на карточке.
 - [ ] **Google: OAuth 2.0.** Сейчас пароль приложения и незаявленные адреса
       (SV-24); решение владельца 24.09.2026 — пока так. С OAuth — перевести
       на заявленные.

@@ -12,6 +12,9 @@ package web
 // «Упоминания»): the core here is what it and the card's inset will read.
 
 import (
+	"strings"
+
+	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/internal/provider/cal"
 )
 
@@ -46,4 +49,29 @@ func namesPerson(text, cardUID string) bool {
 		}
 	}
 	return false
+}
+
+// cardRefs returns the UIDs a card names in its own link properties, in the
+// order they stand, each once: RELATED (a person related to this one), MEMBER
+// (of a group), and Apple's X-ADDRESSBOOKSERVER-MEMBER (a group written the
+// Apple way) — the same properties import_links.go's linkProps names. The
+// values are read by splitUIDRef, so a bare UID and urn:uuid: are one thing,
+// and a value that names nothing is no mention.
+func cardRefs(obj *model.Object) []string {
+	if obj == nil {
+		return nil
+	}
+	var out []string
+	seen := map[string]bool{}
+	for _, prop := range []string{"RELATED", "MEMBER", "X-ADDRESSBOOKSERVER-MEMBER"} {
+		for _, v := range obj.PropText(prop) {
+			_, uid := splitUIDRef(strings.TrimSpace(v))
+			if uid == "" || seen[uid] {
+				continue
+			}
+			seen[uid] = true
+			out = append(out, uid)
+		}
+	}
+	return out
 }

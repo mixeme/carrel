@@ -18,6 +18,14 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.43 — 2026-12-22
+
+**server** — Mentions reads a card's own link properties (mockup 7.23).
+`cardRefs` returns the UIDs of `RELATED`, `MEMBER` and Apple's
+`X-ADDRESSBOOKSERVER-MEMBER`, in the order of the properties, each once: a
+bare UID and `urn:uuid:` are one thing there (`splitUIDRef`), and a value that
+names nothing is no mention. `TestCardRefsReadTheCardsLinkProperties`.
+
 ## v0.6.42 — 2026-12-22
 
 **server** — the core of Mentions reads @-links (mockup 7.23). A mention is an
