@@ -214,6 +214,11 @@ func run() error {
 		}
 		startAtSignIn.SetChecked(autostartOn(app.Autostart))
 	})
+	// The settings page sets the same registration (its POST carries the tick),
+	// and this one follows it: two doors of one command, as D-2 says of the
+	// instance switcher.
+	proxy.autostart = app.Autostart
+	proxy.onAutostartChanged = func(on bool) { startAtSignIn.SetChecked(on) }
 	// «Closing the window hides to the tray» (frame desktop-13), the next line
 	// of the app's settings: the tick saves the choice, and the close reads it.
 	// Each tick flips the file as it stands (flipSetting), not the copy read at

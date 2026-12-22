@@ -7,6 +7,7 @@ package main
 
 import (
 	"html"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -62,12 +63,21 @@ func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool
 			http.Error(w, "could not save the settings", http.StatusInternalServerError)
 			return true
 		}
+		// «Start at sign-in» is the system's registration, not desktop.json:
+		// changed only when the tick differs from what the system says.
+		if a := s.autostart; a != nil && autostartOn(a) != (form.Get("startAtSignIn") != "") {
+			if err := setAutostart(a, form.Get("startAtSignIn") != ""); err != nil {
+				slog.Warn("carrel-desktop: start at sign-in was not changed: " + err.Error())
+			} else if s.onAutostartChanged != nil {
+				s.onAutostartChanged(autostartOn(a))
+			}
+		}
 		http.Redirect(w, r, appSettingsPath, http.StatusSeeOther)
 		return true
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(settingsPageHTML(loadSettings(dir))))
+	_, _ = w.Write([]byte(settingsPageHTML(loadSettings(dir), s.autostart)))
 	return true
 }
 
@@ -78,9 +88,10 @@ func sameOrigin(origin string, r *http.Request) bool {
 }
 
 // settingsPageHTML is the page: the frame's groups that are the app's, each
-// as a labelled field, and one Save. What is not here (updates, the
-// certificate) is not the app's to set yet.
-func settingsPageHTML(s appSettings) string {
+// as a labelled field, and one Save. What is not here (updates) is not the
+// app's to set yet. a is the system's autostart registration for «Start at
+// sign-in», or nil where the page does not offer it.
+func settingsPageHTML(s appSettings, a autostart) string {
 	esc := html.EscapeString
 	tick := func(name, label string, on bool) string {
 		checked := ""
@@ -127,6 +138,14 @@ func settingsPageHTML(s appSettings) string {
 		`<a href="/app/settings/account" style="color:#2f2b22;">Sign out…</a></p>` +
 		`<p style="margin:0;color:#5a5648;">Nothing is deleted: the app returns to the first screen.</p>` +
 		h("Behaviour") +
+		// «Start at sign-in» is the system's registration, so the page reads
+		// and sets it directly; it is not in desktop.json.
+		func() string {
+			if a == nil {
+				return ""
+			}
+			return tick("startAtSignIn", "Start at sign-in", autostartOn(a))
+		}() +
 		tick("closeToTray", "Closing the window hides to the tray", s.CloseToTray) +
 		h("Reminders") +
 		field("quietFrom", "Quiet hours, from", s.QuietFrom, "22:00") +

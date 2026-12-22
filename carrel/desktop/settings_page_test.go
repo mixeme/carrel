@@ -83,6 +83,55 @@ func TestTheAppSettingsPageRefusesAForeignOrigin(t *testing.T) {
 	}
 }
 
+// «Start at sign-in» (desktop-13) is the system's registration, not a line of
+// desktop.json: the page shows it as the system says, and a Save changes it
+// only when the tick differs.
+func TestTheSettingsPageSetsStartAtSignIn(t *testing.T) {
+	dir := t.TempDir()
+	p, err := startProxy("http://127.0.0.1:1/", "", "", dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = p.stop() }()
+	a := &fakeAutostart{}
+	p.autostart = a
+	var told []bool
+	p.onAutostartChanged = func(on bool) { told = append(told, on) }
+
+	page := getText(t, p.addr+"app-settings")
+	if !strings.Contains(page, `name="startAtSignIn"`) || strings.Contains(page, `name="startAtSignIn" checked`) {
+		t.Errorf("an unregistered app's page does not show the tick off:\n%s", page)
+	}
+
+	form := url.Values{"startAtSignIn": {"on"}, "closeToTray": {"on"}}
+	if resp := postForm(t, p.addr+"app-settings", form); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("save: %d", resp.StatusCode)
+	}
+	if !a.on || len(told) != 1 || !told[0] {
+		t.Errorf("turned on: registration %v, tray told %v", a.on, told)
+	}
+	if page := getText(t, p.addr+"app-settings"); !strings.Contains(page, `name="startAtSignIn" checked`) {
+		t.Errorf("the page does not read the registration back:\n%s", page)
+	}
+
+	// Saving again with the same tick asks the system nothing.
+	before := a.set
+	if resp := postForm(t, p.addr+"app-settings", form); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("save: %d", resp.StatusCode)
+	}
+	if a.set != before {
+		t.Errorf("an unchanged tick was set %d times", a.set-before)
+	}
+
+	// Unticked, it is turned off again.
+	if resp := postForm(t, p.addr+"app-settings", url.Values{"closeToTray": {"on"}}); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("save: %d", resp.StatusCode)
+	}
+	if a.on || len(told) != 2 || told[1] {
+		t.Errorf("turned off: registration %v, tray told %v", a.on, told)
+	}
+}
+
 func getText(t *testing.T, at string) string {
 	t.Helper()
 	resp, err := http.Get(at)

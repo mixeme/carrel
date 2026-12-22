@@ -43,6 +43,12 @@ type appProxy struct {
 	// the server redirects to the list, and the sheet's own window closes
 	// (D-5.3). A variable for the tests and for the application to set.
 	onQuickSheetSaved func()
+	// autostart is the system's registration of «Start at sign-in» (D-5.1),
+	// which the settings page turns on or off; nil is a page without it.
+	autostart autostart
+	// onAutostartChanged tells the tray's tick of the new registration after
+	// the page changed it: the menu item is a copy, not the system.
+	onAutostartChanged func(bool)
 } // startProxy listens on a free loopback port and forwards to serverAddr with
 // the User-Agent of the application. The sign-in secret the server sets never
 // reaches the window: it goes to the OS keychain (D-1.3, decision of

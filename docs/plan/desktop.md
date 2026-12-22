@@ -146,6 +146,12 @@
       Тест `TestTheAppSettingsLineIsOnlyInTheAppsMenu`. Остаток кадра
       `desktop-13`: группа «Updates» (D-8).
 
+      *22.12.2026 (приложение 0.1.27).* «Start at sign-in» на странице
+      настроек — та же системная регистрация, что в меню трея:
+      `appProxy.autostart` (в тестах подставной), Save меняет её только при
+      отличии, `onAutostartChanged` обновляет отметку трея. Регистрация не в
+      `desktop.json`, а в системе. Тест `TestTheSettingsPageSetsStartAtSignIn`.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo
