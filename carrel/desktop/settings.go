@@ -36,6 +36,22 @@ type appSettings struct {
 	// nothing else. Empty is no pin, and then no self-signed instance is
 	// reached.
 	CertPin string `json:"certPin,omitempty"`
+	// GlobalKey is the global shortcut of the quick note (frame desktop-13,
+	// «Global note shortcut»), as Wails names accelerators: «Ctrl+Shift+N».
+	// Empty is the default, defaultGlobalKey.
+	GlobalKey string `json:"globalKey,omitempty"`
+}
+
+// defaultGlobalKey is the note's global shortcut when none is chosen: the one
+// the frame names.
+const defaultGlobalKey = "Ctrl+Shift+N"
+
+// globalKey is the shortcut in force: the chosen one, or the default.
+func (s appSettings) globalKey() string {
+	if s.GlobalKey == "" {
+		return defaultGlobalKey
+	}
+	return s.GlobalKey
 }
 
 // defaultSettings is what a fresh app has: the window lives in the tray.

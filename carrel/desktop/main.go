@@ -261,13 +261,31 @@ func run() error {
 	tray.AttachWindow(win)
 
 	// The global key is the quick note's (D-1.1 #1, D-5.3; the frames name it
-	// Ctrl+Shift+N): it opens the same quick sheet the tray's item does, in
-	// its own window over everything, without raising the main one — the key
-	// is pressed not looking at the screen.
-	if err := app.GlobalShortcut.Register("Ctrl+Shift+N", func() {
-		openQuick("New note", "app/notes/quick/")
-	}); err != nil {
+	// Ctrl+Shift+N by default): it opens the same quick sheet the tray's item
+	// does, in its own window over everything, without raising the main one —
+	// the key is pressed not looking at the screen. The settings page changes
+	// it, and the callback below moves the one registration to the new key.
+	openNote := func() { openQuick("New note", "app/notes/quick/") }
+	key := settings.globalKey()
+	if err := app.GlobalShortcut.Register(key, openNote); err != nil {
 		slog.Warn("carrel-desktop: the global key is taken by another program: " + err.Error())
+	}
+	proxy.onGlobalKeyChanged = func(next string) {
+		if next == key {
+			return
+		}
+		// The old key goes first: Register refuses an accelerator already
+		// registered, and a failed new one must not leave the note keyless.
+		if err := app.GlobalShortcut.Unregister(key); err != nil {
+			slog.Warn("carrel-desktop: the old global key was not released: " + err.Error())
+			return
+		}
+		if err := app.GlobalShortcut.Register(next, openNote); err != nil {
+			slog.Warn("carrel-desktop: the new global key was not taken: " + err.Error())
+			_ = app.GlobalShortcut.Register(key, openNote)
+			return
+		}
+		key = next
 	}
 
 	if err := app.Run(); err != nil {

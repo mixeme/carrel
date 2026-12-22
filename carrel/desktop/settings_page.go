@@ -59,9 +59,19 @@ func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool
 		// The confirmed fingerprint, as typed or copied from the check: the
 		// pin keeps it without colons (pinned_tls.go). Empty clears it.
 		set.CertPin = normalisePin(form.Get("certPin"))
+		// The global key, as Wails names accelerators. An empty field keeps
+		// the default; a key the system refuses is said by the callback, and
+		// the saved line is what was typed.
+		oldKey := set.globalKey()
+		set.GlobalKey = strings.TrimSpace(form.Get("globalKey"))
 		if err := saveSettings(dir, set); err != nil {
 			http.Error(w, "could not save the settings", http.StatusInternalServerError)
 			return true
+		}
+		// The registration moves only when the key differs: the page may have
+		// saved another field.
+		if key := set.globalKey(); key != oldKey && s.onGlobalKeyChanged != nil {
+			s.onGlobalKeyChanged(key)
 		}
 		// «Start at sign-in» is the system's registration, not desktop.json:
 		// changed only when the tick differs from what the system says.
@@ -147,6 +157,8 @@ func settingsPageHTML(s appSettings, a autostart) string {
 			return tick("startAtSignIn", "Start at sign-in", autostartOn(a))
 		}() +
 		tick("closeToTray", "Closing the window hides to the tray", s.CloseToTray) +
+		field("globalKey", "Global note shortcut", s.globalKey(), defaultGlobalKey) +
+		`<p style="margin:0 0 6px;color:#5a5648;">The note opens on the screen the pointer is on; the main window comes back where it was left.</p>` +
 		h("Reminders") +
 		field("quietFrom", "Quiet hours, from", s.QuietFrom, "22:00") +
 		field("quietTo", "Quiet hours, to", s.QuietTo, "08:00") +

@@ -132,6 +132,41 @@ func TestTheSettingsPageSetsStartAtSignIn(t *testing.T) {
 	}
 }
 
+// «Global note shortcut» (desktop-13) is saved in desktop.json, and the
+// registration moves only when the key differs: the page saves other fields
+// too, and a key the system already holds would be refused.
+func TestTheSettingsPageMovesTheGlobalKey(t *testing.T) {
+	dir := t.TempDir()
+	p, err := startProxy("http://127.0.0.1:1/", "", "", dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = p.stop() }()
+	var moved []string
+	p.onGlobalKeyChanged = func(k string) { moved = append(moved, k) }
+
+	// A fresh app shows the default, and saving another field moves nothing.
+	if page := getText(t, p.addr+"app-settings"); !strings.Contains(page, `name="globalKey" value="Ctrl+Shift+N"`) {
+		t.Errorf("the page does not show the default key:\n%s", page)
+	}
+	if resp := postForm(t, p.addr+"app-settings", url.Values{"closeToTray": {"on"}}); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("save: %d", resp.StatusCode)
+	}
+	if len(moved) != 0 {
+		t.Errorf("an unchanged key was moved: %v", moved)
+	}
+
+	if resp := postForm(t, p.addr+"app-settings", url.Values{"globalKey": {"Ctrl+Alt+N"}}); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("save: %d", resp.StatusCode)
+	}
+	if got := loadSettings(dir).globalKey(); got != "Ctrl+Alt+N" || len(moved) != 1 || moved[0] != "Ctrl+Alt+N" {
+		t.Errorf("saved %q, moved %v", got, moved)
+	}
+	if page := getText(t, p.addr+"app-settings"); !strings.Contains(page, `name="globalKey" value="Ctrl+Alt+N"`) {
+		t.Errorf("the page does not read the key back:\n%s", page)
+	}
+}
+
 func getText(t *testing.T, at string) string {
 	t.Helper()
 	resp, err := http.Get(at)

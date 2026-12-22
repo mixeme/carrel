@@ -152,6 +152,13 @@
       отличии, `onAutostartChanged` обновляет отметку трея. Регистрация не в
       `desktop.json`, а в системе. Тест `TestTheSettingsPageSetsStartAtSignIn`.
 
+      *22.12.2026 (приложение 0.1.28).* «Global note shortcut» на странице
+      настроек: ключ в `desktop.json` (`globalKey`, по умолчанию
+      `Ctrl+Shift+N`), Save перерегистрирует клавишу только при отличии
+      (`onGlobalKeyChanged`: старая отпускается первой, занятая новой —
+      возврат старой, причина в журнале). Тест
+      `TestTheSettingsPageMovesTheGlobalKey`.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo

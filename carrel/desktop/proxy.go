@@ -49,6 +49,10 @@ type appProxy struct {
 	// onAutostartChanged tells the tray's tick of the new registration after
 	// the page changed it: the menu item is a copy, not the system.
 	onAutostartChanged func(bool)
+	// onGlobalKeyChanged moves the global shortcut of the quick note to the
+	// key the settings page saved (frame desktop-13, «Global note shortcut»):
+	// the registration belongs to the application, not to this page.
+	onGlobalKeyChanged func(string)
 } // startProxy listens on a free loopback port and forwards to serverAddr with
 // the User-Agent of the application. The sign-in secret the server sets never
 // reaches the window: it goes to the OS keychain (D-1.3, decision of
