@@ -416,12 +416,13 @@ type indexEntry struct {
 	Kind    view.Kind `json:"kind"`
 	Title   string    `json:"title"`
 	Related []string  `json:"related,omitempty"`
-	// Mentions are the UIDs this record names in a way Mentions counts (mockup
+	// Mentions are the people this record names in a way Mentions counts (mockup
 	// 7.23): the @-links of its text, and a card's RELATED, MEMBER and Apple's
-	// group property. Each once, in the order they stand. Read with the list,
-	// so the screen of the mentions asks no server (mentions.go).
-	Mentions []string `json:"mentions,omitempty"`
-	Detail   string   `json:"detail,omitempty"`
+	// group property, with the label a card puts on a link. Each once, in the
+	// order they stand. Read with the list, so the screen of the mentions asks
+	// no server (mentions.go).
+	Mentions []namedRef `json:"mentions,omitempty"`
+	Detail   string     `json:"detail,omitempty"`
 	// At is the record's day, Unix seconds: when an event starts, when a
 	// task is due, when a note was written. A note's is the order of the
 	// notebook's list, which its neighbours follow (s-notes-20); every
@@ -468,7 +469,7 @@ func indexOf(tf timeFmt, k view.Kind, items []listed) []indexEntry {
 		switch k {
 		case view.KindContact:
 			e.UID, e.Title = card.UID(o), contactName(o)
-			e.Mentions = cardRefs(o)
+			e.Mentions = mentionsOf(o)
 			e.Detail = strings.Join(nonEmpty(firstValue(o, "TEL"), firstValue(o, "EMAIL")), " · ")
 			e.Row = rowCells{Phone: firstValue(o, "TEL"), Email: firstValue(o, "EMAIL"), Org: structured(firstValue(o, "ORG")), Photo: photoOf(o) != noPhoto}
 		case view.KindEvent:

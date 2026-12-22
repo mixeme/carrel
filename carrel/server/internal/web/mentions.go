@@ -12,6 +12,7 @@ package web
 // «Упоминания»): the core here is what it and the card's inset will read.
 
 import (
+	"regexp"
 	"strings"
 
 	"carrel.dev/carrel/server/internal/model"
@@ -51,37 +52,134 @@ func namesPerson(text, cardUID string) bool {
 	return false
 }
 
-// cardRefs returns the UIDs a card names in its own link properties, in the// order they stand, each once: RELATED (a person related to this one), MEMBER
-// (of a group), and Apple's X-ADDRESSBOOKSERVER-MEMBER (a group written the
-// Apple way) — the same properties import_links.go's linkProps names. The
-// values are read by splitUIDRef, so a bare UID and urn:uuid: are one thing,
-// and a value that names nothing is no mention.
-func cardRefs(obj *model.Object) []string {
+// namedRef is one person a record names, and how: the UID of the card named,
+// the label the record puts on the link («spouse», «colleague»), empty when it
+// says nothing, and where it stands: a card's link, or the @-link of a text,
+// with the excerpt of the text around it.
+type namedRef struct {
+	UID   string `json:"uid"`
+	Label string `json:"label,omitempty"`
+	// Via is "card" for a card's link property, "text" for an @-link.
+	Via string `json:"via,omitempty"`
+	// Member is set when a card names the person as a member of a group
+	// (MEMBER, X-ADDRESSBOOKSERVER-MEMBER): the row says «lists her as a
+	// member», not «related to».
+	Member bool `json:"member,omitempty"`
+	// Excerpt is the text around an @-link, for the row: «…пишет @Анна
+	// Ковалёва к вторнику…». Empty for a card's link.
+	Excerpt string `json:"excerpt,omitempty"`
+}
+
+// cardRefs returns the people a card names in its own link properties, in
+// the order they stand, each once: RELATED (a person related to this one),
+// MEMBER (of a group), and Apple's X-ADDRESSBOOKSERVER-MEMBER (a group
+// written the Apple way) — the same properties import_links.go's linkProps
+// names. The values are read by splitUIDRef, so a bare UID and urn:uuid: are
+// one thing, and a value that names nothing is no mention.
+//
+// Apple ties a label to its value by the vCard group (item1.RELATED with
+// item1.X-ABLABEL:spouse), as contact_dates.go reads the dates' labels.
+func cardRefs(obj *model.Object) []namedRef {
 	if obj == nil {
 		return nil
 	}
-	var out []string
+	labels := map[string]string{}
+	for _, l := range obj.Prop(abLabel) {
+		if l.Group != "" && l.Text != "" {
+			labels[l.Group] = strings.TrimSpace(l.Text)
+		}
+	}
+	var out []namedRef
 	seen := map[string]bool{}
 	for _, prop := range []string{"RELATED", "MEMBER", "X-ADDRESSBOOKSERVER-MEMBER"} {
-		for _, v := range obj.PropText(prop) {
-			_, uid := splitUIDRef(strings.TrimSpace(v))
+		for _, v := range obj.Prop(prop) {
+			_, uid := splitUIDRef(strings.TrimSpace(v.Text))
 			if uid == "" || seen[uid] {
 				continue
 			}
 			seen[uid] = true
-			out = append(out, uid)
+			out = append(out, namedRef{
+				UID: uid, Label: labels[v.Group], Via: "card",
+				Member: prop != "RELATED",
+			})
 		}
 	}
 	return out
 }
 
-// mentionsOf is every UID a record names as Mentions counts it: the @-links
-// of its text (mentionRefs), read from DESCRIPTION, where a note, an event, a
-// task and a card's note keep their text (C-6.9). Each once, in order of
-// appearance.
-func mentionsOf(obj *model.Object) []string {
+// mentionsOf is every person a record names as Mentions counts it, and how:
+// the @-links of its text — DESCRIPTION of a calendar's record, NOTE of a
+// card, where each keeps its text (C-6.9) — then a card's links with their
+// labels (cardRefs). Each once, in order of appearance; what a second naming
+// adds (a label, an excerpt) is kept when the first had none.
+func mentionsOf(obj *model.Object) []namedRef {
 	if obj == nil {
 		return nil
 	}
-	return mentionRefs(cal.Description(obj))
+	var out []namedRef
+	seen := map[string]int{}
+	add := func(ref namedRef) {
+		if i, ok := seen[ref.UID]; ok {
+			if out[i].Label == "" {
+				out[i].Label = ref.Label
+			}
+			if out[i].Excerpt == "" {
+				out[i].Excerpt = ref.Excerpt
+			}
+			return
+		}
+		seen[ref.UID] = len(out)
+		out = append(out, ref)
+	}
+	for _, text := range []string{cal.Description(obj), firstValue(obj, "NOTE")} {
+		for _, uid := range mentionRefs(text) {
+			add(namedRef{UID: uid, Via: "text", Excerpt: excerptAround(text, uid)})
+		}
+	}
+	for _, ref := range cardRefs(obj) {
+		add(ref)
+	}
+	return out
 }
+
+// excerptAround is the text around the first @-link to uid, short: «…пишет
+// @Анна Ковалёва к вторнику…». The words of the link are the text's own; a
+// text without the link gives nothing.
+func excerptAround(text, uid string) string {
+	const before, after, width = 24, 40, 160
+	if text == "" || uid == "" {
+		return ""
+	}
+	for _, m := range mentionLink.FindAllStringSubmatchIndex(text, -1) {
+		_, target := splitUIDRef(text[m[4]:m[5]])
+		if target != uid {
+			continue
+		}
+		start, end := m[0]-before, m[1]+after
+		if start < 0 {
+			start = 0
+		}
+		if end > len(text) {
+			end = len(text)
+		}
+		cut := text[start:end]
+		// Whole words at the edges, and one line: the row is one line.
+		cut = strings.Join(strings.Fields(cut), " ")
+		if start > 0 {
+			cut = "…" + cut
+		}
+		if end < len(text) {
+			cut += "…"
+		}
+		if len(cut) > width {
+			cut = cut[:width] + "…"
+		}
+		return cut
+	}
+	return ""
+}
+
+// mentionLink is a Markdown link of a text: its words in 1, its destination in
+// 2 (the whole match, the words and the destination as its groups). It reads
+// what LinkRefs reads, without goldmark: an @-link is written [words](urn:uuid:…).
+var mentionLink = regexp.MustCompile(`\[([^\]]*)\]\(([^)\s]*)\)`)

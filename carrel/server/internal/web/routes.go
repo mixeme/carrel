@@ -99,6 +99,7 @@ func (s *Server) registerRoutes() {
 		s.handle("GET /app/"+kind+"/{account}/{col}/{uid}/related", relatedSuggestHandler(kind))
 	}
 	s.handle("GET /app/contacts/{account}/{col}/{uid}/timeline", (*Server).getContactTimeline)
+	s.handle("GET /app/contacts/{account}/{col}/{uid}/mentions", (*Server).getContactMentions)
 	s.handle("GET /app/tasks/{account}/{col}/{uid}/done", (*Server).getTaskDone)
 	s.handle("POST /app/tasks/{account}/{col}/{uid}/done", (*Server).postTaskDone)
 	s.handle("POST /app/tasks/{account}/{col}/{uid}/tick", (*Server).postTaskTick)

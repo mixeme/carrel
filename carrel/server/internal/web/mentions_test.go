@@ -38,7 +38,8 @@ func TestMentionRefsReadLinksOfUIDs(t *testing.T) {
 
 // A card names people in its own properties: RELATED, MEMBER, and Apple's
 // group property. Bare UID and urn:uuid: are one thing there, each is counted
-// once, and other properties are not links to a person.
+// once, and other properties are not links to a person. Apple's label rides
+// with its value by the vCard group.
 func TestCardRefsReadTheCardsLinkProperties(t *testing.T) {
 	obj := model.NewObject("/c/g.vcf", "1", map[string][]model.RawValue{
 		"VERSION":                    {{Text: "4.0"}},
@@ -46,7 +47,8 @@ func TestCardRefsReadTheCardsLinkProperties(t *testing.T) {
 		"FN":                         {{Text: "Team"}},
 		"KIND":                       {{Text: "group"}},
 		"MEMBER":                     {{Text: "urn:uuid:m1"}, {Text: "m2"}, {Text: "urn:uuid:m1"}},
-		"RELATED":                    {{Text: "URN:UUID:R1"}},
+		"RELATED":                    {{Text: "URN:UUID:R1", Group: "item1"}},
+		"X-ABLABEL":                  {{Text: "spouse", Group: "item1"}},
 		"X-ADDRESSBOOKSERVER-MEMBER": {{Text: "a1"}},
 		"EMAIL":                      {{Text: "team@example.org"}},
 		"NOTE":                       {{Text: "not a link to m3"}},
@@ -54,13 +56,16 @@ func TestCardRefsReadTheCardsLinkProperties(t *testing.T) {
 	got := cardRefs(obj)
 	// In the order of the properties, as linkProps names them: RELATED,
 	// MEMBER, then Apple's group property.
-	want := []string{"R1", "m1", "m2", "a1"}
+	want := []namedRef{
+		{UID: "R1", Label: "spouse", Via: "card"}, {UID: "m1", Via: "card", Member: true},
+		{UID: "m2", Via: "card", Member: true}, {UID: "a1", Via: "card", Member: true},
+	}
 	if len(got) != len(want) {
 		t.Fatalf("cardRefs = %v, want %v", got, want)
 	}
 	for i := range want {
 		if got[i] != want[i] {
-			t.Errorf("ref %d = %q, want %q", i, got[i], want[i])
+			t.Errorf("ref %d = %+v, want %+v", i, got[i], want[i])
 		}
 	}
 	if cardRefs(nil) != nil {
@@ -83,17 +88,17 @@ func TestMentionsAreKeptWithTheList(t *testing.T) {
 		"SUMMARY":     {{Text: "Sync-up"}},
 		"DESCRIPTION": {{Text: "Ask [Анна](urn:uuid:anna) about it."}},
 	})
-	got := map[string][]string{}
+	got := map[string][]namedRef{}
 	for _, e := range indexOf(timeFmt{}, view.KindContact, []listed{{obj: card}}) {
 		got["card"] = e.Mentions
 	}
 	for _, e := range indexOf(timeFmt{}, view.KindNote, []listed{{obj: note}}) {
 		got["note"] = e.Mentions
 	}
-	if len(got["card"]) != 1 || got["card"][0] != "petr" {
+	if len(got["card"]) != 1 || got["card"][0].UID != "petr" {
 		t.Errorf("the card's mentions = %v, want [petr]", got["card"])
 	}
-	if len(got["note"]) != 1 || got["note"][0] != "anna" {
+	if len(got["note"]) != 1 || got["note"][0].UID != "anna" {
 		t.Errorf("the note's mentions = %v, want [anna]", got["note"])
 	}
 }

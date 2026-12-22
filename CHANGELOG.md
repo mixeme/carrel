@@ -18,6 +18,18 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.45 — 2026-12-23
+
+**server** — the screen of the mentions, `GET /app/contacts/{account}/{col}/{uid}/mentions`
+(mockup 7.23, mentions-2): where the person is named, not where they take
+part. It is built out of what the session has already read — the index each
+list leaves behind — so it asks no server: two groups, «In other cards» (cards
+that relate to this one or list it as a member) and «Named with @» (records
+whose text links the card), with the strip counting the kinds, the card in the
+panel, and an empty screen that tells «nobody names them» from «nothing was
+read yet» (mentions-5). `TestTheMentionsScreenSaysWhoNamesThePerson`,
+`TestTheMentionsScreenSaysWhatWasNotRead`.
+
 ## v0.6.44 — 2026-12-22
 
 **server** — the session's index carries the mentions of every record it has
