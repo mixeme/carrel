@@ -677,6 +677,15 @@ go-message `v0.18.2` (решение владельца 26.11.2026, [architectur
         дословное, и такая связь не совпадает;
       - как узнать сервер, который не хранит связи («does not keep links»,
         `mentions-5`).
+
+      *22.12.2026 (продукт 0.6.42, первый срез ядра).* `@`-ссылки в тексте:
+      `cal.LinkRefs` отдаёт ссылки текста как написаны, включая
+      `urn:uuid:` (их нет в нарисованных блоках: `linkHref` их не открывает);
+      `mentionRefs` (`internal/web/mentions.go`) держит UID'ы из них по
+      одному, `namesPerson` сверяет с UID карточки строкой (регистр сохранён,
+      `splitUIDRef`). Тесты `TestLinkRefsReadsWhatRenderMarkdownDrops`,
+      `TestMentionRefsReadLinksOfUIDs`. Дальше: `MEMBER`/`RELATED` карточки,
+      экран `…/{uid}/mentions`, врезка на карточке.
 - [ ] **Google: OAuth 2.0.** Сейчас пароль приложения и незаявленные адреса
       (SV-24); решение владельца 24.09.2026 — пока так. С OAuth — перевести
       на заявленные.

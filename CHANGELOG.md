@@ -18,6 +18,16 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.42 — 2026-12-22
+
+**server** — the core of Mentions reads @-links (mockup 7.23). A mention is an
+explicit link to a person, never a coincidence of a name: `cal.LinkRefs` returns
+a text's links as written, including `urn:uuid:` ones, which open nowhere and
+so are not in the drawn blocks; `mentionRefs` keeps the UIDs they name, each
+once, and `namesPerson` says whether one is a card's. The screen of the
+mentions is not built yet. `TestLinkRefsReadsWhatRenderMarkdownDrops`,
+`TestMentionRefsReadLinksOfUIDs`.
+
 ## v0.6.41 — 2026-12-22
 
 **server** — `GET /api/today` for the tray's «Today» (D-5.2). The app has no

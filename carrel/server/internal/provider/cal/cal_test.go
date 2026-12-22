@@ -375,6 +375,30 @@ func TestNoteDescriptionIsMarkdown(t *testing.T) {
 	}
 }
 
+// A urn:uuid: link opens nowhere and is not in the drawn blocks, but it is
+// still a reference: LinkRefs reads every link as written, in order.
+func TestLinkRefsReadsWhatRenderMarkdownDrops(t *testing.T) {
+	text := "See [Анна](urn:uuid:c1), [the site](https://example.org/a_(b)) and <mailto:x@example.org>.\n\n" +
+		"Plain anna@example.org is no link."
+	got := LinkRefs(text)
+	want := []string{"urn:uuid:c1", "https://example.org/a_(b)", "mailto:x@example.org"}
+	if len(got) != len(want) {
+		t.Fatalf("LinkRefs = %q, want %q", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("ref %d = %q, want %q", i, got[i], want[i])
+		}
+	}
+	for _, b := range RenderMarkdown(text) {
+		for _, c := range b.Children {
+			if c.Kind == view.BlockLink && c.Href == "urn:uuid:c1" {
+				t.Error("the drawn blocks open a urn:uuid: link")
+			}
+		}
+	}
+}
+
 func containsKind(kinds []view.BlockKind, want view.BlockKind) bool {
 	for _, k := range kinds {
 		if k == want {

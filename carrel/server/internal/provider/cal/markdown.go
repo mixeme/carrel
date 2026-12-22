@@ -256,6 +256,35 @@ func inlineMark(kind view.BlockKind, n ast.Node, src []byte, href string) view.B
 	return b
 }
 
+// LinkRefs returns the destinations of a text's links as written, in order,
+// without the rule of linkHref: what names a record by UID (urn:uuid:…) is no
+// link to open, and is still a reference worth reading (Mentions, mockup
+// 7.23; internal/web/mentions.go). Only Markdown links and autolinks count;
+// an address written plainly is not a link.
+func LinkRefs(src string) []string {
+	if src == "" {
+		return nil
+	}
+	srcBytes := []byte(src)
+	md := goldmark.New()
+	doc := md.Parser().Parse(gtext.NewReader(srcBytes))
+	var out []string
+	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+		switch n.Kind() {
+		case ast.KindLink:
+			// As linkHref reads it: goldmark's own escaping, entities resolved.
+			out = append(out, string(util.URLEscape(n.(*ast.Link).Destination, true)))
+		case ast.KindAutoLink:
+			out = append(out, string(n.(*ast.AutoLink).URL(srcBytes)))
+		}
+		return ast.WalkContinue, nil
+	})
+	return out
+}
+
 func lineText(n ast.Node, src []byte) string {
 	var buf bytes.Buffer
 	lines := n.Lines()
