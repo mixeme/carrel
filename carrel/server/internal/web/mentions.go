@@ -51,8 +51,7 @@ func namesPerson(text, cardUID string) bool {
 	return false
 }
 
-// cardRefs returns the UIDs a card names in its own link properties, in the
-// order they stand, each once: RELATED (a person related to this one), MEMBER
+// cardRefs returns the UIDs a card names in its own link properties, in the// order they stand, each once: RELATED (a person related to this one), MEMBER
 // (of a group), and Apple's X-ADDRESSBOOKSERVER-MEMBER (a group written the
 // Apple way) — the same properties import_links.go's linkProps names. The
 // values are read by splitUIDRef, so a bare UID and urn:uuid: are one thing,
@@ -74,4 +73,15 @@ func cardRefs(obj *model.Object) []string {
 		}
 	}
 	return out
+}
+
+// mentionsOf is every UID a record names as Mentions counts it: the @-links
+// of its text (mentionRefs), read from DESCRIPTION, where a note, an event, a
+// task and a card's note keep their text (C-6.9). Each once, in order of
+// appearance.
+func mentionsOf(obj *model.Object) []string {
+	if obj == nil {
+		return nil
+	}
+	return mentionRefs(cal.Description(obj))
 }

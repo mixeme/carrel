@@ -63,6 +63,57 @@ type TimelineGroup struct {
 	Rows   []TimelineRow `json:"rows"`
 }
 
+// MentionsPage — упоминания человека (mockup 7.23, mentions-2): где его
+// назвали, а не где он участвует (это хронология). Свой экран, как
+// хронология, по тому же устройству — шапка с карточкой в панели, полоса с
+// видами по родам, группы строк.
+type MentionsPage struct {
+	Shell
+	UID      string  `json:"uid"`
+	Name     Text    `json:"name"`
+	Subtitle Text    `json:"subtitle"` // где и кем, как у карточки
+	Linked   *Badge  `json:"linked"`   // «in 2 books»; nil — человек в одной книге
+	Card     Details `json:"card"`     // карточка в панели, контекст экрана
+	// CardClosed — панель закрыта крестиком без сценариев (Card.Close,
+	// ?card=0): Card пуст, панели нет; прочие ссылки экрана открывают её снова
+	CardClosed bool    `json:"cardClosed"`
+	Bar        ListBar `json:"bar"`
+	Poll       PollBar `json:"poll"` // поиск по одному человеку, как хронология
+	// Groups are the mentions by how they name the person: other cards first,
+	// then the @-links of texts.
+	Groups []MentionsGroup `json:"groups"`
+	// Note is the foot's line: what was not looked at, or nothing.
+	Note Text `json:"note"`
+	// Empty is the words of an empty screen (mentions-5), when no mention
+	// stands: «Nobody names … in five sources», with what did not answer and
+	// what keeps no links. Empty when some mention stands.
+	Empty   Text     `json:"empty"`
+	Actions []Action `json:"actions"`
+}
+
+// MentionsGroup is one group of the screen, in the frame's order: «In other
+// cards», «Named with @».
+type MentionsGroup struct {
+	Rubric Text          `json:"rubric"`
+	Count  int           `json:"count"`
+	Rows   []MentionsRow `json:"rows"`
+}
+
+// MentionsRow is one mention: a record that names the person. When is the
+// row's lead («10 Aug», or «—» for a card without a date), Title the record,
+// Why how it names them («names her as spouse», «lists her as a member», or
+// the excerpt of the @-link), Kind the record's kind, Stamp its collection.
+type MentionsRow struct {
+	Href   string `json:"href"`
+	Target string `json:"target,omitempty"` // details: карточка записи в панели
+	Colour Colour `json:"colour"`
+	Kind   Kind   `json:"kind"`
+	When   Text   `json:"when"`
+	Title  Text   `json:"title"`
+	Why    Text   `json:"why"`
+	Stamp  Stamp  `json:"stamp"`
+}
+
 // TimelineRow — хронология человека: события, задачи и заметки, где он
 // участник или организатор или с которыми связана его карточка
 // (RELATED-TO), и файлы с его именем в названии (S-15.4). Упоминание —

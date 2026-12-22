@@ -416,7 +416,12 @@ type indexEntry struct {
 	Kind    view.Kind `json:"kind"`
 	Title   string    `json:"title"`
 	Related []string  `json:"related,omitempty"`
-	Detail  string    `json:"detail,omitempty"`
+	// Mentions are the UIDs this record names in a way Mentions counts (mockup
+	// 7.23): the @-links of its text, and a card's RELATED, MEMBER and Apple's
+	// group property. Each once, in the order they stand. Read with the list,
+	// so the screen of the mentions asks no server (mentions.go).
+	Mentions []string `json:"mentions,omitempty"`
+	Detail   string   `json:"detail,omitempty"`
 	// At is the record's day, Unix seconds: when an event starts, when a
 	// task is due, when a note was written. A note's is the order of the
 	// notebook's list, which its neighbours follow (s-notes-20); every
@@ -463,10 +468,12 @@ func indexOf(tf timeFmt, k view.Kind, items []listed) []indexEntry {
 		switch k {
 		case view.KindContact:
 			e.UID, e.Title = card.UID(o), contactName(o)
+			e.Mentions = cardRefs(o)
 			e.Detail = strings.Join(nonEmpty(firstValue(o, "TEL"), firstValue(o, "EMAIL")), " · ")
 			e.Row = rowCells{Phone: firstValue(o, "TEL"), Email: firstValue(o, "EMAIL"), Org: structured(firstValue(o, "ORG")), Photo: photoOf(o) != noPhoto}
 		case view.KindEvent:
 			e.UID, e.Title, e.Related = cal.UID(o), titleOr(cal.Text(o, "SUMMARY"), "Untitled event"), cal.RelatedTo(o)
+			e.Mentions = mentionsOf(o)
 			if tm, err := cal.TimingOf(o, tf.tz); err == nil && !tm.Start.IsZero() {
 				e.Detail, e.At = tf.shortDue(tm), tm.Start.Unix()
 				e.Row.Lead = tf.timeLabel(tm.Start, tm.AllDay)
@@ -477,12 +484,14 @@ func indexOf(tf timeFmt, k view.Kind, items []listed) []indexEntry {
 			}
 		case view.KindTask:
 			e.UID, e.Title, e.Related = cal.UID(o), titleOr(cal.Text(o, "SUMMARY"), "Untitled task"), cal.RelatedTo(o)
+			e.Mentions = mentionsOf(o)
 			e.Done, e.Row.Progress = taskDone(o), percentOf(o)
 			if due, err := cal.DueOf(o, tf.tz); err == nil && !due.Start.IsZero() {
 				e.Detail, e.At, e.Day = tf.shortDue(due), due.Start.Unix(), due.AllDay
 			}
 		default:
 			e.UID, e.Title, e.Related = cal.UID(o), noteTitle(cal.Text(o, "SUMMARY"), cal.Description(o)), cal.RelatedTo(o)
+			e.Mentions = mentionsOf(o)
 			e.Row.Excerpt = noteExcerpt(cal.Description(o), e.Title)
 			if at := noteTime(o, tf.tz); !at.IsZero() {
 				e.Detail, e.At = tf.shortDay(at), at.Unix()

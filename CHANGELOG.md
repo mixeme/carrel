@@ -18,6 +18,13 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.44 — 2026-12-22
+
+**server** — the session's index carries the mentions of every record it has
+read (mockup 7.23): the @-links of its text and, for a card, its `RELATED`,
+`MEMBER` and Apple's group property. The screen of the mentions will read
+them without asking a server. `TestMentionsAreKeptWithTheList`.
+
 ## v0.6.43 — 2026-12-22
 
 **server** — Mentions reads a card's own link properties (mockup 7.23).

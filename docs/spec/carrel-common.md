@@ -1539,6 +1539,42 @@ type TimelineRow struct {
     From    *FieldFrom // у Related связанной записи: коллекция копии, где одной стоит связь (Р-78); nil — связь у всех копий или запись одна
 }
 
+// Упоминания человека (раздел 7.23 макета, mentions-2): где его назвали, а не
+// где он участвует (это хронология). Устроен как хронология: шапка с
+// карточкой в панели, полоса с видами по родам, группы строк.
+type MentionsPage struct {
+    Shell
+    UID        string
+    Name       Text
+    Subtitle   Text   // где и кем, как у карточки
+    Linked     *Badge // «in 2 books»; nil — человек в одной книге
+    Card       Details // карточка в панели, контекст экрана
+    CardClosed bool    // панель закрыта крестиком без сценариев (?card=0)
+    Bar        ListBar
+    Poll       PollBar // поиск по одному человеку, как хронология
+    Groups     []MentionsGroup // сначала чужие карточки, потом @-ссылки текстов
+    Note       Text    // строка подвала: на что не смотрели
+    Empty      Text    // слова пустого экрана (mentions-5); пусто, если упоминание есть
+    Actions    []Action
+}
+
+// Группа упоминаний, в порядке кадра: «In other cards», «Named with @».
+type MentionsGroup struct { Rubric Text; Count int; Rows []MentionsRow }
+
+// Строка упоминания: запись, которая называет человека. When — «10 Aug» или
+// «—» у карточки без даты, Why — как назвали («names her as spouse», «lists
+// her as a member», отрывок с @-ссылкой), Kind и Stamp — род и коллекция.
+type MentionsRow struct {
+    Href   string
+    Target string // details: карточка записи в панели
+    Colour Colour
+    Kind   Kind
+    When   Text
+    Title  Text
+    Why    Text
+    Stamp  Stamp
+}
+
 type ContactEditPage struct {
     Shell
     UID      string

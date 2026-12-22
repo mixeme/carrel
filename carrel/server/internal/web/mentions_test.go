@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"carrel.dev/carrel/server/internal/model"
+	"carrel.dev/carrel/server/view"
 )
 
 // An @-link names a card by urn:uuid:, and only a link does: the same words
@@ -64,5 +65,35 @@ func TestCardRefsReadTheCardsLinkProperties(t *testing.T) {
 	}
 	if cardRefs(nil) != nil {
 		t.Error("a nil card named something")
+	}
+}
+
+// The index a list leaves in the session holds the mentions of its records:
+// a card's links and the @-links of any record's text, so the screen of the
+// mentions asks no server.
+func TestMentionsAreKeptWithTheList(t *testing.T) {
+	card := model.NewObject("/c/anna.vcf", "1", map[string][]model.RawValue{
+		"VERSION": {{Text: "4.0"}},
+		"UID":     {{Text: "anna"}},
+		"FN":      {{Text: "Анна"}},
+		"RELATED": {{Text: "urn:uuid:petr"}},
+	})
+	note := model.NewObject("/c/n.ics", "1", map[string][]model.RawValue{
+		"UID":         {{Text: "n1"}},
+		"SUMMARY":     {{Text: "Sync-up"}},
+		"DESCRIPTION": {{Text: "Ask [Анна](urn:uuid:anna) about it."}},
+	})
+	got := map[string][]string{}
+	for _, e := range indexOf(timeFmt{}, view.KindContact, []listed{{obj: card}}) {
+		got["card"] = e.Mentions
+	}
+	for _, e := range indexOf(timeFmt{}, view.KindNote, []listed{{obj: note}}) {
+		got["note"] = e.Mentions
+	}
+	if len(got["card"]) != 1 || got["card"][0] != "petr" {
+		t.Errorf("the card's mentions = %v, want [petr]", got["card"])
+	}
+	if len(got["note"]) != 1 || got["note"][0] != "anna" {
+		t.Errorf("the note's mentions = %v, want [anna]", got["note"])
 	}
 }
