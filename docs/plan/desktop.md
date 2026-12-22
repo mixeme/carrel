@@ -171,6 +171,14 @@
       (`requestPoll`, канал на одно слово). «Today» остаётся: у экземпляра
       нет JSON-ответа «что сегодня».
 
+      *22.12.2026 (приложение 0.1.31, продукт 0.6.41).* «Today» в трее
+      (D-5.2): `GET /api/today` называет сегодняшний день экземпляра
+      (`[{at, title, allDay}]`, повторы развернуты, весь день первым), а
+      подменю трея перечисляет строки и перестраивается только при
+      изменении (`sameToday`). Тесты `TestTheInstanceSaysWhatIsToday`,
+      `TestTodayNeedsASession` (сервер), `TestTodayReadsTheInstance`,
+      `TestSameToday` (приложение). Вся пятёрка трея `desktop-8` на месте.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo

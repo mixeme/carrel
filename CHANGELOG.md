@@ -18,6 +18,18 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.41 — 2026-12-22
+
+**server** — `GET /api/today` for the tray's «Today» (D-5.2). The app has no
+data of its own, so the instance says what is today in the ticked calendars,
+as JSON `[{at, title, allDay}]`, soonest first: the instance's own day,
+midnight to midnight in its zone, a repeating event expanded as the agenda
+expands it, an all-day event at the start of the day and first. The query
+window is a day wider on each side, because a server's time-range filter
+dropped an all-day event starting exactly at midnight. A session is needed;
+without one the answer is a plain 401. `TestTheInstanceSaysWhatIsToday`,
+`TestTodayNeedsASession`.
+
 ## v0.6.40 — 2026-12-22
 
 **server** — the account menu carries «Application settings» in the app's

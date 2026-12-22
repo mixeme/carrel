@@ -132,6 +132,11 @@ func run() error {
 		poll.base = proxy.addr
 	}
 	stopReminders := make(chan struct{})
+	// todayLines is what the menu's «Today» shows, read every poll (GET
+	// /api/today, the instance's day); the menu is rebuilt only when it
+	// changes, by the reader below.
+	todayChan := make(chan []todayLine, 1)
+	today := todayRead{client: &http.Client{Timeout: 20 * time.Second}, base: poll.base}
 	go func() {
 		t := time.NewTicker(time.Minute)
 		defer t.Stop()
@@ -146,6 +151,20 @@ func run() error {
 				slog.Debug("carrel-desktop: reminders not read: " + err.Error())
 			}
 			reminders.tick(time.Now())
+			lines, err := today.once()
+			if err != nil {
+				slog.Debug("carrel-desktop: today not read: " + err.Error())
+				continue
+			}
+			select {
+			case <-todayChan:
+			default:
+			}
+			select {
+			case todayChan <- lines:
+			case <-stopReminders:
+				return
+			}
 		}
 	}()
 
@@ -207,13 +226,39 @@ func run() error {
 	// The tray: the product is visible when the window is closed (D-1.1 #2).
 	// A click toggles the window, a right click opens the menu — Wails'
 	// defaults for a tray with an attached window and a menu. The items of
-	// the frame (desktop-8) that need no server read: the two quick sheets,
-	// the window, the end. «Today» waits for the instance's answer of what is
-	// today; «Poll now» is the minute's read on request.
+	// the frame (desktop-8): what today is, the two quick sheets, the read on
+	// request, the window, the end.
 	menu := application.NewMenu()
+	// «Today» is a submenu the poll refills: the instance's lines, soonest
+	// first, or one line saying why it is empty.
+	todayMenu := menu.AddSubmenu("Today")
+	todayMenu.Add("Nothing read yet").SetEnabled(false)
 	menu.Add("New note").OnClick(func(*application.Context) { openQuick("New note", "app/notes/quick/") })
 	menu.Add("New event").OnClick(func(*application.Context) { openQuick("New event", "app/calendar/quick/") })
 	menu.Add("Poll now").OnClick(func(*application.Context) { requestPoll <- struct{}{} })
+	go func() {
+		var shown []todayLine
+		fresh := true
+		for {
+			select {
+			case lines := <-todayChan:
+				if !fresh && sameToday(shown, lines) {
+					continue
+				}
+				shown, fresh = lines, false
+				todayMenu.Clear()
+				if len(lines) == 0 {
+					todayMenu.Add("Nothing today").SetEnabled(false)
+				}
+				for _, l := range lines {
+					todayMenu.Add(l.Label()).SetEnabled(false)
+				}
+				todayMenu.Update()
+			case <-stopReminders:
+				return
+			}
+		}
+	}()
 	menu.AddSeparator()
 	// The app's own settings (frame desktop-13, the account menu's line): the
 	// page the proxy serves, in the same window as a quick sheet.

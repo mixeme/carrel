@@ -32,6 +32,9 @@ func (s *Server) registerRoutes() {
 	// The desktop app's reminders (D-5.4): what is coming due in the ticked
 	// collections, as JSON, for the app to notify. A session is needed.
 	s.handle("GET /api/reminders", (*Server).getReminders)
+	// The tray's «Today» (D-5.2): what is today in the ticked calendars, as
+	// JSON. A session is needed.
+	s.handle("GET /api/today", (*Server).getToday)
 
 	// C-5.2 — public by secret
 	s.handle("GET /p/{token}", (*Server).getPublished)
