@@ -215,6 +215,7 @@ func (s *Server) postLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	sess.SetClient(agentLabel(r.UserAgent()), s.clientIP(r))
+	sess.SetFromApp(isDesktopApp(r.UserAgent()))
 	s.setSessionCookie(w, r, sess.ID())
 	// «Remember this browser», and the app's own secret: typed password is
 	// what both count their 30 days from (D-1.3, S-27.2). An app asks for

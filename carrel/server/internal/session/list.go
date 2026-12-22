@@ -40,6 +40,22 @@ func (s *Session) SetClient(agent, address string) {
 	s.agent, s.address = agent, address
 }
 
+// SetFromApp marks a session opened by Carrel's own application (D-1.2): the
+// account menu then carries the line to the app's settings, which only the
+// app's window can open. A browser's session has no such line.
+func (s *Session) SetFromApp(fromApp bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.fromApp = fromApp
+}
+
+// FromApp says whether the session was opened by the application.
+func (s *Session) FromApp() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.fromApp
+}
+
 // SetSignIn names the sign-in secret that opened the session (D-1.3): the
 // row of the session list can then end the secret with it.
 func (s *Session) SetSignIn(id string) {

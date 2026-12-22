@@ -100,6 +100,8 @@ func settingsPageHTML(s appSettings) string {
 		`<body style="margin:0;font:14px/1.5 system-ui,sans-serif;color:#2f2b22;background:#f6f4ee;">` +
 		`<main style="max-width:640px;margin:8vh auto;padding:0 24px;">` +
 		`<h1 style="font-size:20px;margin:0 0 4px;">Application settings</h1>` +
+		// The window has no navigation of its own: the way back is a link.
+		`<p style="margin:0 0 4px;"><a href="/" style="color:#2f2b22;">Back to Carrel</a></p>` +
 		`<p style="margin:0;color:#5a5648;">What the web version does not have. Account and collection settings are inside, in Settings.</p>` +
 		`<form method="post" action="` + appSettingsPath + `">` +
 		h("Connection") +

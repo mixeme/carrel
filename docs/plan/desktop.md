@@ -137,6 +137,15 @@
       `TestTheProxyReachesASelfSignedInstanceOnlyWithItsPin` (до правки
       красный).
 
+      *22.12.2026 (приложение 0.1.26, продукт 0.6.40).* Вход в настройки
+      приложения из меню учётной записи продукта (D-1.2): сеанс помнит, что
+      его открыло приложение (`Session.SetFromApp`, по User-Agent, и при
+      оживлении запомненного секрета), и меню показывает строку
+      «Application settings» (`/app-settings`) только ему; у браузера её нет.
+      Страница настроек получила «Back to Carrel» — у окна нет навигации.
+      Тест `TestTheAppSettingsLineIsOnlyInTheAppsMenu`. Остаток кадра
+      `desktop-13`: группа «Updates» (D-8).
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo

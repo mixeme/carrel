@@ -18,6 +18,14 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.40 — 2026-12-22
+
+**server** — the account menu carries «Application settings» in the app's
+window (D-1.2). The session remembers what opened it: a sign-in from Carrel's
+own application (its User-Agent, also when a remembered secret revived the
+session) gets the line to `/app-settings`, the page only the app's proxy
+serves. A browser's session has no such line. `TestTheAppSettingsLineIsOnlyInTheAppsMenu`.
+
 ## v0.6.39 — 2026-12-21
 
 **server** — `GET /api/reminders` for the desktop app's reminders (D-5.4).

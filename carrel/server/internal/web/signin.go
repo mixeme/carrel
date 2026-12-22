@@ -114,6 +114,7 @@ func (s *Server) reviveRemember(w http.ResponseWriter, r *http.Request) *session
 	}
 	sess.SetSignIn(signed.SecretID)
 	sess.SetClient(signed.Name, s.clientIP(r))
+	sess.SetFromApp(isDesktopApp(r.UserAgent()))
 	if signed.From == store.SignInFromBrowser {
 		// A browser's secret is good once: the use above was the last, and
 		// the cookie carries the next.

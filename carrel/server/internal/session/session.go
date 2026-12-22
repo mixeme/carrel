@@ -51,6 +51,7 @@ type Session struct {
 	onEnd       map[string]func()                // what the end of the session closes: its mailboxes' connections (OnEnd)
 	agent       string                           // the browser, as the account page names it
 	address     string                           // the client address at sign-in
+	fromApp     bool                             // started from Carrel's own application (D-1.2)
 	signInID    string                           // the sign-in secret that opened it (D-1.3); empty — the password did
 
 	cache *Cache

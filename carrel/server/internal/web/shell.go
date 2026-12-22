@@ -115,6 +115,15 @@ func (s *Server) userMenu(sess *session.Session) []view.MenuItem {
 		ID: "user.settings", Label: "Settings", Icon: "i-gear",
 		Href: s.route("/app/settings/account"), Method: "GET", Enabled: true,
 	}}}
+	// The app's own settings, next to the account's (D-1.2): the page is the
+	// app's proxy's, so only the app's window can open it, and a browser's
+	// session does not get the line.
+	if sess.FromApp() {
+		out = append(out, view.MenuItem{Action: view.Action{
+			ID: "user.app", Label: "Application settings", Icon: "i-device",
+			Href: "/app-settings", Method: "GET", Enabled: true,
+		}})
+	}
 	if s.users.IsAdmin(sess.AccountID()) {
 		out = append(out, view.MenuItem{Action: view.Action{
 			ID: "user.admin", Label: "Administration", Icon: "i-adm",
