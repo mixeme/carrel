@@ -31,6 +31,11 @@ type appSettings struct {
 	// comes due between them waits for their end (D-5.4). Empty is none.
 	QuietFrom string `json:"quietFrom,omitempty"`
 	QuietTo   string `json:"quietTo,omitempty"`
+	// CertPin is the SHA-256 of the one certificate the person confirmed for
+	// a self-signed instance (frame desktop-13): the proxy trusts it and
+	// nothing else. Empty is no pin, and then no self-signed instance is
+	// reached.
+	CertPin string `json:"certPin,omitempty"`
 }
 
 // defaultSettings is what a fresh app has: the window lives in the tray.

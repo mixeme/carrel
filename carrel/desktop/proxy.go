@@ -81,6 +81,9 @@ func startProxy(serverAddr string, status, notice, dataDir, startErr string) (*a
 		return s, nil
 	}
 	proxy := &httputil.ReverseProxy{
+		// The confirmed certificate of a self-signed instance is the only one
+		// trusted, and only it (pinned_tls.go); with no pin, none is.
+		Transport: pinnedTransport(loadSettings(dataDir).CertPin),
 		Rewrite: func(r *httputil.ProxyRequest) {
 			r.SetURL(target)
 			r.Out.Host = target.Host

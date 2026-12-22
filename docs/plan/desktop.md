@@ -127,6 +127,16 @@
       впервые включена в приложение. Тест
       `TestTheSettingsPageChecksAnInstance`.
 
+      *22.12.2026 (приложение 0.1.25).* «Trust this instance's
+      self-signed certificate»: проверка остаётся включённой, доверяется ровно
+      один подтверждённый отпечаток (`certPin` в `desktop.json`,
+      `pinned_tls.go`); проверка экземпляра показывает отпечаток SHA-256,
+      страница настроек его сохраняет; без отпечатка самоподписанный
+      экземпляр даёт 502. Тесты
+      `TestTheCertificateCheckTrustsOnlyThePinnedPrint` и
+      `TestTheProxyReachesASelfSignedInstanceOnlyWithItsPin` (до правки
+      красный).
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo

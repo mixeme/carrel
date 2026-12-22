@@ -55,6 +55,9 @@ func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool
 		set.QuietFrom = strings.TrimSpace(form.Get("quietFrom"))
 		set.QuietTo = strings.TrimSpace(form.Get("quietTo"))
 		set.ShowReminderTitle = form.Get("showReminderTitle") != ""
+		// The confirmed fingerprint, as typed or copied from the check: the
+		// pin keeps it without colons (pinned_tls.go). Empty clears it.
+		set.CertPin = normalisePin(form.Get("certPin"))
 		if err := saveSettings(dir, set); err != nil {
 			http.Error(w, "could not save the settings", http.StatusInternalServerError)
 			return true
@@ -112,6 +115,9 @@ func settingsPageHTML(s appSettings) string {
 		`.then(function(t){o.textContent=t.trim()}).catch(function(e){o.textContent='the check did not run: '+e});}` +
 		`</script>` +
 		tick("useSaved", "Use the saved instance instead of the local server (at the next start)", s.UseSaved) +
+		// The one certificate a self-signed instance is trusted by (the frame's
+		// line): typed or pasted from the Check above, saved without colons.
+		field("certPin", "Confirmed certificate fingerprint (SHA-256)", s.CertPin, "the check above shows it") +
 		// The sign-out is the product's own (its POST carries the session's
 		// CSRF token, which the app's proxy does not have): the page leads to
 		// it where it lives, as the frame draws the group.

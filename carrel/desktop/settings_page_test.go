@@ -33,6 +33,7 @@ func TestTheAppSettingsPageReadsAndSaves(t *testing.T) {
 		"useSaved":          {"on"},
 		"quietFrom":         {"23:30"},
 		"showReminderTitle": {"on"},
+		"certPin":           {"AB:CD:EF"},
 	}
 	resp := postForm(t, p.addr+"app-settings", form)
 	if resp.StatusCode != http.StatusSeeOther {
@@ -41,6 +42,10 @@ func TestTheAppSettingsPageReadsAndSaves(t *testing.T) {
 	got := loadSettings(dir)
 	if got.Server != "http://carrel.example.org:8090/" || !got.UseSaved || got.QuietFrom != "23:30" || got.QuietTo != "" || !got.ShowReminderTitle {
 		t.Errorf("saved = %+v", got)
+	}
+	// The confirmed fingerprint is saved as the pin compares it: no colons.
+	if got.CertPin != "abcdef" {
+		t.Errorf("certPin saved as %q, want abcdef", got.CertPin)
 	}
 	if got.CloseToTray {
 		t.Error("a tick left out of the form stayed on: an unticked box sends nothing")

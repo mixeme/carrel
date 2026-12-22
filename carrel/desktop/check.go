@@ -26,6 +26,10 @@ type instanceCheck struct {
 	// empty and zero on plain http.
 	CertIssuer  string
 	CertExpires time.Time
+	// CertPrint is that certificate's SHA-256 (lowercase hex, no colons): what
+	// the person confirms to trust a self-signed instance (frame desktop-13),
+	// and what the pin holds.
+	CertPrint string
 }
 
 // checkInstance asks the address what it is: healthz, /api/version, and — for
@@ -78,6 +82,7 @@ func checkInstance(addr string) (instanceCheck, error) {
 				cert := st.PeerCertificates[0]
 				out.CertIssuer = issuerOf(cert)
 				out.CertExpires = cert.NotAfter
+				out.CertPrint = fingerprintOf(cert)
 			}
 			_ = conn.Close()
 		}
@@ -100,6 +105,9 @@ func checkSentence(addr string, c instanceCheck) string {
 	}
 	if !c.CertExpires.IsZero() {
 		out += fmt.Sprintf(", certificate %s, until %s", c.CertIssuer, c.CertExpires.Format("2006-01-02"))
+	}
+	if c.CertPrint != "" {
+		out += ", fingerprint " + c.CertPrint
 	}
 	return out
 }
