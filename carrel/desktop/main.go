@@ -170,12 +170,35 @@ func run() error {
 
 	// D-5.1: the application leaves no service behind. The key is wiped by
 	// the server's own shutdown (S-28), so it is let go, not killed, when
-	// the application is asked to quit; the window closes with it.
+	// the application is asked to quit; the window closes with it. What the
+	// quick sheet could not send dies with the app too (D-5.3: in memory,
+	// never on disk).
 	app.OnShutdown(func() {
 		close(stopReminders)
 		_ = proxy.stop()
 		_ = local.stop()
 	})
+
+	// The kept quick sheets get their attempt at the same minute the poll
+	// has: the instance is asked, and what it takes leaves the box (D-5.3).
+	stopPending := make(chan struct{})
+	go func() {
+		t := time.NewTicker(time.Minute)
+		defer t.Stop()
+		for {
+			select {
+			case <-t.C:
+				if n := proxy.pendingCount(); n > 0 {
+					if err := proxy.retryPending(); err != nil {
+						slog.Debug("carrel-desktop: the kept entries still wait: " + err.Error())
+					}
+				}
+			case <-stopPending:
+				return
+			}
+		}
+	}()
+	app.OnShutdown(func() { close(stopPending) })
 
 	win = app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      "main",

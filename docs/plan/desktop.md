@@ -179,6 +179,16 @@
       `TestTodayNeedsASession` (сервер), `TestTodayReadsTheInstance`,
       `TestSameToday` (приложение). Вся пятёрка трея `desktop-8` на месте.
 
+      *22.12.2026 (приложение 0.1.32).* Окно записи не теряет введённое,
+      когда сервер не отвечает (D-5.3): неотправленный POST держится в
+      памяти (`pending.go`), уходит при следующей попытке (минута или
+      «Try again now» на `/app-pending`), окно остаётся открытым. Отказ
+      сервера очередью не считается; потолок — 20 записей и 256 КиБ на
+      тело, не поместившийся текст показан. Тесты
+      `TestTheQuickSheetKeepsItsEntryWhenTheServerIsAway`,
+      `TestTheKeptPageRetriesOnDemand`,
+      `TestNothingIsKeptWhenTheServerAnswersRefused`.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo

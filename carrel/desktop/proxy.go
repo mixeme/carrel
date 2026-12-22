@@ -53,6 +53,17 @@ type appProxy struct {
 	// key the settings page saved (frame desktop-13, «Global note shortcut»):
 	// the registration belongs to the application, not to this page.
 	onGlobalKeyChanged func(string)
+	// target is the instance the proxy forwards to, and client is what it
+	// forwards with (the pinned transport): a kept quick sheet is sent back
+	// through them with the app's own marks (pending.go, D-5.3).
+	target *url.URL
+	client *http.Client
+	// reverse is the proxy itself, as a handler: a kept entry is replayed
+	// through it, so the retry is the same request as the first try.
+	reverse http.Handler
+	// pending is the quick sheet's entries the instance did not take: in
+	// memory only, sent at the next attempt.
+	pending pendingBox
 } // startProxy listens on a free loopback port and forwards to serverAddr with
 // the User-Agent of the application. The sign-in secret the server sets never
 // reaches the window: it goes to the OS keychain (D-1.3, decision of
@@ -76,6 +87,8 @@ func startProxy(serverAddr string, status, notice, dataDir, startErr string) (*a
 		addr:    "http://" + ln.Addr().String() + "/",
 		status:  status,
 		dataDir: dataDir,
+		target:  target,
+		client:  &http.Client{Transport: pinnedTransport(loadSettings(dataDir).CertPin), Timeout: 30 * time.Second},
 	}
 	if startErr != "" {
 		failure := &http.Server{
@@ -141,13 +154,51 @@ func startProxy(serverAddr string, status, notice, dataDir, startErr string) (*a
 			}
 			return nil
 		},
+		// The instance not answering at all is the app's to answer: a page
+		// saying so, marked so the handler tells it from the instance's own
+		// refusal (D-5.3).
+		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
+			slog.Debug("carrel-desktop: the instance did not answer: " + err.Error())
+			w.Header().Set(noAnswerHeader, "1")
+			w.WriteHeader(http.StatusBadGateway)
+		},
 	}
 	// The app's own settings page is served here, before the instance: it is
-	// the app's, not the product's (settings_page.go).
+	// the app's, not the product's (settings_page.go); the page of what the
+	// quick sheet could not send too (pending.go, D-5.3). A kept entry is
+	// replayed through the proxy itself, never through this handler: the
+	// handler's own watching would keep it a second time.
+	s.reverse = proxy
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !s.serveAppSettings(w, r) {
-			proxy.ServeHTTP(w, r)
+		if s.serveAppSettings(w, r) || s.serveAppPending(w, r) {
+			return
 		}
+		// A POST of the quick sheet is read here so the entry can be kept if
+		// the instance does not answer at all: the body is read once, and
+		// the proxy gets a copy of it (D-5.3).
+		var body []byte
+		if r.Method == http.MethodPost && strings.Contains(r.URL.Path, "/quick") {
+			body, _ = io.ReadAll(io.LimitReader(r.Body, maxKeptBody))
+			r.Body = io.NopCloser(bytes.NewReader(body))
+		}
+		into := &recordWriter{header: http.Header{}}
+		proxy.ServeHTTP(into, r)
+		// The instance did not answer: the entry stays in the app's memory,
+		// and the window shows the page of what waits rather than the
+		// transport's bare error. An answer, however bad, is the instance's
+		// word on the entry, and nothing waits.
+		if body != nil && into.header.Get(noAnswerHeader) != "" {
+			kept := s.keep(entryOf(r, body))
+			text := ""
+			if !kept {
+				text = summaryOfForm(body, r.Header.Get("Content-Type"))
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Cache-Control", "no-store")
+			_, _ = io.WriteString(w, pendingPageHTML(s.pending.all(), text))
+			return
+		}
+		into.send(w)
 	})
 	s.server = &http.Server{
 		Handler:           handler,
