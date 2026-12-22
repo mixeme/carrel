@@ -30,10 +30,14 @@ func TestThePollFillsTheQueue(t *testing.T) {
 
 	n := &fakeNotifier{}
 	q := newReminderQueue(n)
-	poll := reminderPoll{client: srv.Client(), base: srv.URL + "/", queue: q}
+	unreachable := make(chan bool, 1)
+	poll := reminderPoll{client: srv.Client(), base: srv.URL + "/", queue: q, unreachable: unreachable}
 
 	if err := poll.once(); err != nil {
 		t.Fatal(err)
+	}
+	if got := <-unreachable; got {
+		t.Error("an answered read was reported as unreachable")
 	}
 	if err := poll.once(); err != nil {
 		t.Fatal(err)
@@ -47,8 +51,40 @@ func TestThePollFillsTheQueue(t *testing.T) {
 	if err := poll.once(); err == nil {
 		t.Error("a refused read was no error")
 	}
+	if got := <-unreachable; !got {
+		t.Error("a refused read was not reported to the tray")
+	}
 	q.tick(at.Add(time.Hour))
 	if len(n.shown) != 1 {
 		t.Errorf("a failed poll showed something: %v", n.shown)
+	}
+
+	// Answered again: the line goes.
+	fail = false
+	if err := poll.once(); err != nil {
+		t.Fatal(err)
+	}
+	if got := <-unreachable; got {
+		t.Error("the line stays after the instance answered")
+	}
+}
+
+// The tray reads the state, not a history: a word nobody read is replaced by
+// the next one, and the poll never waits.
+func TestTheUnreachableWordIsTheLatest(t *testing.T) {
+	poll := reminderPoll{unreachable: make(chan bool, 1)}
+	poll.report(true)
+	poll.report(false)
+	if got := <-poll.unreachable; got {
+		t.Error("the older word was kept")
+	}
+	// A full channel with a slow reader still does not block the poll.
+	poll.report(true)
+	done := make(chan struct{})
+	go func() { poll.report(false); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("the poll waited for the menu")
 	}
 }

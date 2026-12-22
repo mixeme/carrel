@@ -118,7 +118,15 @@ func run() error {
 	reminders.setQuietClock(settings.QuietFrom, settings.QuietTo)
 	// What is coming due is the instance's to count (GET /api/reminders, a
 	// session through the proxy); every tick reads it and says what is due.
-	poll := reminderPoll{client: &http.Client{Timeout: 20 * time.Second}, base: server, queue: reminders}
+	// unreachable is the tray's line of D-5.2: a source that does not answer
+	// must meet the eye, not wait for the window. The menu reads it below.
+	unreachable := make(chan bool, 1)
+	poll := reminderPoll{client: &http.Client{Timeout: 20 * time.Second}, base: server, queue: reminders, unreachable: unreachable}
+	if poll.base == "" && proxy != nil {
+		// The proxy forwards to the instance; the window's address reaches it
+		// as any page does (and carries the session the window has).
+		poll.base = proxy.addr
+	}
 	stopReminders := make(chan struct{})
 	go func() {
 		t := time.NewTicker(time.Minute)
@@ -249,6 +257,21 @@ func run() error {
 		useSaved.SetChecked(on)
 	})
 	menu.AddSeparator()
+	// The instance that does not answer meets the eye here too (D-5.2): the
+	// line stands only while the last poll failed, and says what it means.
+	unreachableLine := menu.Add("No answer from the server")
+	unreachableLine.SetEnabled(false)
+	unreachableLine.SetHidden(true)
+	go func() {
+		for {
+			select {
+			case failed := <-unreachable:
+				unreachableLine.SetHidden(!failed)
+			case <-stopReminders:
+				return
+			}
+		}
+	}()
 	menu.Add("Open Carrel").OnClick(func(*application.Context) {
 		win.Show()
 		win.Focus()

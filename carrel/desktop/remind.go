@@ -141,6 +141,28 @@ type reminderPoll struct {
 	client *http.Client
 	base   string // the instance's address, as startProxy has it
 	queue  *reminderQueue
+	// unreachable is told the state after every read, failed or not: true
+	// while the instance does not answer, false once it does again (D-5.2:
+	// the tray's line). The latest word only, so a slow reader never holds
+	// the poll: the channel has room for one word, and the poll replaces an
+	// unread older one before sending.
+	unreachable chan bool
+}
+
+// report sends the state without ever waiting: the buffer keeps one word,
+// and the newest replaces an unread older one.
+func (p reminderPoll) report(failed bool) {
+	if p.unreachable == nil {
+		return
+	}
+	select {
+	case <-p.unreachable:
+	default:
+	}
+	select {
+	case p.unreachable <- failed:
+	default:
+	}
 }
 
 // once is one read: the answer is a JSON list of {at, title, body}.
@@ -148,6 +170,14 @@ func (p reminderPoll) once() error {
 	if p.client == nil || p.queue == nil {
 		return nil
 	}
+	err := p.read()
+	p.report(err != nil)
+	return err
+}
+
+// read is one call to the instance: the answer is a JSON list of
+// {at, title, body}, put in the queue.
+func (p reminderPoll) read() error {
 	resp, err := p.client.Get(instanceURL(p.base, "api/reminders"))
 	if err != nil {
 		return err

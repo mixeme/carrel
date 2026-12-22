@@ -159,6 +159,13 @@
       возврат старой, причина в журнале). Тест
       `TestTheSettingsPageMovesTheGlobalKey`.
 
+      *22.12.2026 (приложение 0.1.29).* Недоступный источник в трее
+      (D-5.2): строка «No answer from the server» стоит, пока последний
+      опрос напоминаний не ответил, и уходит после ответа. Опрос сам
+      сообщает состояние (`reminderPoll.unreachable`, последнее слово),
+      опрос берёт адрес окна, если экземпляр не назван. Тесты
+      `TestThePollFillsTheQueue`, `TestTheUnreachableWordIsTheLatest`.
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo
