@@ -121,6 +121,10 @@ func run() error {
 	// unreachable is the tray's line of D-5.2: a source that does not answer
 	// must meet the eye, not wait for the window. The menu reads it below.
 	unreachable := make(chan bool, 1)
+	// requestPoll is «Poll now» of the tray (frame desktop-8): the minute's
+	// read on request, through the same path, so the queue and the line of
+	// an unreachable instance behave as they do by themselves.
+	requestPoll := make(chan struct{}, 1)
 	poll := reminderPoll{client: &http.Client{Timeout: 20 * time.Second}, base: server, queue: reminders, unreachable: unreachable}
 	if poll.base == "" && proxy != nil {
 		// The proxy forwards to the instance; the window's address reaches it
@@ -134,13 +138,14 @@ func run() error {
 		for {
 			select {
 			case <-t.C:
-				if err := poll.once(); err != nil {
-					slog.Debug("carrel-desktop: reminders not read: " + err.Error())
-				}
-				reminders.tick(time.Now())
+			case <-requestPoll:
 			case <-stopReminders:
 				return
 			}
+			if err := poll.once(); err != nil {
+				slog.Debug("carrel-desktop: reminders not read: " + err.Error())
+			}
+			reminders.tick(time.Now())
 		}
 	}()
 
@@ -203,11 +208,12 @@ func run() error {
 	// A click toggles the window, a right click opens the menu — Wails'
 	// defaults for a tray with an attached window and a menu. The items of
 	// the frame (desktop-8) that need no server read: the two quick sheets,
-	// the window, the end. «Today» and «Poll now» wait for the tray to read
-	// the instance.
+	// the window, the end. «Today» waits for the instance's answer of what is
+	// today; «Poll now» is the minute's read on request.
 	menu := application.NewMenu()
 	menu.Add("New note").OnClick(func(*application.Context) { openQuick("New note", "app/notes/quick/") })
 	menu.Add("New event").OnClick(func(*application.Context) { openQuick("New event", "app/calendar/quick/") })
+	menu.Add("Poll now").OnClick(func(*application.Context) { requestPoll <- struct{}{} })
 	menu.AddSeparator()
 	// The app's own settings (frame desktop-13, the account menu's line): the
 	// page the proxy serves, in the same window as a quick sheet.

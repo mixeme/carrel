@@ -166,6 +166,11 @@
       опрос берёт адрес окна, если экземпляр не назван. Тесты
       `TestThePollFillsTheQueue`, `TestTheUnreachableWordIsTheLatest`.
 
+      *22.12.2026 (приложение 0.1.30).* «Poll now» в меню трея (D-5.2,
+      `desktop-8`): ручной опрос идёт тем же путём, что минутный
+      (`requestPoll`, канал на одно слово). «Today» остаётся: у экземпляра
+      нет JSON-ответа «что сегодня».
+
       *Как заведено.* Модуль `carrel/desktop/`, свой `go.mod`, `CGO_ENABLED=1`;
       Wails v3.1.0 закреплён, JS-части нет. На машине компилятор —
       `C:\msys64\ucrt64\bin\gcc.exe` (16.1.0), путь нужен в `PATH` иначе cgo
