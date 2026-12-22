@@ -12,10 +12,16 @@ import (
 
 // «Today» of the tray (D-5.2): the instance says what is today in the ticked
 // calendars, as JSON, soonest first. The day is the instance's own, so the
-// times are made from now in its zone.
+// times are made from now in its zone — and the zone is the instance's, set
+// here: a day built in the machine's zone is another day for a few hours each
+// night, when the two are on either side of midnight.
 func TestTheInstanceSaysWhatIsToday(t *testing.T) {
-	now := time.Now()
-	day := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	zone, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().In(zone)
+	day := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, zone)
 	// One event later today, one tomorrow (not today), one all-day today.
 	later := day.Add(15 * time.Hour)
 	event := ics("BEGIN:VEVENT\nUID:today-1\nDTSTAMP:20260101T000000Z\nDTSTART:" + later.UTC().Format("20060102T150405Z") +
@@ -24,7 +30,7 @@ func TestTheInstanceSaysWhatIsToday(t *testing.T) {
 		"\nSUMMARY:Not yet\nEND:VEVENT")
 	allDay := ics("BEGIN:VEVENT\nUID:today-2\nDTSTAMP:20260101T000000Z\nDTSTART;VALUE=DATE:" + day.Format("20060102") +
 		"\nSUMMARY:A birthday\nEND:VEVENT")
-	f := calendarFixture(t, nil, "a.ics", event, "b.ics", tomorrow, "c.ics", allDay)
+	f := calendarFixture(t, func(h *harness) { h.cfg.Timezone = "Europe/Berlin" }, "a.ics", event, "b.ics", tomorrow, "c.ics", allDay)
 	// Only what the person ticked is asked: the fixture starts unticked.
 	tickAll(t, f.h, f.sess, sealed.Collection{AccountID: f.id, Path: f.col, Name: "Work",
 		Kinds: []view.Kind{view.KindEvent}})
