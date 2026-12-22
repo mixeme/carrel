@@ -88,11 +88,32 @@ func (b *pendingBox) take(e pendingEntry) bool {
 	return false
 }
 
-// pendingCount is how many entries wait.
-func (p *appProxy) pendingCount() int { return p.pending.count() }
+// keeplable says which POST of the window is kept when the instance does not
+// answer: the quick sheet and the edit of a record. Both are safe to replay:
+// the sheet writes a new record once (the retry leaves the box as it goes),
+// and the edit carries the etag of the version it was typed on, so a second
+// try either writes or meets the conflict screen, never overwrites silently.
+//
+// What is never kept: a delete (gone is gone), a move (the second try would
+// look for what the first moved), a mail's send (the letter would go twice),
+// and a poll or a decision, which are the instance's answer to a question the
+// window can ask again.
+func keeplable(r *http.Request) bool {
+	if r.Method != http.MethodPost {
+		return false
+	}
+	path := r.URL.Path
+	if strings.Contains(path, "/quick") {
+		return true
+	}
+	return strings.HasSuffix(path, "/edit")
+}
 
 // keep records the request the instance did not take.
 func (p *appProxy) keep(e pendingEntry) bool { return p.pending.add(e) }
+
+// pendingCount is how many entries wait.
+func (p *appProxy) pendingCount() int { return p.pending.count() }
 
 // entryOf makes an entry of a request whose body was read already.
 func entryOf(r *http.Request, body []byte) pendingEntry {

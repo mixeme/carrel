@@ -136,3 +136,64 @@ func TestNothingIsKeptWhenTheServerAnswersRefused(t *testing.T) {
 		t.Errorf("a refused save is kept as unsent: %d", n)
 	}
 }
+
+// The edit of a record is kept too (D-5.3, the plan's item 5): its form carries
+// the etag of the version it was typed on, so the replay either writes or meets
+// the instance's conflict screen. What must never be replayed waits as well:
+// a send of a letter would go twice.
+func TestTheEditIsKeptAndTheLetterSendIsNot(t *testing.T) {
+	fakeKeychain(t)
+	var up atomic.Bool
+	var gotPath atomic.Value
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !up.Load() {
+			if hj, ok := w.(http.Hijacker); ok {
+				if conn, _, err := hj.Hijack(); err == nil {
+					_ = conn.Close()
+				}
+				return
+			}
+		}
+		gotPath.Store(r.URL.Path)
+		http.Redirect(w, r, "/app/contacts/nextcloud/x/", http.StatusSeeOther)
+	}))
+	defer backend.Close()
+
+	p, err := startProxy(backend.URL+"/", "", "", t.TempDir(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = p.stop() }()
+
+	post := func(path string) {
+		t.Helper()
+		resp, err := http.Post(p.addr+path, "application/x-www-form-urlencoded", strings.NewReader("etag=abc&fn=Anna"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _ = io.Copy(io.Discard, resp.Body)
+		_ = resp.Body.Close()
+	}
+
+	// Away: the edit is kept, the letter's send is not.
+	post("app/contacts/nextcloud/x/u1/edit")
+	post("app/mail/send")
+	if n := p.pendingCount(); n != 1 {
+		t.Fatalf("kept %d entries, want only the edit", n)
+	}
+	if kept := p.pending.all(); kept[0].Path != "/app/contacts/nextcloud/x/u1/edit" {
+		t.Errorf("kept %q", kept[0].Path)
+	}
+
+	// Back: the replay sends the edit, and the box empties.
+	up.Store(true)
+	if err := p.retryPending(); err != nil {
+		t.Fatal(err)
+	}
+	if got := gotPath.Load(); got != "/app/contacts/nextcloud/x/u1/edit" {
+		t.Errorf("the instance got %v", got)
+	}
+	if n := p.pendingCount(); n != 0 {
+		t.Errorf("%d entries stay after the retry", n)
+	}
+}

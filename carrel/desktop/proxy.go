@@ -173,11 +173,11 @@ func startProxy(serverAddr string, status, notice, dataDir, startErr string) (*a
 		if s.serveAppSettings(w, r) || s.serveAppPending(w, r) {
 			return
 		}
-		// A POST of the quick sheet is read here so the entry can be kept if
-		// the instance does not answer at all: the body is read once, and
-		// the proxy gets a copy of it (D-5.3).
+		// A POST that may be kept is read here so the entry can be kept if the
+		// instance does not answer at all: the body is read once, and the
+		// proxy gets a copy of it (D-5.3).
 		var body []byte
-		if r.Method == http.MethodPost && strings.Contains(r.URL.Path, "/quick") {
+		if keeplable(r) {
 			body, _ = io.ReadAll(io.LimitReader(r.Body, maxKeptBody))
 			r.Body = io.NopCloser(bytes.NewReader(body))
 		}
