@@ -576,6 +576,28 @@ Typecase (`frame2go -self`) — в 0.8.0; выбор столбцов — в 0.9
   раскладка клиента, сервер для Columns ничего не шлёт.
 - **Узкий экран.** Панели нет; карточка сворачивается в шапку с именем.
 
+#### `/app/contacts/{account}/{col}/{uid}/mentions` — где человека назвали
+
+- **Вью-модель.** `MentionsPage`.
+- **Виджеты.** `tc-head`, `tc-bar` + `tc-segfold`, `tc-runbar`, `tc-list` +
+  `tc-row--find`, `tc-rubric` + `tc-num` (группы «In other cards» и «Named
+  with @»), `tc-empty`. Панели нет (`mentions-2` её не рисует).
+- **Контролы.** Шапка: аватар (`Avatar`), рубрика «Mentions» — слово экрана,
+  имя, `Subtitle` и «in 2 books» (`Linked`) у человека в нескольких книгах;
+  «Write a note» (`Actions[0]`, primary) и «Timeline» рядом. Полоса: виды
+  All/Cards/Events/Tasks/Notes со счётом, «Columns» со своим меню и «newest
+  first» справа. Полоса опроса — `Poll` как у хронологии; рейл — навигация с
+  «Back to list» и «Where to look» только с теми источниками, где что-то
+  нашлось, и не ответившими.
+- **Особое.** Поиск по одному человеку, как хронология (S-15.4), но
+  упоминание — явная связь: `RELATED`/`MEMBER` карточки и `@`-ссылка текста,
+  не совпадение имени. Отрывок строки (`MentionsRow.Why`) приходит кусками
+  (`Runs`), имя в нём — `RunAccent` (`tc-dim--accent`); в строке «почему» —
+  «names them as …», «lists them as a member» или отрывок с `@`-ссылкой.
+  Пустой экран (`mentions-5`) говорит «Nobody names …» с числом опрошенных
+  источников и может назвать «does not keep links» там, где сервер их не хранит.
+  `?kind=` — фильтр по роду, `?again=1` — спросить заново.
+
 #### `/app/contacts/{account}/{col}/{uid}/edit` — правка
 
 - **Вью-модель.** `ContactEditPage`.

@@ -90,28 +90,18 @@
 Фикстуры почты (`app-mailbox/*`) примут новую папку и её листы после кадра;
 менять их до кадра — [план почты](server.md) этого не делает.
 
-## 329. Кадр `mentions-2` называет маршрут экрана (23.12.2026)
-
-Экран упоминаний сделан (Carrel `0.6.46`, `GET /app/contacts/{account}/{col}/{uid}/mentions`,
-mockup 7.23) — поиск по одному человеку, как хронология. Кадр `mentions-2`
-нарисован, но маршрута не называет: у его `<div class="frame"
-data-frame="mentions-2">` нет `data-screen`, тогда как у хронологии
-`s-contacts-7` стоит `data-screen="/app/contacts/{account}/{col}/{uid}/timeline"`.
-Оттого сверка Carrel (`client/guard`) не может взять кадр по адресу экрана и
-держится обходом — строкой `STATE_FRAME` («app-contact-mentions/normal» →
-`mentions-2`) в `docs/spec/check.py`; временная мера, которой не должно быть
-в списке держаний.
-
-**Просьба:** у `mentions-2` — `data-screen="/app/contacts/{account}/{col}/{uid}/mentions"`,
-как у `s-contacts-7` у хронологии. Когда кадр переедет, у Carrel уходит
-строка `STATE_FRAME` и любые держания, что за ней стояли.
+**329 — закрыта запиской 285 (Typecase `9ca7448`, 23.12.2026).**
+`mentions-2` получил `data-screen="/app/contacts/{account}/{col}/{uid}/mentions"`,
+как у хронологии `s-contacts-7`. Кадр визуально не менялся; строка
+`STATE_FRAME` в `docs/spec/check.py` уходит вместе с обновлением пина
+(сейчас `c75b65c`, где `data-screen` ещё нет).
 
 ---
 
 ## Приоритет открытых задач (23.12.2026)
 
 **327 и 326 закрыты в Typecase, ждут только пина. 328 (папки ящика) новая,
-кадра нет.**
+кадра нет. 329 закрыта запиской 285.**
 - 327 — записка 272 (Typecase `d1556b4`, 15.12.2026): галочка «Remember this
   browser» в `s-auth-1`/`s-auth-13`, «Remember this device» у приложения,
   строка сеанса называет, что отзывает End.
