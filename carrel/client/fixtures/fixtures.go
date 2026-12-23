@@ -53,6 +53,7 @@ var Models = map[string]func() any{
 	"app-contact-new":                     func() any { return &view.ContactEditPage{} },
 	"app-contact-rewrite":                 func() any { return &view.RewriteSheet{} },
 	"app-contact-timeline":                func() any { return &view.ContactTimelinePage{} },
+	"app-contact-mentions":                func() any { return &view.MentionsPage{} },
 	"app-contacts":                        func() any { return &view.ContactsListPage{} },
 	"app-contacts-one":                    func() any { return &view.ContactsListPage{} },
 	"app-contacts-suggest":                func() any { return &view.SuggestList{} },

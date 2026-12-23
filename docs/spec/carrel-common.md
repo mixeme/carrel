@@ -434,7 +434,8 @@ spec/fixtures/<screen>/<state>.json
 | `/app/{kind}/{account}/{col}/{uid}/related` | GET | вход | фрагмент | `SuggestList` — подсказки поля Related to (`FormRow.Suggest`, s-tasks-10, s-notes-20); `{kind}` — `tasks`, `notes`; `{uid}` — запись формы, `new` у новой: она в подсказки не входит; `?q=` — набранное. Записи, загруженные сеансом, — события, задачи и заметки всех коллекций (сервер DAV не спрашивается), в чьём названии набранное: начинающиеся с него первыми, затем новые; строка — название с найденным жирным, метка коллекции, «event · 12 Aug» (`Meta`), UID — значение. Ставит ответ в меню поля живой слой Typecase; без сценариев — варианты поля (U-6.3) |
 | `/app/contacts/{account}/{col}/{uid}/timeline` | GET | вход | страница | `ContactTimelinePage`; `?print=1` — та же хронология для печати (U-10); `?kind=` — фильтр по роду: `event`, `task`, `note`, `file` или `mail` (письма ящиков, M-6; сегменты-ссылки, s-contacts-7, s-mailbox-21), без него — All; `?from=&to=` — окно, форма GET диапазона (`Range.Form`) |
 | `/app/contacts/{account}/{col}/{uid}/timeline/columns` | POST | вход | редирект | — ; меню Columns хронологии (s-contacts-25), как у списков (S-9.6) |
-| `/app/contacts/{account}/{col}/{uid}/mentions` | GET | вход | страница | `MentionsPage` — где человека назвали, а не где он участвует (mockup 7.23, mentions-2): из того, что сеанс уже прочитал, без запроса к серверам (`indexEntry.Mentions`); группы «In other cards» и «Named with @»; `?kind=` — фильтр по роду: `contact`, `event`, `task`, `note`, без него — All; `?card=0` — панель закрыта (s-contacts-7) |
+| `/app/contacts/{account}/{col}/{uid}/mentions` | GET | вход | страница | `MentionsPage` — где человека назвали, а не где он участвует (mockup 7.23, mentions-2): поиск по одному человеку, как хронология, с полосой опроса и отмеченными источниками в рейле; группы «In other cards» и «Named with @»; `?kind=` — фильтр по роду: `contact`, `event`, `task`, `note`, без него — All; `?again=1` — спросить источники заново |
+| `/app/contacts/{account}/{col}/{uid}/mentions/columns` | POST | вход | редирект | — ; меню Columns экрана упоминаний (mentions-2), как у хронологии (s-contacts-25, S-9.6) |
 | `/app/contacts/{account}/{col}/{uid}/photo-preview` | GET, POST | вход | страница | `PhotoPreviewPage`; шаги `?op=` — `upload`, `crop`, `remove` с `etag` шлёт форма правки целиком (`Action.Submits`); форма самой страницы (s-contacts-5) — `?op=crop` с кадром (`zoom`, `x`, `y`, `rotate`) пишет его, `?op=remove` снимает фото, `?op=frame` — шаг сценария (кадр двигается, ничего не пишется), Cancel — ссылка на правку: набранное держится с черновиком и возвращается в форму один раз — после Save photo, Cancel и Remove; шаг пишет только фото. Форма возвращается с версией, на которой набрано: её двигает запись фото поверх этой же версии, а карточка, изменённая в другом месте, — нет |
 | `/app/contacts/{account}/{col}/new/photo-preview` | GET, POST | вход | страница, редирект | `PhotoPreviewPage` — фотография новой карточки (s-contacts-27, S-13): шаги те же, `?op=` — `upload` (multipart, потолки и типы карточки), `frame`, `save`, `cancel`, `crop`, `remove`; `uid` — черновик формы: его выдаёт первая загрузка, Replace его хранит. Кнопки фотографии новой формы шлют саму форму (`Action.Submits`): набранное хранится с черновиком под тем же `uid` и возвращается с формой. Ничего не пишет: Save photo отмечает кадр выбранным и ведёт на `/new?uid=`; Cancel первой загрузки и Remove — на `/new?uid=` с одним набранным (ничего не набрано — на `/new` без черновика); кадр показывает `/c/{account}/{col}/{uid}/photo?preview=` |
 | `/c/{account}/{col}/{uid}/photo` | GET | вход | поток | — |
@@ -1541,16 +1542,16 @@ type TimelineRow struct {
 }
 
 // Упоминания человека (раздел 7.23 макета, mentions-2): где его назвали, а не
-// где он участвует (это хронология). Устроен как хронология: шапка с
-// карточкой в панели, полоса с видами по родам, группы строк.
+// где он участвует (это хронология). Устроен как хронология — шапка, полоса с
+// видами по родам, полоса опроса, группы строк, — но без панели: кадр панели
+// не рисует.
 type MentionsPage struct {
     Shell
     UID        string
     Name       Text
+    Avatar     *Avatar // фотография шапки; nil — без неё
     Subtitle   Text   // где и кем, как у карточки
     Linked     *Badge // «in 2 books»; nil — человек в одной книге
-    Card       Details // карточка в панели, контекст экрана
-    CardClosed bool    // панель закрыта крестиком без сценариев (?card=0)
     Bar        ListBar
     Poll       PollBar // поиск по одному человеку, как хронология
     Groups     []MentionsGroup // сначала чужие карточки, потом @-ссылки текстов
@@ -1572,7 +1573,7 @@ type MentionsRow struct {
     Kind   Kind
     When   Text
     Title  Text
-    Why    Text
+    Why    Runs   // кусками: имя в отрывке — RunAccent (tc-dim--accent, mentions-2)
     Stamp  Stamp
 }
 
@@ -4493,9 +4494,9 @@ Markdown и отдаёт дерево; собирает из него узлы �
 |---|---|---|---|
 | `main` | страница без `Shell`: её собственные поля; зоны внутри них (`poll`, `queue`, карточка хронологии) — вместе с ними | вся страница | — |
 | `rail` | `Shell.Rail` | — | — |
-| `details` | `Shell.Details`; у страницы со своим полем `Details` — оно: только у `ContactTimelinePage`, `Card` — карточка стоит в панели контекстом экрана | — | — |
+| `details` | `Shell.Details`; только у `ContactTimelinePage` — своё поле `Card`: карточка стоит в панели контекстом экрана | — | — |
 | `notices` | `Shell.Notices` | — | — |
-| `poll` | своё поле `PollBar`: только у `SearchPage`, `ContactTimelinePage`, `ContactsListPage`, `AgendaPage`, `TasksPage`, `NotesPage` | — | — |
+| `poll` | своё поле `PollBar`: только у `SearchPage`, `ContactTimelinePage`, `MentionsPage`, `ContactsListPage`, `AgendaPage`, `TasksPage`, `NotesPage` | — | — |
 | `queue` | своё поле `TransferQueue`: только у `FilesPage` | — | — |
 | `sheet` | — | — | весь лист |
 | `topbar` | `Shell.Top` | — | — |
@@ -4791,7 +4792,8 @@ const ( RunPlain RunMark = ""; RunMono = "mono"; RunStrong = "strong"
         RunDanger = "danger" // тревога: источник, который не ответил (tc-dim--danger, s-contacts-7)
         RunBreak = "break"   // перенос строки в сообщении: строки перечня «Also started by» (s-backup-2); Text пуст
         RunSlug = "slug"     // часть пути, которую даёт поле с From (адрес новой коллекции, s-profile-5): моноширинно, клиент держит её в ногу с полем (SlugOf)
-        RunCode = "code" )   // имя протокола в подсказке — кодом: «.well-known» у Server URL (s-profile-2)
+        RunCode = "code"     // имя протокола в подсказке — кодом: «.well-known» у Server URL (s-profile-2)
+        RunAccent = "accent" ) // сказанное хорошо или главное: «@Анна Ковалёва» в отрывке строки упоминаний (tc-dim--accent, mentions-2)
 
 // Ради чего лист пароля (UnlockSheet.For): по нему клиент выбирает значок и
 // вид листа — удаление с корзиной тревогой (account-15), депонирование со

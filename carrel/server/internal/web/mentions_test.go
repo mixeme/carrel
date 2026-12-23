@@ -1,7 +1,9 @@
 package web
 
 import (
+	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/view"
@@ -47,7 +49,7 @@ func TestCardRefsReadTheCardsLinkProperties(t *testing.T) {
 		"FN":                         {{Text: "Team"}},
 		"KIND":                       {{Text: "group"}},
 		"MEMBER":                     {{Text: "urn:uuid:m1"}, {Text: "m2"}, {Text: "urn:uuid:m1"}},
-		"RELATED":                    {{Text: "URN:UUID:R1", Group: "item1"}},
+		"RELATED":                    {{Text: "URN:UUID:R1", Group: "item1"}, {Text: "urn:uuid:R2", Params: map[string]string{"TYPE": "colleague"}}},
 		"X-ABLABEL":                  {{Text: "spouse", Group: "item1"}},
 		"X-ADDRESSBOOKSERVER-MEMBER": {{Text: "a1"}},
 		"EMAIL":                      {{Text: "team@example.org"}},
@@ -57,7 +59,7 @@ func TestCardRefsReadTheCardsLinkProperties(t *testing.T) {
 	// In the order of the properties, as linkProps names them: RELATED,
 	// MEMBER, then Apple's group property.
 	want := []namedRef{
-		{UID: "R1", Label: "spouse", Via: "card"}, {UID: "m1", Via: "card", Member: true},
+		{UID: "R1", Label: "spouse", Via: "card"}, {UID: "R2", Label: "colleague", Via: "card"}, {UID: "m1", Via: "card", Member: true},
 		{UID: "m2", Via: "card", Member: true}, {UID: "a1", Via: "card", Member: true},
 	}
 	if len(got) != len(want) {
@@ -100,5 +102,29 @@ func TestMentionsAreKeptWithTheList(t *testing.T) {
 	}
 	if len(got["note"]) != 1 || got["note"][0].UID != "anna" {
 		t.Errorf("the note's mentions = %v, want [anna]", got["note"])
+	}
+}
+
+// The row's excerpt names the person the way a reader does — the link's words
+// after an @ — and never cuts a letter in two: the set is Cyrillic, and a cut
+// by bytes would leave half a letter at the edge.
+func TestTheExcerptShowsTheWordsOfTheLink(t *testing.T) {
+	text := "Уточнить у [Анна Ковалёва](urn:uuid:anna) про две недели на вёрстку после сдачи текста, а потом ещё про обложку и выходные."
+	got := excerptAround(text, "anna")
+	if strings.Contains(got, "urn:uuid") || strings.Contains(got, "](") {
+		t.Errorf("the excerpt keeps the Markdown: %q", got)
+	}
+	if !strings.Contains(got, "@Анна Ковалёва") || !strings.HasPrefix(got, "Уточнить") {
+		t.Errorf("the excerpt = %q, want the words around @Анна Ковалёва", got)
+	}
+	if !utf8.ValidString(got) || strings.HasSuffix(got, "\ufffd") {
+		t.Errorf("the excerpt broke a letter: %q", got)
+	}
+	if long := excerptAround(strings.Repeat("слово ", 40)+"[Анна](urn:uuid:anna)"+strings.Repeat(" дальше", 20), "anna"); len([]rune(long)) > 161 || !strings.HasSuffix(long, "…") {
+		t.Errorf("a long excerpt is %d runes: %q", len([]rune(long)), long)
+	}
+	// A text that does not name the card gives nothing, and so does an empty one.
+	if excerptAround("Просто текст без ссылки.", "anna") != "" || excerptAround("", "anna") != "" {
+		t.Error("a text without the link gave an excerpt")
 	}
 }

@@ -14,6 +14,7 @@ package web
 import (
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/internal/provider/cal"
@@ -77,8 +78,11 @@ type namedRef struct {
 // names. The values are read by splitUIDRef, so a bare UID and urn:uuid: are
 // one thing, and a value that names nothing is no mention.
 //
-// Apple ties a label to its value by the vCard group (item1.RELATED with
-// item1.X-ABLABEL:spouse), as contact_dates.go reads the dates' labels.
+// The label comes from TYPE, where vCard 4.0 writes it
+// (RELATED;TYPE=colleague:urn:uuid:…), and from Apple's X-ABLABEL, which
+// ties a label to its value by the vCard group (item1.RELATED with
+// item1.X-ABLABEL:spouse), as contact_dates.go reads the dates' labels. The
+// Apple one wins: it is what a person typed, and TYPE may also carry a role.
 func cardRefs(obj *model.Object) []namedRef {
 	if obj == nil {
 		return nil
@@ -98,8 +102,12 @@ func cardRefs(obj *model.Object) []namedRef {
 				continue
 			}
 			seen[uid] = true
+			label := labels[v.Group]
+			if label == "" {
+				label = strings.TrimSpace(v.Params["TYPE"])
+			}
 			out = append(out, namedRef{
-				UID: uid, Label: labels[v.Group], Via: "card",
+				UID: uid, Label: label, Via: "card",
 				Member: prop != "RELATED",
 			})
 		}
@@ -143,10 +151,12 @@ func mentionsOf(obj *model.Object) []namedRef {
 }
 
 // excerptAround is the text around the first @-link to uid, short: «…пишет
-// @Анна Ковалёва к вторнику…». The words of the link are the text's own; a
-// text without the link gives nothing.
+// @Анна Ковалёва к вторнику…». The link stands as a person sees it — its
+// words, named with @ — not as its Markdown is written (mentions-2 draws the
+// words); a text without the link gives nothing. Cut by runes: the set is
+// Cyrillic, and a byte cut would break a letter.
 func excerptAround(text, uid string) string {
-	const before, after, width = 24, 40, 160
+	const before, after, width = 20, 40, 160
 	if text == "" || uid == "" {
 		return ""
 	}
@@ -155,24 +165,20 @@ func excerptAround(text, uid string) string {
 		if target != uid {
 			continue
 		}
-		start, end := m[0]-before, m[1]+after
-		if start < 0 {
-			start = 0
-		}
-		if end > len(text) {
-			end = len(text)
-		}
-		cut := text[start:end]
-		// Whole words at the edges, and one line: the row is one line.
-		cut = strings.Join(strings.Fields(cut), " ")
+		words := strings.Join(strings.Fields(text[m[2]:m[3]]), " ")
+		plain := text[:m[0]] + "@" + words + text[m[1]:]
+		r := []rune(plain)
+		pos, n := utf8.RuneCountInString(plain[:m[0]]), utf8.RuneCountInString("@"+words)
+		start, end := max(pos-before, 0), min(pos+n+after, len(r))
+		cut := strings.Join(strings.Fields(string(r[start:end])), " ")
 		if start > 0 {
 			cut = "…" + cut
 		}
-		if end < len(text) {
+		if end < len(r) {
 			cut += "…"
 		}
-		if len(cut) > width {
-			cut = cut[:width] + "…"
+		if c := []rune(cut); len(c) > width {
+			cut = string(c[:width]) + "…"
 		}
 		return cut
 	}

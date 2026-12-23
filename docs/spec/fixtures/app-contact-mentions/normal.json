@@ -1,0 +1,846 @@
+{
+  "actions": [
+    {
+      "enabled": true,
+      "href": "/app/notes/quick?related=4f2b-9c31-a0e7",
+      "icon": "i-quill",
+      "id": "mentions.note",
+      "label": "Write a note",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline",
+      "icon": "i-clock",
+      "id": "mentions.timeline",
+      "label": "Timeline",
+      "method": "GET"
+    }
+  ],
+  "avatar": {
+    "colour": "#8c6239",
+    "href": "",
+    "initials": "АК"
+  },
+  "back": null,
+  "bar": {
+    "actions": [],
+    "columns": {
+      "form": {
+        "action": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/mentions/columns",
+        "actions": [
+          {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/mentions/columns",
+            "id": "columns.apply",
+            "label": "Apply",
+            "method": "POST",
+            "primary": true
+          },
+          {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/mentions/columns",
+            "id": "columns.default",
+            "label": "Reset to defaults",
+            "method": "POST"
+          }
+        ],
+        "errors": [],
+        "method": "POST",
+        "sets": [
+          {
+            "legend": "",
+            "rows": [
+              {
+                "add": null,
+                "error": "",
+                "extra": null,
+                "hint": "",
+                "kind": "hidden",
+                "label": "",
+                "name": "_csrf",
+                "options": [],
+                "readOnly": false,
+                "required": false,
+                "value": "csrf"
+              }
+            ],
+            "unfold": null
+          }
+        ]
+      },
+      "icon": "i-cols",
+      "items": [
+        {
+          "aside": "always",
+          "fixed": true,
+          "id": "title",
+          "label": "Title",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "date",
+          "label": "Date",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "kind",
+          "label": "Kind",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "source",
+          "label": "Source",
+          "on": true
+        }
+      ],
+      "label": "Columns"
+    },
+    "compact": null,
+    "drop": null,
+    "filter": "",
+    "filterForm": null,
+    "loaded": 8,
+    "range": null,
+    "segments": [
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/mentions",
+        "id": "mentions.kind.all",
+        "label": "All",
+        "method": "GET",
+        "on": true,
+        "tally": "8"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/mentions?kind=contact",
+        "id": "mentions.kind.contact",
+        "label": "Cards",
+        "method": "GET",
+        "tally": "4"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/mentions?kind=event",
+        "id": "mentions.kind.event",
+        "label": "Events",
+        "method": "GET",
+        "tally": "1"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/mentions?kind=task",
+        "id": "mentions.kind.task",
+        "label": "Tasks",
+        "method": "GET",
+        "tally": "1"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/mentions?kind=note",
+        "id": "mentions.kind.note",
+        "label": "Notes",
+        "method": "GET",
+        "tally": "2"
+      }
+    ],
+    "selected": 0,
+    "total": null
+  },
+  "details": null,
+  "empty": "",
+  "groups": [
+    {
+      "count": 3,
+      "rows": [
+        {
+          "colour": "#4a6b52",
+          "href": "/app/contacts/a-nc-home/kontakty/9a1c-03de-77f2",
+          "kind": "contact",
+          "stamp": "nextcloud · Контакты",
+          "target": "details",
+          "title": "Алексей Смирнов",
+          "when": "—",
+          "why": [
+            {
+              "text": "names them as spouse"
+            }
+          ]
+        },
+        {
+          "colour": "#6b4e7a",
+          "href": "/app/contacts/a-rad-vps/komanda/d41a-6f30-92be",
+          "kind": "contact",
+          "stamp": "radicale · vps · Команда",
+          "target": "details",
+          "title": "Артём Белов",
+          "when": "—",
+          "why": [
+            {
+              "text": "names them as colleague"
+            }
+          ]
+        },
+        {
+          "colour": "#4a6b52",
+          "href": "/app/contacts/a-nc-home/kontakty/editors",
+          "kind": "contact",
+          "stamp": "nextcloud · Контакты",
+          "target": "details",
+          "title": "Редакция «Слово»",
+          "when": "—",
+          "why": [
+            {
+              "text": "lists them as a member"
+            }
+          ]
+        }
+      ],
+      "rubric": "In other cards"
+    },
+    {
+      "count": 5,
+      "rows": [
+        {
+          "colour": "#4a6b52",
+          "href": "/app/contacts/a-nc-home/kontakty/a90d-5512-4e83",
+          "kind": "contact",
+          "stamp": "nextcloud · Контакты",
+          "target": "details",
+          "title": "Виктор Гончаров",
+          "when": "—",
+          "why": [
+            {
+              "text": "Познакомила "
+            },
+            {
+              "mark": "accent",
+              "text": "@Анна"
+            },
+            {
+              "text": " Ковалёва с командой."
+            }
+          ]
+        },
+        {
+          "colour": "#4a6b52",
+          "href": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64",
+          "kind": "note",
+          "stamp": "nextcloud · Записи",
+          "target": "details",
+          "title": "Заметка со встречи 10.08",
+          "when": "10 Aug",
+          "why": [
+            {
+              "text": "Договорились "
+            },
+            {
+              "mark": "accent",
+              "text": "@Анна"
+            },
+            {
+              "text": " Ковалёва заморозить ветку в среду. Письмо польз…"
+            }
+          ]
+        },
+        {
+          "colour": "#4a6b52",
+          "href": "/app/tasks/a-nc-home/dela/bb20-4c17-8a52",
+          "kind": "task",
+          "stamp": "nextcloud · Дела",
+          "target": "details",
+          "title": "Ответить подрядчику по смете",
+          "when": "8 Aug",
+          "why": [
+            {
+              "text": "Уточнить у "
+            },
+            {
+              "mark": "accent",
+              "text": "@Анна"
+            },
+            {
+              "text": " Ковалёва."
+            }
+          ]
+        },
+        {
+          "colour": "#4a6b52",
+          "href": "/app/notes/a-nc-home/zapisi/6d93-21b4-c517",
+          "kind": "note",
+          "stamp": "nextcloud · Записи",
+          "target": "details",
+          "title": "Про сроки по сборнику",
+          "when": "21 Jul",
+          "why": [
+            {
+              "text": "Уточнить у "
+            },
+            {
+              "mark": "accent",
+              "text": "@Анна"
+            },
+            {
+              "text": " Ковалёва про две недели на вёрстку после сдачи т…"
+            }
+          ]
+        },
+        {
+          "colour": "#4a6b52",
+          "href": "/app/calendar/a-nc-home/lichnyj/8f1c-4a02-b7d3",
+          "kind": "event",
+          "stamp": "nextcloud · Личный",
+          "target": "details",
+          "title": "Синк-ап по релизу",
+          "when": "10 Aug",
+          "why": [
+            {
+              "text": "…оставшиеся блокеры "
+            },
+            {
+              "mark": "accent",
+              "text": "@Анна"
+            },
+            {
+              "text": " Ковалёва, дату заморозки и кто пишет письмо поль…"
+            }
+          ]
+        }
+      ],
+      "rubric": "Named with @"
+    }
+  ],
+  "linked": null,
+  "look": {
+    "compact": false,
+    "panel": true,
+    "source": true,
+    "theme": "auto",
+    "wide": false
+  },
+  "name": "Анна Ковалёва",
+  "note": "",
+  "notices": [],
+  "poll": {
+    "actions": [
+      {
+        "csrf": "csrf",
+        "enabled": false,
+        "href": "/app/search/progress/t-task/cancel",
+        "id": "poll.stop",
+        "label": "Stop",
+        "method": "POST",
+        "reason": "The mentions has finished.",
+        "target": "poll"
+      },
+      {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/mentions?again=1",
+        "id": "poll.again",
+        "label": "Look again",
+        "method": "GET"
+      }
+    ],
+    "answeredAt": "10 August, 17:06",
+    "aside": "just now",
+    "every": 700,
+    "failed": "1 failed",
+    "note": "",
+    "percent": 100,
+    "poll": "/app/search/progress/t-task/poll",
+    "retryAll": null,
+    "running": false,
+    "short": "13 of 14 · 8 mentions",
+    "sources": [
+      {
+        "colour": "#4a6b52",
+        "count": 3,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Контакты",
+        "state": "done"
+      },
+      {
+        "colour": "#a05a2c",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Архив",
+        "state": "empty"
+      },
+      {
+        "colour": "#6b4e7a",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "radicale · vps · Команда",
+        "state": "done"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Дела",
+        "state": "done"
+      },
+      {
+        "colour": "#3f6e8c",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Работа",
+        "state": "empty"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 2,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Записи",
+        "state": "done"
+      },
+      {
+        "colour": "#6b4e7a",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Дневник",
+        "state": "empty"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Личный",
+        "state": "done"
+      },
+      {
+        "colour": "#6b4e7a",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "radicale · vps · Проекты",
+        "state": "empty"
+      },
+      {
+        "colour": "#8c6239",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "radicale · vps · Дежурства",
+        "state": "empty"
+      },
+      {
+        "answer": "REPORT /alice/calendars/obshchij/ → 401 Unauthorized: the saved password was refused. Open Connections to update it.",
+        "colour": "#9a9280",
+        "count": null,
+        "fromCache": false,
+        "message": "The server answered 401 Unauthorized.",
+        "retry": {
+          "csrf": "csrf",
+          "enabled": true,
+          "href": "/app/search/progress/t-task/retry?source=a-baikal%3Aobshchij",
+          "id": "source.retry",
+          "label": "Retry",
+          "method": "POST",
+          "target": "poll"
+        },
+        "stamp": "baikal · Общий",
+        "state": "error"
+      },
+      {
+        "colour": "#8c6239",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "feeds.example · Праздники РФ",
+        "state": "empty"
+      },
+      {
+        "colour": "#9a9280",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Files",
+        "state": "empty"
+      },
+      {
+        "colour": "#a05a2c",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "sftpgo · vps · Files",
+        "state": "empty"
+      }
+    ],
+    "stream": "/app/search/progress/t-task",
+    "summary": [
+      {
+        "text": "Polled · 13 of 14 answered · 8 mentions"
+      }
+    ],
+    "taskID": "t-task"
+  },
+  "print": {
+    "range": "",
+    "taken": "",
+    "title": ""
+  },
+  "rail": {
+    "about": {
+      "build": "0.0.1 · 786949a",
+      "enabled": true,
+      "href": "/about",
+      "id": "about",
+      "label": "Carrel",
+      "method": "GET"
+    },
+    "davloom": "davloom · running · 0 devices",
+    "foot": [],
+    "nav": [
+      {
+        "count": 11,
+        "enabled": true,
+        "href": "/app/contacts",
+        "icon": "i-con",
+        "id": "nav.contacts",
+        "label": "Contacts",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "count": 10,
+        "enabled": true,
+        "href": "/app/calendar",
+        "icon": "i-cal",
+        "id": "nav.calendar",
+        "label": "Events",
+        "method": "GET"
+      },
+      {
+        "count": 3,
+        "enabled": true,
+        "href": "/app/tasks",
+        "icon": "i-task",
+        "id": "nav.tasks",
+        "label": "Tasks",
+        "method": "GET"
+      },
+      {
+        "count": 19,
+        "enabled": true,
+        "href": "/app/notes",
+        "icon": "i-note",
+        "id": "nav.notes",
+        "label": "Notes",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/files",
+        "icon": "i-file",
+        "id": "nav.files",
+        "label": "Files",
+        "method": "GET"
+      },
+      {
+        "count": 3,
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "nav.duplicates",
+        "label": "Duplicates",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty",
+        "icon": "i-back",
+        "id": "nav.back",
+        "label": "Back to list",
+        "method": "GET"
+      }
+    ],
+    "note": "",
+    "sections": [
+      {
+        "account": "Where to look",
+        "accountID": "",
+        "rows": [
+          {
+            "colour": "",
+            "count": 8,
+            "detail": "",
+            "feed": false,
+            "href": "",
+            "label": "All sources",
+            "on": true,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "part"
+          },
+          {
+            "colour": "#4a6b52",
+            "count": 3,
+            "detail": "",
+            "feed": false,
+            "href": "/app/contacts/a-nc-home/kontakty",
+            "label": "Контакты",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#6b4e7a",
+            "count": 1,
+            "detail": "",
+            "feed": false,
+            "href": "/app/contacts/a-rad-vps/komanda",
+            "label": "Команда",
+            "on": false,
+            "readOnly": true,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#4a6b52",
+            "count": 1,
+            "detail": "",
+            "feed": false,
+            "href": "/app/tasks/a-nc-home/dela",
+            "label": "Дела",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#4a6b52",
+            "count": 2,
+            "detail": "",
+            "feed": false,
+            "href": "/app/notes/a-nc-home/zapisi",
+            "label": "Записи",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#4a6b52",
+            "count": 1,
+            "detail": "",
+            "feed": false,
+            "href": "/app/calendar/a-nc-home/lichnyj",
+            "label": "Личный",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#9a9280",
+            "count": null,
+            "detail": "401 Unauthorized — the saved password was refused. Open Connections to update it.",
+            "feed": false,
+            "href": "/app/calendar/a-baikal/obshchij",
+            "label": "Общий",
+            "on": false,
+            "readOnly": false,
+            "state": "unavailable",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      }
+    ],
+    "shortcuts": [],
+    "tags": [],
+    "ticks": {
+      "action": "/app/sources/contacts",
+      "actions": [],
+      "errors": [],
+      "method": "POST",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "_csrf",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "csrf"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "back",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7"
+            }
+          ],
+          "unfold": null
+        }
+      ],
+      "target": "rail"
+    }
+  },
+  "subtitle": "Издательство «Слово» · Выпускающий редактор",
+  "title": "Анна Ковалёва · Mentions",
+  "top": {
+    "lock": null,
+    "new": {
+      "arrow": [
+        {
+          "enabled": true,
+          "href": "/app/contacts/quick",
+          "icon": "i-con",
+          "id": "new.contacts",
+          "label": "Contact",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/calendar/quick",
+          "icon": "i-cal",
+          "id": "new.calendar",
+          "label": "Event",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/tasks/quick",
+          "icon": "i-task",
+          "id": "new.tasks",
+          "label": "Task",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/files/picker?for=upload",
+          "icon": "i-upload",
+          "id": "new.upload",
+          "label": "Upload file",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/compose",
+          "icon": "i-mail",
+          "id": "new.letter",
+          "label": "Letter",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        }
+      ],
+      "enabled": true,
+      "href": "/app/notes/quick",
+      "icon": "i-quill",
+      "id": "new.notes",
+      "label": "New note",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    "refresh": {
+      "action": {
+        "enabled": true,
+        "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/mentions?again=1",
+        "icon": "i-refresh",
+        "id": "poll.again",
+        "label": "Refresh",
+        "method": "GET"
+      },
+      "answered": "just now",
+      "running": false
+    },
+    "search": {
+      "action": "/app/search",
+      "history": [],
+      "jump": [],
+      "name": "q",
+      "query": "",
+      "whole": []
+    },
+    "signed": {
+      "instance": "carrel.example",
+      "local": true,
+      "login": "mix"
+    },
+    "unlocked": null,
+    "user": [
+      {
+        "enabled": true,
+        "href": "/app/settings/account",
+        "icon": "i-gear",
+        "id": "user.settings",
+        "label": "Settings",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/admin/",
+        "icon": "i-adm",
+        "id": "user.admin",
+        "label": "Administration",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/logout",
+        "id": "user.logout",
+        "label": "Sign out",
+        "method": "POST",
+        "separator": true
+      }
+    ],
+    "userHref": "/app/settings/account"
+  },
+  "uid": "4f2b-9c31-a0e7"
+}

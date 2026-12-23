@@ -69,6 +69,7 @@ var fixtureTypes = map[string]func() any{
 	"app-contact-new":                     func() any { return &ContactEditPage{} },
 	"app-contact-rewrite":                 func() any { return &RewriteSheet{} },
 	"app-contact-timeline":                func() any { return &ContactTimelinePage{} },
+	"app-contact-mentions":                func() any { return &MentionsPage{} },
 	"app-contacts":                        func() any { return &ContactsListPage{} },
 	"app-contacts-one":                    func() any { return &ContactsListPage{} },
 	"app-contacts-suggest":                func() any { return &SuggestList{} },

@@ -18,6 +18,22 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.46 — 2026-12-23
+
+**both** — the mentions screen as the frame draws it (mockup 7.23,
+mentions-2): a search for one person over the ticked sources, as the timeline
+is, instead of a reading of the session's index. The fanout asks every
+collection, the bar of the poll says what it asked and who did not answer,
+and the rows stand in the frame's two groups — «In other cards» (cards that
+relate to the person or list them as a member) and «Named with @» (records
+whose text links the card). «Where to look» names only the sources the search
+found something in, plus the ones that did not answer; «All sources» counts
+what was found. The @-line's excerpt comes in pieces, the name in the accent
+(`RunAccent` → `tc-dim--accent`), and «Columns» stands on the strip with its
+own choice. No panel: the frame draws none. `TestTheMentionsScreenSaysWhoNamesThePerson`,
+`TestTheMentionsScreenSaysWhatWasNotRead`, the fixture
+`app-contact-mentions/normal.json`.
+
 ## v0.6.45 — 2026-12-23
 
 **server** — the screen of the mentions, `GET /app/contacts/{account}/{col}/{uid}/mentions`

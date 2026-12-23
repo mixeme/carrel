@@ -42,6 +42,10 @@ func Inlines(r view.Runs) []w.Inline {
 			out = append(out, w.Strong(p.Text))
 		case view.RunDanger:
 			out = append(out, w.Span{Face: w.FaceDanger, Text: string(p.Text)})
+		case view.RunAccent:
+			// The good outcome, the main thing: «@Анна Ковалёва» in the
+			// excerpt of a mention's row (tc-dim--accent, mentions-2).
+			out = append(out, w.Span{Face: w.FaceAccent, Text: string(p.Text)})
 		default:
 			out = append(out, w.Text(p.Text))
 		}

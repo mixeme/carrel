@@ -1465,6 +1465,8 @@ func (s *Server) openSearchTask(w http.ResponseWriter, r *http.Request) (*sessio
 		return sess, v.Task, owner, true
 	case *timelineTask:
 		return sess, v.Task, timelineOwner(v), true
+	case *mentionsTask:
+		return sess, v.Task, mentionsOwner(v), true
 	}
 	s.notFound(w, r)
 	return nil, nil, pollOwner{}, false
@@ -1660,6 +1662,8 @@ func (s *Server) pageAtTheEnd(r *http.Request, t any, query url.Values) (any, bo
 	case *fanout.Task:
 		at = searchHref(v.Snapshot().Query.Text)
 	case *timelineTask:
+		at = v.page
+	case *mentionsTask:
 		at = v.page
 	case *listTask:
 		at = withQuery(v.page, "task", v.ID())

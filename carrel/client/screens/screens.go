@@ -29,6 +29,7 @@ import (
 	"carrel.dev/carrel/client/screens/login"
 	"carrel.dev/carrel/client/screens/mail"
 	"carrel.dev/carrel/client/screens/mailbox"
+	"carrel.dev/carrel/client/screens/mentions"
 	"carrel.dev/carrel/client/screens/move"
 	"carrel.dev/carrel/client/screens/note"
 	"carrel.dev/carrel/client/screens/notes"
@@ -461,6 +462,14 @@ var All = []Screen{
 			return nil // nothing on paper is pressed
 		},
 		Waits: []Wait{},
+	},
+	{
+		Model:  func() any { return new(view.MentionsPage) },
+		Frames: []string{"mentions-2"},
+		Draw:   func(model any) Root { return mentions.Screen(model.(*view.MentionsPage)) },
+		Title:  func(model any) string { return string(model.(*view.MentionsPage).Title) },
+		Forms:  func(model any) []widget.PostForm { return mentions.Forms(model.(*view.MentionsPage)) },
+		Waits:  []Wait{},
 	},
 	{
 		Model:  func() any { return new(view.ContactTimelinePage) },

@@ -64,21 +64,18 @@ type TimelineGroup struct {
 }
 
 // MentionsPage — упоминания человека (mockup 7.23, mentions-2): где его
-// назвали, а не где он участвует (это хронология). Свой экран, как
-// хронология, по тому же устройству — шапка с карточкой в панели, полоса с
-// видами по родам, группы строк.
+// назвали, а не где он участвует (это хронология). Свой экран, устроенный
+// как хронология, — шапка, полоса с видами по родам, полоса опроса, группы
+// строк, — но без панели: кадр mentions-2 панели не рисует.
 type MentionsPage struct {
 	Shell
 	UID      string  `json:"uid"`
 	Name     Text    `json:"name"`
+	Avatar   *Avatar `json:"avatar"`   // фотография шапки; nil — без неё
 	Subtitle Text    `json:"subtitle"` // где и кем, как у карточки
 	Linked   *Badge  `json:"linked"`   // «in 2 books»; nil — человек в одной книге
-	Card     Details `json:"card"`     // карточка в панели, контекст экрана
-	// CardClosed — панель закрыта крестиком без сценариев (Card.Close,
-	// ?card=0): Card пуст, панели нет; прочие ссылки экрана открывают её снова
-	CardClosed bool    `json:"cardClosed"`
-	Bar        ListBar `json:"bar"`
-	Poll       PollBar `json:"poll"` // поиск по одному человеку, как хронология
+	Bar      ListBar `json:"bar"`
+	Poll     PollBar `json:"poll"` // поиск по одному человеку, как хронология
 	// Groups are the mentions by how they name the person: other cards first,
 	// then the @-links of texts.
 	Groups []MentionsGroup `json:"groups"`
@@ -101,8 +98,9 @@ type MentionsGroup struct {
 
 // MentionsRow is one mention: a record that names the person. When is the
 // row's lead («10 Aug», or «—» for a card without a date), Title the record,
-// Why how it names them («names her as spouse», «lists her as a member», or
-// the excerpt of the @-link), Kind the record's kind, Stamp its collection.
+// Why how it names them («names them as spouse», «lists them as a member», or
+// the excerpt of the @-link — its pieces, the name in the accent, mentions-2),
+// Kind the record's kind, Stamp its collection.
 type MentionsRow struct {
 	Href   string `json:"href"`
 	Target string `json:"target,omitempty"` // details: карточка записи в панели
@@ -110,7 +108,7 @@ type MentionsRow struct {
 	Kind   Kind   `json:"kind"`
 	When   Text   `json:"when"`
 	Title  Text   `json:"title"`
-	Why    Text   `json:"why"`
+	Why    Runs   `json:"why"`
 	Stamp  Stamp  `json:"stamp"`
 }
 

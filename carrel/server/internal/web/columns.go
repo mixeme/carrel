@@ -69,6 +69,9 @@ var listColumns = map[string][]listColumn{
 	"timeline": {
 		{"title", "Title", true}, {"date", "Date", true}, {"kind", "Kind", true}, {"source", "Source", true},
 	},
+	"mentions": {
+		{"title", "Title", true}, {"date", "Date", true}, {"kind", "Kind", true}, {"source", "Source", true},
+	},
 }
 
 // recordSections are the sections of records, whose lists are a combined
@@ -420,6 +423,16 @@ func (s *Server) postTimelineColumns(w http.ResponseWriter, r *http.Request) {
 	}
 	s.saveColumns(w, r, "timeline", "/app/contacts/"+url.PathEscape(r.PathValue("account"))+"/"+url.PathEscape(r.PathValue("col"))+
 		"/"+url.PathEscape(r.PathValue("uid"))+"/timeline", false)
+}
+
+// postMentionsColumns is the Columns menu of the mentions screen
+// (mentions-2), chosen as the timeline's (s-contacts-25).
+func (s *Server) postMentionsColumns(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.requireLogin(w, r); !ok {
+		return
+	}
+	s.saveColumns(w, r, "mentions", "/app/contacts/"+url.PathEscape(r.PathValue("account"))+"/"+url.PathEscape(r.PathValue("col"))+
+		"/"+url.PathEscape(r.PathValue("uid"))+"/mentions", false)
 }
 
 func (s *Server) postAdminColumns(w http.ResponseWriter, r *http.Request) {

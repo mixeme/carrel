@@ -91,6 +91,7 @@ func (s *Server) registerRoutes() {
 		s.handle("POST /app/"+segment+"/{account}/{col}/columns", collectionColumnsHandler(segment))
 	}
 	s.handle("POST /app/contacts/{account}/{col}/{uid}/timeline/columns", (*Server).postTimelineColumns)
+	s.handle("POST /app/contacts/{account}/{col}/{uid}/mentions/columns", (*Server).postMentionsColumns)
 
 	s.handle("GET /app/contacts/suggest", (*Server).getContactsSuggest)
 	// The suggestions of Related to (s-tasks-10, s-notes-20): the record's

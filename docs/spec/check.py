@@ -279,6 +279,7 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     "app-publish": "/app/publish",
     "app-password": "/app/password",
     "app-contact-timeline": "/app/contacts/{account}/{col}/{uid}/timeline",
+    "app-contact-mentions": "/app/contacts/{account}/{col}/{uid}/mentions",
     "app-photo-preview": "/app/contacts/{account}/{col}/{uid}/photo-preview",
     "app-contact-new": "/app/contacts/{account}/{col}/new",
     "app-event-new": "/app/calendar/{account}/{col}/new",
@@ -386,6 +387,10 @@ STATE_FRAME = {
     # карточка оставшейся записи с уведомлением и перечнем перенаправленных;
     # кадр — фрагмент без адреса.
     "app-contact/merged": "s-dup-8",
+    # Упоминания (раздел 7.23 макета): кадр mentions-2 нарисован, но маршрута
+    # в data-screen не называет — экран держится кадром по фикстуре (задача
+    # Typecase 329).
+    "app-contact-mentions/normal": "mentions-2",
     "app-contact-linked/normal": "s-contacts-33",
     "app-event-linked/normal": "s-agenda-25",
     "app-task-linked/normal": "s-tasks-17",

@@ -279,6 +279,9 @@ const (
 	// RunCode — имя протокола в подсказке, кодом: «.well-known» у Server
 	// URL (s-profile-2)
 	RunCode RunMark = "code"
+	// RunAccent — сказанное хорошо или главное: «@Анна Ковалёва» в отрывке
+	// строки упоминаний (tc-dim--accent, mentions-2)
+	RunAccent RunMark = "accent"
 )
 
 // UnlockFor — ради чего лист пароля (UnlockSheet.For): по нему клиент

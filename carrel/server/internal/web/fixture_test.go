@@ -2622,6 +2622,80 @@ func TestFixtureContactTimeline(t *testing.T) {
 	app.compare(t, "app-contact-timeline/normal.json", app.h.do(get(anna+"/timeline", app.sess)))
 }
 
+// C-14.2: the mentions of one person (mockup 7.23, mentions-2) — the cards
+// that name them and the records whose text says @them. The set names nobody
+// in either way: the links are seeded here, on this test's own stand, so no
+// other fixture sees them.
+func TestFixtureContactMentions(t *testing.T) {
+	app := newMockupApp(t)
+	nc := app.servers["nextcloud"]
+	anna := "urn:uuid:4f2b-9c31-a0e7"
+	// A colleague, a spouse, and a group that lists her — the frame's three
+	// cards, in the set's own books.
+	link := func(uid, line string) {
+		at := davtest.AddressBookHome + "kontakty/" + uid + ".vcf"
+		nc.Seed(at, strings.Replace(setRecord(t, "nextcloud-home/kontakty.vcf", uid), "REV:", line+"\nREV:", 1))
+	}
+	// A spouse and a group that lists her — two of the frame's three cards;
+	// the third, a colleague, relates to her in «Команда» (radicale), where
+	// the frame's source says he is.
+	link("9a1c-03de-77f2", "RELATED;TYPE=spouse:"+anna)
+	nc.Seed(davtest.AddressBookHome+"kontakty/editors.vcf", "BEGIN:VCARD\nVERSION:4.0\nUID:editors\nFN:Редакция «Слово»\n"+
+		"KIND:group\nMEMBER:"+anna+"\nREV:20260612T101500Z\nEND:VCARD\n")
+	// Five records whose text names her with an @-link, as a person types it
+	// (mentions-2 draws five rows in «Named with @»): a note, an event, a
+	// task, a card's note, and a second note — and one card that relates to
+	// her in another book («Команда», radicale): the frame's «In other cards»
+	// draws Артём Белов from there.
+	seedAt := func(file, uid, anchor string) {
+		path := davtest.CalendarHome + map[string]string{
+			"nextcloud-home/zapisi.ics":  "zapisi/",
+			"nextcloud-home/lichnyj.ics": "lichnyj/",
+		}[file] + uid + ".ics"
+		body := setRecord(t, file, uid)
+		if !strings.Contains(body, anchor) {
+			t.Fatalf("%s: %s has no anchor %q", file, uid, anchor)
+		}
+		nc.Seed(path, refold(strings.Replace(body, anchor, anchor+" [Анна Ковалёва](urn:uuid:4f2b-9c31-a0e7)", 1)))
+	}
+	seedAt("nextcloud-home/zapisi.ics", "5c81-77aa-0d64", "DESCRIPTION:Договорились")
+	seedAt("nextcloud-home/lichnyj.ics", "8f1c-4a02-b7d3", "DESCRIPTION:Обсудить оставшиеся блокеры")
+	// The task lies in «Дела», as the frame's source says. It is a record of
+	// its own rather than one of the set's edited: the set's tasks carry
+	// attachments several kilobytes long, and an edit that leaves one of
+	// them unfolded makes the whole collection unreadable (the server
+	// answers 500 on it).
+	nc.Seed(davtest.CalendarHome+"dela/bb20-4c17-8a52.ics", "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//T//EN\n"+
+		"BEGIN:VTODO\nUID:bb20-4c17-8a52\nDTSTAMP:20260810T060000Z\nSUMMARY:Ответить подрядчику по смете\n"+
+		"DUE;VALUE=DATE:20260808\nDESCRIPTION:Уточнить у [Анна Ковалёва](urn:uuid:4f2b-9c31-a0e7).\n"+
+		"END:VTODO\nEND:VCALENDAR\n")
+	nc.Seed(davtest.AddressBookHome+"kontakty/a90d-5512-4e83.vcf", refold(
+		strings.Replace(setRecord(t, "nextcloud-home/kontakty.vcf", "a90d-5512-4e83"), "REV:",
+			"NOTE:Познакомила [Анна Ковалёва](urn:uuid:4f2b-9c31-a0e7) с командой.\nREV:", 1)))
+	nc.Seed(davtest.CalendarHome+"zapisi/6d93-21b4-c517.ics", refold(
+		strings.Replace(setRecord(t, "nextcloud-home/zapisi.ics", "6d93-21b4-c517"),
+			"DESCRIPTION:Анна просит две недели", "DESCRIPTION:Уточнить у [Анна Ковалёва](urn:uuid:4f2b-9c31-a0e7) про две недели", 1)))
+	rad := app.servers["radicale · vps"]
+	rad.Seed(davtest.AddressBookHome+"komanda/d41a-6f30-92be.vcf", refold(
+		strings.Replace(setRecord(t, "radicale-vps/komanda.vcf", "d41a-6f30-92be"), "REV:",
+			"RELATED;TYPE=colleague:urn:uuid:4f2b-9c31-a0e7\nREV:", 1)))
+
+	combined(t, app.h, app.sess, "/app/contacts", contactsPoll)
+	combined(t, app.h, app.sess, "/app/notes", notesPoll)
+	combined(t, app.h, app.sess, "/app/calendar?from=2026-08-10", func(p view.AgendaPage) *view.PollBar { return p.Poll })
+	combined(t, app.h, app.sess, "/app/tasks", tasksPoll)
+	app.h.srv.SetClock(mockupNow(t).Add(mockupSince))
+	here := app.listPath(t, "contacts", "kontakty") + "/4f2b-9c31-a0e7/mentions"
+	// The screen is a search (mentions-2): its rows stand when the poll is
+	// over, as the timeline's fixture waits for its own (TestFixtureContactTimeline).
+	first := decode[view.MentionsPage](t, app.h.do(get(here, app.sess)))
+	if first.Poll.TaskID == "" {
+		t.Fatal("the screen started no search")
+	}
+	waitPoll(t, app.h, app.sess, first.Poll.TaskID, nil)
+	app.compare(t, "app-contact-mentions/normal.json", app.h.do(get(here, app.sess)))
+}
+
 // C-14.2: the screens of one record that are neither its card nor its form,
 // and the screens the shell opens over a list.
 func TestFixtureMoreOfTheShell(t *testing.T) {
@@ -4652,4 +4726,55 @@ func TestFixtureOffline(t *testing.T) {
 	app := &mockupApp{h: newHarness(t), byAccount: map[string]string{}, byPath: map[string]string{}}
 	app.h.admin("mix", "password123")
 	app.compare(t, "offline/normal.json", app.h.do(get(render.OfflinePath, nil)))
+}
+
+// refold folds a record's content lines to 75 octets again, as a client
+// writes them (RFC 5545 §3.1, RFC 6350 §3.2): a line added by a test may be
+// longer, and Cyrillic letters take two bytes each — an over-long line makes
+// the record unreadable, and the source it lies in answers 500.
+func refold(rec string) string {
+	var out []string
+	for _, line := range strings.Split(strings.TrimRight(rec, "\n"), "\n") {
+		// An already folded line is joined first, then folded anew.
+		if strings.HasPrefix(line, " ") && len(out) > 0 {
+			out[len(out)-1] += line[1:]
+			continue
+		}
+		out = append(out, line)
+	}
+	var b strings.Builder
+	for _, line := range out {
+		first, rest := true, line
+		for rest != "" {
+			room := 75
+			if !first {
+				room = 74 // the leading space takes one octet
+			}
+			n := 0
+			for n < len(rest) {
+				r := 1
+				for n+r < len(rest) && rest[n+r]&0xc0 == 0x80 {
+					r++
+				}
+				if n+r > room {
+					break
+				}
+				n += r
+			}
+			if n == 0 {
+				n = len(rest)
+			}
+			if !first {
+				b.WriteString(" ")
+			}
+			b.WriteString(rest[:n])
+			b.WriteString("\n")
+			rest = rest[n:]
+			first = false
+		}
+		if line == "" {
+			b.WriteString("\n")
+		}
+	}
+	return b.String()
 }
