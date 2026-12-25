@@ -2,7 +2,7 @@ package bind
 
 import (
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The pick of a server (task 309): a sheet's head names the server it reads

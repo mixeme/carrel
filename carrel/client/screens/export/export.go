@@ -8,7 +8,7 @@ package export
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The screen's words (U-1.3): the keys of the sheet's two answers.
@@ -22,30 +22,33 @@ const (
 //
 //   - The head: the icon, the title («Export»), where it is opened from,
 //     muted, pushed right (Subject).
-//   - The collections of the kind under the rubric («Which calendar»), each
-//     a radio under Target.Field with its mark and its server monospaced; one
-//     whose server does not answer off, with why in its server's place; the
-//     chosen one on.
+//   - The collections of the kind under the rubric («Which collections»),
+//     each a tick under Target.Field with its mark and its server; the ones
+//     the server says are ticked (On) are on.
 //   - A calendar's span: the whole of it or days, as segments (the whole one
 //     turns the days off), and the two days side by side.
 //   - The foot: Download — the form's button, the extension monospaced — with
 //     Enter, Cancel with Esc.
 func Sheet(p *view.ExportSheet) w.Sheet {
-	tree := w.Tree{}
-	for i, o := range p.Target.Options {
-		trail := string(o.Stamp)
-		if o.ReadOnly {
-			trail = string(o.Reason)
+	// The collections as ticks (s-agenda-30): each a checkbox of the form
+	// under Target.Field, ticked as the server says — the rail's choice.
+	rows := w.SheetTickRows{}
+	for _, o := range p.Target.Options {
+		ticked := w.TickedOff
+		if o.On {
+			ticked = w.TickedOn
 		}
-		row := w.TreeRow{Mark: &w.Mark{Colour: string(o.Colour)}, Label: string(o.Label), Unavailable: o.ReadOnly,
-			Send: w.Send{Name: p.Target.Field, Value: o.Value, One: true}, Trail: w.Mono{Text: trail, Variant: w.Mono10Dusty}}
-		if o.ID == p.Target.Chosen {
-			tree.On = i + 1
-		}
-		tree.Rows = append(tree.Rows, row)
+		rows.Items = append(rows.Items, w.TickRow{
+			Ticked: ticked,
+			Mark:   w.Mark{Colour: string(o.Colour)},
+			Label:  string(o.Label),
+			Meta:   string(o.Stamp),
+			Send:   w.Send{Name: p.Target.Field, Value: o.Value},
+		})
 	}
-	body := []w.SheetPart{w.Rubric{Text: string(p.Rubric)}, tree}
-	var days []w.LinePart
+	body := []w.SheetPart{w.Rubric{Text: string(p.Rubric)}, rows}
+	// What goes in and the days stand in one line (s-agenda-30).
+	var line []w.LinePart
 	for _, r := range bind.Rows(p.Form) {
 		switch r.Kind {
 		case view.InputRadio:
@@ -53,15 +56,15 @@ func Sheet(p *view.ExportSheet) w.Sheet {
 			for _, o := range r.Options {
 				seg.Options = append(seg.Options, w.SegOption{Label: string(o.Label), Value: o.Value, On: o.Selected, Disables: o.Disables})
 			}
-			body = append(body, w.Field{Label: string(r.Label), Parts: []w.FieldPart{seg}, Width: w.FieldW100})
+			line = append(line, w.Field{Label: string(r.Label), Parts: []w.FieldPart{seg}})
 		case view.InputDate:
-			days = append(days, bind.Field(r, w.FieldSM))
+			line = append(line, bind.Field(r, w.FieldSM))
 		default:
-			body = append(body, bind.Field(r, w.FieldW100))
+			line = append(line, bind.Field(r, w.FieldW100))
 		}
 	}
-	if len(days) > 0 {
-		body = append(body, w.Line{Items: days, Gap: w.LineGapNormal, Block: true})
+	if len(line) > 0 {
+		body = append(body, w.Line{Items: line, Gap: w.LineGapNormal})
 	}
 	var foot []w.SheetFootPart
 	for _, a := range p.Actions {

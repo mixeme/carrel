@@ -120,6 +120,8 @@ func (s *Server) recordDetails(c *collectionCtx, uid string, obj *model.Object) 
 	ops := s.recordOps(c.origin(), c.spec, uid, obj.ETag)
 	attach := s.attachOf(c, uid, obj.ETag)
 	d.Menu = ops.menu
+	// Edit in the panel's head carries its pencil, as on the record's page.
+	edit := pencil(ops.edit)
 	switch c.spec.kind {
 	case view.KindContact:
 		for _, f := range contactFieldsOf(obj) {
@@ -135,7 +137,7 @@ func (s *Server) recordDetails(c *collectionCtx, uid string, obj *model.Object) 
 		d.ForeignShow = s.foreignShow("contact.foreign", d.Foreign, c.recordPath(uid))
 		// Timeline: the person's records in time, beside Edit (s-contacts-1,
 		// components-14; Typecase's note 246 — one word for it).
-		d.Actions = shown(ops.edit, &view.Action{ID: "contact.timeline", Label: "Timeline",
+		d.Actions = shown(edit, &view.Action{ID: "contact.timeline", Label: "Timeline", Icon: "i-all",
 			Href: s.route(c.recordPath(uid) + "/timeline"), Method: "GET", Enabled: true}, ops.del)
 	case view.KindEvent:
 		page := s.eventPage(c, uid, obj, nil)
@@ -143,7 +145,7 @@ func (s *Server) recordDetails(c *collectionCtx, uid string, obj *model.Object) 
 		d.Fields = page.Fields
 		d.Body, d.Attendees, d.Attach, d.Related = page.Body, page.Attendees, page.Attach, page.Related
 		d.Source.Path, d.Source.Compared = page.Source.Path, page.Source.Compared
-		d.Actions = shown(ops.edit, attach, ops.del)
+		d.Actions = shown(edit, attach, ops.del)
 		if ops.del != nil && cal.HasRecurrence(obj) {
 			d.DeleteNote = seriesNote
 		}
@@ -160,7 +162,7 @@ func (s *Server) recordDetails(c *collectionCtx, uid string, obj *model.Object) 
 		}
 		d.Body, d.Attendees, d.Attach, d.Related = page.Body, page.Attendees, page.Attach, page.Related
 		d.Source.Path, d.Source.Compared = page.Source.Path, page.Source.Compared
-		d.Actions = shown(ops.edit, attach, ops.del)
+		d.Actions = shown(edit, attach, ops.del)
 	default:
 		page := s.notePage(c, uid, obj, nil)
 		// Where the note lies and when it was written, in one line under
@@ -170,7 +172,7 @@ func (s *Server) recordDetails(c *collectionCtx, uid string, obj *model.Object) 
 		d.Fields = tagsField(s.recordTags(c, obj))
 		// The page of the note is a bare icon beside Edit; the deletion is
 		// the last item of the menu (s-notes-12), not the foot of the panel.
-		d.Actions = shown(ops.edit, &view.Action{ID: "record.open", Label: "Open the note page", Icon: "i-expand",
+		d.Actions = shown(edit, &view.Action{ID: "record.open", Label: "Open the note page", Icon: "i-expand",
 			Href: s.route(c.recordPath(uid)), Method: "GET", Enabled: true}, attach)
 		if ops.del != nil {
 			d.Menu = append(slices.Clone(ops.menu), view.MenuItem{Separator: true, Action: *ops.del})
@@ -224,6 +226,18 @@ func primary(a *view.Action) *view.Action {
 	}
 	p := *a
 	p.Primary = true
+	return &p
+}
+
+// pencil is Edit with its pencil: the head of a record's page and the
+// head of its panel carry it alike (s-contacts-1, s-agenda-1, s-tasks-1,
+// s-notes-1). nil stays nil.
+func pencil(a *view.Action) *view.Action {
+	if a == nil {
+		return nil
+	}
+	p := *a
+	p.Icon = "i-pencil"
 	return &p
 }
 

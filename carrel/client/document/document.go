@@ -29,9 +29,9 @@ import (
 	"carrel.dev/carrel/client/screens"
 	"carrel.dev/carrel/server/render"
 	"carrel.dev/carrel/server/view"
-	"carrel.dev/typecase"
-	"carrel.dev/typecase/page"
-	"carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase"
+	"github.com/mixeme/typecase/page"
+	"github.com/mixeme/typecase/widget"
 )
 
 // Static is where the client serves Typecase's files, under the base path of

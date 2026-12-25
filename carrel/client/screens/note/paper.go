@@ -3,7 +3,7 @@ package note
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The words of the note on paper (print-5): the rubric of its files, their

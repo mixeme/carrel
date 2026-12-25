@@ -894,8 +894,20 @@ func (a *mockupApp) normalise(t *testing.T, body []byte) map[string]any {
 	s = regexp.MustCompile(`plan=r-[0-9A-Z]{10}`).ReplaceAllString(s, "plan=r-plan")
 	s = regexp.MustCompile(`transfer=q-[0-9A-Z]{10}`).ReplaceAllString(s, "transfer=q-transfer")
 	s = regexp.MustCompile(`u-[0-9A-Z]{10}`).ReplaceAllString(s, "u-mix")
-	// Another session's public ID in its End (account-1).
-	s = regexp.MustCompile(`op=end(\\u0026|&)s=[0-9a-f]{16}`).ReplaceAllString(s, "op=end${1}s=session")
+	// Another session's public ID in its End (account-1). Numbered in the
+	// order they appear, as jobs are: the forms of two sessions' rows are
+	// two forms.
+	sessions := map[string]string{}
+	s = regexp.MustCompile(`op=end(\\u0026|&)s=[0-9a-f]{16}`).ReplaceAllStringFunc(s, func(m string) string {
+		id := m[len(m)-16:]
+		if _, ok := sessions[id]; !ok {
+			sessions[id] = "session"
+			if n := len(sessions); n > 1 {
+				sessions[id] += strconv.Itoa(n)
+			}
+		}
+		return m[:len(m)-16] + sessions[id]
+	})
 	// How long a feed's fetch took on this machine (s-profile-1, -10) — past
 	// 100 ms in seconds, «0.1 s» (the Windows gates under load, 18.11.2026).
 	// Only the trace's: a «took» of seconds is the install report's (4.2 s).
@@ -1985,11 +1997,37 @@ func settingsState(t *testing.T, app *mockupApp) (work, home string) {
 			b.Attachments.Monthly = true
 		}
 	})
-	// Two sessions, this one marked (account-1): each the browser it came
-	// from.
+	// Three sessions, this one marked (account-1): each the browser or the
+	// device it came from. The two a sign-in secret opened have lost it:
+	// their rows say they no longer enter without the password.
 	app.sess.SetClient("Firefox · Windows", "203.0.113.7")
-	app.h.login("mix", "password123").SetClient("Edge · Windows", "203.0.113.8")
+	edge := app.h.login("mix", "password123")
+	edge.SetClient("Edge · Windows", "203.0.113.8")
+	edge.SetSignIn(deadSignIn(t, app, edge, store.SignInFromBrowser))
+	desk := app.h.login("mix", "password123")
+	desk.SetClient("Carrel desktop · Windows", "203.0.113.9")
+	desk.SetFromApp(true)
+	desk.SetSignIn(deadSignIn(t, app, desk, store.SignInFromApp))
 	return work, home
+}
+
+// deadSignIn issues a sign-in secret for the session's account and revokes
+// it at once: what the row of a session that entered without the password
+// and lost the secret shows (account-1).
+func deadSignIn(t *testing.T, app *mockupApp, sess *session.Session, from string) string {
+	t.Helper()
+	key, live := sess.DataKey()
+	if !live {
+		t.Fatal("the session is not live")
+	}
+	id, _, _, err := app.h.users.IssueSignInSecret(context.Background(), sess.AccountID(), key, "a client", from)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := app.h.users.RevokeSignInSecret(sess.AccountID(), id); err != nil {
+		t.Fatal(err)
+	}
+	return id
 }
 
 // settingsDevices is the instance of the settings' frames before any job:

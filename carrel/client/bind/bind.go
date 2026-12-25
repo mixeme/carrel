@@ -21,7 +21,7 @@ import (
 	"slices"
 
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // Inlines is a sentence of the model in its pieces, each in its face (C-6.2

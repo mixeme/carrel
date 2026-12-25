@@ -3,7 +3,7 @@ package contact
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The words of the card on paper (print-3): the rubric of what Carrel keeps

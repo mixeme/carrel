@@ -11,7 +11,7 @@ import (
 
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // listMain is the ID of the main the filter narrows as one types (Typecase's
@@ -54,6 +54,9 @@ const (
 // The names of the contract the screen places by (C-7): Attach the panel
 // puts in the rubric of attachments.
 const attachID = "attach.add"
+
+// openID is the action that opens the note's page (s-notes-33).
+const openID = "record.open"
 
 // faces are the faces the panel draws a note's text in (s-notes-1).
 var faces = bind.TextFaces{Lead: w.ProseRead, Tick: w.TickNudge, Code: w.MonoChip}
@@ -386,7 +389,8 @@ func side(d view.Details) *w.Side {
 		}
 		b := bind.Button(a, "")
 		b.Small = true
-		if b.Icon != "" {
+		if a.ID == openID {
+			// The page of the note is a bare icon beside Edit (s-notes-33).
 			b.Title, b.Label = b.Label, ""
 		}
 		tools = append(tools, b)

@@ -5,7 +5,7 @@ import (
 
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The words of a new device (U-1.3): the unlock mark, the rubrics of the

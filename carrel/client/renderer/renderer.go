@@ -44,8 +44,8 @@ import (
 	"carrel.dev/carrel/client/zone"
 	"carrel.dev/carrel/server/render"
 	"carrel.dev/carrel/server/view"
-	"carrel.dev/typecase/page"
-	w "carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase/page"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // Renderer answers the server's view models with the client's screens.

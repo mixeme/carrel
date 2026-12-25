@@ -328,8 +328,8 @@
       "started": "2026-08-10 17:04"
     },
     {
-      "address": "203.0.113.8",
-      "agent": "Edge · Windows",
+      "address": "203.0.113.9",
+      "agent": "Carrel desktop · Windows",
       "current": false,
       "end": {
         "csrf": "csrf",
@@ -340,6 +340,23 @@
         "method": "POST"
       },
       "lastSeen": "just now",
+      "note": "this device no longer enters without the password",
+      "started": "2026-08-10 17:04"
+    },
+    {
+      "address": "203.0.113.8",
+      "agent": "Edge · Windows",
+      "current": false,
+      "end": {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/settings/account?op=end\u0026s=session2",
+        "id": "account.session.end",
+        "label": "End",
+        "method": "POST"
+      },
+      "lastSeen": "just now",
+      "note": "this browser no longer enters without the password",
       "started": "2026-08-10 17:04"
     }
   ],

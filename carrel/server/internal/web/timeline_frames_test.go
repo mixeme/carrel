@@ -102,7 +102,7 @@ func TestTimelineIsTheFrame(t *testing.T) {
 	if !ok {
 		t.Fatal("s-contacts-7 draws no panel: read the frame again")
 	}
-	cardMenu := frameMenuIn(t, "s-contacts-7", panel)
+	cardMenu := albumHeld(t, "timeline card", page.Card.Menu, "s-contacts-7", frameMenuIn(t, "s-contacts-7", panel))
 	if g := serverMenu(page.Card.Menu); !equalStrings(g, cardMenu) {
 		t.Errorf("timeline card «⋯» = %q,\nwant (s-contacts-7) %q", g, cardMenu)
 	}

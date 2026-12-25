@@ -3,7 +3,7 @@ package settings
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The words of the external trigger's sheet (U-1.3): the cards' rubrics —

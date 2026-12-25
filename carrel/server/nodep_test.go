@@ -12,7 +12,7 @@ import (
 const wiring = "carrel.dev/carrel/server/cmd/carrel"
 
 // TestNoTypecaseImport enforces the plan's rule that carrel/server never
-// imports carrel.dev/typecase or the client, carrel.dev/carrel/client:
+// imports github.com/mixeme/typecase or the client, carrel.dev/carrel/client:
 // templates, CSS, and widget names have no place on this side of the seam.
 // The binary alone wires them in; no other package of the module depends
 // on either, directly or through another.
@@ -29,7 +29,7 @@ func TestNoTypecaseImport(t *testing.T) {
 		}
 		pkg := fields[0]
 		for _, dep := range fields[1:] {
-			if !strings.HasPrefix(dep, "carrel.dev/typecase") && !strings.HasPrefix(dep, "carrel.dev/carrel/client") {
+			if !strings.HasPrefix(dep, "github.com/mixeme/typecase") && !strings.HasPrefix(dep, "carrel.dev/carrel/client") {
 				continue
 			}
 			if pkg == wiring {

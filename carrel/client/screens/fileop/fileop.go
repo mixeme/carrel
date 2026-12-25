@@ -12,7 +12,7 @@ package fileop
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // openID is «Open the folder» (C-7.5), and openName and openValue what it

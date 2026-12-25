@@ -4,7 +4,7 @@ import (
 	"strconv"
 
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The files section (U-6.5, C-6 FilesRootPage … PublishedLinksPage): the

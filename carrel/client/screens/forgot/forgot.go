@@ -9,7 +9,7 @@ package forgot
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // formID names the form of the login or address for its buttons, which

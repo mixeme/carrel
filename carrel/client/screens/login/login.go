@@ -6,7 +6,7 @@ package login
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // formID names the sign-in form for «Sign in», which stands under it and
@@ -27,6 +27,19 @@ func Screen(p *view.LoginPage) w.Page {
 	var fields []w.FormPart
 	for _, r := range bind.Rows(p.Form) {
 		fields = append(fields, bind.Field(r, w.FieldW100))
+	}
+	// «Remember this browser» стоит под Password: галочка читает сервер
+	// (handlers_public.go: r.FormValue("remember")) и выдаёт секрет входа
+	// (S-27.2). По умолчанию выключена (U-5.5).
+	if len(fields) > 0 {
+		if f, ok := fields[len(fields)-1].(w.Field); ok {
+			f.Parts = append(f.Parts, w.Check{
+				Name:  "remember",
+				Value: "1",
+				Parts: []w.CheckPart{w.Text("Remember this browser")},
+			})
+			fields[len(fields)-1] = f
+		}
 	}
 	var links []w.Link
 	if p.Register != nil {

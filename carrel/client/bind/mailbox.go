@@ -2,7 +2,7 @@ package bind
 
 import (
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // MailTrace is a mailbox's trace as one block (s-mailbox-25): a line a

@@ -383,6 +383,7 @@
       {
         "enabled": true,
         "href": "/app/contacts/linked/4f2b-9c31-a0e7/copies",
+        "icon": "i-pencil",
         "id": "record.edit",
         "label": "Edit",
         "method": "GET",
@@ -391,6 +392,7 @@
       {
         "enabled": true,
         "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/timeline",
+        "icon": "i-all",
         "id": "contact.timeline",
         "label": "Timeline",
         "method": "GET"

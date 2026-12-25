@@ -20,6 +20,8 @@ type Info struct {
 	// when the password did. Such a row outlives the process, not the idle
 	// timeout: the secret opens the next session.
 	SignIn string
+	// FromApp — сеанс открыт собственным приложением Carrel (D-1.2).
+	FromApp bool
 }
 
 // PublicID is the name a session is shown and ended by: derived from the
@@ -85,7 +87,7 @@ func (m *Manager) SessionsOf(accountID string) []Info {
 	out := make([]Info, 0, len(list))
 	for _, s := range list {
 		s.mu.Lock()
-		out = append(out, Info{PublicID: publicID(s.id), Agent: s.agent, Address: s.address, Started: s.created, LastSeen: s.lastSeen, SignIn: s.signInID})
+		out = append(out, Info{PublicID: publicID(s.id), Agent: s.agent, Address: s.address, Started: s.created, LastSeen: s.lastSeen, SignIn: s.signInID, FromApp: s.fromApp})
 		s.mu.Unlock()
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].LastSeen.After(out[j].LastSeen) })

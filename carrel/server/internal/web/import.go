@@ -743,10 +743,12 @@ func (s *Server) postKindImportEntry(w http.ResponseWriter, r *http.Request, kin
 }
 
 // getKindExportEntry is the way into the export from a combined view: which
-// collection to hand over. One is not guessed — the file would be somebody
+// collections to hand over. None is guessed — the file would be somebody
 // else's records (S-14). The sheet is a GET form (s-agenda-30): the
-// collection a radio «c», a calendar's span the whole of it or days; sent,
-// it is the collection's own export.
+// collections as ticks under «c», ticked as the rail ticks them, and a
+// calendar's span the whole of it or days. Sent with one collection ticked,
+// it is that collection's own export; with several, one archive with a file
+// a collection.
 func (s *Server) getKindExportEntry(w http.ResponseWriter, r *http.Request, kind string) {
 	sess, ok := s.requireLogin(w, r)
 	if !ok {
@@ -758,14 +760,13 @@ func (s *Server) getKindExportEntry(w http.ResponseWriter, r *http.Request, kind
 		return
 	}
 	q := r.URL.Query()
-	if v := q.Get("c"); v != "" {
-		account, col, _ := strings.Cut(v, "/")
-		path, err := url.PathUnescape(col)
-		c, ok := s.collectionOf(r.Context(), sess, spec, account, path)
-		if err != nil || !ok || c.col.Gone {
-			s.notFound(w, r)
-			return
-		}
+	picked, all := s.exportPicked(r.Context(), sess, spec, q["c"])
+	if !all {
+		s.notFound(w, r)
+		return
+	}
+	if len(picked) == 1 {
+		c := picked[0]
 		out := url.Values{}
 		switch {
 		case spec.kind != view.KindEvent:
@@ -778,39 +779,58 @@ func (s *Server) getKindExportEntry(w http.ResponseWriter, r *http.Request, kind
 		s.redirect(w, r, s.postQuery(c.listPath()+"/export", out))
 		return
 	}
+	if len(picked) > 1 {
+		s.exportMany(w, r, spec, picked)
+		return
+	}
 	blob := s.catalogOf(r.Context(), sess)
 	ext := exportFormats[spec.kind].ext
+	if spec.kind == view.KindNote {
+		// A notebook goes out whole: a .zip of its notes (s-agenda-33).
+		ext = notebookFormat.ext
+	}
 	download := view.Action{ID: "export.download", Label: text("Download " + ext), Icon: "i-download", Method: "GET", Primary: true, Enabled: true, Submits: true}
-	sheet := view.ExportSheet{Kind: spec.kind, Title: "Export", Subject: text(combinedTitles[spec.kind]), Rubric: exportRubrics[spec.kind], Actions: []view.Action{download,
+	sheet := view.ExportSheet{Kind: spec.kind, Title: "Export", Subject: text(combinedTitles[spec.kind]), Rubric: exportRubric, Actions: []view.Action{download,
 		{ID: "export.cancel", Label: "Cancel", Href: s.route("/app/" + spec.segment), Method: "GET", Enabled: true},
 	}}
 	sheet.Target.Field = "c"
+	any, on := false, 0
 	for _, conn := range blob.Connections {
 		for _, col := range blob.CollectionsOf(conn.ID) {
 			if col.Gone || !col.Has(spec.kind) {
+				continue
+			}
+			any = true
+			// A server that does not answer has no file to give: the sheet
+			// offers what it can hand over, and the rail says why the rest
+			// is missing.
+			if silentWhy(sess, conn) != "" {
 				continue
 			}
 			opt := view.TargetOption{
 				ID:    s.postQuery("/app/"+spec.segment+"/export", url.Values{"c": {moveValue(conn.ID, col.Path)}}),
 				Label: text(collectionLabel(col)), Stamp: view.Stamp(connLabel(conn)), Colour: catalogColour(col),
 				Value: moveValue(conn.ID, col.Path),
+				// Ticked as the rail ticks it.
+				On: isTicked(blob, spec.kind, conn.ID, col.Path),
 			}
-			// A server that does not answer has no file to give (s-agenda-30:
-			// «password · 401»).
-			if why := silentWhy(sess, conn); why != "" {
-				opt.ReadOnly, opt.Reason = true, text(why)
-			} else if sheet.Target.Chosen == "" {
-				sheet.Target.Chosen = opt.ID
+			if opt.On {
+				on++
 			}
 			sheet.Target.Options = append(sheet.Target.Options, opt)
 		}
 	}
-	if len(sheet.Target.Options) == 0 {
+	if !any {
 		s.notFound(w, r)
 		return
 	}
-	if sheet.Target.Chosen == "" {
+	switch {
+	case len(sheet.Target.Options) == 0:
 		sheet.Actions[0].Enabled, sheet.Actions[0].Reason = false, "No collection here answers now."
+	case on != 1:
+		// Several ticked: an archive with a file a collection (s-agenda-30);
+		// none ticked: whatever is chosen, the button cannot promise one file.
+		sheet.Actions[0].Label = text("Download .zip")
 	}
 	var rows []view.FormRow
 	if spec.kind == view.KindEvent {
@@ -826,14 +846,10 @@ func (s *Server) getKindExportEntry(w http.ResponseWriter, r *http.Request, kind
 	s.writePage(w, r, http.StatusOK, sheet)
 }
 
-// exportRubrics are the words over the collections of the export sheet
-// (s-agenda-30).
-var exportRubrics = map[view.Kind]view.Text{
-	view.KindContact: "Which address book",
-	view.KindEvent:   "Which calendar",
-	view.KindTask:    "Which list",
-	view.KindNote:    "Which notebook",
-}
+// exportRubric is the word over the collections of the export sheet
+// (s-agenda-30): one for every kind — the sheet asks which collections, by
+// ticks.
+const exportRubric view.Text = "Which collections"
 
 // exportSpan is «What goes in» of a calendar's export (s-agenda-30): the
 // whole calendar, which turns the days off, or days — from today to the end

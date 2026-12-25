@@ -94,6 +94,7 @@
             {
               "enabled": true,
               "href": "/app/settings/connections/a-nc-home/edit",
+              "icon": "i-pencil",
               "id": "connection.edit",
               "label": "Edit",
               "method": "GET"
@@ -821,6 +822,7 @@
             {
               "enabled": true,
               "href": "/app/settings/connections/a-rad-vps/edit",
+              "icon": "i-pencil",
               "id": "connection.edit",
               "label": "Edit",
               "method": "GET"
@@ -1171,6 +1173,7 @@
             {
               "enabled": true,
               "href": "/app/settings/connections/a-baikal/edit",
+              "icon": "i-pencil",
               "id": "connection.edit",
               "label": "Edit",
               "method": "GET"
@@ -1302,6 +1305,7 @@
             {
               "enabled": true,
               "href": "/app/settings/connections/a-sftp-vps/edit",
+              "icon": "i-pencil",
               "id": "connection.edit",
               "label": "Edit",
               "method": "GET"
@@ -1587,6 +1591,7 @@
             {
               "enabled": true,
               "href": "/app/collections/rename?a=f-ru-holidays\u0026c=feed",
+              "icon": "i-pencil",
               "id": "feed.edit",
               "label": "Edit",
               "method": "GET",
@@ -1666,6 +1671,7 @@
             {
               "enabled": true,
               "href": "/app/collections/rename?a=f-league\u0026c=feed",
+              "icon": "i-pencil",
               "id": "feed.edit",
               "label": "Edit",
               "method": "GET",

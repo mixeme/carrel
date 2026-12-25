@@ -105,6 +105,52 @@ func sameMenu(t *testing.T, what string, got []view.MenuItem, frame string, drop
 	}
 }
 
+// albumItem is the item the album batch put after Copy in every menu where
+// Move and Copy live (from-typecase note 267, Typecase d594c57). The pin's
+// frames draw it and the server does not send it: the album product is not
+// built, and the frames of the batch wait for it (to-typecase.md, note 330;
+// the debt is in server.md, «Открыто»). The item is held — printed, not red,
+// as the client's serverTodo holds are — until the server sends it; a hold
+// with nothing left to hold goes red, so that the line goes when the debt
+// is paid.
+const albumItem = "Add to album [i-grid]"
+
+// albumHeld takes albumItem out of the menu a frame draws, after checking
+// that there is something to hold: the frame draws it and the server does
+// not send it.
+func albumHeld(t *testing.T, what string, got []view.MenuItem, frame string, frameItems []string) []string {
+	t.Helper()
+	inFrame, inServer := false, false
+	for _, item := range frameItems {
+		inFrame = inFrame || item == albumItem
+	}
+	for _, item := range serverMenu(got) {
+		inServer = inServer || item == albumItem
+	}
+	if !inFrame {
+		t.Fatalf("%s: the frame %s draws no %q: the hold is over, read the frame again", what, frame, albumItem)
+	}
+	if inServer {
+		t.Fatalf("%s: the server sends %q: the hold is over, compare the menu as it is", what, albumItem)
+	}
+	t.Logf("waits for the server (%s, %s): %q", what, frame, albumItem)
+	held := make([]string, 0, len(frameItems))
+	for _, item := range frameItems {
+		if item != albumItem {
+			held = append(held, item)
+		}
+	}
+	return held
+}
+
+// sameMenuHeld is sameMenu for a menu the album batch changed: the item
+// the server still owes the frame is held, the rest is the frame's.
+func sameMenuHeld(t *testing.T, what string, got []view.MenuItem, frame string) {
+	t.Helper()
+	albumHeld(t, what, got, frame, frameMenu(t, frame))
+	sameMenu(t, what, got, frame, albumItem)
+}
+
 // drawn says every action the server shows as a button is a button of the
 // frame: by its label, or by its icon where the frame draws the button bare.
 func drawn(t *testing.T, what string, actions []view.Action, frame string, skip ...string) {
@@ -145,14 +191,14 @@ func TestContactMenusAreTheFrames(t *testing.T) {
 	card := f.path("contacts") + "/anna"
 
 	page := decode[view.ContactPage](t, f.h.do(get(card, f.sess)))
-	sameMenu(t, "card", page.Menu, "s-contacts-10")
+	sameMenuHeld(t, "card", page.Menu, "s-contacts-10")
 	if got := ids(page.Actions); !equalStrings(got, []string{"record.edit", "record.print", "record.delete"}) {
 		t.Errorf("card actions = %v", got)
 	}
 	drawn(t, "card", page.Actions, "s-contacts-6")
 
 	panel := decode[detailsFragment](t, f.h.do(fragment(get(card, f.sess), "details"))).Body
-	sameMenu(t, "panel", panel.Menu, "s-contacts-8")
+	sameMenuHeld(t, "panel", panel.Menu, "s-contacts-8")
 	if got := ids(panel.Actions); !equalStrings(got, []string{"record.edit", "contact.timeline", "record.delete"}) {
 		t.Errorf("panel actions = %v", got)
 	}
@@ -164,14 +210,14 @@ func TestContactMenusAreTheFrames(t *testing.T) {
 	// 117 p. 5), whose buttons TestContactsListIsTheFrames reads.
 
 	timeline := decode[view.ContactTimelinePage](t, f.h.do(get(card+"/timeline", f.sess)))
-	sameMenu(t, "timeline card", timeline.Card.Menu, "s-contacts-11")
+	sameMenuHeld(t, "timeline card", timeline.Card.Menu, "s-contacts-11")
 	if got := ids(timeline.Card.Actions); !equalStrings(got, []string{"timeline.card", "record.edit", "record.delete"}) {
 		t.Errorf("timeline card actions = %v", got)
 	}
 	drawn(t, "timeline card", timeline.Card.Actions, "s-contacts-7")
 
 	list := decode[view.ContactsListPage](t, f.h.do(get(f.path("contacts"), f.sess)))
-	sameMenu(t, "row", list.Groups[0].Rows[0].Menu, "components-1")
+	sameMenuHeld(t, "row", list.Groups[0].Rows[0].Menu, "components-1")
 }
 
 func TestCalendarMenusAreTheFrames(t *testing.T) {
@@ -183,14 +229,14 @@ func TestCalendarMenusAreTheFrames(t *testing.T) {
 		"n1.ics", ics("BEGIN:VJOURNAL\nUID:n1\nDTSTAMP:20260101T000000Z\nSUMMARY:Plan\nDESCRIPTION:Text\nEND:VJOURNAL"))
 
 	event := decode[view.EventPage](t, f.h.do(get(f.path("calendar")+"/e1", f.sess)))
-	sameMenu(t, "event card", event.Menu, "s-agenda-5")
+	sameMenuHeld(t, "event card", event.Menu, "s-agenda-5")
 	// Attach is not drawn on the full card (to-typecase task 9).
 	drawn(t, "event card", event.Actions, "s-agenda-2", "attach.add")
 	if n := len(event.Actions); n == 0 || event.Actions[0].ID != "record.edit" || event.Actions[n-1].ID != "record.delete" || !event.Actions[n-1].Danger {
 		t.Errorf("event actions = %v: Edit first, the deletion last and marked", ids(event.Actions))
 	}
 	panel := decode[detailsFragment](t, f.h.do(fragment(get(f.path("calendar")+"/e1", f.sess), "details"))).Body
-	sameMenu(t, "event panel", panel.Menu, "s-agenda-4")
+	sameMenuHeld(t, "event panel", panel.Menu, "s-agenda-4")
 	if got := ids(panel.Actions); !equalStrings(got, []string{"record.edit", "attach.add", "record.delete"}) {
 		t.Errorf("event panel actions = %v", got)
 	}
@@ -201,7 +247,7 @@ func TestCalendarMenusAreTheFrames(t *testing.T) {
 		for _, r := range d.Rows {
 			if r.UID == "e1" {
 				found = true
-				sameMenu(t, "agenda row", r.Menu, "components-2")
+				sameMenuHeld(t, "agenda row", r.Menu, "components-2")
 			}
 		}
 	}
@@ -210,13 +256,13 @@ func TestCalendarMenusAreTheFrames(t *testing.T) {
 	}
 
 	task := decode[view.TaskPage](t, f.h.do(get(f.path("tasks")+"/t1", f.sess)))
-	sameMenu(t, "task card", task.Menu, "s-tasks-6")
+	sameMenuHeld(t, "task card", task.Menu, "s-tasks-6")
 	drawn(t, "task card", task.Actions, "s-tasks-2", "attach.add")
 	if got := ids(task.Actions); len(got) < 3 || got[0] != "record.edit" || got[1] != "task.done" || got[len(got)-1] != "record.delete" {
 		t.Errorf("task actions = %v: Edit, Mark done, …, the deletion last", got)
 	}
 	panel = decode[detailsFragment](t, f.h.do(fragment(get(f.path("tasks")+"/t1", f.sess), "details"))).Body
-	sameMenu(t, "task panel", panel.Menu, "s-tasks-4")
+	sameMenuHeld(t, "task panel", panel.Menu, "s-tasks-4")
 	if got := ids(panel.Actions); !equalStrings(got, []string{"record.edit", "attach.add", "record.delete"}) {
 		t.Errorf("task panel actions = %v", got)
 	}
@@ -224,7 +270,7 @@ func TestCalendarMenusAreTheFrames(t *testing.T) {
 	// 2823585 (s-tasks-1 is a linked record's): to Typecase, task 232.
 	tasks := decode[view.TasksPage](t, f.h.do(get(f.path("tasks"), f.sess)))
 	row := tasks.Groups[0].Rows[0]
-	sameMenu(t, "task row", row.Menu, "components-3")
+	sameMenuHeld(t, "task row", row.Menu, "components-3")
 	if row.Tick == nil || row.Tick.ID != "task.done" {
 		t.Errorf("the tick of the row = %+v", row.Tick)
 	}
@@ -233,7 +279,7 @@ func TestCalendarMenusAreTheFrames(t *testing.T) {
 	// «Export .ics» after Copy (Р20 of scans/kinds-parity.md: the journal
 	// whole, as an event's and a task's), drawn since Typecase's task 174
 	// (note 69, s-notes-14).
-	sameMenu(t, "note page", note.Meta.Menu, "s-notes-14")
+	sameMenuHeld(t, "note page", note.Meta.Menu, "s-notes-14")
 	// Print over the text since the client's scan of the notes (НГ2); no
 	// New task — a task is made in the tasks (note 69, task 168).
 	if got := ids(note.Doc.Bar); !equalStrings(got, []string{"record.edit", "note.export", "record.print"}) {
@@ -245,14 +291,14 @@ func TestCalendarMenusAreTheFrames(t *testing.T) {
 	}
 	drawn(t, "note column", note.Meta.Actions, "s-notes-2")
 	panel = decode[detailsFragment](t, f.h.do(fragment(get(f.path("notes")+"/n1", f.sess), "details"))).Body
-	sameMenu(t, "note panel", panel.Menu, "s-notes-12")
+	sameMenuHeld(t, "note panel", panel.Menu, "s-notes-12")
 	if got := ids(panel.Actions); !equalStrings(got, []string{"record.edit", "record.open", "attach.add"}) {
 		t.Errorf("note panel actions = %v", got)
 	}
 	// No frame draws the panel of a note that is not linked since Typecase
 	// 2823585 (s-notes-1 is a linked record's): to Typecase, task 232.
 	notes := decode[view.NotesPage](t, f.h.do(get(f.path("notes"), f.sess)))
-	sameMenu(t, "note row", notes.Groups[0].Rows[0].Menu, "components-4")
+	sameMenuHeld(t, "note row", notes.Groups[0].Rows[0].Menu, "components-4")
 }
 
 func TestFileRowMenusAreTheFrames(t *testing.T) {
@@ -260,8 +306,8 @@ func TestFileRowMenusAreTheFrames(t *testing.T) {
 	f.srv.SeedFile(filesDocs+"report.pdf", "0123456789")
 	f.srv.SeedFile(filesDocs+"sub/deep.md", "x")
 	page := decode[view.FilesPage](t, f.h.do(get(f.at(""), f.sess)))
-	sameMenu(t, "file row", fileRow(t, page, "report.pdf").Menu, "s-files-9")
-	sameMenu(t, "folder row", fileRow(t, page, "sub").Menu, "s-files-10")
+	sameMenuHeld(t, "file row", fileRow(t, page, "report.pdf").Menu, "s-files-9")
+	sameMenuHeld(t, "folder row", fileRow(t, page, "sub").Menu, "s-files-10")
 	if a := menuAction(fileRow(t, page, "report.pdf").Menu, "file.open"); a == nil || a.Href != f.at("", "report.pdf") {
 		t.Errorf("Open of a file = %+v, want its address in the folder", a)
 	}

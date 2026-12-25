@@ -10,7 +10,7 @@ package picker
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // formSheet is the ID of the sheet of an upload, which is the upload's form

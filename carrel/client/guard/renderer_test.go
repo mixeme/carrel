@@ -20,7 +20,7 @@ import (
 	"carrel.dev/carrel/client/screens"
 	"carrel.dev/carrel/client/zone"
 	"carrel.dev/carrel/server/render"
-	"carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase/widget"
 )
 
 // The renderer cmd/carrel hands the server (carrel.dev/carrel/client/renderer)

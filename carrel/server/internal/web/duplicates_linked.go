@@ -538,9 +538,13 @@ func (s *Server) linkedDetails(ctx context.Context, sess *session.Session, spec 
 	out.Source, out.DeleteNote = view.SourceBlock{}, ""
 	out.Books = s.keptRows(lr, func(q question) []recValue { return q.shownValues() })
 	actions, menu := s.linkedActions(sess, spec.segment, lr.base.ref.UID, g.ID)
-	// The panel's Edit is a small button, as its neighbours (s-contacts-1).
+	// The panel's Edit is a small button, as its neighbours (s-contacts-1):
+	// with its pencil on a contact and a task, bare on a note (s-notes-1).
 	edit := actions[0]
-	edit.Primary, edit.Icon = false, ""
+	edit.Primary = false
+	if spec.kind == view.KindNote {
+		edit.Icon = ""
+	}
 	kept := []view.Action{edit}
 	for _, a := range out.Actions {
 		if a.ID == "contact.timeline" || a.ID == "record.open" {

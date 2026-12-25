@@ -5,7 +5,7 @@ import (
 
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The frame page's words (U-1.3): its fields' names, the colour of the

@@ -5,7 +5,7 @@ import (
 
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The words of Backup (U-1.3): the columns of the jobs and of the history,

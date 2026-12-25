@@ -11,7 +11,7 @@ import (
 
 	"carrel.dev/carrel/client/guard"
 	"carrel.dev/carrel/client/screens"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // meaningFindings is the meaning guard (U-8, U-15.2) on each screen, drawn on

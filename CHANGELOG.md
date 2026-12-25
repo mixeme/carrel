@@ -18,6 +18,46 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.47 — 2026-12-25
+
+**both** — the mockup's copy is Typecase `9ca7448` and the screens follow it
+(note 330): 22 frames are new and 82 changed, the client draws what they
+draw, and the server gives what they ask for.
+
+- Sign-in carries «Remember this browser» under Password (task 327). A
+  session a sign-in secret opened says, once that secret is gone, what it
+  lost: «this browser no longer enters without the password», or «this
+  device …» for the app's own session. `SessionRow.Note`,
+  `session.Info.FromApp`.
+- The export sheet asks which collections by ticks under «Which
+  collections», ticked as the rail ticks them. One ticked is that
+  collection's own export (a notebook goes out whole, as a .zip of its
+  notes); several are one archive with a file a collection, named after it,
+  a name taken twice numbered. A server that does not answer is not
+  offered — the rail says why it is missing — and records that would be
+  left out still stop the export while a page can say so.
+  `TargetOption.On`, `TestExportOfSeveralCollectionsIsOneArchive`.
+- Edit in a record's panel carries its pencil, as on the record's page; the
+  contact panel's Timeline has its `i-all`, the timeline card's Open the
+  card its `i-expand`; a linked note's panel Edit stays bare, as the frame
+  draws it.
+- The rail of the mentions names a book whose server keeps no links
+  between cards (it hands over vCard 3.0) with a count of 0 and a «no
+  links» plate: its @-links were searched, there is nowhere else to look.
+  `SourceRow.NoLinks`, `SourceRow.NoLinksWhy`.
+- The person's timeline has the list's foot under its rail — New address
+  book, Connect, Subscribe to a feed; with mailboxes the frame draws none
+  (s-mailbox-21). The hints of the timeline panel and of «The same person
+  in other books» stand over their records, not under them (s-contacts-6,
+  s-contacts-7).
+- The sheets of a collection (rename, move, delete) stand on frames
+  `s-agenda-35`…`-37`.
+- The frame tests of the server hold «Add to album» in the menus of
+  records: the pin's frames draw it after Copy and the server does not
+  send it until the album product exists (the owner postponed it,
+  25.12.2026; the debt is in `docs/plan/server.md`, «Открыто»). The
+  difference is printed, not red, and the tests go red when there is
+  nothing left to hold.
 ## v0.6.46 — 2026-12-23
 
 **both** — the mentions screen as the frame draws it (mockup 7.23,

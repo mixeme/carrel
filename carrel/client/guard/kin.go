@@ -297,7 +297,7 @@ func Drafts(module string, frames []string) (map[string]*Node, error) {
 	if len(frames) == 0 {
 		return map[string]*Node{}, nil
 	}
-	root, err := goOut(module, "list", "-m", "-f", "{{.Dir}}", "carrel.dev/typecase")
+	root, err := goOut(module, "list", "-m", "-f", "{{.Dir}}", "github.com/mixeme/typecase")
 	if err != nil {
 		return nil, err
 	}

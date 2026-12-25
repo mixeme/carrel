@@ -338,6 +338,7 @@
       {
         "enabled": true,
         "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31/edit",
+        "icon": "i-pencil",
         "id": "record.edit",
         "label": "Edit",
         "method": "GET"

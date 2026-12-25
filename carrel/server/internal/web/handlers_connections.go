@@ -753,7 +753,7 @@ func (s *Server) connectionCard(sess *session.Session, tf timeFmt, blob sealed.B
 			Href:   s.postQuery("/app/settings/connections", url.Values{"op": {"test"}, "account": {c.ID}}),
 			Method: "POST", Enabled: true,
 		}, {
-			ID: "connection.edit", Label: "Edit",
+			ID: "connection.edit", Label: "Edit", Icon: "i-pencil",
 			Href:   s.route("/app/settings/connections/" + url.PathEscape(c.ID) + "/edit"),
 			Method: "GET", Enabled: true,
 		}, {

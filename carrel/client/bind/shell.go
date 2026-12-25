@@ -4,7 +4,7 @@ import (
 	"strconv"
 
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The shell (U-2.1, C-6.3): the top bar, the rail of three kinds, the poll
@@ -331,6 +331,9 @@ type RailWords struct {
 	External string
 	Root     w.Icon
 	Writable string
+	// NoLinks is the badge of a source whose server keeps no links between
+	// its cards: «no links» (mentions-2); empty — no such badge.
+	NoLinks string
 }
 
 // Ticked is the state of a source's tick (C-8 TickState) as the box's.
@@ -399,6 +402,11 @@ func TickRow(r view.SourceRow, words RailWords) w.TickRow {
 	}
 	if r.ReadOnly && words.ReadOnly != "" && !row.Error {
 		row.Trail = w.Badge{Label: words.ReadOnly}
+	}
+	// The server keeps no links between the cards of this source (a book
+	// handed over as vCard 3.0): the badge says so, its hint why (mentions-2).
+	if r.NoLinks && words.NoLinks != "" {
+		row.Trail = w.Badge{Label: words.NoLinks, Title: string(r.NoLinksWhy)}
 	}
 	if words.Form != "" {
 		row.Send = w.Send{Form: words.Form, Name: words.Toggle, Value: r.Href}

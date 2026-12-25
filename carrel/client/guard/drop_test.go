@@ -11,7 +11,7 @@ import (
 	"carrel.dev/carrel/client/guard"
 	"carrel.dev/carrel/client/screens"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // A page's drop sheet (Typecase's notes 60, 136) has no frame on the

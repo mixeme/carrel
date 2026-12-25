@@ -2,7 +2,7 @@ package bind
 
 import (
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // A note (C-6.9, U-6.4): its text, which the server hands parsed — blocks,

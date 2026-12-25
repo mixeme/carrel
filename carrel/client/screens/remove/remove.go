@@ -10,7 +10,7 @@ package remove
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The screen's words (U-1.3): the rubrics of the lists, the key of Cancel.

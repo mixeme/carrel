@@ -233,6 +233,10 @@ type SessionRow struct {
 	LastSeen When   `json:"lastSeen"`
 	Current  bool   `json:"current"`
 	End      Action `json:"end"`
+	// Note — строка под названием браузера: сеанс, который открыл секрет входа,
+	// потерял его и больше не входит без пароля (account-1, S-27.2); пусто —
+	// секрета не было или он ещё открывает
+	Note Text `json:"note,omitempty"`
 }
 type EscrowStatus struct {
 	Active       bool   `json:"active"`

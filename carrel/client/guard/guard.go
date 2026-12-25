@@ -66,7 +66,7 @@ const (
 // (U-15.2, 2), with why:
 //
 //   - carrel.dev/carrel/server/view — what a screen shows;
-//   - carrel.dev/typecase/widget — how it is shown (U-5.1); Typecase's
+//   - github.com/mixeme/typecase/widget — how it is shown (U-5.1); Typecase's
 //     other packages — shape, cmd/frame2go — are for the checks, not for a
 //     screen;
 //   - carrel.dev/carrel/client/bind — a type of the contract into its
@@ -88,7 +88,7 @@ const (
 var AllowedImports = []string{
 	BindPath,
 	"carrel.dev/carrel/server/view",
-	"carrel.dev/typecase/widget",
+	"github.com/mixeme/typecase/widget",
 	"slices",
 	"strconv",
 }

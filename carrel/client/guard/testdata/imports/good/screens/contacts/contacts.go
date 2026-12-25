@@ -12,7 +12,7 @@ import (
 
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	"carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase/widget"
 )
 
 func List(p *view.ContactsListPage) widget.Node {

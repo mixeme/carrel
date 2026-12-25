@@ -50,7 +50,7 @@ import (
 	"carrel.dev/carrel/client/screens/timeline"
 	"carrel.dev/carrel/client/screens/wipe"
 	"carrel.dev/carrel/server/view"
-	"carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase/widget"
 )
 
 // Screen is one screen of the client: the screen of a view model. The
@@ -187,7 +187,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.CollectionRenameSheet) },
-		Frames: []string{"s-profile-7", "s-profile-30", "s-profile-33"},
+		Frames: []string{"s-agenda-35", "s-profile-30", "s-profile-33"},
 		Draw: func(model any) Root {
 			p := model.(*view.CollectionRenameSheet)
 			return over(p.Under, collection.Rename(p))
@@ -197,7 +197,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.CollectionDeleteSheet) },
-		Frames: []string{"s-profile-9"},
+		Frames: []string{"s-agenda-37"},
 		Draw: func(model any) Root {
 			p := model.(*view.CollectionDeleteSheet)
 			return over(p.Under, collection.Delete(p))
@@ -227,7 +227,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.CollectionMoveSheet) },
-		Frames: []string{"s-profile-8", "s-profile-35"},
+		Frames: []string{"s-agenda-36", "s-profile-35"},
 		Draw: func(model any) Root {
 			p := model.(*view.CollectionMoveSheet)
 			return over(p.Under, collection.Move(p))
@@ -469,7 +469,9 @@ var All = []Screen{
 		Draw:   func(model any) Root { return mentions.Screen(model.(*view.MentionsPage)) },
 		Title:  func(model any) string { return string(model.(*view.MentionsPage).Title) },
 		Forms:  func(model any) []widget.PostForm { return mentions.Forms(model.(*view.MentionsPage)) },
-		Waits:  []Wait{},
+		Waits: []Wait{
+			{Row: 23, Control: ".Items(Bar).Items(Drop).Menu(Menu).Items(MenuItem)"}, // ждёт библиотеку: U-5.5 #23
+		},
 	},
 	{
 		Model:  func() any { return new(view.ContactTimelinePage) },

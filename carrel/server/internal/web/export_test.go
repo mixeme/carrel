@@ -199,9 +199,10 @@ func contains(all []string, want string) bool {
 }
 
 // s-agenda-30 (Typecase's note 119): the export of a combined calendar is a
-// GET form — which calendar, a radio «c» in the rail's order with its server
-// at the right; «What goes in», the whole of it or days; «Download .ics» and
-// Cancel. Sent, it is that calendar's own file, the whole of it or the days.
+// GET form — which calendars, ticks «c» in the rail's order with the server
+// at the right, ticked as the rail ticks them; «What goes in», the whole of
+// it or days; «Download .zip» with two ticked and Cancel. Sent with one, it
+// is that calendar's own file, the whole of it or the days.
 func TestExportSheetIsTheFrame(t *testing.T) {
 	frame := mockupFrame(t, "s-agenda-30")
 	confirm := frameOne(t, frameSheetMain, frame, "main button")[1]
@@ -217,12 +218,14 @@ func TestExportSheetIsTheFrame(t *testing.T) {
 	tickAll(t, f.h, f.sess)
 
 	sheet := decode[view.ExportSheet](t, f.h.do(get("/app/calendar/export", f.sess)))
-	if sheet.Target.Field != "c" || len(sheet.Target.Options) != 2 || sheet.Target.Chosen != sheet.Target.Options[0].ID || sheet.Form.Method != "GET" {
+	if sheet.Target.Field != "c" || len(sheet.Target.Options) != 2 || sheet.Target.Chosen != "" || sheet.Form.Method != "GET" {
 		t.Fatalf("sheet = %+v", sheet)
 	}
 	for _, o := range sheet.Target.Options {
-		if strings.Contains(string(o.Stamp), " · ") || o.Value == "" {
-			t.Errorf("option %+v: want its server at the right and its value", o)
+		// Both are ticked in the rail (tickAll): the sheet ticks what the
+		// rail ticks, and chooses none in advance.
+		if strings.Contains(string(o.Stamp), " · ") || o.Value == "" || !o.On {
+			t.Errorf("option %+v: want its server at the right, its value and its tick", o)
 		}
 	}
 	var names []string
@@ -236,7 +239,9 @@ func TestExportSheetIsTheFrame(t *testing.T) {
 	if strings.Join(names, " ") != "span:What goes in from:From to:To" {
 		t.Errorf("fields = %q", names)
 	}
-	if d := sheet.Actions[0]; string(d.Label) != confirm || !d.Submits || !d.Enabled {
+	// The frame writes the extension right after the words; the model keeps
+	// the space the client takes out when it draws the extension apart.
+	if d := sheet.Actions[0]; strings.ReplaceAll(string(d.Label), " ", "") != strings.ReplaceAll(confirm, " ", "") || !d.Submits || !d.Enabled {
 		t.Errorf("download = %+v, the frame %q", d, confirm)
 	}
 	sameActionMarks(t, "s-agenda-30", "export", sheet.Actions, nil)
@@ -257,5 +262,55 @@ func TestExportSheetIsTheFrame(t *testing.T) {
 	}
 	if body := download(t, f, days.Header().Get("Location"), "work.ics", "text/calendar"); !strings.Contains(body, "UID:e") {
 		t.Errorf("the days' file:\n%s", body)
+	}
+}
+
+// Several collections ticked: one archive with a file a collection, named
+// after it (s-agenda-30, s-agenda-33). The same collection twice counts once;
+// one that is not the person's is the same «no» as it is alone.
+func TestExportOfSeveralCollectionsIsOneArchive(t *testing.T) {
+	srv := searchServer(t)
+	srv.AddCalendar(caldav.Calendar{Path: searchWork, Name: "Work"})
+	side := davtest.CalendarHome + "side/"
+	srv.AddCalendar(caldav.Calendar{Path: side, Name: "Side"})
+	srv.Seed(searchWork+"e.ics", ics("BEGIN:VEVENT\nUID:e\nDTSTAMP:20260101T000000Z\nDTSTART:20260115T100000Z\nSUMMARY:Review\nEND:VEVENT"))
+	srv.Seed(side+"s.ics", ics("BEGIN:VEVENT\nUID:s\nDTSTAMP:20260101T000000Z\nDTSTART:20260116T100000Z\nSUMMARY:Side event\nEND:VEVENT"))
+	f := connectFixture(t, srv, searchWork, nil)
+	tickAll(t, f.h, f.sess)
+
+	sheet := decode[view.ExportSheet](t, f.h.do(get("/app/calendar/export", f.sess)))
+	var both []string
+	for _, o := range sheet.Target.Options {
+		both = append(both, o.Value)
+	}
+	if len(both) != 2 {
+		t.Fatalf("options = %+v", sheet.Target.Options)
+	}
+	rec := f.h.do(get("/app/calendar/export?"+url.Values{"c": {both[0], both[1], both[1]}, "span": {"whole"}}.Encode(), f.sess))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("several: %d %s", rec.Code, rec.Body.String())
+	}
+	if got := rec.Header().Get("Content-Type"); got != "application/zip" {
+		t.Errorf("type = %q", got)
+	}
+	if got := rec.Header().Get("Content-Disposition"); !strings.Contains(got, "attachment") || !strings.Contains(got, ".zip") {
+		t.Errorf("disposition = %q", got)
+	}
+	if rec.Header().Get("X-Content-Type-Options") != "nosniff" || !strings.Contains(rec.Header().Get("Content-Security-Policy"), "sandbox") {
+		t.Errorf("headers = %v", rec.Header())
+	}
+	files := notebookFiles(t, rec.Body.String())
+	if len(files) != 2 {
+		t.Fatalf("the archive holds %d files, want a file a collection", len(files))
+	}
+	if body := files["work.ics"]; !strings.Contains(body, "UID:e") || !strings.HasSuffix(body, "END:VCALENDAR\r\n") {
+		t.Errorf("work.ics = %q", body)
+	}
+	if body := files["side.ics"]; !strings.Contains(body, "UID:s") {
+		t.Errorf("side.ics = %q", body)
+	}
+	unknown := f.h.do(get("/app/calendar/export?"+url.Values{"c": {both[0], "nowhere/nothing"}}.Encode(), f.sess))
+	if unknown.Code != http.StatusNotFound {
+		t.Errorf("an unknown collection among them: %d", unknown.Code)
 	}
 }

@@ -711,13 +711,22 @@ func (s *Server) timelineRail(c *collectionCtx, snap *fanout.Snapshot, back stri
 	rail := view.Rail{
 		Nav:      append(s.navRows(c.sess, blob, "contacts"), view.NavRow{Action: s.listBack(c)}),
 		Sections: []view.RailSection{where},
-		Foot:     []view.Action{},
-		Ticks:    s.ticksForm(c.sess, "calendar", back),
-		About:    s.aboutAction(),
-		Davloom:  s.davloomMark(c.sess),
+		// The foot names what it makes, as the list's rail does (s-contacts-7):
+		// «New address book», not «New collection».
+		Foot: []view.Action{
+			{ID: "collection.new", Label: text("New " + newCollectionTitle(view.KindContact)), Icon: "i-plus", Href: s.postQuery("/app/collections/new", url.Values{"kind": {string(view.KindContact)}}), Method: "GET", Enabled: true},
+			s.connectAction(),
+			{ID: "feed.subscribe", Label: "Subscribe to a feed", Icon: "i-link", Href: s.postQuery("/app/settings/connections", url.Values{"op": {"feed"}}), Method: "GET", Enabled: true},
+		},
+		Ticks:   s.ticksForm(c.sess, "calendar", back),
+		About:   s.aboutAction(),
+		Davloom: s.davloomMark(c.sess),
 	}
 	if len(mail.Rows) > 0 {
 		rail.Sections = append(rail.Sections, mail)
+		// With the mailboxes the frame draws the foot without them
+		// (s-mailbox-21).
+		rail.Foot = []view.Action{}
 	}
 	return rail
 }
@@ -744,7 +753,7 @@ func (s *Server) timelinePage(ctx context.Context, c *collectionCtx, obj *model.
 	// (s-contacts-7, s-contacts-11).
 	ops := s.recordOps(c.origin(), c.spec, person.uid, obj.ETag)
 	page.Card = view.Details{Title: text(person.name), Source: c.source(), Menu: ops.menu,
-		Actions: shown(&view.Action{ID: "timeline.card", Label: "Open the card", Href: s.route(card), Method: "GET", Enabled: true}, ops.edit, ops.del)}
+		Actions: shown(&view.Action{ID: "timeline.card", Label: "Open the card", Icon: "i-expand", Href: s.route(card), Method: "GET", Enabled: true}, pencil(ops.edit), ops.del)}
 	page.Card.Source.UID = text(person.uid)
 	// The avatar of the head and the photograph of the panel (s-contacts-7).
 	av := avatarFor(person.uid, person.name)

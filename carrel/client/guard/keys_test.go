@@ -7,7 +7,7 @@ import (
 	"carrel.dev/carrel/client/document"
 	"carrel.dev/carrel/client/guard"
 	"carrel.dev/carrel/client/screens"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The sheet of the keys (U-7; Typecase's note 134) has no screen of its own:

@@ -216,6 +216,7 @@
       {
         "enabled": true,
         "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7",
+        "icon": "i-expand",
         "id": "timeline.card",
         "label": "Open the card",
         "method": "GET"
@@ -223,6 +224,7 @@
       {
         "enabled": true,
         "href": "/app/contacts/a-nc-home/kontakty/4f2b-9c31-a0e7/edit",
+        "icon": "i-pencil",
         "id": "record.edit",
         "label": "Edit",
         "method": "GET"

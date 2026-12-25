@@ -12,7 +12,7 @@ import (
 	"carrel.dev/carrel/client/screens"
 	"carrel.dev/carrel/server/render"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // sample is a screen of one message, its title from its model.

@@ -10,7 +10,7 @@ import (
 	"carrel.dev/carrel/client/screens/tasks"
 	"carrel.dev/carrel/client/screens/timeline"
 	"carrel.dev/carrel/server/view"
-	"carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase/widget"
 )
 
 // PollBar is a poll's bar drawn alone, as the page it stands on draws it

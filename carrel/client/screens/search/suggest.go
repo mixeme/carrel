@@ -3,7 +3,7 @@ package search
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The words of the line's suggestions (U-1.3; s-find-2, -3).

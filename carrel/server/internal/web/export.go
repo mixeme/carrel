@@ -17,6 +17,7 @@ import (
 	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/internal/provider/cal"
 	"carrel.dev/carrel/server/internal/provider/card"
+	"carrel.dev/carrel/server/internal/session"
 	"carrel.dev/carrel/server/view"
 )
 
@@ -297,6 +298,136 @@ func (s *Server) getKindExport(w http.ResponseWriter, r *http.Request, kind stri
 		return
 	}
 	cutStream(r, "export", writeExport(w, c, objs, raw))
+}
+
+// exportPicked are the collections an address names under «c», each once, in
+// the order they were ticked. False — one of them is not a collection of the
+// kind the person has: the same "no" as one unknown collection alone.
+func (s *Server) exportPicked(ctx context.Context, sess *session.Session, spec kindSpec, values []string) ([]*collectionCtx, bool) {
+	var out []*collectionCtx
+	seen := map[string]bool{}
+	for _, v := range values {
+		if v == "" || seen[v] {
+			continue
+		}
+		seen[v] = true
+		account, col, _ := strings.Cut(v, "/")
+		path, err := url.PathUnescape(col)
+		c, ok := s.collectionOf(ctx, sess, spec, account, path)
+		if err != nil || !ok {
+			return nil, false
+		}
+		out = append(out, c)
+	}
+	return out, true
+}
+
+// exportPart is one collection of an archive: what it holds, the documents
+// nobody decoded that go in as the server holds them, and the format.
+type exportPart struct {
+	c     *collectionCtx
+	objs  []*model.Object
+	raw   [][]byte
+	f     exportFormat
+	whole bool
+}
+
+// exportMany hands several collections over as one archive: a file a
+// collection, named after it (s-agenda-30). Every collection is read before
+// the first byte is written, so records that would be left out stop the
+// export while a page can still say so (exportStopped), as they do for one
+// collection alone.
+func (s *Server) exportMany(w http.ResponseWriter, r *http.Request, spec kindSpec, cols []*collectionCtx) {
+	q := r.URL.Query()
+	var parts []exportPart
+	var lost []cal.Unreadable
+	for _, c := range cols {
+		whole := c.card == nil && spec.kind == view.KindEvent && q.Get("span") == "whole"
+		var objs []*model.Object
+		var bad []cal.Unreadable
+		var err error
+		if whole {
+			objs, bad, err = c.allRecordsAndUnread(r.Context())
+		} else {
+			from, to := exportWindow(c, r)
+			objs, bad, err = c.exportRecords(r.Context(), from, to)
+		}
+		if err != nil {
+			// Nothing was read from this one, so there is no file to hand
+			// over: its list says what the server answered (S-21).
+			s.writePage(w, r, http.StatusOK, s.emptyListPage(c, s.unavailableNotice(c, c.listPath(), err)))
+			return
+		}
+		f := exportFormats[c.spec.kind]
+		switch {
+		case whole:
+			f = exportFormats[view.KindEvent]
+		case c.spec.kind == view.KindNote:
+			f = notebookFormat
+		}
+		raw, left := c.exportUnread(r.Context(), bad, f.ext == ".ics" || f.ext == ".vcf")
+		lost = append(lost, left...)
+		parts = append(parts, exportPart{c: c, objs: objs, raw: raw, f: f, whole: whole})
+	}
+	if len(lost) > 0 && q.Get("without") == "" {
+		n := exportStopped(spec.kind == view.KindContact, lost)
+		again := url.Values{}
+		for _, c := range cols {
+			again.Add("c", moveValue(c.conn.ID, c.col.Path))
+		}
+		for _, k := range []string{"span", "from", "to"} {
+			if v := q.Get(k); v != "" {
+				again.Set(k, v)
+			}
+		}
+		again.Set("without", "1")
+		n.Actions = []view.Action{{ID: "collection.export.without", Label: "Export without them", Icon: "i-export",
+			Href: s.postQuery("/app/"+spec.segment+"/export", again), Method: "GET", Enabled: true}}
+		s.writePage(w, r, http.StatusOK, s.emptyListPage(cols[0], n))
+		return
+	}
+	h := w.Header()
+	h.Set("Content-Type", notebookFormat.media)
+	name := collectionSlug(combinedTitles[spec.kind]) + notebookFormat.ext
+	if v := mime.FormatMediaType("attachment", map[string]string{"filename": name}); v != "" {
+		h.Set("Content-Disposition", v)
+	} else {
+		h.Set("Content-Disposition", "attachment")
+	}
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Content-Security-Policy", "sandbox; default-src 'none'")
+	h.Set("Cache-Control", "private, no-store")
+	w.WriteHeader(http.StatusOK)
+	cutStream(r, "export", writeArchive(w, parts))
+}
+
+// writeArchive streams the collections into one archive: a file a collection,
+// named after it, a name taken twice numbered («Личный.ics», «Личный
+// (2).ics»). A notebook is a .zip of its own inside.
+func writeArchive(w io.Writer, parts []exportPart) error {
+	z := zip.NewWriter(w)
+	taken := map[string]bool{}
+	for _, p := range parts {
+		stem := collectionSlug(collectionLabel(p.c.col))
+		name := stem + p.f.ext
+		for n := 2; taken[strings.ToLower(name)]; n++ {
+			name = fmt.Sprintf("%s (%d)%s", stem, n, p.f.ext)
+		}
+		taken[strings.ToLower(name)] = true
+		f, err := z.Create(name)
+		if err != nil {
+			return err
+		}
+		if p.whole {
+			err = writeCalendar(f, p.objs, p.raw)
+		} else {
+			err = writeExport(f, p.c, p.objs, p.raw)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return z.Close()
 }
 
 // writeExport streams the records. A write that breaks off — the browser went

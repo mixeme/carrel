@@ -71,7 +71,7 @@ func TestContactCardIsTheFrames(t *testing.T) {
 	}
 	// The meta line carries the neighbours' Drop (ca67dc2), so the frame's
 	// first menu is not the card's «⋯»: the menu is read from the head's acts.
-	if g, w := serverMenu(page.Menu), frameMenuIn(t, "s-contacts-6", menu); !equalStrings(g, w) {
+	if g, w := serverMenu(page.Menu), albumHeld(t, "card", page.Menu, "s-contacts-6", frameMenuIn(t, "s-contacts-6", menu)); !equalStrings(g, w) {
 		t.Errorf("card «⋯» = %q, want %q", g, w)
 	}
 	var want, got []string

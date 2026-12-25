@@ -306,6 +306,7 @@
       {
         "enabled": true,
         "href": "/app/notes/a-nc-home/dnevnik/7f03-5b26-cc19/edit",
+        "icon": "i-pencil",
         "id": "record.edit",
         "label": "Edit",
         "method": "GET"

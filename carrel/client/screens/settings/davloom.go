@@ -3,7 +3,7 @@ package settings
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The words of davloom (U-1.3): the address for the client, the columns of

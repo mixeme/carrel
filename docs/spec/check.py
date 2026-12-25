@@ -387,10 +387,6 @@ STATE_FRAME = {
     # карточка оставшейся записи с уведомлением и перечнем перенаправленных;
     # кадр — фрагмент без адреса.
     "app-contact/merged": "s-dup-8",
-    # Задача 329 закрыта в Typecase 9ca7448 (записка 285): mentions-2
-    # называет маршрут экрана. Строка уходит вместе с обновлением пина —
-    # пока пин c75b65c, обе копии макета совпадают без data-screen.
-    "app-contact-mentions/normal": "mentions-2",
     "app-contact-linked/normal": "s-contacts-33",
     "app-event-linked/normal": "s-agenda-25",
     "app-task-linked/normal": "s-tasks-17",

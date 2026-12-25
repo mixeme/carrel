@@ -9,7 +9,7 @@ import (
 	"carrel.dev/carrel/client/zone"
 	"carrel.dev/carrel/server/render"
 	"carrel.dev/carrel/server/view"
-	"carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase/widget"
 )
 
 // The zones a link or a form may ask for: the ones whose answer the live

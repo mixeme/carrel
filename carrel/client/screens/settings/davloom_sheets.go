@@ -3,7 +3,7 @@ package settings
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // DavloomScopeSheet is what a device sees, over davloom

@@ -19,9 +19,9 @@ import (
 	"carrel.dev/carrel/client/screens"
 	"carrel.dev/carrel/client/zone"
 	"carrel.dev/carrel/server/view"
-	"carrel.dev/typecase"
-	"carrel.dev/typecase/shape"
-	w "carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase"
+	"github.com/mixeme/typecase/shape"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The guards that need the library (U-15.2, 3 and 4) and the addresses of
@@ -116,14 +116,14 @@ func loadLib() (lib, error) {
 	return l, nil
 }
 
-// typecaseDir is the directory of the module carrel.dev/typecase as the
+// typecaseDir is the directory of the module github.com/mixeme/typecase as the
 // client module resolves it (the replace of go.mod).
 func typecaseDir() (string, error) {
-	cmd := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "carrel.dev/typecase")
+	cmd := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/mixeme/typecase")
 	cmd.Dir = module
 	out, err := cmd.Output()
 	if err != nil {
-		return "", fmt.Errorf("go list -m carrel.dev/typecase: %v", err)
+		return "", fmt.Errorf("go list -m github.com/mixeme/typecase: %v", err)
 	}
 	return strings.TrimSpace(string(out)), nil
 }
@@ -685,6 +685,13 @@ func signIn(spoil func(*w.Page)) screens.Screen {
 					fields = append(fields, w.Field{Label: string(r.Label), Parts: parts, Width: w.FieldW100})
 				}
 			}
+			// «Remember this browser» stands under Password, as the frames
+			// draw it (s-auth-1, s-auth-13): off by default.
+			if n := len(fields); n > 0 {
+				last := fields[n-1].(w.Field)
+				last.Parts = append(last.Parts, w.Check{Name: "remember", Value: "1", Parts: []w.CheckPart{w.Text("Remember this browser")}})
+				fields[n-1] = last
+			}
 			page := w.Page{Items: []w.PagePart{w.Auth{Dialog: w.Dialog{
 				Items: []w.DialogPart{
 					w.DialogLogo{Logo: w.Logo{Label: "Carrel", ViewBox: "4.79 -31.36 291.08 116.63", Size: w.Logo60}},
@@ -764,7 +771,15 @@ var (
 		hints(p, func(f *w.Field) {
 			in := f.Parts[0].(w.Input)
 			in.Error = false
-			f.Parts = []w.FieldPart{in}
+			// The reason goes; what else stands in the field — the
+			// checkbox of the frame — stays.
+			parts := []w.FieldPart{in}
+			for _, part := range f.Parts[1:] {
+				if _, ok := part.(w.FieldHint); !ok {
+					parts = append(parts, part)
+				}
+			}
+			f.Parts = parts
 		})
 	})
 	// The reason in another hint than the state's frame draws: the kinship
@@ -772,12 +787,26 @@ var (
 	// reason.
 	plainReason = signIn(func(p *w.Page) {
 		hints(p, func(f *w.Field) {
-			h := f.Parts[1].(w.FieldHint)
-			h.Variant = w.HintPlain
-			f.Parts[1] = h
+			for i, part := range f.Parts {
+				if h, ok := part.(w.FieldHint); ok {
+					h.Variant = w.HintPlain
+					f.Parts[i] = h
+				}
+			}
 		})
 	})
 )
+
+// saysReason tells whether a field of the sample's form carries a reason
+// under its control.
+func saysReason(f w.Field) bool {
+	for _, part := range f.Parts {
+		if _, ok := part.(w.FieldHint); ok {
+			return true
+		}
+	}
+	return false
+}
 
 // hints changes each field of the sample's form that says a reason.
 func hints(p *w.Page, change func(*w.Field)) {
@@ -786,7 +815,7 @@ func hints(p *w.Page, change func(*w.Field)) {
 	form := a.Items[0].(w.Form)
 	items := slices.Clone(form.Items)
 	for i, it := range items {
-		if f := it.(w.Field); len(f.Parts) > 1 {
+		if f, ok := it.(w.Field); ok && saysReason(f) {
 			change(&f)
 			items[i] = f
 		}

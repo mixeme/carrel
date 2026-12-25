@@ -2,7 +2,7 @@ package document
 
 import (
 	"carrel.dev/carrel/client/screens"
-	"carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase/widget"
 )
 
 // Keys is the sheet of the keys (U-7, account-6): the table of U-7 over the

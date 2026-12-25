@@ -487,7 +487,7 @@ func (s *Server) subscriptionCard(sess *session.Session, tf timeFmt, f sealed.Su
 	}
 	card.Actions = []view.Action{
 		{ID: "feed.recheck", Label: "Check", Href: q("feed.recheck"), Method: "POST", Enabled: true},
-		{ID: "feed.edit", Label: "Edit", Href: s.postQuery("/app/collections/rename", url.Values{"a": {f.ID}, "c": {sealed.FeedPath}}), Method: "GET", Enabled: len(f.Kinds) > 0},
+		{ID: "feed.edit", Label: "Edit", Icon: "i-pencil", Href: s.postQuery("/app/collections/rename", url.Values{"a": {f.ID}, "c": {sealed.FeedPath}}), Method: "GET", Enabled: len(f.Kinds) > 0},
 		{ID: "feed.unsubscribe", Label: "Unsubscribe", Href: q("feed.unsubscribe"), Method: "POST", Danger: true, Enabled: true},
 	}
 	// The address line says whether a password is saved for the link, and

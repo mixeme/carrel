@@ -19,7 +19,7 @@
 //     in their fields, and nothing else: no markup, no style, no script, no
 //     name of the library's space written by hand. The guards of
 //     carrel.dev/carrel/client/guard hold it: the packages here import only
-//     carrel.dev/carrel/server/view, carrel.dev/typecase/widget,
+//     carrel.dev/carrel/server/view, github.com/mixeme/typecase/widget,
 //     carrel.dev/carrel/client/bind — the one translation of the contract's
 //     types into widgets (U-5.7) — and the standard packages strconv and
 //     slices; no string or rune constant here

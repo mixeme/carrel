@@ -6,7 +6,7 @@ package offline
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // brand is the mark of the top bar, alone: no search, no actions — nothing

@@ -450,7 +450,7 @@ spec/fixtures/<screen>/<state>.json
 | `/app/{kind}/{account}/{col}/{uid}/delete` | POST | вход | редирект или лист | `RecordDeleteSheet` |
 | `/app/{kind}/import` | GET, POST | вход | страница | `ImportPage` — вход из сведённого вида: мастер спрашивает «Into». POST с файлом (поле `file`) — бросок на сведённый список (Им4, s-io-1): шаг 1 с взятым файлом (`Source.Taken`) и пустым «Into»; выбор «Into» — предпросмотр этого файла |
 | `/app/{kind}/{account}/{col}/import` | GET, POST | вход | страница | `ImportPage`; `to=` и `into=` — подключение и коллекция «Into» (адрес варианта `TargetOption.Href`); POST без `op` — файл: multipart, поле `file` (`Action.File` у Preview file); у заметок полей `file` может быть несколько — один набор, как zip (s-io-1), у прочих родов несколько — отказ «One file at a time: only notes take several.»; тело читается потоком, как загрузка, без потолка и временного файла (Р-73); `op=run` — записать предпросмотр, `op=cancel` — бросить файл; `existing=` (`skip`, `replace`, `copy`) — что делать с записями файла, которые уже есть в коллекции (`ImportExisting`, s-io-5…-8); у заметок `folder=` (подключение), `path=` (хранилище) и `in=` (папка внутри него, сегменты через «/») — папка дерева (`FileTreeNode.Href`, GET), `op=folder` с ними — «Preview folder» |
-| `/app/{kind}/export` | GET | вход | лист, редирект | `ExportSheet` — вход из сведённого вида: из какой коллекции; форма листа (`c`, у календаря `span`, `from`, `to`) — редирект на выдачу коллекции (`whole=1` или дни). Отмечена одна коллекция — Export сведённого вида ведёт на её выдачу сразу, листа нет |
+| `/app/{kind}/export` | GET | вход | лист, редирект, архив | `ExportSheet` — вход из сведённого вида: какие коллекции; форма листа (`c` — отметки, у календаря `span`, `from`, `to`): одна коллекция — редирект на её выдачу (`whole=1` или дни), несколько — архив с файлом на коллекцию. Отмечена одна коллекция — Export сведённого вида ведёт на её выдачу сразу, листа нет |
 | `/app/{kind}/{account}/{col}/export` | GET | вход | файл | — ; тетрадь — `.zip` из `.md` каждой заметки; с `?uid=` — одна запись (S-19); когда в файл не попали бы записи, которых Carrel не разобрал, — экран коллекции с уведомлением и действием `collection.export.without` («Export without them», тот же адрес с `&without=1`) |
 | `/app/{kind}/{account}/{col}/new` | GET, POST | вход | страница, редирект | полная форма создания рода: `ContactEditPage`, `EventEditPage`, `TaskEditPage`, `NotePage`; у контакта `?uid=` — форма с выбранной фотографией (`…/new/photo-preview`): её кадр в `Photo`, скрытое поле `uid`, Save создаёт карточку под этим UID с фотографией; UID, чьего кадра сеанс не держит, не берётся, а форма с таким `uid` не сохраняется молча без фотографии. У события, задачи и заметки — вложения до записи (s-agenda-15, S-20): POST с `?op=` — `attach` (multipart: вся форма и файл `file`, кнопка Attach шлёт саму форму — `Action.Submits`), `pickfile` (форма; редирект в дерево Files `?for=attach&new=`), `attachfile&file=` (файл Files), `detach&n=` (форма); первый шаг выдаёт UID записи, файлы ждут под ним с набранным, ответ — `/new?uid=` (форма как набрана, файлы в `Attach`, скрытое `uid`). До Save ничего не пишется: внутрь записи — до порога вместе, больший файл с этого компьютера не берётся (запись сначала сохраняют), больший файл Files — ссылка; Save создаёт запись под этим UID с файлами |
 | `/app/{kind}/{account}/{col}/new/quick` | GET, POST | вход | лист, редирект | `NewSheet`; «куда» — поле формы `into` (`Target.Field`, Value «подключение/коллекция»; s-notes-5): POST пишет в выбранную там коллекцию; POST сохраняет запись, «Open the card» переносит набранное в `/new` телом запроса |
@@ -628,6 +628,8 @@ C-11. Поля до, между и после файлов разбираютс�
 каталог и неизвестное имя — 404 с `no-store`, как любой ответ. Адреса с
 версией печатает в страницу отрисовщик клиента (`document`). Заголовки
 безопасности (C-11) — те же, что у страниц.
+
+**Адреса кадров, которых ещё нет в таблице.** Макет пина `9ca7448` несёт кадры-кандидаты раздела «Альбомы» (7.25) и листов папки ящика (задача 328); серверной части у них нет, и строки таблицы появятся вместе с ней: `/app/albums`, `/app/albums/new`, `/app/albums/{account}/{col}/{uid}`, `/app/albums/{account}/{col}/{uid}/add`, `/app/albums/{account}/{col}/{uid}/arrange`, `/app/albums/{account}/{col}/{uid}/copy`, `/app/albums/{account}/{col}/{uid}/delete`, `/app/albums/{account}/{col}/{uid}/edit`, `/app/albums/{account}/{col}/{uid}/move`, `/app/contacts/radicale/komanda/{uid}/albums`, `/app/mail/rename`. Лист удаления папки ящика (s-mailbox-42) стоит на `/app/mail/delete` — том же адресе, что лист удаления писем: `?mailbox=` и `?folder=` без `?letter=`.
 
 ---
 
@@ -977,6 +979,8 @@ type SourceRow struct {
     Feed     bool      // подписка — лента, прочитанная снаружи (is-ext); счёт стоит на месте счёта, «ro» — бейджем рядом, слово экрана (ReadOnly; решение владельца 07.10.2026, записка Typecase 35)
     State    CollectionState
     Detail   Text      // не ответила: почему, полностью — подсказка значка ошибки строки, «401 Unauthorized — the saved password was refused. Open Connections to update it.»; ни слов у имени, ни Retry в рейле нет (решение владельца 02.10.2026: отказ целиком и его Retry — в меню «N failed» полосы хода, PollBar.Failed, states-16); у списка одной коллекции, чей сервер не ответил на чтение этого списка, — у её строки тоже (State — unavailable; states-11, -22, -29), счёт, показанный раньше, остаётся в Count
+    NoLinks    bool      // сервер источника не хранит связи между карточками (отдаёт vCard 3.0): плашка «no links» в строке рейла, почему — в подсказке (mentions-2); у прочих пусто
+    NoLinksWhy Text      // подсказка плашки: «This server does not keep links between cards. @ mentions in its records are still searched.»
 }
 // Строка рейла — отметка и ссылка, и только (Р-75, решение владельца
 // 22.10.2026; записка Typecase 112): меню у неё нет — что делают с
@@ -2180,6 +2184,7 @@ type TargetOption struct {
     ReadOnly bool // показывается и недоступна
     Reason   Text // почему недоступна: «уже здесь», «пароль · 401», «только файлы»
     Last     bool // последний использованный
+    On       bool   // отмечен по умолчанию: лист экспорта отмечает коллекции, выбранные в рейле (s-agenda-30); у листов с одним выбором — пусто
     Value    string // значение под Field формы листа: «подключение/коллекция» сегментами адреса у листа переноса; пусто, где выбор — ссылкой
     Here     bool   // недоступна потому, что запись уже там («already there»: текущая коллекция или та, где тот же UID уже есть), а не потому, что только для чтения: одно словами, другое плашкой (s-contacts-2)
 }
@@ -2506,15 +2511,15 @@ type CollectionDeleteSheet struct {
 // account can read here but not write. ‹Архив› is as it was.» и
 // диагностика.
 
-// Лист «из какой коллекции отдать» — вход в экспорт из сведённого вида.
+// Лист «какие коллекции отдать» — вход в экспорт из сведённого вида.
 type ExportSheet struct { // форма GET (s-agenda-30): Download отдаёт файл, ничего не пишется
     Kind    Kind
     Title   Text         // «Export»
     Subject Text         // откуда: «Combined calendar» (s-agenda-30)
-    Rubric  Text         // над коллекциями: «Which calendar» («Which address book», «Which list», «Which notebook»)
-    Target  TargetPicker // Field «c», Value «подключение/коллекция»; сервер, который не отвечает, — недоступен с причиной («password · 401»)
+    Rubric  Text         // над коллекциями: «Which collections»
+    Target  TargetPicker // Field «c», Value «подключение/коллекция»; у каждого варианта On — отмечен по умолчанию (выбран в рейле); сервер, который не отвечает, в лист не попадает
     Form    Form         // GET /app/{kind}/export; у календаря — span (whole выключает даты | dates), from, to: по умолчанию даты, от сегодня до конца месяца
-    Actions []Action     // «Download .ics» (.vcf, .zip у тетради) · Cancel
+    Actions []Action     // «Download .ics» (.vcf, .zip у тетради) при одной отмеченной, «Download .zip» при нескольких · Cancel
     Under   *Under // экран под листом, пришедшим страницей (Лс29): откуда открыт (back, иначе Referer), иначе сведённый список рода; nil у фрагмента
 }
 
@@ -3293,6 +3298,7 @@ type SessionRow struct {
     LastSeen When
     Current  bool
     End      Action
+    Note     Text // строка под названием браузера: сеанс, который открыл секрет входа, потерял его — «this browser no longer enters without the password» (у приложения — «this device…»); пусто — секрета не было или он ещё открывает (account-1, S-27.2)
 }
 type EscrowStatus struct {
     Active       bool

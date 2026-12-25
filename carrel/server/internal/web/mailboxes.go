@@ -1099,7 +1099,7 @@ func (s *Server) mailboxCards(sess *session.Session, blob sealed.Blob, unlocked 
 		card.KeepsSent = m.ServerKeepsSent
 		card.SentToggle = &view.Action{ID: "mailbox.sentcopy", Label: mailboxSentCopy, Href: s.mailboxHref(m.ID, "/sentcopy"), Method: "POST", Enabled: true}
 		card.Actions = []view.Action{test,
-			{ID: "mailbox.edit", Label: "Edit", Href: s.mailboxHref(m.ID, "/edit"), Method: "GET", Enabled: true}, remove}
+			{ID: "mailbox.edit", Label: "Edit", Icon: "i-pencil", Href: s.mailboxHref(m.ID, "/edit"), Method: "GET", Enabled: true}, remove}
 		out = append(out, card)
 	}
 	return out

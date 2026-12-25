@@ -2,7 +2,7 @@ package bind
 
 import (
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The bar of a list (C-6.4 ListBar): its filter, its tick that is a form,

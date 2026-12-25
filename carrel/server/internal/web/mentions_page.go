@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"carrel.dev/carrel/server/internal/conf"
@@ -145,7 +146,7 @@ func (s *Server) mentionsPage(r *http.Request, c *collectionCtx, uid string, obj
 	// The rail over «Where to look» is what the search asked, so it stands
 	// after the first snapshot: «All sources» with what answered, then every
 	// source flat with what it found (mentions-2 draws seven rows).
-	page.Shell.Rail = s.mentionsRail(c, uid, &snap)
+	page.Shell.Rail = s.mentionsRail(c, uid, &snap, task)
 	// «Columns» on the strip (mentions-2 draws it, as the timeline's
 	// s-contacts-25): the choice is this screen's own cookie (columns.go).
 	page.Bar.Columns = s.columnsMenu(r, csrfField(c.sess), "mentions", card+"/mentions/columns", q, false)
@@ -170,6 +171,7 @@ type mentionsTask struct {
 	account, col, uid string
 	page              string
 	person            timelinePerson
+	sources           []*mentionsSource
 }
 
 // mentionsOwner is the poll's bar of the search (mentions-2: «Searched · 6 of
@@ -201,8 +203,10 @@ func keptMentions(sess *session.Session, account, col, uid string) *mentionsTask
 // mention (S-15.4).
 func (s *Server) startMentions(sess *session.Session, person timelinePerson) (*mentionsTask, error) {
 	var sources []fanout.Source
+	var asked []*mentionsSource
 	for _, cs := range s.tickedCollections(sess, s.catalogOf(nil, sess)) {
-		sources = append(sources, &mentionsSource{collectionSource: cs, person: person})
+		src := &mentionsSource{collectionSource: cs, person: person}
+		sources, asked = append(sources, src), append(asked, src)
 	}
 	id, err := user.NewTaskID()
 	if err != nil {
@@ -215,7 +219,7 @@ func (s *Server) startMentions(sess *session.Session, person timelinePerson) (*m
 	if err != nil {
 		return nil, err
 	}
-	return &mentionsTask{Task: ft, person: person}, nil
+	return &mentionsTask{Task: ft, person: person, sources: asked}, nil
 }
 
 // mentionsRow is one row with the mention that made it: the group reads how
@@ -259,6 +263,9 @@ func (s *Server) mentionsRows(tf timeFmt, blob sealed.Blob, snap fanout.Snapshot
 type mentionsSource struct {
 	*collectionSource
 	person timelinePerson
+	// noLinks — книга отдаётся в vCard 3.0: связей между карточками в ней
+	// нет (mentions-2).
+	noLinks atomic.Bool
 }
 
 // Run asks the collection for each of its kinds under a slot of the fanout's
@@ -310,6 +317,17 @@ func (ms *mentionsSource) askKind(ctx context.Context, k view.Kind) ([]fanout.It
 		return nil, nil
 	}
 	found, err := c.askKind(ctx, k, fanout.Query{})
+	if k == view.KindContact {
+		// A book whose server hands over vCard 3.0 keeps no links between
+		// cards: there is nowhere to look for them (mentions-2, «no links»).
+		for i := range found {
+			if o := found[i].Object; o != nil {
+				if v := o.PropText("VERSION"); len(v) > 0 && strings.TrimSpace(v[0]) != "4.0" {
+					ms.noLinks.Store(true)
+				}
+			}
+		}
+	}
 	for i := range found {
 		if !mentionsObject(k, found[i].Object, ms.person) {
 			found[i] = fanout.Item{}
@@ -478,7 +496,11 @@ func failedSources(snap fanout.Snapshot) int {
 // kind flat, with what the search found in it, and one that did not answer
 // with its error (the frame draws seven rows: books, notebooks, calendars and
 // task lists together).
-func (s *Server) mentionsRail(c *collectionCtx, uid string, snap *fanout.Snapshot) view.Rail {
+// noLinksWhy is what the badge of a book that keeps no links says in its
+// hint (mentions-2).
+const noLinksWhy view.Text = "This server does not keep links between cards. @ mentions in its records are still searched."
+
+func (s *Server) mentionsRail(c *collectionCtx, uid string, snap *fanout.Snapshot, task *mentionsTask) view.Rail {
 	blob := s.catalogOf(nil, c.sess)
 	where := view.RailSection{Account: "Where to look", State: view.CollectionOK}
 	sum, answered, ticked, live := 0, false, 0, 0
@@ -519,6 +541,12 @@ func (s *Server) mentionsRail(c *collectionCtx, uid string, snap *fanout.Snapsho
 		if st == nil {
 			continue
 		}
+		noLinks := false
+		for _, src := range task.sources {
+			if src.collectionSource != nil && src.id == id {
+				noLinks = src.noLinks.Load()
+			}
+		}
 		switch st.State {
 		case view.SourceDone:
 			n := st.Count
@@ -535,7 +563,16 @@ func (s *Server) mentionsRail(c *collectionCtx, uid string, snap *fanout.Snapsho
 			row.State = view.CollectionUnavailable
 			row.Detail = "The server could not be reached."
 		default:
-			continue // answered with nothing: not a place named
+			if !noLinks {
+				continue // answered with nothing: not a place named
+			}
+			// A book that keeps no links is named anyway: its @-links were
+			// searched, and the badge says why nothing else could be.
+			zero := 0
+			row.Count = &zero
+		}
+		if noLinks {
+			row.NoLinks, row.NoLinksWhy = true, noLinksWhy
 		}
 		where.Rows = append(where.Rows, row)
 	}

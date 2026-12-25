@@ -10,7 +10,7 @@ import (
 	"carrel.dev/carrel/client/document"
 	"carrel.dev/carrel/client/screens"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // Every page a screen prints, on every fixture of its view model, holds the

@@ -60,6 +60,16 @@ func (s *Server) sessionRows(sess *session.Session) []view.SessionRow {
 			Started: tf.numStamp(in.Started), LastSeen: tf.formatWhen(in.LastSeen, true, now),
 			Current: in.PublicID == sess.PublicID(),
 		}
+		// A session a sign-in secret opened says when that secret is gone:
+		// it no longer enters without the password (account-1, S-27.2).
+		if in.SignIn != "" {
+			if _, live := s.users.SignInSecretOf(sess.AccountID(), in.SignIn); !live {
+				row.Note = text("this browser no longer enters without the password")
+				if in.FromApp {
+					row.Note = text("this device no longer enters without the password")
+				}
+			}
+		}
 		if row.Current {
 			row.End = view.Action{ID: "account.session.end", Label: "End", Method: "POST", Reason: "This is the session you are using: sign out instead."}
 		} else {

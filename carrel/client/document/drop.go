@@ -2,7 +2,7 @@ package document
 
 import (
 	"carrel.dev/carrel/client/screens"
-	"carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase/widget"
 )
 
 // withDrop is a page of the shell with its drop sheet among its own closed

@@ -338,6 +338,7 @@
       {
         "enabled": true,
         "href": "/app/tasks/linked/aa11-2d09-5f84/copies",
+        "icon": "i-pencil",
         "id": "record.edit",
         "label": "Edit",
         "method": "GET",

@@ -4,7 +4,7 @@
       "enabled": true,
       "icon": "i-download",
       "id": "export.download",
-      "label": "Download .ics",
+      "label": "Download .zip",
       "method": "GET",
       "primary": true,
       "submits": true
@@ -86,10 +86,10 @@
     "target": "sheet"
   },
   "kind": "event",
-  "rubric": "Which calendar",
+  "rubric": "Which collections",
   "subject": "Combined calendar",
   "target": {
-    "chosen": "/app/calendar/export?c=a-nc-home%2Flichnyj",
+    "chosen": "",
     "field": "c",
     "new": null,
     "options": [
@@ -98,6 +98,7 @@
         "id": "/app/calendar/export?c=a-nc-home%2Flichnyj",
         "label": "Личный",
         "last": false,
+        "on": true,
         "readOnly": false,
         "reason": "",
         "stamp": "nextcloud",
@@ -108,6 +109,7 @@
         "id": "/app/calendar/export?c=a-nc-home%2Frabota",
         "label": "Работа",
         "last": false,
+        "on": true,
         "readOnly": false,
         "reason": "",
         "stamp": "nextcloud",
@@ -128,6 +130,7 @@
         "id": "/app/calendar/export?c=a-rad-vps%2Fproekty",
         "label": "Проекты",
         "last": false,
+        "on": true,
         "readOnly": false,
         "reason": "",
         "stamp": "radicale · vps",
@@ -138,20 +141,11 @@
         "id": "/app/calendar/export?c=a-rad-vps%2Fdezhurstva",
         "label": "Дежурства",
         "last": false,
+        "on": true,
         "readOnly": false,
         "reason": "",
         "stamp": "radicale · vps",
         "value": "a-rad-vps/dezhurstva"
-      },
-      {
-        "colour": "#9a9280",
-        "id": "/app/calendar/export?c=a-baikal%2Fobshchij",
-        "label": "Общий",
-        "last": false,
-        "readOnly": true,
-        "reason": "password · 401",
-        "stamp": "baikal",
-        "value": "a-baikal/obshchij"
       }
     ]
   },

@@ -24,7 +24,7 @@ require (
 )
 
 require (
-	carrel.dev/typecase v0.0.0-00010101000000-000000000000 // indirect
+	github.com/mixeme/typecase v0.0.0-00010101000000-000000000000 // indirect
 	filippo.io/hpke v0.4.0 // indirect
 	github.com/emersion/go-sasl v0.0.0-20241020182733-b788ff22d5a6 // indirect
 	golang.org/x/sys v0.51.0 // indirect
@@ -37,4 +37,4 @@ require (
 // machine need the clone beside this repository (docs/development.md).
 replace carrel.dev/carrel/client => ../client
 
-replace carrel.dev/typecase => ../../../typecase
+replace github.com/mixeme/typecase => ../../../typecase

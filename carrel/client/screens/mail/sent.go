@@ -3,7 +3,7 @@ package mail
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The names of the contract the result places by (C-7.5): the letter again

@@ -5,7 +5,7 @@ import (
 
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The words of the account (U-1.3): the rubrics the model does not carry,
@@ -111,6 +111,11 @@ func sessionsSet(p *view.AccountPage) w.FieldSet {
 		where := w.TableCell{Parts: []w.CellPart{w.Text(s.Agent)}}
 		if s.Current {
 			where.Parts = []w.CellPart{w.Text(string(s.Agent) + " "), w.Badge{Label: thisOne}}
+		}
+		if s.Note != "" {
+			// Under the browser: it no longer enters without the password
+			// (account-1).
+			where.Parts = append(where.Parts, w.Break{}, w.Dim{Parts: []w.Inline{w.Text(string(s.Note))}, Size: w.Dim11})
 		}
 		// End of each, this one's off with its reason: it is ended by
 		// signing out (account-1, note 101).

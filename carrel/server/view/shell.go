@@ -194,6 +194,13 @@ type SourceRow struct {
 	// нет (решение владельца 02.10.2026: отказ целиком и его Retry — в меню
 	// «N failed» полосы хода, PollBar.Failed, states-16)
 	Detail Text `json:"detail"`
+	// NoLinks — сервер источника не хранит связи между карточками (отдаёт
+	// vCard 3.0): плашка «no links» в строке рейла, почему — в подсказке
+	// (mentions-2); у прочих пусто
+	NoLinks bool `json:"noLinks,omitempty"`
+	// NoLinksWhy — подсказка плашки: «This server does not keep links
+	// between cards. @ mentions in its records are still searched.»
+	NoLinksWhy Text `json:"noLinksWhy,omitempty"`
 }
 
 // Details — панель у списка: запись для чтения, как её рисуют кадры панелей

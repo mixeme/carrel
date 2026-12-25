@@ -15,8 +15,8 @@ import (
 	"carrel.dev/carrel/client/guard"
 	"carrel.dev/carrel/client/screens"
 	"carrel.dev/carrel/server/view"
-	"carrel.dev/typecase/shape"
-	w "carrel.dev/typecase/widget"
+	"github.com/mixeme/typecase/shape"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // A sheet's screen (U-15.2, 3 and 4; the scan of the files section, ФЖ11).

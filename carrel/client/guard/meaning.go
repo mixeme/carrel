@@ -328,6 +328,20 @@ var contract = map[string]rule{
 		}
 		return field(c)
 	},
+	// A rubric names a group; its meaning is the group's tick (Rubric.Tick,
+	// Typecase v0.13.0): the tick sends the rail's form («all» or «none»)
+	// by its Send. Without a tick a rubric is words, as a Text is.
+	"Rubric": func(c control) string {
+		tick := c.v.FieldByName("Tick")
+		if !tick.IsValid() || tick.Kind() != reflect.Pointer || tick.IsNil() {
+			return ""
+		}
+		form, name := c.send()
+		if form != "" || name != "" {
+			return ""
+		}
+		return "a group's tick that sends nothing (Send)"
+	},
 	"Check": func(c control) string {
 		if c.scripted && editBar(c) && c.str("AutoSave") == "" {
 			return "Auto-save of an edit's bar the script does not know (no AutoSave)"

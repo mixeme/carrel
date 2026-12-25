@@ -10,7 +10,7 @@ import (
 
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // printID is Print of the card (U-10): a button of the third rank in the
@@ -293,6 +293,8 @@ func timelinePanel(p *view.ContactPage) w.DocmetaSec {
 	}
 	title.Items = items
 	sec := w.DocmetaSec{Title: title}
+	// The words stand over the records (s-contacts-6).
+	sec.Items = append(sec.Items, w.SecHint{Text: timelineHint})
 	if len(p.Timeline) > 0 {
 		refs := w.DocRefs{}
 		for _, r := range p.Timeline {
@@ -304,7 +306,6 @@ func timelinePanel(p *view.ContactPage) w.DocmetaSec {
 		}
 		sec.Items = append(sec.Items, refs)
 	}
-	sec.Items = append(sec.Items, w.SecHint{Text: timelineHint})
 	return sec
 }
 

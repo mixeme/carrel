@@ -3,7 +3,7 @@
 // screen specifics.
 package good
 
-import "carrel.dev/typecase/widget"
+import "github.com/mixeme/typecase/widget"
 
 const (
 	title = "Contacts"

@@ -3,7 +3,7 @@ package agenda
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // Paper draws the agenda on paper (?print=1, U-10), as frames «Агенда на

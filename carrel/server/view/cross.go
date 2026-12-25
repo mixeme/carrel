@@ -401,6 +401,9 @@ type TargetOption struct {
 	ReadOnly bool   `json:"readOnly"` // показывается и недоступна
 	Reason   Text   `json:"reason"`   // почему недоступна: «уже здесь», «пароль · 401», «только файлы»
 	Last     bool   `json:"last"`     // последний использованный
+	// On — вариант отмечен по умолчанию: лист экспорта отмечает коллекции,
+	// выбранные в рейле (s-agenda-30); у листов с одним выбором — пусто
+	On bool `json:"on,omitempty"`
 	// Value — значение варианта под Field формы листа: «подключение/
 	// коллекция» сегментами адреса у листа переноса; пусто, где выбор —
 	// ссылкой (Href)
@@ -766,17 +769,19 @@ type RewriteGroup struct {
 	Note    Text    `json:"note"` // что это может вызвать
 }
 
-// ExportSheet — «из какой коллекции отдать»: вход в экспорт из сведённого
-// вида, где коллекция не одна (s-agenda-30). Лист — форма GET: коллекция —
-// радио «c» (Target.Field, Value «подключение/коллекция»), у календаря —
-// «What goes in» (span: whole выключает даты | dates) и даты from, to;
-// Download отдаёт файл, ничего не пишется.
+// ExportSheet — «какие коллекции отдать»: вход в экспорт из сведённого
+// вида, где коллекция не одна (s-agenda-30). Лист — форма GET: коллекции —
+// отметки «c» (Target.Field, Value «подключение/коллекция»), отмеченные по
+// умолчанию как в рейле (TargetOption.On); у календаря — «What goes in»
+// (span: whole выключает даты | dates) и даты from, to; Download отдаёт
+// файл — одной коллекции её собственный, нескольких — архив с файлом на
+// коллекцию, — ничего не пишется.
 type ExportSheet struct {
 	Kind    Kind         `json:"kind"`
 	Title   Text         `json:"title"`   // «Export»
 	Subject Text         `json:"subject"` // откуда: «Combined calendar» (s-agenda-30)
-	Rubric  Text         `json:"rubric"`  // над коллекциями: «Which calendar» («Which address book», «Which list», «Which notebook»)
-	Target  TargetPicker `json:"target"`  // коллекции рода; сервер, который не отвечает, — недоступен с причиной («password · 401»)
+	Rubric  Text         `json:"rubric"`  // над коллекциями: «Which collections»
+	Target  TargetPicker `json:"target"`  // коллекции рода, которые отвечают; сервер, который не отвечает, в лист не попадает
 	Form    Form         `json:"form"`    // GET /app/{kind}/export: span, from, to у календаря
 	Actions []Action     `json:"actions"` // Download .ics (.vcf, .zip) · Cancel
 	// Under — экран под листом, пришедшим страницей (Лс29): откуда открыт (back, иначе Referer), иначе сведённый список рода; nil у фрагмента

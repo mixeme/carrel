@@ -3,7 +3,7 @@ package duplicates
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The merge's words (U-1.3): the rubrics of its plan (s-dup-2, -4) and of

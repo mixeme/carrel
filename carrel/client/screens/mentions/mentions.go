@@ -12,8 +12,15 @@ import (
 
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
+
+// mentionsIcons are the marks beside a row's name, by what the row is
+// (mentions-2: a contact's contact, an event's calendar, a task's check, a
+// note's note).
+var mentionsIcons = map[string]w.Icon{
+	"contact": "con", "event": "cal", "task": "task", "note": "note",
+}
 
 // The ID of the page's form: the rail's (its ticks submit it).
 const formRail = "rail"
@@ -28,7 +35,7 @@ var (
 		Keys:  bind.KeysWords{Label: "Keyboard shortcuts", Icon: "search", Key: "?", Sheet: "keys"},
 		More:  w.Button{Icon: "chev", Title: "More to create"},
 	}
-	rail = bind.RailWords{Form: formRail, Toggle: "toggle", None: "—", ReadOnly: "ro", Tags: "Tags", Davloom: "davloom"}
+	rail = bind.RailWords{Form: formRail, Toggle: "toggle", None: "—", ReadOnly: "ro", Tags: "Tags", Davloom: "davloom", NoLinks: "no links"}
 )
 
 // Screen draws the page: the head with the person, the strip by kind, the
@@ -95,6 +102,7 @@ func Screen(p *view.MentionsPage) w.Shell {
 			rows = append(rows, w.FindRow{
 				Mark:   w.Mark{Colour: string(r.Colour)},
 				Date:   string(r.When),
+				Icon:   mentionsIcons[string(r.Kind)],
 				Title:  []w.Inline{w.Text(r.Title)},
 				Detail: bind.Inlines(r.Why),
 				What:   string(r.Kind),
@@ -230,8 +238,22 @@ func bar(p *view.MentionsPage) w.Bar {
 		// The frame draws «Columns» as a plain button of the bar (mentions-2),
 		// not as the timeline's second-rank one (s-contacts-7).
 		cols := bind.Columns(*c, columnWords)
-		cols.Menu.Pop = w.MenuUnder
+		trigger := cols.Trigger.(w.Button)
+		trigger.Secondary = true
+		cols.Trigger, cols.Menu.Pop = trigger, w.MenuUnder
 		items = append(items, cols)
+		// «⋯» holds the twin of what leaves the bar as it narrows:
+		// the same Columns item without anything to follow.
+		// ждёт библиотеку: U-5.5 #23
+		items = append(items, w.Drop{
+			Trigger: w.Button{Icon: "dots", Title: "More"},
+			More:    true,
+			Menu: w.Menu{
+				Items:  []w.MenuPart{w.MenuItem{Icon: bind.Icon(c.Icon), Label: string(c.Label)}},
+				Pop:    w.MenuUnderEnd,
+				Inline: true,
+			},
+		})
 	}
 	return w.Bar{
 		Items: items,

@@ -9,7 +9,7 @@ package deadlink
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // Screen draws the page of a dead link from its view model: the mark, «This

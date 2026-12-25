@@ -2,7 +2,7 @@ package bind
 
 import (
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // A page's drop sheet (Typecase's notes 60 and 136): closed until a file is

@@ -10,7 +10,7 @@ package contactedit
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // formEdit and formNew name the card's form for Save, which stands in the

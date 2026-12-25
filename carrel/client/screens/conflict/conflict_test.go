@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // A card is on at the side the server chose beforehand, and at none where it

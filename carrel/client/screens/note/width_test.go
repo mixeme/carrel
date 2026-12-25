@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // Typecase's note 79 (task 204): a note stands at the reading measure unless

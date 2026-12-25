@@ -10,7 +10,7 @@ import (
 
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // listMain is the ID of the main the filter narrows as one types (Typecase's
@@ -364,8 +364,9 @@ func side(c view.Details) *w.Side {
 		}
 		items = append(items, w.Sec{Items: []w.SecPart{
 			w.Rubric{Text: "The same person in other books", Items: []w.RubricPart{w.Badge{Label: strconv.Itoa(len(c.Books)), Tone: w.BadgeLinked}}},
-			w.SecList{Items: lines, Gap: w.StackGapTight},
+			// The words stand over the list (s-contacts-7).
 			w.SecHint{Text: "Linked on the duplicates screen. The records stay on their own servers; here they are shown as one person.", Apart: true},
+			w.SecList{Items: lines, Gap: w.StackGapTight},
 		}})
 	}
 	items = append(items, w.Sec{Items: []w.SecPart{

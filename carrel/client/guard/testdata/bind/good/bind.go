@@ -7,7 +7,7 @@ import (
 	"strconv"
 
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 func Count(rows []view.FormRow) w.Text {

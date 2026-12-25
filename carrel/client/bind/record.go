@@ -4,7 +4,7 @@ import (
 	"strconv"
 
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The blocks of a record and of its form that the event's and the task's

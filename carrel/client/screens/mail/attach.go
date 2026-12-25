@@ -3,7 +3,7 @@ package mail
 import (
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
-	w "carrel.dev/typecase/widget"
+	w "github.com/mixeme/typecase/widget"
 )
 
 // The words of the attach sheets (U-1.3): the search's name, the rubric of
