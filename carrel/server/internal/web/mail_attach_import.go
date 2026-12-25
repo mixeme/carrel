@@ -147,7 +147,7 @@ func (s *Server) importInto(sess *session.Session, spec kindSpec, chosen string)
 	var first *collectionCtx
 	for _, conn := range blob.Connections {
 		for _, col := range blob.CollectionsOf(conn.ID) {
-			if col.Gone || !col.Has(spec.kind) {
+			if col.Gone || !col.Holds(spec.kind) {
 				continue
 			}
 			value := conn.ID + "/" + url.PathEscape(col.Path)

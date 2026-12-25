@@ -18,6 +18,38 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.48 — 2026-12-25
+
+**server** — the live set runs the person's own mailboxes and sends from them;
+albums, step 1: a task list can be marked as a list of albums, and a marked
+list leaves Tasks. The album section itself waits for its frame (task 331), so
+nothing in the product marks a list yet.
+
+- The live integration set reads the mail credentials of the personal
+  mailboxes (Yandex, Mail.ru, Google, iCloud) from the credentials file and
+  runs them by default. `TestOwnMailboxConnectsLive` connects;
+  `TestOwnMailboxSendsLive` sends through the mailbox's own SMTP to the test
+  mailbox, finds the letter there and removes the copies from Sent, All and
+  Trash. iCloud refuses the login and password the file holds, so that
+  mailbox is red until the file holds the right ones.
+- A collection of the sealed blob carries the album mark
+  (`sealed.Collection.Album`); `user.SetCollectionAlbum` puts it on a live
+  list that holds tasks alone and takes it off. The mark is Carrel's own:
+  nothing of it is on the server, it survives re-discovery and a move, a copy
+  does not get it, and it is not journaled.
+- A marked list is not a task list (`Collection.Holds`): it is not in the
+  combined list, takes no new task, has no row in the rail, is not offered by
+  the sheets of import, export, New or attach, and opens under `/app/tasks`
+  as a collection that holds no tasks — 404. Its tick stays as it was when
+  the rail's form is sent whole.
+- An album is a task of a marked list, read with its links: a record by
+  `RELATED-TO;RELTYPE=CHILD`, a card by `urn:uuid:`, a letter by `mid:`, a
+  folder or a file by its address; `X-CARREL-ALBUM-COLOR` is its colour.
+  Links that are not material — a RELATED-TO that is not a child, a LINK
+  whose relation is not «related» — are not read.
+- `docs/plan/server.md`: «Projects» are «Albums», with the owner's decisions
+  of 25.12.2026 and the order of work; `docs/plan/to-typecase.md`: task 331.
+
 ## v0.6.47 — 2026-12-25
 
 **both** — the mockup's copy is Typecase `9ca7448` and the screens follow it

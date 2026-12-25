@@ -94,7 +94,6 @@ func TestSelfPostRelayDelivers(t *testing.T) {
 	// NOOP 120 s in, the host answering in 35–70 ms). The deadline is now
 	// set for each command (imapConn.cmd), and the box is looked at every
 	// thirty seconds instead of ten.
-	var uid string
 	defer func() {
 		if im != nil {
 			im.close()
@@ -105,29 +104,7 @@ func TestSelfPostRelayDelivers(t *testing.T) {
 		wait = time.Until(end) - time.Minute
 		t.Logf("go test's -timeout leaves %v for the letter; greylisting may want up to ten minutes", wait.Round(time.Second))
 	}
-	deadline := time.Now().Add(wait)
-	for uid == "" && time.Now().Before(deadline) {
-		if im == nil {
-			if im, err = dialIMAP(imapHost, box, boxPass); err != nil {
-				t.Fatalf("imap: %v", err)
-			}
-		}
-		lines, err := im.cmd("UID SEARCH SUBJECT " + quoteIMAP(token))
-		if err != nil {
-			// The server closed a connection that was only watching. Take
-			// that as its right, and come back on a new one.
-			t.Logf("the mailbox closed the connection (%v); opening another", err)
-			im.close()
-			im = nil
-			time.Sleep(30 * time.Second)
-			continue
-		}
-		if uids := searched(lines); len(uids) > 0 {
-			uid = uids[len(uids)-1]
-		} else {
-			time.Sleep(30 * time.Second)
-		}
-	}
+	im, uid := awaitLiveLetter(t, im, imapHost, box, boxPass, token, wait)
 	if uid == "" {
 		t.Fatalf("the letter did not arrive in %v (relay said %q); the box's server greylists a new sender, and its first "+
 			"delivery took 8 min 27 s on 01.10.2026 — the next run sweeps the letter when it comes", wait.Round(time.Second), reply)
@@ -143,6 +120,39 @@ func TestSelfPostRelayDelivers(t *testing.T) {
 	if err := im.remove([]string{uid}); err != nil {
 		t.Errorf("the letter %s stays in the mailbox: %v", token, err)
 	}
+}
+
+// awaitLiveLetter looks for the letter with the subject token in the box
+// until wait is over, on one connection while it holds: a new one is opened
+// only when the server closed the old one. It returns the connection that
+// found the letter, or the last one, and the UID of the letter; "" — the
+// letter did not come.
+func awaitLiveLetter(t *testing.T, im *imapConn, host, user, pass, token string, wait time.Duration) (*imapConn, string) {
+	t.Helper()
+	deadline := time.Now().Add(wait)
+	for time.Now().Before(deadline) {
+		if im == nil {
+			var err error
+			if im, err = dialIMAP(host, user, pass); err != nil {
+				t.Fatalf("imap: %v", err)
+			}
+		}
+		lines, err := im.cmd("UID SEARCH SUBJECT " + quoteIMAP(token))
+		if err != nil {
+			// The server closed a connection that was only watching. Take
+			// that as its right, and come back on a new one.
+			t.Logf("the mailbox closed the connection (%v); opening another", err)
+			im.close()
+			im = nil
+			time.Sleep(30 * time.Second)
+			continue
+		}
+		if uids := searched(lines); len(uids) > 0 {
+			return im, uids[len(uids)-1]
+		}
+		time.Sleep(30 * time.Second)
+	}
+	return im, ""
 }
 
 // liveLetter is the subject this test gives its letters; nothing else in

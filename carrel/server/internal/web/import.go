@@ -693,7 +693,7 @@ func (s *Server) importHost(sess *session.Session, spec kindSpec) *collectionCtx
 	blob := s.catalogOf(nil, sess)
 	for _, conn := range blob.Connections {
 		for _, col := range blob.CollectionsOf(conn.ID) {
-			if col.Gone || col.ReadOnly || conn.Feed || !col.Has(spec.kind) {
+			if col.Gone || col.ReadOnly || conn.Feed || !col.Holds(spec.kind) {
 				continue
 			}
 			if c, made := s.collectionOf(nil, sess, spec, conn.ID, col.Path); made {
@@ -797,7 +797,7 @@ func (s *Server) getKindExportEntry(w http.ResponseWriter, r *http.Request, kind
 	any, on := false, 0
 	for _, conn := range blob.Connections {
 		for _, col := range blob.CollectionsOf(conn.ID) {
-			if col.Gone || !col.Has(spec.kind) {
+			if col.Gone || !col.Holds(spec.kind) {
 				continue
 			}
 			any = true

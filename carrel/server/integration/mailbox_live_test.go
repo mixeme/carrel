@@ -3,30 +3,83 @@
 package integration
 
 import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"mime"
+	netmail "net/mail"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
+	"time"
 
+	cmail "carrel.dev/carrel/server/internal/mail"
 	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/internal/store"
 	"carrel.dev/carrel/server/view"
 )
 
-// M-3 live (the owner, 01.12.2026: «Да, добавь»): the test mailbox of the
-// SoGo account — the one S-26's letters are delivered to — is connected
-// through the dialog a person uses: the address typed and its servers
-// looked for, Connect, the mailbox kept with reading and sending checked,
-// the roles of its folders, then Disconnect by its sheet. Nothing is
-// written on the mail server; what Carrel keeps goes with Disconnect, and
-// with the test's end whatever happened.
+// liveMailbox is one real mailbox the live set connects through the dialog
+// a person uses: the test box of the SoGo account (M-3 live, the owner
+// 01.12.2026: «Да, добавь») and the owner's own mailboxes (25.12.2026:
+// «личные почтовые ящики тоже в тесты включай»). Nothing is written on the
+// mail server; what Carrel keeps goes with Disconnect, and with the test's
+// end whatever happened.
+type liveMailbox struct {
+	name string
+	// address and password are the variables live_creds.go fills from
+	// credentials.txt.
+	address, password string
+	// imap and smtp are the hosts the mailbox is known by: discovery is asked
+	// for them, and they are typed by hand when it does not name them.
+	imap, smtp string
+	// own says the mailbox is the owner's own, not the test box: it sends
+	// letters in TestOwnMailboxSendsLive.
+	own bool
+}
+
+// liveMailboxes are the mailboxes of the live set, read after liveCredEnv.
+func liveMailboxes() []liveMailbox {
+	host := os.Getenv("CARREL_IMAP_HOST")
+	if i := strings.IndexByte(host, ':'); i >= 0 {
+		host = host[:i]
+	}
+	return []liveMailbox{
+		{name: "SoGo", address: "CARREL_IMAP_USER", password: "CARREL_IMAP_PASS", imap: host, smtp: host},
+		{name: "Yandex", address: "CARREL_YANDEX_MAIL_USER", password: "CARREL_YANDEX_MAIL_PASS", imap: "imap.yandex.ru", smtp: "smtp.yandex.ru", own: true},
+		{name: "Mail.ru", address: "CARREL_MAILRU_MAIL_USER", password: "CARREL_MAILRU_MAIL_PASS", imap: "imap.mail.ru", smtp: "smtp.mail.ru", own: true},
+		{name: "Google", address: "CARREL_GOOGLE_MAIL_USER", password: "CARREL_GOOGLE_MAIL_PASS", imap: "imap.gmail.com", smtp: "smtp.gmail.com", own: true},
+		{name: "iCloud", address: "CARREL_ICLOUD_MAIL_USER", password: "CARREL_ICLOUD_MAIL_PASS", imap: "imap.mail.me.com", smtp: "smtp.mail.me.com", own: true},
+	}
+}
+
+// Every mailbox is connected the way a person connects it: the address typed
+// and its servers looked for, Connect, the mailbox kept with reading and
+// sending checked, the roles of its folders, then Disconnect by its sheet.
 func TestOwnMailboxConnectsLive(t *testing.T) {
 	liveCredEnv()
-	host, box, pass := os.Getenv("CARREL_IMAP_HOST"), os.Getenv("CARREL_IMAP_USER"), os.Getenv("CARREL_IMAP_PASS")
-	if host == "" || box == "" || pass == "" {
-		t.Skip("CARREL_IMAP_* required")
+	any := false
+	for _, m := range liveMailboxes() {
+		address, pass := os.Getenv(m.address), os.Getenv(m.password)
+		if address == "" || pass == "" {
+			t.Logf("%s: %s and %s are required", m.name, m.address, m.password)
+			continue
+		}
+		any = true
+		t.Run(m.name, func(t *testing.T) {
+			app, _ := connectLiveMailbox(t, m, address, pass)
+			disconnectLiveMailbox(t, app)
+		})
 	}
-	host, _, _ = strings.Cut(host, ":")
+	if !any {
+		t.Skip("no mailbox of the live set has credentials")
+	}
+}
+
+func connectLiveMailbox(t *testing.T, m liveMailbox, address, pass string) (*liveApp, sealed.Mailbox) {
 	t.Setenv("CARREL_MAILBOX_ENABLED", "true")
 	app := newLiveApp(t)
 	on := true
@@ -42,32 +95,32 @@ func TestOwnMailboxConnectsLive(t *testing.T) {
 		return blob.Mailboxes
 	}
 	t.Cleanup(func() {
-		for _, m := range mailboxes() {
-			app.post("/app/settings/mailboxes/"+url.PathEscape(m.ID)+"/disconnect", url.Values{})
+		for _, box := range mailboxes() {
+			app.post("/app/settings/mailboxes/"+url.PathEscape(box.ID)+"/disconnect", url.Values{})
 		}
 	})
 
 	// The address typed: what discovery finds — SRV, autoconfig, or the
 	// guesses of the domain — is said, whatever it is.
-	dialog := liveDecode[view.MailboxPage](t, "the dialog", app.get("/app/settings/mailboxes/new?"+url.Values{"address": {box}}.Encode()))
-	form := url.Values{"address": {box}, "label": {"live"}, "colour": {"#3f6e8c"}, "password": {pass}}
+	dialog := liveDecode[view.MailboxPage](t, "the dialog", app.get("/app/settings/mailboxes/new?"+url.Values{"address": {address}}.Encode()))
+	form := url.Values{"address": {address}, "label": {"live"}, "colour": {"#3f6e8c"}, "password": {pass}}
 	found := false
 	if dialog.Servers != nil {
 		var lines []string
 		for _, l := range dialog.Servers.Lines {
 			lines = append(lines, string(l.Role)+" "+string(l.Address)+" "+string(l.Security))
-			found = found || strings.HasPrefix(string(l.Address), host+":")
+			found = found || strings.HasPrefix(string(l.Address), m.imap+":")
 		}
 		t.Logf("servers %s: %s", dialog.Servers.From, strings.Join(lines, "; "))
 	}
 	if !found {
 		// What discovery offers is not the account's server: the servers
 		// by hand, as a person would type them (s-mailbox-34).
-		t.Logf("discovery did not name %s: the servers by hand", host)
+		t.Logf("discovery did not name %s: the servers by hand", m.imap)
 		form.Set("servers", "manual")
-		form.Set("imap.host", host)
+		form.Set("imap.host", m.imap)
 		form.Set("imap.port", "993")
-		form.Set("smtp.host", host)
+		form.Set("smtp.host", m.smtp)
 		form.Set("smtp.port", "465")
 	}
 
@@ -76,16 +129,16 @@ func TestOwnMailboxConnectsLive(t *testing.T) {
 	rec := app.post("/app/settings/mailboxes/new", form)
 	kept := mailboxes()
 	if len(kept) != 1 {
-		t.Fatalf("connect: %d, %d mailboxes kept:\n%s", rec.Code, len(kept), rec.Body.String())
+		t.Fatalf("connect: %d, %d mailboxes kept: %s", rec.Code, len(kept), refusal(rec.Body.Bytes()))
 	}
-	m := kept[0]
-	if m.IMAP.Host == "" || m.IMAP.Port != 993 && m.IMAP.Port != 143 {
-		t.Errorf("IMAP kept = %+v", m.IMAP)
+	box := kept[0]
+	if box.IMAP.Host == "" || box.IMAP.Port != 993 && box.IMAP.Port != 143 {
+		t.Errorf("IMAP kept = %+v", box.IMAP)
 	}
-	if m.SendRefused != "" || m.SMTP.Host == "" {
-		t.Errorf("sending: server %+v, refused %q", m.SMTP, m.SendRefused)
+	if box.SendRefused != "" || box.SMTP.Host == "" {
+		t.Errorf("sending: server %+v, refused %q, trace %q", box.SMTP, box.SendRefused, box.SendTrace)
 	}
-	t.Logf("kept: IMAP %s:%d, SMTP %s:%d, folders %+v", m.IMAP.Host, m.IMAP.Port, m.SMTP.Host, m.SMTP.Port, m.Folders)
+	t.Logf("kept: IMAP %s:%d, SMTP %s:%d, folders %+v", box.IMAP.Host, box.IMAP.Port, box.SMTP.Host, box.SMTP.Port, box.Folders)
 
 	// The roles the server announced or the question of the rest.
 	if loc := rec.Header().Get("Location"); strings.HasSuffix(loc, "/folders") {
@@ -99,9 +152,17 @@ func TestOwnMailboxConnectsLive(t *testing.T) {
 	for _, f := range conns.Mailboxes[0].Folders {
 		t.Logf("role %s: %s (%s)", f.Role, f.Folder, f.How)
 	}
+	return app, box
+}
 
-	// Disconnect by its sheet (s-mailbox-38): the letters stay on the
-	// server, the mailbox leaves Carrel.
+// disconnectLiveMailbox takes the mailbox off by its sheet (s-mailbox-38):
+// the letters stay on the server, the mailbox leaves Carrel.
+func disconnectLiveMailbox(t *testing.T, app *liveApp) {
+	t.Helper()
+	conns := liveDecode[view.ConnectionsPage](t, "connections", app.get("/app/settings/connections"))
+	if len(conns.Mailboxes) != 1 {
+		t.Fatalf("card = %+v", conns.Mailboxes)
+	}
 	var disconnect *view.Action
 	for i, a := range conns.Mailboxes[0].Actions {
 		if a.ID == "mailbox.remove" {
@@ -116,7 +177,262 @@ func TestOwnMailboxConnectsLive(t *testing.T) {
 		t.Errorf("sheet = %+v", sheet)
 	}
 	redirected(t, "disconnect", app.post(sheet.Actions[0].Href, url.Values{}))
-	if left := mailboxes(); len(left) != 0 {
-		t.Errorf("kept after Disconnect: %+v", left)
+	key, _ := app.sess.DataKey()
+	blob, _ := app.users.Catalog(app.sess.AccountID(), key)
+	if len(blob.Mailboxes) != 0 {
+		t.Errorf("kept after Disconnect: %+v", blob.Mailboxes)
 	}
+}
+
+// refusal is what the dialog said when Connect kept nothing, in a line or
+// two: the notice, the field's error and the trace of what was tried. The
+// whole page is the view model of the shell — hundreds of lines of it.
+func refusal(body []byte) string {
+	var page view.MailboxPage
+	if err := json.Unmarshal(body, &page); err != nil {
+		return string(body)
+	}
+	var said []string
+	for _, n := range page.Notices {
+		said = append(said, string(n.Title)+" "+string(n.Body))
+	}
+	if page.Form != nil {
+		for _, set := range page.Form.Sets {
+			for _, row := range set.Rows {
+				if row.Error != "" {
+					said = append(said, string(row.Error))
+				}
+			}
+		}
+	}
+	if page.Trace != nil {
+		for _, st := range page.Trace.Steps {
+			said = append(said, string(st.Name)+": "+string(st.Detail))
+		}
+	}
+	if len(said) == 0 {
+		return string(body)
+	}
+	return strings.Join(said, " — ")
+}
+
+// The refusal of a connect is a line, not the page: what the notice says,
+// what the field says and what the server answered.
+func TestRefusalSaysWhy(t *testing.T) {
+	body := []byte(`{"notices":[{"role":"alert","title":"Could not connect.","body":"Nothing was saved."}],` +
+		`"form":{"sets":[{"rows":[{"name":"password","error":"The server refused the login and password."}]}]},` +
+		`"trace":{"steps":[{"name":"imap.mail.me.com:993","state":"ok","detail":"TLS · certificate matches"},` +
+		`{"name":"LOGIN","state":"fail","detail":"NO Authentication Failed"}],"ok":false}}`)
+	got := refusal(body)
+	for _, want := range []string{"Could not connect.", "The server refused the login and password.", "NO Authentication Failed"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("refusal = %q, want it to say %q", got, want)
+		}
+	}
+	if len(got) > 600 {
+		t.Errorf("refusal is %d characters: the whole page again", len(got))
+	}
+}
+
+// The owner's own mailboxes send letters (25.12.2026: «Отправку писем от
+// личных ящиков включить»): each writes through its own SMTP, as Carrel
+// keeps it, to the test box of the SoGo account. The letter is found there
+// and deleted, and so is the copy the sender's server put into its Sent.
+func TestOwnMailboxSendsLive(t *testing.T) {
+	liveCredEnv()
+	host, box, boxPass := os.Getenv("CARREL_IMAP_HOST"), os.Getenv("CARREL_IMAP_USER"), os.Getenv("CARREL_IMAP_PASS")
+	if host == "" || box == "" || boxPass == "" {
+		t.Skip("CARREL_IMAP_* required: the test box the letters go to")
+	}
+	host, _, _ = strings.Cut(host, ":")
+	any := false
+	for _, m := range liveMailboxes() {
+		address, pass := os.Getenv(m.address), os.Getenv(m.password)
+		if !m.own {
+			continue
+		}
+		if address == "" || pass == "" {
+			t.Logf("%s: %s and %s are required", m.name, m.address, m.password)
+			continue
+		}
+		any = true
+		t.Run(m.name, func(t *testing.T) { sendLiveLetter(t, m, address, pass, host, box, boxPass) })
+	}
+	if !any {
+		t.Skip("no mailbox of the owner's own has credentials")
+	}
+}
+
+func sendLiveLetter(t *testing.T, m liveMailbox, address, pass, host, box, boxPass string) {
+	app, kept := connectLiveMailbox(t, m, address, pass)
+	tag := make([]byte, 6)
+	_, _ = rand.Read(tag)
+	token := "carrel-live-" + hex.EncodeToString(tag)
+	relay := cmail.Relay{
+		Host: kept.SMTP.Host, Port: kept.SMTP.Port, Security: mailSecurity(kept.SMTP.Security),
+		Username: kept.Login, Password: pass, From: kept.Address, FromName: "Carrel",
+	}
+	data, err := cmail.Build(relay, cmail.Message{To: []string{box}, ReplyTo: "reply@example.org", Sender: "Live check",
+		Subject: "Проверка " + token, Text: "Письмо живой проверки отправки.\n" + token,
+		Attachments: []cmail.Attachment{{Name: "check.txt", Type: "text/plain", Data: []byte(token)}}}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The test box is opened before the letter goes: what earlier runs left
+	// in it is swept first.
+	im, err := dialIMAP(host, box, boxPass)
+	if err != nil {
+		t.Fatalf("imap: %v", err)
+	}
+	defer func() {
+		if im != nil {
+			im.close()
+		}
+	}()
+	sweepLiveLetters(t, im, kept.Address)
+
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	reply, err := cmail.Send(ctx, relay, []string{box}, data)
+	if err != nil {
+		t.Fatalf("%s did not take the letter (From %s): %v", kept.SMTP.Host, kept.Address, err)
+	}
+	t.Logf("smtp %s: %s", kept.SMTP.Host, reply)
+
+	wait := 15 * time.Minute
+	if end, ok := t.Deadline(); ok && time.Until(end)-time.Minute < wait {
+		wait = time.Until(end) - time.Minute
+	}
+	im, uid := awaitLiveLetter(t, im, host, box, boxPass, token, wait)
+	if uid == "" {
+		t.Fatalf("the letter did not arrive in %v (the server said %q); the next run sweeps it when it comes", wait.Round(time.Second), reply)
+	}
+	header, err := im.cmd("UID FETCH " + uid + " BODY.PEEK[HEADER.FIELDS (FROM REPLY-TO)]")
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(header, "\n")
+	if !strings.Contains(joined, "reply@example.org") || !strings.Contains(joined, kept.Address) || !strings.Contains(joined, "via Carrel") {
+		t.Errorf("headers as delivered:\n%s", joined)
+	}
+	if err := im.remove([]string{uid}); err != nil {
+		t.Errorf("the letter %s stays in the test box: %v", token, err)
+	}
+	im.close()
+	im = nil
+
+	removeOwnLetters(t, kept, pass)
+	disconnectLiveMailbox(t, app)
+}
+
+// removeOwnLetters takes the test's own letters out of the mailbox that
+// sent them: the server keeps a copy of what goes out, and the box is a
+// person's to read. The folders are the ones the server itself names for
+// the roles — Sent, All, Trash — as it writes them: a folder's name is
+// modified UTF-7 on the wire, and the name the dialog shows is not what
+// SELECT takes. Only letters of the last two days are looked at, and only
+// those whose sender is the mailbox and whose subject is this test's own
+// go: a search by subject misses a letter whose subject is encoded, so
+// every recent letter is read by its header.
+func removeOwnLetters(t *testing.T, box sealed.Mailbox, pass string) {
+	t.Helper()
+	im, err := dialIMAP(box.IMAP.Host, box.Login, pass)
+	if err != nil {
+		t.Errorf("the sender's mailbox does not open to clear what it sent (%v)", err)
+		return
+	}
+	defer im.close()
+	folders, err := roleFolders(im)
+	if err != nil {
+		t.Errorf("the sender's mailbox does not list its folders (%v)", err)
+		return
+	}
+	since := time.Now().AddDate(0, 0, -1).Format("2-Jan-2006")
+	for _, role := range []string{`\sent`, `\all`, `\trash`} {
+		name, ok := folders[role]
+		if !ok {
+			continue
+		}
+		if _, err := im.cmd("SELECT " + quoteIMAP(name)); err != nil {
+			t.Errorf("%s %q does not open (%v)", role, name, err)
+			continue
+		}
+		lines, err := im.cmd("UID SEARCH SINCE " + since)
+		if err != nil {
+			t.Errorf("%s %q: search (%v)", role, name, err)
+			continue
+		}
+		var ours []string
+		for _, uid := range searched(lines) {
+			header, err := im.cmd("UID FETCH " + uid + " BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)]")
+			if err != nil {
+				t.Errorf("%s %q: fetch %s (%v)", role, name, uid, err)
+				break
+			}
+			msg, err := netmail.ReadMessage(strings.NewReader(fetchedHeader(header) + "\r\n"))
+			if err != nil {
+				continue
+			}
+			subject, err := new(mime.WordDecoder).DecodeHeader(msg.Header.Get("Subject"))
+			sender, _ := msg.Header.AddressList("From")
+			if err != nil || len(sender) != 1 || !strings.EqualFold(sender[0].Address, box.Address) || !liveLetter.MatchString(subject) {
+				continue
+			}
+			ours = append(ours, uid)
+		}
+		if len(ours) == 0 {
+			t.Logf("%s %q holds none of the test's letters", role, name)
+			continue
+		}
+		if err := im.remove(ours); err != nil {
+			t.Errorf("%s %q: %d of the test's letters stay (%v)", role, name, len(ours), err)
+			continue
+		}
+		t.Logf("took %d of the test's letters out of %s %q", len(ours), role, name)
+	}
+}
+
+// listLine is one LIST answer: its attributes and its folder's name, as
+// the server writes it — quoted or bare.
+var listLine = regexp.MustCompile(`^\* LIST \(([^)]*)\) (?:"[^"]*"|NIL) (.+)$`)
+
+// roleFolders is what LIST says of the folders of the roles the cleanup
+// looks in, by the names as the server writes them.
+func roleFolders(im *imapConn) (map[string]string, error) {
+	lines, err := im.cmd(`LIST "" "*" RETURN (SPECIAL-USE)`)
+	if err != nil {
+		// A server that does not know the extension lists without it.
+		if lines, err = im.cmd(`LIST "" "*"`); err != nil {
+			return nil, err
+		}
+	}
+	out := map[string]string{}
+	for _, l := range lines {
+		m := listLine.FindStringSubmatch(l)
+		if m == nil {
+			continue
+		}
+		name := m[2]
+		if strings.HasPrefix(name, `"`) && strings.HasSuffix(name, `"`) && len(name) >= 2 {
+			name = strings.NewReplacer(`\"`, `"`, `\\`, `\`).Replace(name[1 : len(name)-1])
+		}
+		for _, attr := range strings.Fields(m[1]) {
+			switch strings.ToLower(attr) {
+			case `\sent`, `\all`, `\trash`:
+				out[strings.ToLower(attr)] = name
+			}
+		}
+	}
+	return out, nil
+}
+
+// mailSecurity is the security of a kept mail server as internal/mail names it.
+func mailSecurity(s string) string {
+	switch s {
+	case sealed.MailSTARTTLS:
+		return cmail.StartTLS
+	case sealed.MailPlain:
+		return cmail.None
+	}
+	return cmail.TLS
 }

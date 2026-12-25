@@ -1,0 +1,127 @@
+package web
+
+import (
+	"context"
+	"strings"
+
+	"carrel.dev/carrel/server/internal/model"
+	"carrel.dev/carrel/server/internal/provider/cal"
+	"carrel.dev/carrel/server/internal/sealed"
+)
+
+// An album is a task of a list marked as albums (sealed.Collection.Album;
+// docs/plan/server.md, «Альбомы»; the owner's decision of 25.12.2026): the
+// task itself is the album, and its links are its material. A link leads
+// from the album down to the material, so nothing in the material changes.
+
+// album is one album of a list marked as albums.
+type album struct {
+	UID    string
+	Title  string
+	Colour string
+	Links  []albumLink
+}
+
+// What a link of an album points at.
+const (
+	albumRecord = "record" // a calendar record, by its UID
+	albumCard   = "card"   // a contact, urn:uuid:<UID>
+	albumLetter = "letter" // a letter, mid:<Message-ID> (RFC 2392)
+	albumFile   = "file"   // a folder or a file, by its address
+)
+
+// albumLink is one material of an album: what it is, the reference within
+// that kind, and the label the album's link carries, when it has one.
+type albumLink struct {
+	Kind  string
+	Ref   string
+	Label string
+}
+
+// albumColourProp is the album's own colour. Carrel writes it; the server
+// keeps it as any other property of the record (S-7).
+const albumColourProp = "X-CARREL-ALBUM-COLOR"
+
+// albumOf reads a task of a marked list as an album: its title, its colour
+// and its links. A link that does not lead to material is not material: a
+// RELATED-TO that is not a child, and a LINK whose relation is not
+// «related».
+func albumOf(obj *model.Object) album {
+	a := album{UID: cal.UID(obj), Title: cal.Text(obj, "SUMMARY"), Colour: strings.TrimSpace(firstValue(obj, albumColourProp))}
+	for _, v := range obj.Prop("RELATED-TO") {
+		if !strings.EqualFold(paramOf(v, "RELTYPE"), "CHILD") {
+			continue
+		}
+		ref := strings.TrimSpace(v.Text)
+		if ref == "" {
+			continue
+		}
+		kind := albumRecord
+		if strings.EqualFold(paramOf(v, "VALUE"), "URI") {
+			kind, ref = albumTarget(ref)
+		}
+		a.Links = append(a.Links, albumLink{Kind: kind, Ref: ref})
+	}
+	for _, v := range obj.Prop("LINK") {
+		if !strings.EqualFold(paramOf(v, "LINKREL"), "related") {
+			continue
+		}
+		ref := strings.TrimSpace(v.Text)
+		if ref == "" {
+			continue
+		}
+		kind, ref := albumTarget(ref)
+		a.Links = append(a.Links, albumLink{Kind: kind, Ref: ref, Label: paramOf(v, "LABEL")})
+	}
+	return a
+}
+
+// albumTarget says what a URI link points at, and the reference within it.
+func albumTarget(uri string) (kind, ref string) {
+	lower := strings.ToLower(uri)
+	switch {
+	case strings.HasPrefix(lower, "urn:uuid:"):
+		return albumCard, uri[len("urn:uuid:"):]
+	case strings.HasPrefix(lower, "mid:"):
+		return albumLetter, uri[len("mid:"):]
+	}
+	return albumFile, uri
+}
+
+// paramOf is a parameter of a value, whatever case its name came in; a
+// server that rewrote the quotes around a value leaves none here.
+func paramOf(v model.RawValue, name string) string {
+	for k, val := range v.Params {
+		if strings.EqualFold(k, name) {
+			return strings.Trim(val, `"`)
+		}
+	}
+	return ""
+}
+
+// albumLists are the lists marked as albums, each with its connection, in
+// catalog order.
+func albumLists(blob sealed.Blob) []origin {
+	var out []origin
+	for _, col := range blob.AlbumLists() {
+		if conn, ok := blob.Connection(col.AccountID); ok && !conn.Feed {
+			out = append(out, origin{conn: conn, col: col})
+		}
+	}
+	return out
+}
+
+// albumsOf reads the albums of one marked list: every task of it, in the
+// order the server gave them. It is the whole read of the list's tasks,
+// kept by the session as any other (S-4.2).
+func (c *collectionCtx) albumsOf(ctx context.Context) ([]album, []cal.Unreadable, error) {
+	objs, bad, err := c.calQuery(ctx, recordKinds["tasks"].component, nil, nil)
+	if err != nil {
+		return nil, bad, err
+	}
+	out := make([]album, 0, len(objs))
+	for _, o := range objs {
+		out = append(out, albumOf(o))
+	}
+	return out, bad, nil
+}

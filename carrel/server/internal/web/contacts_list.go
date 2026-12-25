@@ -354,7 +354,7 @@ func (s *Server) whereTo(blob sealed.Blob, spec kindSpec, button *view.Action) {
 	var items []view.MenuItem
 	for _, col := range blob.Collections {
 		conn, ok := blob.Connection(col.AccountID)
-		if !ok || conn.Feed || col.Gone || !col.Has(spec.kind) || (shown && !isTicked(blob, spec.kind, col.AccountID, col.Path)) {
+		if !ok || conn.Feed || col.Gone || !col.Holds(spec.kind) || (shown && !isTicked(blob, spec.kind, col.AccountID, col.Path)) {
 			continue
 		}
 		it := view.MenuItem{Action: view.Action{ID: "record.new", Label: text(collectionLabel(col)), Method: "GET",

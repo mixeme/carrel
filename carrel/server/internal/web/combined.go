@@ -103,7 +103,8 @@ type listTask struct {
 
 // ticked returns the catalog entries ticked for kind k, in the order of the
 // ticks, gone ones included. A tick whose entry or connection the catalog no
-// longer holds, or whose entry does not hold k, is skipped.
+// longer holds, or whose entry does not hold k — a list marked as albums is
+// not a task list (Holds) —, is skipped.
 func ticked(blob sealed.Blob, k view.Kind) []sealed.Collection {
 	var out []sealed.Collection
 	for _, pick := range blob.Selected {
@@ -111,7 +112,7 @@ func ticked(blob sealed.Blob, k view.Kind) []sealed.Collection {
 			continue
 		}
 		col, hasCol := blob.Collection(pick.AccountID, pick.Path)
-		if _, hasConn := blob.Connection(pick.AccountID); hasConn && hasCol && col.Has(k) {
+		if _, hasConn := blob.Connection(pick.AccountID); hasConn && hasCol && col.Holds(k) {
 			out = append(out, col)
 		}
 	}
@@ -625,7 +626,7 @@ func (s *Server) combinedIOActions(blob sealed.Blob, spec kindSpec) []view.Actio
 		Href: s.route("/app/" + spec.segment + "/export")}
 	for _, col := range blob.Collections {
 		conn, ok := blob.Connection(col.AccountID)
-		if !ok || col.Gone || !col.Has(spec.kind) {
+		if !ok || col.Gone || !col.Holds(spec.kind) {
 			continue
 		}
 		exp.Enabled = true
@@ -677,7 +678,7 @@ func firstWritable(blob sealed.Blob, k view.Kind) (origin, bool) {
 	for _, ticks := range []bool{true, false} {
 		for _, col := range blob.Collections {
 			conn, ok := blob.Connection(col.AccountID)
-			if !ok || conn.Feed || col.Gone || col.ReadOnly || !col.Has(k) || (ticks && !isTicked(blob, k, col.AccountID, col.Path)) {
+			if !ok || conn.Feed || col.Gone || col.ReadOnly || !col.Holds(k) || (ticks && !isTicked(blob, k, col.AccountID, col.Path)) {
 				continue
 			}
 			return origin{conn: conn, col: col}, true
@@ -1159,7 +1160,7 @@ func (s *Server) railSections(sess *session.Session, blob sealed.Blob, spec kind
 		down := 0
 		for _, col := range blob.CollectionsOf(conn.ID) {
 			tick := isTicked(blob, spec.kind, conn.ID, col.Path)
-			if !col.Has(spec.kind) || (col.Gone && !tick) {
+			if !col.Holds(spec.kind) || (col.Gone && !tick) {
 				continue
 			}
 			row := view.SourceRow{
@@ -1242,6 +1243,30 @@ func (s *Server) railSections(sess *session.Session, blob sealed.Blob, spec kind
 	return sections, live, on
 }
 
+// hiddenTicks are the ticks of collections the rail of the kind does not
+// show — a list marked as albums (Holds) — that the selection still holds:
+// the rail's form cannot carry them, and a tick is taken off by the person,
+// not by a form that never showed it.
+func hiddenTicks(blob sealed.Blob, spec kindSpec, picks []sealed.Selection) []sealed.Selection {
+	if spec.kind != view.KindTask {
+		return nil
+	}
+	sent := make(map[string]bool, len(picks))
+	for _, p := range picks {
+		sent[p.AccountID+"\x00"+p.Path] = true
+	}
+	var out []sealed.Selection
+	for _, p := range blob.Selected {
+		if p.Kind != spec.kind || sent[p.AccountID+"\x00"+p.Path] {
+			continue
+		}
+		if col, ok := blob.Collection(p.AccountID, p.Path); ok && col.Album {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 // postSources writes the ticks of one kind (S-14). The rail is a form
 // (Rail.Ticks), and a tick is its submit button: toggle names one row by its
 // href, and that collection is flipped — the combined row ticks every one,
@@ -1264,10 +1289,12 @@ func (s *Server) postSources(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
+	blob := s.catalogOf(r.Context(), sess)
 	picks := s.tickPicks(spec, r.PostForm["tick"])
 	if v := r.FormValue("toggle"); v != "" {
-		picks = s.toggled(s.catalogOf(r.Context(), sess), spec, v)
+		picks = s.toggled(blob, spec, v)
 	}
+	picks = append(picks, hiddenTicks(blob, spec, picks)...)
 	err := s.users.SetSelection(sess.AccountID(), key, spec.kind, picks)
 	if errors.Is(err, user.ErrNotFound) {
 		s.notFound(w, r)
@@ -1420,7 +1447,7 @@ func (s *Server) toggled(blob sealed.Blob, spec kindSpec, href string) []sealed.
 	if strings.TrimSuffix(h, "/") == s.route("/app/"+spec.segment) {
 		var all []sealed.Selection
 		for _, col := range blob.Collections {
-			if col.Gone || !col.Has(spec.kind) {
+			if col.Gone || !col.Holds(spec.kind) {
 				continue
 			}
 			if _, ok := blob.Connection(col.AccountID); ok {

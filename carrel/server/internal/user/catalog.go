@@ -144,11 +144,17 @@ func (s *Service) ApplyRediscovery(viewerID string, dataKey [crypt.KeyLen]byte, 
 			}
 			inCatalog[c.Path] = true
 			fresh, ok := found[c.Path]
+			// The album mark is Carrel's own and the server never holds it, so
+			// a fresh entry keeps it — unless the list no longer holds tasks
+			// alone: then the mark is off, and the list is a task list again.
+			album := c.Album && ok && fresh.TasksOnly()
 			switch {
 			case ok && !c.Gone:
 				*c = fresh
+				c.Album = album
 			case ok && offeredAdd[c.Path]:
 				*c = fresh
+				c.Album = album
 				added++
 			case !ok && !c.Gone && offeredGone[c.Path]:
 				c.Gone = true
@@ -461,12 +467,12 @@ func (s *Service) AddCollection(viewerID string, dataKey [crypt.KeyLen]byte, acc
 
 // PlaceMovedCollection puts a collection made on another connection by a move
 // or a copy into the catalog in one edit (S-12.3). A move carries the ticks of
-// the old entry to the new one and takes the old entry out with its ticks: the
-// server no longer holds it, and it is not gone by re-discovery. A folder that
-// moved — to another storage, or renamed in its own (S-12.1) — takes the
-// attachment folder and the upload folder along when they were in it. A copy
-// is a new collection and gets no tick (S-6.1). The journal names the
-// connections, not the addresses.
+// the old entry to the new one, and its album mark, and takes the old entry
+// out with its ticks: the server no longer holds it, and it is not gone by
+// re-discovery. A folder that moved — to another storage, or renamed in its
+// own (S-12.1) — takes the attachment folder and the upload folder along when
+// they were in it. A copy is a new collection and gets no tick and no mark
+// (S-6.1). The journal names the connections, not the addresses.
 func (s *Service) PlaceMovedCollection(viewerID string, dataKey [crypt.KeyLen]byte, fromAccount, fromPath, toAccount string, col sealed.Collection, move bool) error {
 	col.AccountID, col.Gone = toAccount, false
 	what := "collection.copy"
@@ -485,6 +491,11 @@ func (s *Service) PlaceMovedCollection(viewerID string, dataKey [crypt.KeyLen]by
 		}
 		if src < 0 {
 			return ErrNotFound
+		}
+		if move {
+			// The album mark goes with the collection, as its ticks do; a copy
+			// is a new collection and gets neither.
+			col.Album = blob.Collections[src].Album
 		}
 		placed := false
 		for i, c := range blob.Collections {
@@ -555,6 +566,38 @@ func (s *Service) RenameCollection(viewerID string, dataKey [crypt.KeyLen]byte, 
 			if colour != "" {
 				c.Colour = colour
 			}
+			return nil
+		}
+		return ErrNotFound
+	})
+}
+
+// ErrNotAlbumList is the answer to a mark on a list that does not hold tasks
+// alone: a mixed calendar keeps its tasks among its events, and nothing in it
+// is an album.
+var ErrNotAlbumList = errors.New("user: only a list that holds tasks alone can hold albums")
+
+// SetCollectionAlbum marks a task list as the one that holds albums, or takes
+// the mark off (docs/plan/server.md, «Альбомы»; the owner's decision of
+// 25.12.2026). The mark is Carrel's own: it lives in the blob, like the
+// ticks, and nothing is written to the server. Only a live list that holds
+// tasks alone can be marked. Nothing goes into the journal: a mark says how
+// this person keeps their lists, not what happened to the account (as
+// SetSelection).
+func (s *Service) SetCollectionAlbum(viewerID string, dataKey [crypt.KeyLen]byte, accountID, path string, album bool) error {
+	return s.editBlob(viewerID, dataKey, nil, func(blob *sealed.Blob) error {
+		if _, ok := blob.Connection(accountID); !ok {
+			return ErrNotFound
+		}
+		for i := range blob.Collections {
+			c := &blob.Collections[i]
+			if c.AccountID != accountID || c.Path != path {
+				continue
+			}
+			if album && (c.Gone || !c.TasksOnly()) {
+				return ErrNotAlbumList
+			}
+			c.Album = album
 			return nil
 		}
 		return ErrNotFound

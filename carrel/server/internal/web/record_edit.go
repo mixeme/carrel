@@ -4831,7 +4831,7 @@ func (s *Server) getKindQuickEntry(w http.ResponseWriter, r *http.Request, kind 
 	}
 	blob := s.catalogOf(r.Context(), sess)
 	writable := func(col sealed.Collection) bool {
-		return !col.Gone && !col.ReadOnly && col.Has(spec.kind)
+		return !col.Gone && !col.ReadOnly && col.Holds(spec.kind)
 	}
 	// The page New was pressed on: the sheet stands over it (Лс28; s-notes-5
 	// over the calendar, -6 over an empty shell).

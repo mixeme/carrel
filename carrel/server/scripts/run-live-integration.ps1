@@ -8,7 +8,7 @@
 #
 # Radicale is left out: it runs on the Linux machine (scripts/linux-gates.sh).
 param(
-    [string]$Run = 'Baikal|SFTPGo|Yandex|MailRu|SoGo|OpenCloud'
+    [string]$Run = 'Baikal|SFTPGo|Yandex|MailRu|SoGo|OpenCloud|OwnMailbox|SelfPost'
 )
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")

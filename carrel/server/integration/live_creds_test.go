@@ -193,6 +193,16 @@ func TestCredentialsFileIsRead(t *testing.T) {
 		"CARREL_ICLOUD_CALDAV_URL":   "https://caldav.icloud.com",
 		"CARREL_ICLOUD_CALDAV_USER":  "robot@example.org",
 		"CARREL_ICLOUD_CALDAV_PASS":  "qrstuvwxyzabcdef",
+
+		// The owner's own mailboxes over IMAP and SMTP: Google and iCloud
+		// take the app password of the account, Yandex and Mail.ru a mail
+		// one of their own, which this sample does not name.
+		"CARREL_GOOGLE_MAIL_USER": "someone@gmail.com",
+		"CARREL_GOOGLE_MAIL_PASS": "abcdefghijklmnop",
+		"CARREL_ICLOUD_MAIL_USER": "robot@example.org",
+		"CARREL_ICLOUD_MAIL_PASS": "qrstuvwxyzabcdef",
+		"CARREL_YANDEX_MAIL_USER": "someone@yandex.ru",
+		"CARREL_MAILRU_MAIL_USER": "person@mail.ru",
 	}
 	for key, w := range want {
 		if got[key] != w {
@@ -201,7 +211,7 @@ func TestCredentialsFileIsRead(t *testing.T) {
 	}
 	// The Disk answers 402 for this account and has no variable of its own:
 	// nothing reads it, so nothing pretends it is there.
-	for _, key := range []string{"CARREL_YANDEX_WEBDAV_URL", "CARREL_YANDEX_URL"} {
+	for _, key := range []string{"CARREL_YANDEX_WEBDAV_URL", "CARREL_YANDEX_URL", "CARREL_YANDEX_MAIL_PASS", "CARREL_MAILRU_MAIL_PASS"} {
 		if v, ok := got[key]; ok {
 			t.Errorf("%s = %q, want nothing", key, v)
 		}
@@ -233,5 +243,33 @@ func TestGoogleAppPasswordByAnyName(t *testing.T) {
 		if env[k] != "wxyzabcdefghijkl" {
 			t.Errorf("%s = %q, want the app password without its spaces", k, env[k])
 		}
+	}
+}
+
+// Mail.ru's section says «all protocols» (the owner, 25.12.2026): its app
+// password is the mail one as well. A section that names one protocol
+// keeps its password to it.
+func TestMailRuAllProtocols(t *testing.T) {
+	env := credEnv("# Mail.ru, all protocols\nurl: https://calendar.mail.ru/principals/mail.ru/person/calendars/c97b/\nlogin: person@mail.ru\napp password: mailru-pass\n")
+	if env["CARREL_MAILRU_MAIL_PASS"] != "mailru-pass" || env["CARREL_MAILRU_PASS"] != "mailru-pass" {
+		t.Errorf("Mail.ru: mail %q, caldav %q, want the same app password", env["CARREL_MAILRU_MAIL_PASS"], env["CARREL_MAILRU_PASS"])
+	}
+	env = credEnv("# Mail.ru, CalDAV\nurl: https://calendar.mail.ru/principals/mail.ru/person/calendars/c97b/\nlogin: person@mail.ru\napp password: mailru-pass\n")
+	if v, ok := env["CARREL_MAILRU_MAIL_PASS"]; ok {
+		t.Errorf("CARREL_MAILRU_MAIL_PASS = %q, want nothing", v)
+	}
+}
+
+// Yandex names its mail password in a subsection of its own: «## SMTP/IMAP»
+// (the owner, 25.12.2026). The subsections of the other protocols keep
+// their passwords.
+func TestYandexMailSubsection(t *testing.T) {
+	env := credEnv("# Yandex, CardDAV/CalDAV/WebDAV\nlogin: someone\n\n## SMTP/IMAP\napp password: mail-pass\n\n" +
+		"## CardDAV\nurl: https://carddav.yandex.ru\napp password: card-pass\n")
+	if env["CARREL_YANDEX_MAIL_USER"] != "someone@yandex.ru" || env["CARREL_YANDEX_MAIL_PASS"] != "mail-pass" {
+		t.Errorf("Yandex mail = %q / %q, want someone@yandex.ru / mail-pass", env["CARREL_YANDEX_MAIL_USER"], env["CARREL_YANDEX_MAIL_PASS"])
+	}
+	if env["CARREL_YANDEX_CARDDAV_PASS"] != "card-pass" {
+		t.Errorf("CardDAV password = %q, want the subsection's own", env["CARREL_YANDEX_CARDDAV_PASS"])
 	}
 }

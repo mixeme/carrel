@@ -258,6 +258,45 @@ func credEnv(text string) map[string]string {
 	set("CARREL_IMAP_USER", sogo.get("e-mail/login", "login"))
 	set("CARREL_IMAP_PASS", sogo.get("password"))
 
+	// The owner's own mailboxes over IMAP and SMTP (25.12.2026: «личные
+	// почтовые ящики тоже в тесты включай»). Yandex binds an app password to
+	// one protocol, so mail takes a password of its own where the file names
+	// one («app password, imap» in the section, or a subsection whose name
+	// says IMAP, SMTP or mail); Google and iCloud take the app password of
+	// the account for mail
+	// as well, and so does a section that says «all protocols».
+	mailPass := func(s credSection, name string) string {
+		if v := s.get("app password, imap", "app password, smtp", "app password, mail"); v != "" {
+			return v
+		}
+		// A subsection of its own whose name says mail: «## SMTP/IMAP»
+		// (Yandex, the owner 25.12.2026).
+		for _, other := range sections {
+			if !strings.Contains(other.name, name) || other.sub == "" {
+				continue
+			}
+			sub := strings.ToLower(other.sub)
+			if !strings.Contains(sub, "imap") && !strings.Contains(sub, "smtp") && !strings.Contains(sub, "mail") && !strings.Contains(sub, "почта") {
+				continue
+			}
+			if v := other.get("app password", "password"); v != "" {
+				return v
+			}
+		}
+		if strings.Contains(s.name, "all protocols") {
+			return s.get("app password")
+		}
+		return ""
+	}
+	set("CARREL_YANDEX_MAIL_USER", user)
+	set("CARREL_YANDEX_MAIL_PASS", mailPass(yandex, "yandex"))
+	set("CARREL_MAILRU_MAIL_USER", mail.get("login"))
+	set("CARREL_MAILRU_MAIL_PASS", mailPass(mail, "mail.ru"))
+	set("CARREL_GOOGLE_MAIL_USER", google.get("login"))
+	set("CARREL_GOOGLE_MAIL_PASS", gpass)
+	set("CARREL_ICLOUD_MAIL_USER", icloud.get("login"))
+	set("CARREL_ICLOUD_MAIL_PASS", ipass)
+
 	// The SelfPost relay sends Carrel's letters in the live check of S-26.
 	relay := find("релей", "")
 	set("CARREL_SMTP_HOST", relay.get("host"))

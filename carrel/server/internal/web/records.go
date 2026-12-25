@@ -167,13 +167,14 @@ func (s *Server) openCollection(w http.ResponseWriter, r *http.Request, segment 
 
 // collectionOf opens a collection of the person's catalog that holds records
 // of the kind, or reports that there is none: a foreign, gone-from-catalog or
-// other-kind collection is the same "no".
+// other-kind collection is the same "no", and so is a list marked as albums,
+// which is no task list (Holds).
 func (s *Server) collectionOf(ctx context.Context, sess *session.Session, spec kindSpec, account, col string) (*collectionCtx, bool) {
 	_, live := sess.DataKey()
 	blob := s.catalogOf(ctx, sess)
 	conn, hasConn := blob.Connection(account)
 	entry, hasCol := blob.Collection(account, col)
-	if !live || !hasConn || !hasCol || entry.Gone || !entry.Has(spec.kind) {
+	if !live || !hasConn || !hasCol || entry.Gone || !entry.Holds(spec.kind) {
 		return nil, false
 	}
 	c, err := s.newCollectionCtx(sess, spec, conn, entry)
