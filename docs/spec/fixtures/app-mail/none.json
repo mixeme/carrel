@@ -26,6 +26,7 @@
     "theme": "auto",
     "wide": false
   },
+  "menu": [],
   "more": null,
   "moveNote": "",
   "notRead": false,
@@ -46,6 +47,14 @@
     },
     "davloom": "davloom · running · 0 devices",
     "foot": [
+      {
+        "enabled": false,
+        "icon": "i-plus",
+        "id": "mail.folder.new",
+        "label": "New folder",
+        "method": "GET",
+        "reason": "Connect a mailbox first: a folder is made in one."
+      },
       {
         "enabled": true,
         "href": "/app/settings/mailboxes/new",

@@ -884,6 +884,23 @@ label.tc-tree__row{cursor:pointer}
 /* Открытое меню стоит там, где есть место (свободная сборка 10.11): то, что ушло бы за край страницы,
    tc.js поворачивает к другому краю кнопки — data-tc-side. */
 .tc-menu.is-pop[data-tc-side="end"]{left:auto;right:0}
+/* Движение (§1 «Движение», владелец 23.12.2026): лист и панель ящика въезжают, меню проявляется;
+   данные не движутся; prefers-reduced-motion снимает всё. Выход слоя короче входа и играет до его
+   ухода — это работа живого слоя. */
+@media (prefers-reduced-motion: no-preference){
+  .tc-scrim{animation:tc-fade-in 140ms ease-out}
+  .tc-sheet{animation:tc-drop-in 180ms ease-out}
+  .tc-menu.is-pop{animation:tc-fade-in 140ms ease-out}
+  .tc-shell__body[data-tc-rail-open] > .tc-shell__rail{animation:tc-slide-in 200ms ease-out}
+  .tc-btn,.tc-row,.tc-tickrow,.tc-tree__row{transition:background-color 90ms ease,border-color 90ms ease,color 90ms ease}
+}
+@keyframes tc-fade-in{from{opacity:0}}
+@keyframes tc-drop-in{from{opacity:0;transform:translateY(-8px)}}
+@keyframes tc-slide-in{from{opacity:0;transform:translateX(-16px)}}
+@media (prefers-reduced-motion: reduce){
+  .tc-scrim,.tc-sheet,.tc-menu.is-pop,.tc-shell__body[data-tc-rail-open] > .tc-shell__rail{animation:none}
+  .tc-btn,.tc-row,.tc-tickrow,.tc-tree__row{transition:none}
+}
 .tc-menu.is-pop[data-tc-side="start"]{left:0;right:auto}
 /* Кнопка и меню — .tc-drop, везде один: меню встаёт краем к краю кнопки, на 4 px ниже. */
 .tc-drop{position:relative;display:inline-flex}
@@ -2693,6 +2710,9 @@ label.tc-field__swatch{position:relative;cursor:pointer}
   <tr><td><b>Albums</b></td><td><b>Личная тема</b>, где собраны материалы разных родов из разных коллекций; единица — <b>альбом</b>. Виды альбома: Board, Mosaic, By date</td><td>Пункт навигатора, раздел «Альбомы» (<a href="#s-album">7.25</a>)</td></tr>
 </table>
 <div class="note"><b>Everything именем не работает.</b> Как обычное слово в фразе оно живёт свободно — «Everything else is filled in on the card», — но <b>называть им ничего нельзя</b>: слово уже стоит в подписи поля поиска («Search everything…»), и раньше им же звали смешанную хронологию календаря. Третье название рядом с этими двумя не различалось бы.</div>
+
+<h4>Движение</h4>
+<p><b>Слои говорят движением, какого рода они.</b> Лист и панель ящика — въезжают на своё место (лист сверху, панель слева); меню и смена экрана — проявляются (владелец 23.12.2026, «Согласен»). Въезд слоя 180–200 мс, проявление 140 мс, микро-состояния (нажатие кнопки, наведение строки) 90 мс; вход — <code>ease-out</code>, выход вдвое короче входа и играет до ухода слоя: живой слой убирает лист и меню после него. <b>Данные не движутся</b> — тексты, ввод, числа счётчиков и строки списков встают на место сразу: движение говорит про слои и состояния, а не про содержимое. <code>prefers-reduced-motion</code> снимает всё: состояние меняется мгновенно. Переходы живут в CSS виджетов (макет → отрез библиотеки), клиент их наследует; смена экрана — работа клиента по контракту: новое содержимое зоны проявляется тем же <code>tc-fade-in</code>.</p>
 
 <h2 id="principles">2. Принципы редизайна</h2>
 <div class="cols">
@@ -29365,6 +29385,16 @@ Read  2 min ago · not changed on server</div>
           <div class="tc-head__titles"><div class="tc-head__title">Inbox</div><div class="tc-head__sub">home · <span class="tc-mono">mix@home.example</span> · 1 284 letters · 12 unread · newest first</div></div>
           <div class="tc-acts">
             <button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-pencil"/></svg>Write</button>
+                    <details class="tc-drop"><summary class="tc-btn tc-btn--padx3" title="More" aria-label="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><div class="tc-menu is-pop is-right tc-menu--w212">
+            <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-plus"/></svg>New folder</button>
+            <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-download"/></svg>Download as .zip</button>
+            <button class="tc-menu__item" type="button" role="menuitem" disabled title="Inbox is a system folder."><svg><use href="#i-pencil"/></svg>Rename folder</button>
+            <button class="tc-menu__item" type="button" role="menuitem" disabled title="Inbox is a system folder."><svg><use href="#i-move"/></svg>Move</button>
+            <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-dup"/></svg>Copy</button>
+            <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-grid"/></svg>Add to album</button>
+            <span class="tc-menu__sep"></span>
+            <button class="tc-menu__item tc-menu__item--danger" type="button" role="menuitem" disabled title="Inbox is a system folder."><svg><use href="#i-trash"/></svg>Delete folder</button>
+          </div></details>
           </div>
         </div>
 
@@ -29716,6 +29746,16 @@ Read  2 min ago · not changed on server</div>
           <div class="tc-head__titles"><div class="tc-head__title">Inbox</div><div class="tc-head__sub">home · <span class="tc-mono">mix@home.example</span> · 1 284 letters · 12 unread · newest first</div></div>
           <div class="tc-acts">
             <button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-pencil"/></svg>Write</button>
+                    <details class="tc-drop"><summary class="tc-btn tc-btn--padx3" title="More" aria-label="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><div class="tc-menu is-pop is-right tc-menu--w212">
+            <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-plus"/></svg>New folder</button>
+            <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-download"/></svg>Download as .zip</button>
+            <button class="tc-menu__item" type="button" role="menuitem" disabled title="Inbox is a system folder."><svg><use href="#i-pencil"/></svg>Rename folder</button>
+            <button class="tc-menu__item" type="button" role="menuitem" disabled title="Inbox is a system folder."><svg><use href="#i-move"/></svg>Move</button>
+            <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-dup"/></svg>Copy</button>
+            <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-grid"/></svg>Add to album</button>
+            <span class="tc-menu__sep"></span>
+            <button class="tc-menu__item tc-menu__item--danger" type="button" role="menuitem" disabled title="Inbox is a system folder."><svg><use href="#i-trash"/></svg>Delete folder</button>
+          </div></details>
           </div>
         </div>
 
@@ -32426,6 +32466,174 @@ SMTP  mail.home.example:465  TLS
   </div>
 </div>
 <figcaption><b>У системной папки имя носит путь</b> — Rename, Move и Delete выключены с причиной в подсказке, как кнопки папки только для чтения (<code>states-34</code>). Создать внутри, скачать и скопировать можно. Системными сервер называет Inbox, Sent, Trash, Drafts и Junk.</figcaption>
+</figure>
+</figure>
+<figure>
+<figure>
+<div class="frame" data-frame="s-mailbox-44">
+  <div class="frame-label"><span>Почта · перерещение папки</span><span class="frag">кандидат</span><i>лист над списком папки</i></div>
+  <div class="tc-root tc-shell">
+    <div class="tc-top">
+      <div class="tc-brand"><svg class="tc-brand__logo" viewBox="4.79 -31.36 291.08 116.63" role="img" aria-label="Carrel"><use href="#logo-word" class="tc-logo__word"/><use href="#logo-shade" class="tc-logo__shade"/></svg></div>
+      <div class="tc-search" role="search"><svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-search"/></svg><input class="tc-q" type="search" placeholder="Search everything…" aria-label="Search everything…"></div>
+      <div class="tc-top__actions">
+        <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-quill"/></svg>New note</button><button class="tc-btn is-primary" type="button" title="More to create" aria-label="More to create"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
+        <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg>2 min ago</button>
+        <button class="tc-usermenu" type="button">mix<svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="tc-overlay"><div class="tc-shell__body tc-shell__body--minh560">
+      <div class="tc-shell__rail">
+        <div class="tc-nav">
+          <a class="tc-nav__item" href="#"><svg><use href="#i-con"/></svg>Contacts<span class="tc-num">8</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-cal"/></svg>Events<span class="tc-num">10</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-task"/></svg>Tasks<span class="tc-num">2</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-note"/></svg>Notes<span class="tc-num">5</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-file"/></svg>Files</a>
+          <a class="is-on tc-nav__item" href="#"><svg><use href="#i-mail"/></svg>Mail<span class="tc-num">12</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-dup"/></svg>Duplicates<span class="tc-num">2</span></a>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-line tc-line--normal"><span class="tc-mark tc-mark--h11" data-tc-colour="#A05A2C"></span>home</span></div>
+          <div class="tc-tree tc-tree--padx">
+            <div class="tc-tree__row"><svg><use href="#i-inbox"/></svg>Inbox<span class="tc-num">12</span></div>
+            <div class="tc-tree__row"><svg><use href="#i-pencil"/></svg>Drafts<span class="tc-num">1</span></div>
+            <div class="tc-tree__row"><svg><use href="#i-send"/></svg>Sent</div>
+            <div class="tc-tree__row"><svg><use href="#i-archive"/></svg>Archive</div>
+            <div class="tc-tree__row"><svg><use href="#i-spam"/></svg>Spam<span class="tc-num">3</span></div>
+            <div class="tc-tree__row"><svg><use href="#i-trash"/></svg>Trash</div>
+            <div class="tc-tree__row"><svg><use href="#i-file"/></svg>Рассылки</div>
+            <div class="is-on tc-tree__row"><svg><use href="#i-file"/></svg>Стройка<span class="tc-num">2</span></div>
+          </div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric"><span class="tc-line tc-line--normal"><span class="tc-mark tc-mark--h11" data-tc-colour="#3F6E8C"></span>office</span></div>
+          <div class="tc-railsec__note"><span class="tc-dim--danger" title="mail.office.example:993 did not answer in 8 s. Other mailboxes and the rest of Carrel work.">no reply · 8 s</span> <a class="tc-btn is-sm" href="?retry=office">Retry</a></div>
+        </div>
+        <div class="tc-railfoot">
+          <button class="tc-btn" title="New folder" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+          <button class="tc-btn" title="Connect a mailbox" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-mail"/></svg></button>
+          <svg class="tc-emblem" viewBox="0 0 16 16" role="img"><title>davloom · running · 3 devices</title><use href="#davloom-stroke" class="tc-emblem__stroke"/><use href="#davloom-fill" class="tc-emblem__fill"/><use href="#davloom-accent" class="tc-emblem__accent"/></svg>
+          <a class="tc-railfoot__about" href="#rest">Carrel <span class="tc-mono">0.0.1 · 786949a</span></a>
+        </div>
+      </div>
+      <div class="tc-main">
+        <div class="tc-head">
+          <div class="tc-head__titles"><div class="tc-head__title">Стройка</div><div class="tc-head__sub">home · <span class="tc-mono">mix@home.example</span> · 2 letters · 2 unread · newest first</div></div>
+          <div class="tc-acts">
+            <button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-pencil"/></svg>Write</button>
+          </div>
+        </div>
+
+        <div class="tc-bar tc-bar--sel tc-nojs">
+          <span class="tc-bar__count">0 selected</span><span class="tc-mono tc-mono--muted">Tick letters to act on them</span>
+          <span class="tc-bar__sep"></span>
+          <button class="tc-btn is-2nd" title="Mark as read" type="button"><svg viewBox="0 0 24 24"><use href="#i-mailopen"/></svg><span class="tc-btn__label">Read</span></button>
+          <button class="tc-btn is-2nd" title="Mark as unread" type="button"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg><span class="tc-btn__label">Unread</span></button>
+          <button class="tc-btn is-2nd" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg><span class="tc-btn__label">Important</span></button>
+          <button class="tc-btn" title="Move to" type="button"><svg viewBox="0 0 24 24"><use href="#i-move"/></svg><span class="tc-btn__label">Move to</span><svg viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+          <button class="tc-btn" title="Archive" type="button"><svg viewBox="0 0 24 24"><use href="#i-archive"/></svg><span class="tc-btn__label">Archive</span></button>
+          <button class="tc-btn is-2nd" title="Spam" type="button"><svg viewBox="0 0 24 24"><use href="#i-spam"/></svg><span class="tc-btn__label">Spam</span></button>
+          <button class="tc-btn" title="Move to Trash" type="button"><svg viewBox="0 0 24 24"><use href="#i-trash"/></svg><span class="tc-btn__label">Trash</span></button>
+          <span class="tc-drop">
+            <button class="tc-btn tc-bar__more" title="More" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></button>
+            <div class="tc-menu is-pop is-right tc-menu--w212">
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-mailopen"/></svg>Mark as read</button>
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-mail"/></svg>Mark as unread</button>
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-flag"/></svg>Mark as important</button>
+              <button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-spam"/></svg>Spam</button>
+            </div>
+          </span>
+          <span class="tc-bar__right"><button class="tc-btn is-sm tc-js" title="Select all" type="button"><svg viewBox="0 0 24 24"><use href="#i-selectall"/></svg><span class="tc-btn__label">Select all</span></button></span>
+        </div>
+        <div class="tc-list" data-part="page">
+                    <div class="tc-row tc-row--mailcols is-unread">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">petr@example.org</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Этап 1</span> — Смета.</span>
+            <span class="tc-row__clip"></span>
+            <span class="tc-row__cell tc-mono tc-row__size">72 B</span>
+            <span class="tc-mono tc-row__date">2026-09-20 12:00</span>
+          </div>
+          <div class="tc-row tc-row--mailcols is-unread">
+            <button class="tc-tickrow__tick is-off" type="button"></button>
+            <button class="tc-row__flag" title="Mark as important" type="button"><svg viewBox="0 0 24 24"><use href="#i-flag"/></svg></button>
+            <span class="tc-row__title">petr@example.org</span>
+            <span class="tc-row__letter"><span class="tc-row__topic">Этап 0</span> — Смета.</span>
+            <span class="tc-row__clip"></span>
+            <span class="tc-row__cell tc-mono tc-row__size">72 B</span>
+            <span class="tc-mono tc-row__date">2026-09-20 12:00</span>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+        <div class="tc-scrim tc-scrim--padt26">
+                    <form class="tc-sheet tc-sheet--w520" id="mail-move-sheet" action="/app/mail/move?mailbox=home&amp;folder=stroyka" method="post">
+            <div class="tc-sheet__head">
+              <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-move"/></svg>
+              <b class="tc-sheet__title">Move folder</b>
+              <span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">from home / Стройка</span>
+            </div>
+            <div class="tc-sheet__body">
+              <div class="tc-rubric">Where to put it</div>
+              <div class="tc-tree">
+                <label class="tc-tree__row"><input class="tc-tree__box" type="radio" name="to" value="home" data-tc-href="/app/mail/move?mailbox=home&amp;folder=stroyka&amp;to=home" data-tc-swap="mail-move-sheet"><svg><use href="#i-mail"/></svg>home <span class="tc-tickrow__meta tc-push tc-tickrow__meta--dusty">top level</span></label>
+                <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/inbox" data-tc-href="/app/mail/move?mailbox=home&amp;folder=stroyka&amp;to=home/inbox" data-tc-swap="mail-move-sheet"><svg><use href="#i-inbox"/></svg>Inbox</label>
+                <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/drafts" data-tc-href="/app/mail/move?mailbox=home&amp;folder=stroyka&amp;to=home/drafts" data-tc-swap="mail-move-sheet"><svg><use href="#i-pencil"/></svg>Drafts</label>
+                <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/sent" data-tc-href="/app/mail/move?mailbox=home&amp;folder=stroyka&amp;to=home/sent" data-tc-swap="mail-move-sheet"><svg><use href="#i-send"/></svg>Sent</label>
+                <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/archive" data-tc-href="/app/mail/move?mailbox=home&amp;folder=stroyka&amp;to=home/archive" data-tc-swap="mail-move-sheet"><svg><use href="#i-archive"/></svg>Archive</label>
+                <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/spam" data-tc-href="/app/mail/move?mailbox=home&amp;folder=stroyka&amp;to=home/spam" data-tc-swap="mail-move-sheet"><svg><use href="#i-spam"/></svg>Spam</label>
+                <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/trash" data-tc-href="/app/mail/move?mailbox=home&amp;folder=stroyka&amp;to=home/trash" data-tc-swap="mail-move-sheet"><svg><use href="#i-trash"/></svg>Trash</label>
+                <label class="is-on tc-tree__row tc-tree__row--padl22" data-part="children"><input class="tc-tree__box" type="radio" name="to" value="home/rassylki" checked data-tc-href="/app/mail/move?mailbox=home&amp;folder=stroyka&amp;to=home/rassylki" data-tc-swap="mail-move-sheet"><svg><use href="#i-file"/></svg>Рассылки</label>
+                <label data-part="children" class="tc-tree__row tc-tree__row--padl22 tc-tree__row--op-55"><input class="tc-tree__box" type="radio" name="to" value="home/stroyka" disabled><svg><use href="#i-file"/></svg>Стройка <span class="tc-badge tc-push">this folder</span></label>
+                <label class="tc-tree__row tc-tree__row--op-55"><input class="tc-tree__box" type="radio" name="to" value="office" disabled><svg><use href="#i-mail"/></svg>office <span class="tc-badge tc-push">no reply · 8 s</span></label>
+              </div>
+              <div class="tc-msg tc-msg--flush-top2">Letters and folders inside go with it. Into another mailbox they arrive there before they leave this one.</div>
+            </div>
+            <div class="tc-sheet__foot"><button class="tc-btn is-primary" type="submit">Move</button><kbd class="tc-kbd">Enter</kbd><button class="tc-btn tc-nojs" type="submit" name="open" value="1">Open the folder</button><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="/app/mail/home/stroyka">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+          </form>
+        </div></div>
+  </div>
+</div>
+<figcaption><b>Лист переноса папки стоит над списком папки</b>, как листы переименования и удаления. Куда: дерево папок — корень ящика («top level») и его папки; сама папка выключена («this folder»), ящик, который не ответил, — тоже («no reply · 8 s»). Письма и вложенные папки уходят вместе с ней; в другой ящик они сначала приходят туда, потом уходят отсюда. Cancel и Esc возвращают к папке.</figcaption>
+</figure>
+</figure>
+<figure>
+<figure>
+<div class="frame" data-frame="s-mailbox-45">
+  <div class="frame-label"><span>Почта · копирование папки</span><span class="frag">кандидат</span><i>тот же лист с Copy</i></div>
+  <div class="tc-root tc-root--on-bg tc-root--pad14">
+    <form class="tc-sheet tc-sheet--w520" id="mail-copy-sheet" action="/app/mail/copy?mailbox=home&amp;folder=stroyka" method="post">
+      <div class="tc-sheet__head">
+        <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-dup"/></svg>
+        <b class="tc-sheet__title">Copy folder</b>
+        <span class="tc-push tc-dim tc-dim--t11-5 tc-dim--wrap">from home / Стройка</span>
+      </div>
+      <div class="tc-sheet__body">
+        <div class="tc-rubric">Where to put it</div>
+        <div class="tc-tree">
+          <label class="tc-tree__row"><input class="tc-tree__box" type="radio" name="to" value="home" data-tc-href="/app/mail/copy?mailbox=home&amp;folder=stroyka&amp;to=home" data-tc-swap="mail-copy-sheet"><svg><use href="#i-mail"/></svg>home <span class="tc-tickrow__meta tc-push tc-tickrow__meta--dusty">top level</span></label>
+          <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/inbox" data-tc-href="/app/mail/copy?mailbox=home&amp;folder=stroyka&amp;to=home/inbox" data-tc-swap="mail-copy-sheet"><svg><use href="#i-inbox"/></svg>Inbox</label>
+          <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/drafts" data-tc-href="/app/mail/copy?mailbox=home&amp;folder=stroyka&amp;to=home/drafts" data-tc-swap="mail-copy-sheet"><svg><use href="#i-pencil"/></svg>Drafts</label>
+          <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/sent" data-tc-href="/app/mail/copy?mailbox=home&amp;folder=stroyka&amp;to=home/sent" data-tc-swap="mail-copy-sheet"><svg><use href="#i-send"/></svg>Sent</label>
+          <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/archive" data-tc-href="/app/mail/copy?mailbox=home&amp;folder=stroyka&amp;to=home/archive" data-tc-swap="mail-copy-sheet"><svg><use href="#i-archive"/></svg>Archive</label>
+          <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/spam" data-tc-href="/app/mail/copy?mailbox=home&amp;folder=stroyka&amp;to=home/spam" data-tc-swap="mail-copy-sheet"><svg><use href="#i-spam"/></svg>Spam</label>
+          <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="to" value="home/trash" data-tc-href="/app/mail/copy?mailbox=home&amp;folder=stroyka&amp;to=home/trash" data-tc-swap="mail-copy-sheet"><svg><use href="#i-trash"/></svg>Trash</label>
+          <label class="is-on tc-tree__row tc-tree__row--padl22" data-part="children"><input class="tc-tree__box" type="radio" name="to" value="home/rassylki" checked data-tc-href="/app/mail/copy?mailbox=home&amp;folder=stroyka&amp;to=home/rassylki" data-tc-swap="mail-copy-sheet"><svg><use href="#i-file"/></svg>Рассылки</label>
+          <label data-part="children" class="tc-tree__row tc-tree__row--padl22 tc-tree__row--op-55"><input class="tc-tree__box" type="radio" name="to" value="home/stroyka" disabled><svg><use href="#i-file"/></svg>Стройка <span class="tc-badge tc-push">this folder</span></label>
+          <label class="tc-tree__row tc-tree__row--op-55"><input class="tc-tree__box" type="radio" name="to" value="office" disabled><svg><use href="#i-mail"/></svg>office <span class="tc-badge tc-push">no reply · 8 s</span></label>
+        </div>
+        <div class="tc-msg tc-msg--flush-top2">Letters and folders inside are copied with it.</div>
+      </div>
+      <div class="tc-sheet__foot"><button class="tc-btn is-primary" type="submit">Copy</button><kbd class="tc-kbd">Enter</kbd><button class="tc-btn tc-nojs" type="submit" name="open" value="1">Open the folder</button><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="/app/mail/home/stroyka">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+    </form>
+  </div>
+</div>
+<figcaption><b>Копия — тот же лист с «Copy»</b>: письма и вложенные папки копируются вместе с папкой. Лист тот же, что у переноса, с другим словом на кнопке и своим сообщением.</figcaption>
 </figure>
 </figure>
 </div>

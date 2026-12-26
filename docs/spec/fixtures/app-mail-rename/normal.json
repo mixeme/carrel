@@ -1,0 +1,77 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "href": "/app/mail/rename?folder=%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0\u0026mailbox=home",
+      "id": "mail.folder.rename.confirm",
+      "label": "Rename",
+      "method": "POST",
+      "primary": true,
+      "submits": true,
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/mail/home/%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0",
+      "id": "mail.folder.rename.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "alert": [],
+  "failure": null,
+  "form": {
+    "action": "/app/mail/rename?folder=%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0\u0026mailbox=home",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "focus": true,
+            "hint": "",
+            "kind": "text",
+            "label": "Name",
+            "name": "name",
+            "options": [],
+            "readOnly": false,
+            "required": true,
+            "value": "Стройка"
+          }
+        ],
+        "unfold": null
+      }
+    ],
+    "target": "sheet"
+  },
+  "items": [],
+  "op": "rename",
+  "servers": [],
+  "subject": "home",
+  "target": null,
+  "title": "Rename folder",
+  "warning": [
+    {
+      "text": "Letters stay in it: only the name changes."
+    }
+  ]
+}

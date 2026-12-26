@@ -176,6 +176,13 @@ type MailFolderPage struct {
 	Subtitle Runs `json:"subtitle"`
 	// Write — «Write» в шапке; nil — без ящика (s-mailbox-2)
 	Write *Action `json:"write"`
+	// Menu — «⋯» папки в шапке (s-mailbox-40, -43): New folder внутри этой,
+	// Download as .zip, Rename folder, Delete folder последним; у системной
+	// папки Rename и Delete выключены с причиной. Кадры пина d2272f6 рисуют
+	// ещё Move, Copy и Add to album: сервер их не присылает, пока нет серверной
+	// части их листов (s-mailbox-44, -45) и продукта альбомов. nil — не
+	// папка: без ящика (s-mailbox-2) или папка не прочитана
+	Menu []MenuItem `json:"menu"`
 	// Rows — письма страницы, новыми сверху
 	Rows []MailRow `json:"rows"`
 	// More — «Show 50 more» под списком: та же папка на страницу длиннее

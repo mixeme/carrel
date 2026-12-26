@@ -18,6 +18,33 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.49 — 2026-12-26
+
+**both** — the folders of a person's own mailbox: a folder's «⋯», its rename
+and delete sheets, a folder made inside another, the folder whole as a zip,
+and New folder off with its reason while no mailbox is connected. The mockup's
+copy is Typecase `d2272f6` (note 287): `s-mailbox-1` and `s-mailbox-3` draw the
+folder's «⋯» as `s-mailbox-40` and `s-mailbox-43` do, and the client's guard is
+green.
+
+- A folder's «⋯» in the head of its list (s-mailbox-40, -43): New folder
+  inside this one, Download as .zip, Rename folder, Delete folder. A system
+  folder has Rename and Delete off with the reason. The frames draw Move, Copy
+  and Add to album too; the server sends none of the three until the server
+  part of their sheets (`s-mailbox-44`, `s-mailbox-45`) and the album product
+  exist.
+- `/app/mail/rename` renames a folder (`RENAME`): the letters stay, a taken
+  name is the sheet again with what was typed. `/app/mail/delete` without
+  `?letter=` deletes the folder with its letters: a server that will not
+  delete a folder with letters gets them removed first, and a folder with
+  folders inside it stays.
+- New folder of the menu makes a folder inside the open one; without a
+  mailbox New folder stands off with «Connect a mailbox first: a folder is
+  made in one.» (s-mailbox-2).
+- `/app/mail/eml` without `?uids=` gives the folder whole as a zip.
+- Fixtures: `app-mail-folder/menu`, `app-mail-folder/system`,
+  `app-mail-rename/normal`, `app-mail-delete/folder`.
+
 ## v0.6.48 — 2026-12-25
 
 **server** — the live set runs the person's own mailboxes and sends from them;

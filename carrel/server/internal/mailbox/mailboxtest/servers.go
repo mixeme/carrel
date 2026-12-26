@@ -71,8 +71,22 @@ func Start(t testing.TB, login, password string, folders map[string][]imap.Mailb
 // UIDPLUS and LIST-STATUS.
 func StartCaps(t testing.TB, login, password string, folders map[string][]imap.MailboxAttr, caps imap.CapSet) *Servers {
 	t.Helper()
+	return start(t, login, password, folders, caps, false)
+}
+
+// StartStrict is StartCaps with a server that will not delete a folder
+// while it has letters or folders in it, as Dovecot and Cyrus answer: the
+// deletion of a folder with letters is tried against one (s-mailbox-42).
+func StartStrict(t testing.TB, login, password string, folders map[string][]imap.MailboxAttr, caps imap.CapSet) *Servers {
+	t.Helper()
+	return start(t, login, password, folders, caps, true)
+}
+
+func start(t testing.TB, login, password string, folders map[string][]imap.MailboxAttr, caps imap.CapSet, strict bool) *Servers {
+	t.Helper()
 	mem := imapmemserver.New()
 	u := imapmemserver.NewUser(login, password)
+	names := &strictNames{names: map[string]bool{"INBOX": true}}
 	if _, ok := folders["INBOX"]; !ok {
 		if err := u.Create("INBOX", nil); err != nil {
 			t.Fatal(err)
@@ -82,11 +96,16 @@ func StartCaps(t testing.TB, login, password string, folders map[string][]imap.M
 		if err := u.Create(name, &imap.CreateOptions{SpecialUse: attrs}); err != nil {
 			t.Fatal(err)
 		}
+		names.names[name] = true
 	}
 	mem.AddUser(u)
 	srv := imapserver.New(&imapserver.Options{
 		NewSession: func(*imapserver.Conn) (imapserver.Session, *imapserver.GreetingData, error) {
-			return mem.NewSession(), nil, nil
+			sess := mem.NewSession()
+			if strict {
+				return &strictSession{Session: sess, user: u, names: names}, nil, nil
+			}
+			return sess, nil, nil
 		},
 		Caps:         caps,
 		InsecureAuth: true,
@@ -288,6 +307,101 @@ func readSMTPData(r *bufio.Reader) (string, error) {
 }
 
 type discard struct{}
+
+// strictSession is a session of the server in memory that refuses DELETE
+// while the folder has letters or folders in it.
+type strictSession struct {
+	imapserver.Session
+	user  *imapmemserver.User
+	names *strictNames
+}
+
+func (s *strictSession) Create(name string, options *imap.CreateOptions) error {
+	if err := s.Session.Create(name, options); err != nil {
+		return err
+	}
+	s.names.add(name)
+	return nil
+}
+
+func (s *strictSession) Rename(oldName, newName string, options *imap.RenameOptions) error {
+	if err := s.Session.Rename(oldName, newName, options); err != nil {
+		return err
+	}
+	s.names.rename(oldName, newName)
+	return nil
+}
+
+func (s *strictSession) Delete(name string) error {
+	if st, err := s.user.Status(name, &imap.StatusOptions{NumMessages: true}); err == nil && st.NumMessages != nil && *st.NumMessages > 0 {
+		return &imap.Error{Type: imap.StatusResponseTypeNo, Text: "Mailbox is not empty"}
+	}
+	if s.names.hasChildren(name) {
+		return &imap.Error{Type: imap.StatusResponseTypeNo, Text: "Mailbox has children"}
+	}
+	if err := s.Session.Delete(name); err != nil {
+		return err
+	}
+	s.names.remove(name)
+	return nil
+}
+
+// The server asks at the start whether the session can do what it announces
+// (IMAP4rev2 is NAMESPACE and MOVE): a wrapper that hid them would be closed
+// at once.
+func (s *strictSession) Namespace() (*imap.NamespaceData, error) {
+	return s.Session.(imapserver.SessionNamespace).Namespace()
+}
+
+func (s *strictSession) Move(w *imapserver.MoveWriter, numSet imap.NumSet, dest string) error {
+	return s.Session.(imapserver.SessionMove).Move(w, numSet, dest)
+}
+
+// strictNames are the folder names a strict server holds, kept beside it:
+// the folders inside one are those whose name begins with its name and the
+// separator.
+type strictNames struct {
+	mu    sync.Mutex
+	names map[string]bool
+}
+
+func (n *strictNames) add(name string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	n.names[name] = true
+}
+
+func (n *strictNames) remove(name string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	delete(n.names, name)
+}
+
+func (n *strictNames) rename(oldName, newName string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	for name := range n.names {
+		switch {
+		case name == oldName:
+			delete(n.names, name)
+			n.names[newName] = true
+		case strings.HasPrefix(name, oldName+"/"):
+			delete(n.names, name)
+			n.names[newName+strings.TrimPrefix(name, oldName)] = true
+		}
+	}
+}
+
+func (n *strictNames) hasChildren(name string) bool {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	for other := range n.names {
+		if strings.HasPrefix(other, name+"/") {
+			return true
+		}
+	}
+	return false
+}
 
 func (discard) Printf(string, ...any) {}
 

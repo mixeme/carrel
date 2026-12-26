@@ -134,7 +134,7 @@ states = {"closed","saved","mailboxes-off","source","trash","notrash","folder-cu
           "addressbook","note","image","text","download",
           "unknown","deleted","write-refused","moving","broken","exercised","android","thunderbird","other","jobs","job","recovered","off","davloom","match","locked","found","shown","unset","file","too-large","server","history","file-match","filled",
           "calendar","event","link-never","gone","note-files-kept","contact","unanswered","account","none","storage","delete-refused","move-kept",
-          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck","menu","cut","html","mail"}
+          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck","system","menu","cut","html","mail"}
 badfix = []
 for p in glob.glob(os.path.join(SPEC, "fixtures", "*", "*.json")):
     st = os.path.splitext(os.path.basename(p))[0]
@@ -242,8 +242,10 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     # Вложение письма в календарь — свой адрес у вложения (s-mailbox-9).
     "app-mail-calendar": "/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/calendar",
     "app-mail-files": "/app/mail/{mailbox}/{folder}/{uid}/attachments/{n}/files",
-    # Удаление писем навсегда — свой адрес (s-mailbox-30, -31).
+    # Удаление писем навсегда и папки ящика — свой адрес (s-mailbox-30, -31, -42).
     "app-mail-delete": "/app/mail/delete",
+    # Переименование папки ящика (s-mailbox-41).
+    "app-mail-rename": "/app/mail/rename",
     "app-mail-link": "/app/mail/link",
     # Ответы отправки письма (записки Typecase 137, 139, 140): просмотр и
     # вопрос перед закрытием — фрагменты без адреса, итог — часть partly.
@@ -334,7 +336,7 @@ SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contac
           "app-contact-rewrite", "app-record-copies", "app-task-done", "app-event-ask",
           "app-settings-escrow-deposit", "app-settings-escrow-withdraw", "app-record-delete",
           "admin-reset", "admin-delete", "app-settings-backup-trigger", "app-settings-connections-disconnect",
-          "app-settings-davloom-scope", "app-settings-davloom-tree", "app-mail-clean"}
+          "app-settings-davloom-scope", "app-settings-davloom-tree", "app-mail-clean", "app-mail-rename"}
 
 FRAME_TODO = {
 }
@@ -722,6 +724,12 @@ STATE_FRAME = {
     "app-mail-folder/normal": "s-mailbox-1",
     "app-mail-folder/selected": "s-mailbox-3",
     "app-mail-folder/struck": "s-mailbox-5",
+    # Меню папки (записка 283): своя папка и системная; листы переименования
+    # и удаления папки.
+    "app-mail-folder/menu": "s-mailbox-40",
+    "app-mail-folder/system": "s-mailbox-43",
+    "app-mail-rename/normal": "s-mailbox-41",
+    "app-mail-delete/folder": "s-mailbox-42",
     # Открытое письмо: меню шапки, обрезка с неизвестной кодировкой и
     # переведённое в текст письмо только HTML — фрагменты главы 7.24.
     "app-mail-letter/normal": "s-mailbox-6",

@@ -180,11 +180,25 @@ func railParts(r view.Rail) []w.RailPart {
 	return append(parts, bind.Foot(r, rail))
 }
 
-// head is the folder's head: its name, the line under it, Write.
+// head is the folder's head: its name, the line under it, Write and the
+// folder's «⋯» (s-mailbox-40, -43): New folder inside it, Download as .zip,
+// Rename folder, Delete folder. The menu names no zone: its links go as the
+// links of the other «⋯» menus do — a sheet's address answers a page, the
+// download its file.
 func head(p *view.MailFolderPage) w.Head {
 	h := w.Head{Title: &w.HeadTitle{Text: string(p.Title)}, Subs: bind.Sub(p.Subtitle)}
+	var acts []w.ActsPart
 	if p.Write != nil {
-		h.Acts = &w.Acts{Items: []w.ActsPart{bind.Button(*p.Write, "")}}
+		acts = append(acts, bind.Button(*p.Write, ""))
+	}
+	if len(p.Menu) > 0 {
+		acts = append(acts, w.Drop{
+			Trigger: w.Button{Icon: dotsIcon, Title: more, Variant: w.ButtonPadX3},
+			Menu:    w.Menu{Items: bind.MenuItems(p.Menu, rail.ReadOnly), Width: w.MenuWidth212, Pop: w.MenuUnderEnd},
+		})
+	}
+	if len(acts) > 0 {
+		h.Acts = &w.Acts{Items: acts}
 	}
 	return h
 }

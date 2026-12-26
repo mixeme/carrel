@@ -654,7 +654,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.MailFolderPage) },
-		Frames: []string{"s-mailbox-1", "s-mailbox-2", "s-mailbox-3", "s-mailbox-5"},
+		Frames: []string{"s-mailbox-1", "s-mailbox-2", "s-mailbox-3", "s-mailbox-5", "s-mailbox-40", "s-mailbox-43"},
 		Draw:   func(model any) Root { return mailbox.Screen(model.(*view.MailFolderPage)) },
 		Title:  func(model any) string { return string(model.(*view.MailFolderPage).Title) },
 		Forms:  func(model any) []widget.PostForm { return mailbox.Forms(model.(*view.MailFolderPage)) },
@@ -688,7 +688,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.MailDeleteSheet) },
-		Frames: []string{"s-mailbox-30", "s-mailbox-31"},
+		Frames: []string{"s-mailbox-30", "s-mailbox-31", "s-mailbox-42"},
 		Draw: func(model any) Root {
 			p := model.(*view.MailDeleteSheet)
 			return over(p.Under, mailbox.DeleteSheet(p))
@@ -940,7 +940,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.FileOpSheet) },
-		Frames: []string{"s-files-4", "s-files-11", "s-files-12", "s-files-13", "s-files-21", "s-files-22", "s-files-23", "s-files-27", "s-profile-18", "s-profile-20"},
+		Frames: []string{"s-files-4", "s-files-11", "s-files-12", "s-files-13", "s-files-21", "s-files-22", "s-files-23", "s-files-27", "s-profile-18", "s-profile-20", "s-mailbox-41"},
 		Draw:   func(model any) Root { return fileop.Screen(model.(*view.FileOpSheet)) },
 		Title:  func(model any) string { return string(model.(*view.FileOpSheet).Title) },
 		Forms:  func(model any) []widget.PostForm { return fileop.Forms(model.(*view.FileOpSheet)) },

@@ -28,12 +28,15 @@ import (
 
 // The words of the section (s-mailbox-1…5).
 const (
-	mailTitle    = "Mail"
-	mailNoBox    = "No mailbox connected yet"
-	mailRubric   = "Mailboxes"
-	mailAbout    = "Carrel keeps no copy of your mail. You need the address and a password — for Gmail, Yandex, Mail.ru and iCloud an app password from the account's security settings."
-	mailMoveNote = "Folders are made and renamed where the mailbox lives"
-	mailNewest   = "newest first"
+	mailTitle  = "Mail"
+	mailNoBox  = "No mailbox connected yet"
+	mailRubric = "Mailboxes"
+	// mailNoBoxFolder is why New folder stands off before a mailbox is
+	// connected (s-mailbox-2).
+	mailNoBoxFolder = "Connect a mailbox first: a folder is made in one."
+	mailAbout       = "Carrel keeps no copy of your mail. You need the address and a password — for Gmail, Yandex, Mail.ru and iCloud an app password from the account's security settings."
+	mailMoveNote    = "Folders are made and renamed where the mailbox lives"
+	mailNewest      = "newest first"
 	// mailNoLetters, mailNoTopic and the refusals of the rail other than «no
 	// reply» are Carrel's words: no frame draws them yet (to-typecase.md).
 	mailNoLetters = "No letters in this folder."
@@ -139,6 +142,72 @@ func folderOf(slug string) string {
 		return "INBOX"
 	}
 	return slug
+}
+
+// folderSlug is a folder as an address names it: the inbox by its slug, the
+// rest by the name.
+func folderSlug(name string) string {
+	if sameFolder(name, "INBOX") {
+		return inboxSlug
+	}
+	return name
+}
+
+// systemRole is the role that makes a folder a system one (s-mailbox-43):
+// the role the mailbox keeps for it, or the one the server announced. "" —
+// the person's own folder, which may be renamed and deleted.
+func systemRole(m sealed.Mailbox, name string, st mailbox.State) string {
+	if role := roleOf(m, name); role != "" {
+		return role
+	}
+	for _, f := range st.Folders {
+		if sameFolder(f.Name, name) {
+			return announcedRole(f.Attrs)
+		}
+	}
+	return ""
+}
+
+// mailFolderDelim is the character the server separates a folder from its
+// parent with, as its LIST said; "/" where it said none.
+func mailFolderDelim(folders []mailbox.Folder) rune {
+	for _, f := range folders {
+		if f.Delim != 0 {
+			return f.Delim
+		}
+	}
+	return '/'
+}
+
+// mailFolderPath is a folder's parent and its own name, by that character:
+// "Стройка/Этап 1" → "Стройка", "Этап 1".
+func mailFolderPath(folders []mailbox.Folder, name string) (string, string) {
+	delim := string(mailFolderDelim(folders))
+	if i := strings.LastIndex(name, delim); i >= 0 {
+		return name[:i], name[i+len(delim):]
+	}
+	return "", name
+}
+
+// mailFolderOf is the mailbox and the folder an address of a folder's own
+// sheet names (/app/mail/rename, /app/mail/delete without letters). False —
+// it names none of the person's, or a system folder, which is neither
+// renamed nor deleted (s-mailbox-43).
+func (s *Server) mailFolderOf(r *http.Request, sess *session.Session) (sealed.Mailbox, string, bool) {
+	q := r.URL.Query()
+	if q.Get("folder") == "" {
+		return sealed.Mailbox{}, "", false
+	}
+	m, ok := mailboxByLabel(s.catalogOf(r.Context(), sess), q.Get("mailbox"))
+	if !ok {
+		return sealed.Mailbox{}, "", false
+	}
+	name := folderOf(q.Get("folder"))
+	st, _ := s.boxes.StateOf(sess.ID(), m.ID)
+	if systemRole(m, name, st) != "" {
+		return sealed.Mailbox{}, "", false
+	}
+	return m, name, true
 }
 
 // mailOpen is the folder a page shows, and what reading it does beside the
@@ -357,10 +426,8 @@ func (s *Server) mailNav(sess *session.Session, blob sealed.Blob, open bool) (vi
 // mailShell is the shell of a page of the section: the rail of mailboxes and
 // its foot — New folder of the mailbox the page shows and Connect a mailbox
 // —, the nav with Mail open and its count. open is the mailbox the page
-// shows: New folder makes its folder. With no mailbox the button is not
-// drawn at all, as the empty instance draws no button of a section
-// (states-1); the frame s-mailbox-2 still draws it, and the difference waits
-// in frameTodo until the pin takes Typecase's task 326.
+// shows: New folder makes its folder. With no mailbox yet New folder stands
+// off and says why (s-mailbox-2): a folder is made in a mailbox.
 func (s *Server) mailShell(sess *session.Session, blob sealed.Blob, title string, boxes []view.MailRailBox, open *sealed.Mailbox) view.Shell {
 	sh := s.buildShell(sess, title)
 	sh.Rail.Nav = s.navRows(sess, blob, "mail")
@@ -368,21 +435,47 @@ func (s *Server) mailShell(sess *session.Session, blob sealed.Blob, title string
 	if len(blob.Mailboxes) == 0 {
 		sh.Rail.Sections = []view.RailSection{{Account: mailRubric, State: view.CollectionOK, Note: mailNoBox}}
 	}
-	sh.Rail.Foot = []view.Action{s.connectMailboxAction()}
-	if open != nil {
-		sh.Rail.Foot = []view.Action{s.newMailFolderAction(open), s.connectMailboxAction()}
-	}
+	sh.Rail.Foot = []view.Action{s.newMailFolderAction(open), s.connectMailboxAction()}
 	sh.Print = view.Print{Title: sh.Title}
 	return sh
 }
 
 // newMailFolderAction is New folder of the rail's foot (s-mailbox-1): it
-// opens the sheet of a folder to be made in the mailbox the page shows.
+// opens the sheet of a folder to be made in the mailbox the page shows;
+// with none yet it is off with its reason (s-mailbox-2).
 func (s *Server) newMailFolderAction(open *sealed.Mailbox) view.Action {
 	a := view.Action{ID: "mail.folder.new", Label: "New folder", Icon: "i-plus", Method: "GET"}
-	a.Href, a.Enabled = s.route(s.mailNewFolderHref(open.Name(), s.folderHref(*open, "INBOX"))), true
-	a.Target = "sheet"
+	if open == nil {
+		// Off, with no address: nothing to ask for (C-7.2).
+		a.Reason = text(mailNoBoxFolder)
+		return a
+	}
+	a.Href, a.Enabled, a.Target = s.mailNewFolderHref(open.Name(), "", s.folderHref(*open, "INBOX")), true, "sheet"
 	return a
+}
+
+// mailFolderMenu is the «⋯» of a folder's head (s-mailbox-40, -43): what
+// can be done to the folder itself — New folder inside it, Download as
+// .zip, Rename folder, Delete folder last. The frames of pin d2272f6 draw
+// Move and Copy too, and Add to album: the server sends none of the three
+// until the server part of their sheets (s-mailbox-44, -45) and the album
+// product exist. A system folder is not renamed and not deleted: both stand
+// off with the reason (s-mailbox-43).
+func (s *Server) mailFolderMenu(m sealed.Mailbox, name, here string, st mailbox.State) []view.MenuItem {
+	q := url.Values{"mailbox": {m.Name()}, "folder": {folderSlug(name)}}
+	rename := view.Action{ID: "mail.folder.rename", Label: "Rename folder", Icon: "i-pencil", Href: s.postQuery("/app/mail/rename", q), Method: "GET", Target: "sheet", Enabled: true}
+	del := view.Action{ID: "mail.folder.delete", Label: "Delete folder", Icon: "i-trash", Href: s.mailFolderDeleteHref(m, name), Method: "GET", Target: "sheet", Danger: true, Enabled: true}
+	if systemRole(m, name, st) != "" {
+		why := text(folderLabel(m, name) + " is a system folder.")
+		rename.Enabled, rename.Reason = false, why
+		del.Enabled, del.Reason = false, why
+	}
+	return []view.MenuItem{
+		{Action: view.Action{ID: "mail.folder.new.in", Label: "New folder", Icon: "i-plus", Href: s.mailNewFolderHref(m.Name(), folderSlug(name), here), Method: "GET", Target: "sheet", Enabled: true}},
+		{Action: view.Action{ID: "mail.folder.download", Label: "Download as .zip", Icon: "i-download", Href: s.postQuery("/app/mail/eml", q), Method: "GET", Enabled: true}},
+		{Action: rename},
+		{Separator: true, Action: del},
+	}
 }
 
 func (s *Server) connectMailboxAction() view.Action {
@@ -467,7 +560,8 @@ func (s *Server) writeMailFolder(w http.ResponseWriter, r *http.Request, sess *s
 		s.boxes.ReadFolder(sess.ID(), m.ID, uids)
 	}
 	here := s.folderHref(m, name)
-	page := view.MailFolderPage{Shell: s.mailShell(sess, blob, folderLabel(m, name), boxes, &m)}
+	st, _ := s.boxes.StateOf(sess.ID(), m.ID)
+	page := view.MailFolderPage{Shell: s.mailShell(sess, blob, folderLabel(m, name), boxes, &m), Menu: s.mailFolderMenu(m, name, here, st)}
 	// Letters that come while the folder is open (M-4; s-mailbox-33): the
 	// band of the page watches this stream while the tab is seen. Without
 	// the live layer nothing watches it, and the page is read anew when
@@ -487,7 +581,6 @@ func (s *Server) writeMailFolder(w http.ResponseWriter, r *http.Request, sess *s
 		write.Reason = "Sending letters is off on this instance."
 	}
 	page.Write = &write
-	st, _ := s.boxes.StateOf(sess.ID(), m.ID)
 	var unread *int
 	for _, f := range st.Folders {
 		if sameFolder(f.Name, name) && f.Counted {

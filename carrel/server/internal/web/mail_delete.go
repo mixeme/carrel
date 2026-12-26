@@ -20,8 +20,10 @@ import (
 // Deleting letters of a mailbox for good (/app/mail/delete, M-5;
 // s-mailbox-30, -31): only in Trash and Spam, with a confirmation — and the
 // same «Trash» button where the mailbox has no Trash at all, which the sheet
-// says in plain words. Its own address, as the clean-up of a folder has one:
-// the folder's answers stay a redirect and a page (C-5).
+// says in plain words. The same address, without letters, is the sheet of a
+// folder's deletion (s-mailbox-42): the folder named, and how many letters go
+// with it. Its own address, as the clean-up of a folder has one: the folder's
+// answers stay a redirect and a page (C-5).
 
 // mailDeleteHref is the sheet of the deletion: the mailbox's label, the
 // folder as its page names it, the letters and how far the page is opened.
@@ -38,6 +40,12 @@ func (s *Server) mailDeleteHref(m sealed.Mailbox, name string, uids []imap.UID, 
 		q["shown"] = shown
 	}
 	return s.postQuery("/app/mail/delete", q)
+}
+
+// mailFolderDeleteHref is the sheet of a folder's deletion: the mailbox's
+// label and the folder as its page names it — no letters (s-mailbox-42).
+func (s *Server) mailFolderDeleteHref(m sealed.Mailbox, name string) string {
+	return s.postQuery("/app/mail/delete", url.Values{"mailbox": {m.Name()}, "folder": {folderSlug(name)}})
 }
 
 // mailDeleteOf is the folder and the letters the address of the deletion
@@ -82,6 +90,10 @@ func foreverFolder(m sealed.Mailbox, name string) bool {
 func (s *Server) getMailDelete(w http.ResponseWriter, r *http.Request) {
 	sess, ok := s.mailboxesGate(w, r)
 	if !ok {
+		return
+	}
+	if _, letters := r.URL.Query()["letter"]; !letters {
+		s.getMailDeleteFolder(w, r, sess)
 		return
 	}
 	m, name, uids, back, ok := s.mailDeleteOf(r, sess)
@@ -130,6 +142,57 @@ func (s *Server) getMailDelete(w http.ResponseWriter, r *http.Request) {
 	s.writePage(w, r, http.StatusOK, sheet)
 }
 
+// getMailDeleteFolder answers the sheet of a folder's deletion
+// (s-mailbox-42): the folder named, and how many letters go with it — the
+// number the server gives through STATUS. An empty folder is named without
+// that line. A system folder is not deleted (s-mailbox-43).
+func (s *Server) getMailDeleteFolder(w http.ResponseWriter, r *http.Request, sess *session.Session) {
+	m, name, ok := s.mailFolderOf(r, sess)
+	if !ok {
+		s.notFound(w, r)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.ProgressSourceTimeout)
+	defer cancel()
+	var letters int
+	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
+	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
+		n, err := c.Count(name)
+		letters = n
+		return err
+	})
+	back := s.folderHref(m, name)
+	if err != nil {
+		short, why := s.mailFailure(m, err)
+		s.writeMailFolder(w, r, sess, s.catalogOf(r.Context(), sess), m, name, &view.Notice{Role: view.NoticeAlert, Title: text(m.Name() + ": " + string(short)), Body: why})
+		return
+	}
+	warning := view.Runs{{Text: "Carrel keeps no copy: this cannot be undone."}}
+	if letters > 0 {
+		goes := " go "
+		if letters == 1 {
+			goes = " goes "
+		}
+		warning = view.Runs{{Text: text(plural(letters, "letter") + goes + "with it. Carrel keeps no copy: this cannot be undone.")}}
+	}
+	sheet := view.MailDeleteSheet{
+		Title:   text("Delete folder"),
+		Subject: text(m.Name() + " / " + folderLabel(m, name)),
+		Warning: warning,
+		Form:    s.plainForm(s.mailFolderDeleteHref(m, name), "POST", csrfField(sess)),
+		Actions: []view.Action{
+			{ID: "mail.folder.delete.confirm", Label: text("Delete folder"), Method: "POST", Danger: true, Submits: true, Enabled: true},
+			{ID: "mail.folder.delete.cancel", Label: "Cancel", Href: s.route(back), Method: "GET", Enabled: true},
+		},
+	}
+	if render.WantsFragment(r) {
+		_ = s.render.Fragment(w, r, http.StatusOK, render.TargetSheet, sheet, nil)
+		return
+	}
+	sheet.Under = s.underOf(r, "", back)
+	s.writePage(w, r, http.StatusOK, sheet)
+}
+
 // postMailDelete does what the sheet confirmed: the letters are deleted for
 // good, and the folder answers. A mailbox that refused — the folder with
 // the alarm of every mail answer.
@@ -151,6 +214,10 @@ func (s *Server) postMailDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := folderOf(q.Get("folder"))
+	if _, letters := r.Form["letter"]; !letters {
+		s.postMailDeleteFolder(w, r, sess, blob, m, name)
+		return
+	}
 	var uids []imap.UID
 	for _, v := range r.Form["letter"] {
 		if n, err := strconv.ParseUint(v, 10, 32); err == nil && n > 0 {
@@ -187,6 +254,41 @@ func (s *Server) postMailDelete(w http.ResponseWriter, r *http.Request) {
 	s.redirect(w, r, back)
 }
 
+// postMailDeleteFolder does what the sheet of a folder's deletion
+// confirmed: the folder goes with its letters, and the folder it was in —
+// or the mailbox's inbox — answers. A system folder is not deleted
+// (s-mailbox-43).
+func (s *Server) postMailDeleteFolder(w http.ResponseWriter, r *http.Request, sess *session.Session, blob sealed.Blob, m sealed.Mailbox, name string) {
+	st, _ := s.boxes.StateOf(sess.ID(), m.ID)
+	if systemRole(m, name, st) != "" {
+		s.notFound(w, r)
+		return
+	}
+	back := s.folderHref(m, "INBOX")
+	if parent, _ := mailFolderPath(st.Folders, name); parent != "" {
+		back = s.folderHref(m, parent)
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.ProgressSourceTimeout)
+	defer cancel()
+	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
+	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
+		if err := c.DeleteFolder(name); err != nil {
+			return err
+		}
+		// The rail's folders and their counts change with it: read them now.
+		folders, ferr := c.Folders()
+		c.Note(folders, ferr)
+		return nil
+	})
+	if err != nil {
+		short, why := s.mailFailure(m, err)
+		s.writeMailFolder(w, r, sess, blob, m, name, &view.Notice{Role: view.NoticeAlert, Title: text(m.Name() + ": " + string(short)), Body: why})
+		return
+	}
+	sayOnNextPage(sess, "Folder “"+folderLabel(m, name)+"” deleted.")
+	s.redirect(w, r, back)
+}
+
 // uidsText is a list of UIDs as one value of an address.
 func uidsText(uids []imap.UID) string {
 	parts := make([]string, 0, len(uids))
@@ -198,7 +300,9 @@ func uidsText(uids []imap.UID) string {
 
 // getMailEml gives the letters of a folder whole, as they lie on the server:
 // one letter as its .eml, several as a zip of .eml files named by their
-// topics (M-8: «скачать или сохранить в файлы как .eml»).
+// topics (M-8: «скачать или сохранить в файлы как .eml»). Without ?uids= it
+// is the folder whole, as a zip — «Download as .zip» of the folder's menu
+// (s-mailbox-40).
 func (s *Server) getMailEml(w http.ResponseWriter, r *http.Request) {
 	sess, ok := s.mailboxesGate(w, r)
 	if !ok {
@@ -217,13 +321,10 @@ func (s *Server) getMailEml(w http.ResponseWriter, r *http.Request) {
 			uids = append(uids, imap.UID(n))
 		}
 	}
-	if len(uids) == 0 {
-		s.notFound(w, r)
-		return
-	}
+	whole := len(uids) == 0
 	h := w.Header()
 	h.Set("Cache-Control", "private, no-cache")
-	if len(uids) == 1 {
+	if len(uids) == 1 && !whole {
 		downloadHeaders(h, "letter.eml", "message/rfc822", false)
 	} else {
 		downloadHeaders(h, folderLabel(m, name)+".zip", "application/zip", false)
@@ -232,7 +333,14 @@ func (s *Server) getMailEml(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	var wrote bool
 	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
-		if len(uids) == 1 {
+		if whole {
+			all, err := c.AllUIDs(name)
+			if err != nil {
+				return err
+			}
+			uids = all
+		}
+		if len(uids) == 1 && !whole {
 			_, err := c.StreamWhole(name, uids[0], writerFunc(func(p []byte) (int, error) {
 				if !wrote {
 					wrote = true
@@ -242,7 +350,8 @@ func (s *Server) getMailEml(w http.ResponseWriter, r *http.Request) {
 			}))
 			return err
 		}
-		// Several letters: each streamed into the zip as it is read.
+		// Several letters, or the folder whole: each streamed into the zip as
+		// it is read.
 		zw := zip.NewWriter(writerFunc(func(p []byte) (int, error) {
 			if !wrote {
 				wrote = true

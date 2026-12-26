@@ -66,10 +66,8 @@ func TestNewMailFolder(t *testing.T) {
 	}
 }
 
-// Without a mailbox New folder is not drawn: there is no mailbox to make a
-// folder in, and the empty instance draws no button of a section (states-1).
-// The frame s-mailbox-2 still draws it — Typecase's task 326, held in
-// frameTodo until the pin takes it.
+// Without a mailbox New folder stands off and says why (s-mailbox-2): a
+// folder is made in a mailbox, and there is none yet.
 func TestNewMailFolderWithoutMailbox(t *testing.T) {
 	app := newMockupApp(t)
 	seedMockupWhole(t, app)
@@ -77,8 +75,8 @@ func TestNewMailFolderWithoutMailbox(t *testing.T) {
 	ownMailboxes(t, app, true)
 
 	page := decode[view.MailFolderPage](t, app.h.do(get("/app/mail", app.sess)))
-	if a := newFolderActionOf(page.Rail.Foot, "mail.folder.new"); a != nil {
-		t.Fatalf("New folder without a mailbox = %+v, want none", page.Rail.Foot)
+	if a := newFolderActionOf(page.Rail.Foot, "mail.folder.new"); a == nil || a.Enabled || a.Href != "" || a.Reason != "Connect a mailbox first: a folder is made in one." {
+		t.Fatalf("New folder without a mailbox = %+v, want off with its reason", page.Rail.Foot)
 	}
 	if c := newFolderActionOf(page.Rail.Foot, "mailbox.connect"); c == nil {
 		t.Fatalf("Connect a mailbox is not in the foot: %+v", page.Rail.Foot)

@@ -211,6 +211,15 @@ func TestFixtureMail(t *testing.T) {
 		q.Add("letter", page.Rows[i].UID)
 	}
 	app.compare(t, "app-mail-folder/selected.json", app.h.do(get("/app/mail/home/inbox?"+q.Encode(), app.sess)))
+	// The Inbox's «⋯» (s-mailbox-43): Rename folder and Delete folder off with
+	// the reason, the system folder's.
+	app.compare(t, "app-mail-folder/system.json", app.h.do(get("/app/mail/home/inbox", app.sess)))
+	// A folder of the person's own (s-mailbox-40): its «⋯», and the sheets it
+	// opens — the rename (s-mailbox-41) and the deletion (s-mailbox-42).
+	app.compare(t, "app-mail-folder/menu.json", app.h.do(get("/app/mail/home/"+url.PathEscape("Стройка"), app.sess)))
+	folder := url.Values{"mailbox": {"home"}, "folder": {"Стройка"}}
+	app.compare(t, "app-mail-rename/normal.json", app.h.do(get("/app/mail/rename?"+folder.Encode(), app.sess)))
+	app.compare(t, "app-mail-delete/folder.json", app.h.do(get("/app/mail/delete?"+folder.Encode(), app.sess)))
 
 	// The letter (s-mailbox-6), and the menu of its head (-7): the frame's
 	// plain part with an HTML twin and attachments, already read so the three

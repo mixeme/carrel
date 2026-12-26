@@ -184,6 +184,81 @@ func disconnectLiveMailbox(t *testing.T, app *liveApp) {
 	}
 }
 
+// The folders of a mailbox (s-mailbox-40…-42) on the test box: New folder
+// makes one, the sheet of the rename renames it, the sheet of the deletion
+// takes it away — as a person does it, through the sheets. Whatever happens,
+// the folders this test made are taken off the server at its end.
+func TestOwnMailboxFoldersLive(t *testing.T) {
+	liveCredEnv()
+	host, box, boxPass := os.Getenv("CARREL_IMAP_HOST"), os.Getenv("CARREL_IMAP_USER"), os.Getenv("CARREL_IMAP_PASS")
+	if host == "" || box == "" || boxPass == "" {
+		t.Skip("CARREL_IMAP_* required: the test box")
+	}
+	host, _, _ = strings.Cut(host, ":")
+	app, _ := connectLiveMailbox(t, liveMailbox{name: "SoGo", imap: host, smtp: host}, box, boxPass)
+
+	tag := make([]byte, 6)
+	_, _ = rand.Read(tag)
+	name := "carrel-live-" + hex.EncodeToString(tag)
+	renamed := name + "-renamed"
+	defer func() {
+		im, err := dialIMAP(host, box, boxPass)
+		if err != nil {
+			t.Logf("cleanup: %v", err)
+			return
+		}
+		defer im.close()
+		for _, n := range []string{name, renamed} {
+			if _, err := im.cmd(`DELETE "` + n + `"`); err != nil {
+				t.Logf("cleanup of %s: %v", n, err)
+			}
+		}
+	}()
+
+	// New folder: the form of the sheet makes it, the folder's page stands.
+	redirected(t, "new folder", app.post("/app/mail/newfolder?mailbox=live&back=%2Fapp%2Fmail", url.Values{"name": {name}}))
+	page := liveDecode[view.MailFolderPage](t, "the folder", app.get("/app/mail/live/"+url.PathEscape(name)))
+	if string(page.Title) != name {
+		t.Fatalf("the folder made = %q, want %q", page.Title, name)
+	}
+
+	// The sheet of the rename: the folder is under the new name.
+	sheet := liveDecode[view.FileOpSheet](t, "the rename sheet", app.get(menuHref(page.Menu, "mail.folder.rename")))
+	rec := app.post(sheet.Form.Action, url.Values{"name": {renamed}})
+	redirected(t, "rename", rec)
+	if loc := rec.Header().Get("Location"); loc != "/app/mail/live/"+url.PathEscape(renamed) {
+		t.Errorf("the rename led to %q", loc)
+	}
+	page = liveDecode[view.MailFolderPage](t, "the renamed folder", app.get("/app/mail/live/"+url.PathEscape(renamed)))
+
+	// The sheet of the deletion: the folder is gone from the server.
+	del := liveDecode[view.MailDeleteSheet](t, "the deletion sheet", app.get(menuHref(page.Menu, "mail.folder.delete")))
+	redirected(t, "delete", app.post(del.Form.Action, url.Values{}))
+	im, err := dialIMAP(host, box, boxPass)
+	if err != nil {
+		t.Fatalf("imap: %v", err)
+	}
+	defer im.close()
+	lines, err := im.cmd(`LIST "" "*"`)
+	if err != nil {
+		t.Fatalf("LIST: %v", err)
+	}
+	joined := strings.Join(lines, "\n")
+	if strings.Contains(joined, name) || strings.Contains(joined, renamed) {
+		t.Errorf("the folder is still on the server:\n%s", joined)
+	}
+}
+
+// menuHref is the address of a folder's menu item, by its id.
+func menuHref(menu []view.MenuItem, id string) string {
+	for _, it := range menu {
+		if it.ID == id {
+			return it.Href
+		}
+	}
+	return ""
+}
+
 // refusal is what the dialog said when Connect kept nothing, in a line or
 // two: the notice, the field's error and the trace of what was tried. The
 // whole page is the view model of the shell — hundreds of lines of it.

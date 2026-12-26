@@ -443,16 +443,14 @@ Typecase (`frame2go -self`) — в 0.8.0; выбор столбцов — в 0.9
 Подраздел на каждый адрес из [C-5](carrel-common.md). Формат один: **кадр →
 вью-модель → виджеты → контролы → особые состояния → узкий экран**.
 
-**Адреса без подраздела.** Макет пина `9ca7448` называет адреса, которых ещё
-нет в C-5: раздел «Альбомы» (7.25) и лист переименования папки ящика (задача
-328) — экранов у них нет, подразделы появятся вместе с ними: `/app/albums`,
+**Адреса без подраздела.** Макет пина `d2272f6` называет адреса, которых ещё
+нет в C-5: раздел «Альбомы» (7.25) — экранов у них нет, подразделы появятся
+вместе с ними: `/app/albums`,
 `/app/albums/new`, `/app/albums/{account}/{col}/{uid}`,
 `/app/albums/{account}/{col}/{uid}/add`, `/app/albums/{account}/{col}/{uid}/arrange`,
 `/app/albums/{account}/{col}/{uid}/copy`, `/app/albums/{account}/{col}/{uid}/delete`,
 `/app/albums/{account}/{col}/{uid}/edit`, `/app/albums/{account}/{col}/{uid}/move`,
-`/app/contacts/radicale/komanda/{uid}/albums`, `/app/mail/rename`. `/app/mail/delete`
-в C-5 есть (лист удаления писем), а подраздела у него нет; на том же адресе
-стоит лист удаления папки ящика (s-mailbox-42).
+`/app/contacts/radicale/komanda/{uid}/albums`.
 
 **Что действует на всех экранах и потому в подразделах не повторяется:**
 
@@ -1439,6 +1437,25 @@ Typecase (`frame2go -self`) — в 0.8.0; выбор столбцов — в 0.9
   закрывается, экран под ним говорит это строкой (`s-mail-16`); не ушло — лист
   как был, причина тревогой под To (`s-mail-17`); ушло не всем — лист итога
   (`s-mail-18`) с повтором для отвергнутых.
+
+#### `/app/mail/{mailbox}/{folder…}`, `/app/mail/rename` и `/app/mail/delete` — папка ящика
+
+- **Вью-модели.** `MailFolderPage`; листы — `FileOpSheet` (переименование,
+  s-mailbox-41) и `MailDeleteSheet` (удаление папки, s-mailbox-42; удаление
+  писем — s-mailbox-30, -31).
+- **Виджеты.** `tc-shell`, `tc-tree` (папки ящиков), `tc-head`, `tc-drop` +
+  `tc-menu` («⋯» папки), `tc-bar`, `tc-list` + `tc-row--mailcols`, `tc-sheet`,
+  `tc-field`, `tc-msg`.
+- **Контролы.** «⋯» папки: New folder (внутрь этой), Download as .zip, Rename
+  folder, за чертой Delete folder (s-mailbox-40); у системной папки Rename и
+  Delete выключены с причиной «Inbox is a system folder.» (s-mailbox-43). Без
+  ящика New folder в подвале рейла выключена с причиной (s-mailbox-2).
+- **Особое.** Лист переименования стоит над списком папки: одно поле с нынешним
+  именем, «Letters stay in it: only the name changes.», Rename (Enter), Cancel
+  (Esc); занятое имя — отказ под полем. Лист удаления называет папку и её письма
+  («2 letters go with it…»), имени не спрашивает; пустая папка — без этой строки.
+  Пункты Move, Copy и Add to album сервер не присылает, пока нет их листов и
+  продукта альбомов.
 
 ### U-6.13 Администрирование
 

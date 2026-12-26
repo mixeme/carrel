@@ -35,6 +35,12 @@ var fragmentRoutes = []fragmentRoute{
 	// The clean-up of a folder opens its sheet (записка 251); its POST
 	// expunges and moves to the folder's page.
 	{"GET", "/app/mail/clean", render.TargetSheet},
+	// A folder's own sheets (s-mailbox-40…42): the GET opens the sheet, and
+	// a POST that is refused answers with the sheet again — as New folder
+	// of the files does. A POST of the deletion that is done is a move.
+	{"", "/app/mail/newfolder", render.TargetSheet},
+	{"", "/app/mail/rename", render.TargetSheet},
+	{"GET", "/app/mail/delete", render.TargetSheet},
 	// C-5.4
 	{"", "/app/{kind}/{account}/{col}/{uid}/move", render.TargetSheet},
 	{"GET", "/app/{kind}/{account}/{col}/{uid}/copies", render.TargetSheet},

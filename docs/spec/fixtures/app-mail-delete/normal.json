@@ -235,6 +235,47 @@
         "theme": "auto",
         "wide": false
       },
+      "menu": [
+        {
+          "enabled": true,
+          "href": "/app/mail/newfolder?back=%2Fapp%2Fmail%2Fhome%2FTrash\u0026folder=Trash\u0026mailbox=home",
+          "icon": "i-plus",
+          "id": "mail.folder.new.in",
+          "label": "New folder",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/eml?folder=Trash\u0026mailbox=home",
+          "icon": "i-download",
+          "id": "mail.folder.download",
+          "label": "Download as .zip",
+          "method": "GET"
+        },
+        {
+          "enabled": false,
+          "href": "/app/mail/rename?folder=Trash\u0026mailbox=home",
+          "icon": "i-pencil",
+          "id": "mail.folder.rename",
+          "label": "Rename folder",
+          "method": "GET",
+          "reason": "Trash is a system folder.",
+          "target": "sheet"
+        },
+        {
+          "danger": true,
+          "enabled": false,
+          "href": "/app/mail/delete?folder=Trash\u0026mailbox=home",
+          "icon": "i-trash",
+          "id": "mail.folder.delete",
+          "label": "Delete folder",
+          "method": "GET",
+          "reason": "Trash is a system folder.",
+          "separator": true,
+          "target": "sheet"
+        }
+      ],
       "more": null,
       "moveNote": "Folders are made and renamed where the mailbox lives",
       "notRead": false,

@@ -29,6 +29,10 @@ type Folder struct {
 	Messages int
 	Unseen   int
 	Counted  bool
+	// Delim is the character the server separates a folder from its parent
+	// with in a name ("/" where it named none): what a folder made inside
+	// another one is called by.
+	Delim rune
 }
 
 // IsInbox says whether the folder is the inbox: its name is INBOX in any case
@@ -55,7 +59,7 @@ func (c *Conn) Folders() ([]Folder, error) {
 	}
 	var out []Folder
 	for _, l := range list {
-		f := Folder{Name: l.Mailbox, Attrs: l.Attrs}
+		f := Folder{Name: l.Mailbox, Attrs: l.Attrs, Delim: l.Delim}
 		f.NoSelect = slices.Contains(l.Attrs, imap.MailboxAttrNoSelect) || slices.Contains(l.Attrs, imap.MailboxAttrNonExistent)
 		if l.Status != nil {
 			f.Messages, f.Unseen, f.Counted = count(l.Status.NumMessages), count(l.Status.NumUnseen), true
@@ -327,6 +331,102 @@ func (c *Conn) Expunge(folder string) error {
 // every mail failure is (S-21).
 func (c *Conn) CreateFolder(name string) error {
 	return c.c.Create(name, nil).Wait()
+}
+
+// RenameFolder gives a folder of the mailbox another name (IMAP RENAME,
+// M-5; s-mailbox-41): the letters stay in it. The server's refusal — the
+// name is taken — is its own error, handed to the page as every mail
+// failure is (S-21).
+func (c *Conn) RenameFolder(old, name string) error {
+	return c.c.Rename(old, name, nil).Wait()
+}
+
+// DeleteFolder removes a folder of the mailbox with its letters (IMAP
+// DELETE, M-5; s-mailbox-42). A server that will not delete a folder with
+// letters in it gets them removed first — marked \Deleted and expunged —
+// and the folder deleted then. A folder with folders inside it is left as
+// the server refused it, its letters with it.
+func (c *Conn) DeleteFolder(name string) error {
+	err := c.c.Delete(name).Wait()
+	if err == nil {
+		return nil
+	}
+	var ie *imap.Error
+	if !asIMAP(err, &ie) {
+		return err
+	}
+	inside, lerr := c.hasChildren(name)
+	if lerr != nil || inside {
+		return err
+	}
+	if _, serr := c.selectFolder(name); serr != nil {
+		return err
+	}
+	found, serr := c.c.UIDSearch(&imap.SearchCriteria{}, nil).Wait()
+	if serr != nil {
+		return err
+	}
+	if all := found.AllUIDs(); len(all) > 0 {
+		if serr := c.c.Store(imap.UIDSetNum(all...), &imap.StoreFlags{Op: imap.StoreFlagsAdd, Silent: true, Flags: []imap.Flag{imap.FlagDeleted}}, nil).Close(); serr != nil {
+			return err
+		}
+	}
+	if serr := c.c.Expunge().Close(); serr != nil {
+		return err
+	}
+	c.selected = ""
+	return c.c.Delete(name).Wait()
+}
+
+// hasChildren says whether the mailbox holds folders inside this one.
+func (c *Conn) hasChildren(name string) (bool, error) {
+	one, err := c.c.List("", name, &imap.ListOptions{}).Collect()
+	if err != nil {
+		return false, err
+	}
+	if len(one) == 0 {
+		return false, nil
+	}
+	delim := one[0].Delim
+	if delim == 0 {
+		delim = '/'
+	}
+	all, err := c.c.List("", "*", &imap.ListOptions{}).Collect()
+	if err != nil {
+		return false, err
+	}
+	prefix := name + string(delim)
+	for _, l := range all {
+		if strings.HasPrefix(l.Mailbox, prefix) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// Count is how many letters a folder holds (STATUS), as the sheet of its
+// deletion names them (s-mailbox-42).
+func (c *Conn) Count(name string) (int, error) {
+	st, err := c.c.Status(name, &imap.StatusOptions{NumMessages: true}).Wait()
+	if err != nil {
+		return 0, err
+	}
+	return count(st.NumMessages), nil
+}
+
+// AllUIDs are the UIDs of every letter of a folder, newest first: what the
+// download of the folder whole takes (s-mailbox-40: «Download as .zip»).
+func (c *Conn) AllUIDs(folder string) ([]imap.UID, error) {
+	if _, err := c.selectFolder(folder); err != nil {
+		return nil, err
+	}
+	found, err := c.c.UIDSearch(&imap.SearchCriteria{}, nil).Wait()
+	if err != nil {
+		return nil, err
+	}
+	uids := found.AllUIDs()
+	slices.SortFunc(uids, func(a, b imap.UID) int { return int(b) - int(a) })
+	return uids, nil
 }
 
 // attachments counts a letter's attachments: the parts said to be

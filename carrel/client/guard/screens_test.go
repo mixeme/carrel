@@ -565,13 +565,6 @@ var frameTodo = map[string]string{
 	// screen's own tick at that place lacks is-off while the frame draws it,
 	// so the hold stays until the frame and the screen agree.
 	"app-search/mail": "Typecase's task 319: s-mailbox-14 writes the off tick's classes in the other order",
-	// Typecase's task 326: s-mailbox-2 draws New folder in the rail's foot
-	// with no mailbox to make a folder in; the screen draws no button of a
-	// section on an empty instance (states-1). The frame is fixed in
-	// cb47957, which this pin does not carry yet — it rides with the album
-	// batch. The letter's frames of the same task do not part here: a row
-	// may be longer than the frame's.
-	"app-mail/none": "Typecase's task 326 (cb47957): s-mailbox-2 draws New folder with no mailbox; the frame rides with the album batch",
 }
 
 // serverTodo are fixtures whose frame is right and the server is not yet: a
