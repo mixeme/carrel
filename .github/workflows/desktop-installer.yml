@@ -1,0 +1,111 @@
+name: Desktop installer
+
+# The Windows installer of the Carrel desktop application (D-7):
+# carrel-desktop-<version>-win64-setup.exe — the app and the server beside it,
+# packed by NSIS with the three answers of frame desktop-3.
+#
+# It is built on every change of the desktop module on main, by hand, and on a
+# tag desktop-vX.Y.Z. Nothing is published: the installer is not signed yet,
+# and a release carries a signature beside every file (the answer to
+# Typecase's note 284). The installer of a run is kept as the run's artifact.
+#
+# The build needs Typecase beside this repository, as the gates do: the
+# server's go.mod replaces github.com/mixeme/typecase with ../../../typecase.
+# The repository on GitHub is a mirror of Gitea.
+
+on:
+  push:
+    branches: [main]
+    paths: ['carrel/desktop/**', '.github/workflows/desktop-installer.yml']
+    tags: ['desktop-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-installer
+  cancel-in-progress: false
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: carrel
+
+      - name: Typecase at the client plan's commit
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.TYPECASE_TOKEN || github.token }}
+          REPO: ${{ vars.TYPECASE_REPO || format('{0}/typecase', github.repository_owner) }}
+        run: |
+          set -euo pipefail
+          tc=$(sed -n 's/^Typecase сборки: `\([0-9a-f]\{7,40\}\)`.*/\1/p' carrel/docs/plan/client.md)
+          if [ "$(printf '%s\n' "$tc" | grep -c .)" != 1 ]; then
+            echo "::error::docs/plan/client.md: want exactly one line «Typecase сборки: \`<commit>\`»"
+            exit 1
+          fi
+          git clone --quiet --filter=blob:none "https://x-access-token:${TOKEN}@github.com/${REPO}.git" typecase
+          git -C typecase checkout --quiet --detach "$tc"
+          echo "Typecase $(git -C typecase rev-parse --short HEAD) from ${REPO}"
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: carrel/carrel/desktop/go.mod
+          cache-dependency-path: |
+            carrel/carrel/desktop/go.sum
+            carrel/carrel/server/go.sum
+            carrel/carrel/client/go.sum
+
+      - name: NSIS
+        shell: pwsh
+        run: choco install nsis -y --no-progress
+
+      - name: version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(tr -d '\r\n' <carrel/carrel/desktop/VERSION)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::carrel/desktop/VERSION: want X.Y.Z (got '${version}')"
+            exit 1
+          fi
+          if ! grep -q "^## ${version} " carrel/carrel/desktop/CHANGELOG.md; then
+            echo "::error::carrel/desktop/CHANGELOG.md: no entry «## ${version} — date»"
+            exit 1
+          fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "desktop-v${version}" ]; then
+            echo "::error::the tag ${GITHUB_REF_NAME} does not name this version (desktop-v${version})"
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      # The module's own gates (docs/development.md: the server's gates do not
+      # run them): gofmt, go vet, the tests.
+      - name: The app's gates
+        shell: bash
+        working-directory: carrel/carrel/desktop
+        run: |
+          set -euo pipefail
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test ./... -count=1
+
+      - name: Build the installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          bash carrel/carrel/desktop/scripts/package-windows.sh
+
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: carrel-desktop-${{ steps.version.outputs.version }}-win64-setup
+          path: carrel/dev/dist/carrel-desktop-${{ steps.version.outputs.version }}-win64-setup.exe
+          if-no-files-found: error
+          retention-days: 30
