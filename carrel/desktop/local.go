@@ -4,11 +4,13 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"time"
 )
@@ -57,17 +59,69 @@ func serverBinary() string {
 	return p
 }
 
+// portableMarker is the file beside the app that makes a copy portable (D-7:
+// the third answer of the installer on Windows, and the tar.gz on Linux). The
+// installer writes it into the chosen folder; the app only looks for it.
+const portableMarker = "portable.txt"
+
 // dataDir is where the local instance keeps its state: the user's profile
-// (D-3.3) — only encrypted connections and settings live there.
-func dataDir() (string, error) {
+// (D-3.3) — only encrypted connections and settings live there. A portable
+// copy keeps it in the data folder beside the app and writes nothing to the
+// profile; portable says which of the two this is.
+func dataDir() (string, bool, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return "", false, err
+	}
+	return dataDirIn(filepath.Dir(exe))
+}
+
+// dataDirIn decides by the folder the app runs from. CARREL_DESKTOP_DATA_DIR
+// names the directory outright, and then the copy is not portable: that is
+// how a developer runs it.
+func dataDirIn(appDir string) (string, bool, error) {
 	if d := os.Getenv("CARREL_DESKTOP_DATA_DIR"); d != "" {
-		return d, nil
+		return d, false, nil
+	}
+	if _, err := os.Stat(filepath.Join(appDir, portableMarker)); err == nil {
+		return filepath.Join(appDir, "data"), true, nil
 	}
 	base, err := os.UserConfigDir()
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
-	return filepath.Join(base, "Carrel"), nil
+	return filepath.Join(base, "Carrel"), false, nil
+}
+
+// instanceID names the one-application-per-user lock (D-5.1). A portable
+// copy is another application: it runs beside an installed one, and a second
+// launch of the same copy still hands itself to the first.
+func instanceID(portable bool) string {
+	if portable {
+		return "ru.mixdep.carrel.desktop.portable"
+	}
+	return "ru.mixdep.carrel.desktop"
+}
+
+// keepInside points the directories a Linux desktop's libraries write to —
+// the WebView's profile among them — into the copy's own folder, so that a
+// portable copy leaves nothing in the profile (D-7). Windows is told where
+// the WebView keeps its data by the application options; this is the same for
+// WebKitGTK, which reads these when it starts. It has not been run on Linux:
+// the development machine is Windows, and the Linux packages are verified
+// there when they are built.
+func keepInside(data string) {
+	if runtime.GOOS == "windows" {
+		return
+	}
+	for env, name := range map[string]string{"XDG_DATA_HOME": "data", "XDG_CACHE_HOME": "cache", "XDG_CONFIG_HOME": "config"} {
+		dir := filepath.Join(data, "xdg", name)
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			slog.Warn("carrel-desktop: " + env + " was not pointed into the portable folder: " + err.Error())
+			continue
+		}
+		_ = os.Setenv(env, dir)
+	}
 }
 
 // startLocal starts the server beside this process on a free loopback port

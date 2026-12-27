@@ -5,6 +5,7 @@ package main
 
 import (
 	"errors"
+	"sync"
 
 	"github.com/zalando/go-keyring"
 )
@@ -53,4 +54,34 @@ func loadSecret() string {
 // server refused it.
 func dropSecret() error {
 	return secretStore.del(keyringService, keyringUser)
+}
+
+// memoryStore keeps the secret in the process and nowhere else: a portable
+// copy (D-7) writes nothing outside its folder, and the OS keychain is outside
+// it. The next start signs in again.
+func memoryStore() secretStoreFuncs {
+	var mu sync.Mutex
+	var kept string
+	return secretStoreFuncs{
+		set: func(_, _, secret string) error {
+			mu.Lock()
+			defer mu.Unlock()
+			kept = secret
+			return nil
+		},
+		get: func(_, _ string) (string, error) {
+			mu.Lock()
+			defer mu.Unlock()
+			if kept == "" {
+				return "", errNotThere
+			}
+			return kept, nil
+		},
+		del: func(_, _ string) error {
+			mu.Lock()
+			defer mu.Unlock()
+			kept = ""
+			return nil
+		},
+	}
 }

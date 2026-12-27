@@ -17,6 +17,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -53,6 +54,13 @@ type appProxy struct {
 	// key the settings page saved (frame desktop-13, «Global note shortcut»):
 	// the registration belongs to the application, not to this page.
 	onGlobalKeyChanged func(string)
+	// portable is a copy that keeps everything beside itself (D-7, frame
+	// desktop-4): the settings page says so and does not offer «Start at
+	// sign-in»; appDir and exeName are what it names in «Everything lives
+	// here».
+	portable bool
+	appDir   string
+	exeName  string
 	// updates is where the releases are read from (D-8): the page's «Check
 	// now» and the background check go through it; a test points it elsewhere.
 	updates updateSource
@@ -402,17 +410,22 @@ func appUserAgent() string {
 // statusLine is what the app's line says (D-1.2): the server's version and
 // the app's, as a pair — «app 0.1.4 · server 0.6.6» —, then the address the
 // window is on; in local mode the address is the local one, the line says
-// «local» and names the data directory, which it sometimes takes to copy.
+// «local» and names the data directory, which it sometimes takes to copy. A
+// portable copy (D-7) says «portable» and names its folder.
 // The server's version is read from /api/version (C-5.1): its answer carries
 // no session and no markup. An instance that does not answer is not a
 // refusal of the line — the window still opens, the pair just names the
 // app's number alone.
-func statusLine(appVersion, serverAddr string, isLocal bool, dataDir string) string {
+func statusLine(appVersion, serverAddr string, isLocal bool, dataDir string, portable bool) string {
 	server := serverVersion(serverAddr)
 	line := fmt.Sprintf("app %s · server %s", appVersion, server)
-	if isLocal {
+	switch {
+	case portable:
+		// The folder itself, not the data inside it (frame desktop-4).
+		line += fmt.Sprintf(" · portable %s", filepath.Dir(dataDir))
+	case isLocal:
 		line += fmt.Sprintf(" · local %s · data %s", serverAddr, dataDir)
-	} else {
+	default:
 		line += fmt.Sprintf(" · %s", serverAddr)
 	}
 	return line

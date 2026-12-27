@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -51,9 +52,16 @@ func run() error {
 	server := os.Getenv("CARREL_DESKTOP_URL")
 	// The data directory is read first: it holds the app's settings, and the
 	// address of the instance the app was last on (D-2) is one of them.
-	data, err := dataDir()
+	data, portable, err := dataDir()
 	if err != nil {
 		return fmt.Errorf("data directory: %w", err)
+	}
+	if portable {
+		// D-7: a portable copy writes nothing outside its folder. The sign-in
+		// secret stays in the process, and on Linux the directories the
+		// desktop's libraries write to are pointed into the folder.
+		secretStore = memoryStore()
+		keepInside(data)
 	}
 	settings := loadSettings(data)
 	if server == "" && settings.UseSaved {
@@ -79,7 +87,7 @@ func run() error {
 	// line (D-1.2): both versions as a pair, and in local mode what the
 	// address is and where the data live. The notice above it (D-8) is the
 	// app-newer-than-server warning, read once here.
-	status := statusLine(version, server, local != nil, data)
+	status := statusLine(version, server, local != nil, data, portable)
 	notice := ""
 	if startErr == "" {
 		notice = newerAppNotice(version, serverVersion(server))
@@ -89,18 +97,24 @@ func run() error {
 		_ = local.stop()
 		return fmt.Errorf("proxy: %w", err)
 	}
+	if portable {
+		proxy.portable = true
+		if exe, err := os.Executable(); err == nil {
+			proxy.appDir, proxy.exeName = filepath.Dir(exe), filepath.Base(exe)
+		}
+	}
 
 	// One application per user (D-5.1): a second launch hands itself to the
 	// first, which shows its window, and exits.
 	var win *application.WebviewWindow
 	ns := notifications.New()
-	app := application.New(application.Options{
+	appOptions := application.Options{
 		Name: "Carrel",
 		Services: []application.Service{
 			application.NewService(ns),
 		},
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID: "ru.mixdep.carrel.desktop",
+			UniqueID: instanceID(portable),
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
 				if win != nil {
 					win.Show()
@@ -108,7 +122,16 @@ func run() error {
 				}
 			},
 		},
-	})
+	}
+	if portable {
+		// The WebView's own profile is part of the copy: it goes beside the
+		// data. Wails refuses to start when the path is not there, so it is
+		// set only once it exists.
+		if dir := filepath.Join(data, "webview"); os.MkdirAll(dir, 0o700) == nil {
+			appOptions.Windows.WebviewUserDataPath = dir
+		}
+	}
+	app := application.New(appOptions)
 	// Reminders (D-5.4): the queue says what is due, once a minute, through
 	// the system's notifications. What fills it from the instance's records
 	// is a next step; the hidden title comes from the app's settings. The tick
@@ -325,18 +348,24 @@ func run() error {
 	menu.AddSeparator()
 	// «Start at sign-in» (D-5.1, frame desktop-13): the system's registration,
 	// ticked as it stands. A refusal is said in the log and the tick stays.
-	startAtSignIn := menu.AddCheckbox("Start at sign-in", autostartOn(app.Autostart))
+	startAtSignIn := menu.AddCheckbox("Start at sign-in", !portable && autostartOn(app.Autostart))
 	startAtSignIn.OnClick(func(*application.Context) {
 		if err := setAutostart(app.Autostart, !autostartOn(app.Autostart)); err != nil {
 			slog.Warn("carrel-desktop: start at sign-in was not changed: " + err.Error())
 		}
 		startAtSignIn.SetChecked(autostartOn(app.Autostart))
 	})
-	// The settings page sets the same registration (its POST carries the tick),
-	// and this one follows it: two doors of one command, as D-2 says of the
-	// instance switcher.
-	proxy.autostart = app.Autostart
-	proxy.onAutostartChanged = func(on bool) { startAtSignIn.SetChecked(on) }
+	if portable {
+		// A portable copy has nowhere to register itself without leaving a
+		// trace outside its folder (D-7): the item is there, and off.
+		startAtSignIn.SetEnabled(false)
+	} else {
+		// The settings page sets the same registration (its POST carries the
+		// tick), and this one follows it: two doors of one command, as D-2
+		// says of the instance switcher.
+		proxy.autostart = app.Autostart
+		proxy.onAutostartChanged = func(on bool) { startAtSignIn.SetChecked(on) }
+	}
 	// «Closing the window hides to the tray» (frame desktop-13), the next line
 	// of the app's settings: the tick saves the choice, and the close reads it.
 	// Each tick flips the file as it stands (flipSetting), not the copy read at

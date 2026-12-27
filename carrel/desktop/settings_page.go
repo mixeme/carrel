@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -92,7 +93,7 @@ func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool
 		}
 		// «Start at sign-in» is the system's registration, not desktop.json:
 		// changed only when the tick differs from what the system says.
-		if a := s.autostart; a != nil && autostartOn(a) != (form.Get("startAtSignIn") != "") {
+		if a := s.autostart; a != nil && !s.portable && autostartOn(a) != (form.Get("startAtSignIn") != "") {
 			if err := setAutostart(a, form.Get("startAtSignIn") != ""); err != nil {
 				slog.Warn("carrel-desktop: start at sign-in was not changed: " + err.Error())
 			} else if s.onAutostartChanged != nil {
@@ -104,8 +105,13 @@ func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(settingsPageHTML(loadSettings(dir), s.autostart,
-		installedPair(s.status), updateHintHTML(loadUpdateState(dir), s.appVersion, time.Now()))))
+	_, _ = w.Write([]byte(settingsPageHTML(loadSettings(dir), s.autostart, settingsPageInfo{
+		installed:  installedPair(s.status),
+		updateHint: updateHintHTML(loadUpdateState(dir), s.appVersion, time.Now()),
+		portable:   s.portable,
+		appDir:     s.appDir,
+		exeName:    s.exeName,
+	})))
 	return true
 }
 
@@ -186,11 +192,19 @@ func installedPair(status string) string {
 	return "app " + version + " · server unknown"
 }
 
+// settingsPageInfo is what the page says beyond the settings themselves.
+type settingsPageInfo struct {
+	installed  string // the pair of versions, «Installed»
+	updateHint string // the line under it: what the last check found
+	portable   bool   // a copy that keeps everything beside itself (D-7)
+	appDir     string // its folder
+	exeName    string // the app's file in it
+}
+
 // settingsPageHTML is the page: the frame's groups that are the app's, each
 // as a labelled field, and one Save. a is the system's autostart registration
-// for «Start at sign-in», or nil where the page does not offer it; installed
-// and updateHint are the group's «Installed» and the line under it.
-func settingsPageHTML(s appSettings, a autostart, installed, updateHint string) string {
+// for «Start at sign-in», or nil where the page does not offer it.
+func settingsPageHTML(s appSettings, a autostart, info settingsPageInfo) string {
 	esc := html.EscapeString
 	tick := func(name, label string, on bool) string {
 		checked := ""
@@ -214,6 +228,8 @@ func settingsPageHTML(s appSettings, a autostart, installed, updateHint string) 
 		`<p style="margin:0 0 4px;"><a href="/" style="color:#2f2b22;">Back to Carrel</a></p>` +
 		`<p style="margin:0;color:#5a5648;">What the web version does not have. Account and collection settings are inside, in Settings.</p>` +
 		`<form method="post" action="` + appSettingsPath + `">` +
+		// A portable copy says first where everything is (frame desktop-4).
+		portableBlock(info) +
 		h("Connection") +
 		field("server", "Instance address", s.Server, "http://host:8090/") +
 		// The check of that address (D-2): the answer is what answered, not
@@ -240,6 +256,11 @@ func settingsPageHTML(s appSettings, a autostart, installed, updateHint string) 
 		// «Start at sign-in» is the system's registration, so the page reads
 		// and sets it directly; it is not in desktop.json.
 		func() string {
+			if info.portable {
+				// There is nowhere to register it without leaving a trace
+				// outside the folder (D-7).
+				return `<label style="display:block;margin:0 0 6px;"><input type="checkbox" disabled> <span style="color:#8a8474;">Start at sign-in — not available in a portable copy</span></label>`
+			}
 			if a == nil {
 				return ""
 			}
@@ -260,9 +281,9 @@ func settingsPageHTML(s appSettings, a autostart, installed, updateHint string) 
 		h("Updates") +
 		`<label style="display:block;margin:12px 0 4px;">Installed</label>` +
 		`<span style="display:flex;gap:8px;align-items:center;">` +
-		`<input type="text" readonly value="` + esc(installed) + `" style="font:14px/1.4 monospace;padding:4px 6px;border:.5px solid #c9c4b4;background:#fff;">` +
+		`<input type="text" readonly value="` + esc(info.installed) + `" style="font:14px/1.4 monospace;padding:4px 6px;border:.5px solid #c9c4b4;background:#fff;">` +
 		`<a href="` + appSettingsPath + `/updates/check?back=1" onclick="checkUpdates(); return false;" style="color:#2f2b22;">Check now</a></span>` +
-		`<p id="update-answer" style="margin:6px 0 6px;color:#5a5648;">` + updateHint + `</p>` +
+		`<p id="update-answer" style="margin:6px 0 6px;color:#5a5648;">` + info.updateHint + `</p>` +
 		`<script>function checkUpdates(){` +
 		`var o=document.getElementById('update-answer');o.textContent='checking…';` +
 		`fetch('` + appSettingsPath + `/updates/check').then(function(r){return r.text()})` +
@@ -273,6 +294,38 @@ func settingsPageHTML(s appSettings, a autostart, installed, updateHint string) 
 		tick("includePrereleases", "Include pre-releases", s.IncludePrereleases) +
 		`<p style="margin:6px 0;color:#5a5648;">With these clear, the app does not go online.</p>` +
 		`<p style="margin:0 0 6px;color:#5a5648;">In local mode this updates the server too; with your own server, the app only.</p>` +
+		portableUpdateLine(info) +
+		portableMessage(info) +
 		`<div style="margin:28px 0 0;"><button type="submit" style="font:14px system-ui,sans-serif;padding:6px 14px;border:.5px solid #8a8474;background:#efece4;">Save</button></div>` +
 		`</form></main></body></html>`
+}
+
+// portableBlock is what a portable copy says of itself first (frame
+// desktop-4): where everything is. An installed copy says nothing.
+func portableBlock(info settingsPageInfo) string {
+	if !info.portable {
+		return ""
+	}
+	return `<label style="display:block;margin:12px 0 4px;">Everything lives here</label>` +
+		`<input type="text" readonly value="` + html.EscapeString(info.appDir+" — app, "+info.exeName+", "+filepath.Join("data", "state.enc")) + `" style="width:100%;max-width:460px;font:14px/1.4 monospace;padding:4px 6px;border:.5px solid #c9c4b4;background:#fff;">` +
+		`<p style="margin:6px 0;color:#5a5648;">The same folder on any computer: plug the stick in, run, sign in. In this mode the data folder always sits next to the app.</p>`
+}
+
+// portableUpdateLine says how a portable copy is updated (frame desktop-4):
+// the files in its folder are replaced, so the folder has to be writable. The
+// frame's next sentence — a read-only medium offers the download instead —
+// belongs to the release that downloads; there is nothing to download yet.
+func portableUpdateLine(info settingsPageInfo) string {
+	if !info.portable {
+		return ""
+	}
+	return `<p style="margin:0 0 6px;color:#5a5648;">In a portable copy an update replaces the files in this folder; the folder has to be writable.</p>`
+}
+
+// portableMessage is the frame's last word: what a portable copy is.
+func portableMessage(info settingsPageInfo) string {
+	if !info.portable {
+		return ""
+	}
+	return `<p style="margin:20px 0 0;padding:8px 10px;background:#efece4;border:.5px solid #c9c4b4;">A portable copy is a full Carrel, local or remote as usual.</p>`
 }

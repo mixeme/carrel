@@ -27,7 +27,7 @@ func TestAnAddressWithoutItsSlashStillNamesTheVersion(t *testing.T) {
 	if got := serverVersion(srv.URL + "/"); got != "0.6.26" {
 		t.Errorf("serverVersion(%q) = %q, want 0.6.26", srv.URL+"/", got)
 	}
-	line := statusLine("0.1.5", srv.URL, false, "")
+	line := statusLine("0.1.5", srv.URL, false, "", false)
 	if !strings.Contains(line, "server 0.6.26") || !strings.Contains(line, srv.URL) {
 		t.Errorf("the line = %q", line)
 	}
