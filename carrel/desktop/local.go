@@ -65,9 +65,10 @@ func serverBinary() string {
 const portableMarker = "portable.txt"
 
 // dataDir is where the local instance keeps its state: the user's profile
-// (D-3.3) — only encrypted connections and settings live there. A portable
-// copy keeps it in the data folder beside the app and writes nothing to the
-// profile; portable says which of the two this is.
+// (D-3.3) — only encrypted connections and settings live there, where
+// installedDataDir says. A portable copy keeps it in the data folder beside
+// the app and writes nothing to the profile; portable says which of the two
+// this is.
 func dataDir() (string, bool, error) {
 	exe, err := os.Executable()
 	if err != nil {
@@ -86,11 +87,23 @@ func dataDirIn(appDir string) (string, bool, error) {
 	if _, err := os.Stat(filepath.Join(appDir, portableMarker)); err == nil {
 		return filepath.Join(appDir, "data"), true, nil
 	}
+	dir, err := installedDataDir()
+	return dir, false, err
+}
+
+// installedDataDir is where an installed copy keeps its data (D-3.3). On
+// Windows that is %LOCALAPPDATA%\Carrel\data, as the table of the installer
+// frames (desktop-3, desktop-4) names it; elsewhere the user's configuration
+// directory.
+func installedDataDir() (string, error) {
+	if base := os.Getenv("LOCALAPPDATA"); base != "" && runtime.GOOS == "windows" {
+		return filepath.Join(base, "Carrel", "data"), nil
+	}
 	base, err := os.UserConfigDir()
 	if err != nil {
-		return "", false, err
+		return "", err
 	}
-	return filepath.Join(base, "Carrel"), false, nil
+	return filepath.Join(base, "Carrel"), nil
 }
 
 // instanceID names the one-application-per-user lock (D-5.1). A portable

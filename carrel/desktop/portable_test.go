@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -15,12 +16,12 @@ import (
 func TestAPortableCopyKeepsItsDataBesideItself(t *testing.T) {
 	t.Setenv("CARREL_DESKTOP_DATA_DIR", "")
 	app := t.TempDir()
-	base, err := os.UserConfigDir()
+	want, err := installedDataDir()
 	if err != nil {
 		t.Fatal(err)
 	}
 	dir, portable, err := dataDirIn(app)
-	if err != nil || portable || dir != filepath.Join(base, "Carrel") {
+	if err != nil || portable || dir != want {
 		t.Fatalf("an installed copy: %q, portable %v, %v", dir, portable, err)
 	}
 	if err := os.WriteFile(filepath.Join(app, portableMarker), []byte("portable\n"), 0o600); err != nil {
@@ -127,5 +128,18 @@ func TestAPortableCopyKeepsTheSecretInTheProcessOnly(t *testing.T) {
 func TestTheInstanceOfAPortableCopyIsItsOwn(t *testing.T) {
 	if instanceID(true) == instanceID(false) {
 		t.Error("a portable copy and an installed one share one lock")
+	}
+}
+
+// The table of the installer frames (desktop-3, desktop-4) names where an
+// installed copy keeps its data on Windows: %LOCALAPPDATA%\Carrel\data.
+func TestAnInstalledCopyKeepsItsDataWhereTheFramesSay(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("the table is Windows'")
+	}
+	t.Setenv("LOCALAPPDATA", filepath.Join("C:", "Users", "mix", "AppData", "Local"))
+	want := filepath.Join("C:", "Users", "mix", "AppData", "Local", "Carrel", "data")
+	if got, err := installedDataDir(); err != nil || got != want {
+		t.Errorf("installed data dir = %q, %v; want %q", got, err, want)
 	}
 }

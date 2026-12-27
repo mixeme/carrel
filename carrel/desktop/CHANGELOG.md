@@ -4,6 +4,10 @@
 (решение владельца 14.12.2026). Номер продукта ([`VERSION`](../../VERSION) в
 корне) — сервер и браузерный клиент; у приложения свой.
 
+## 0.1.36 — 2026-12-27
+
+**Каталог данных установленной копии — как в таблице кадра установки** (D-3.3, D-7): на Windows приложение держит данные в `%LOCALAPPDATA%\Carrel\data`, как называет таблица кадров `desktop-3` и `desktop-4`; до сих пор это был `%APPDATA%\Carrel`. На машине разработки такого каталога нет, выпусков ещё не было — переносить нечего. Portable-копия не меняется: её данные лежат в `data\` рядом с программой. Тест `TestAnInstalledCopyKeepsItsDataWhereTheFramesSay`.
+
 ## 0.1.35 — 2026-12-27
 
 **Portable-режим: всё рядом с программой** (D-7, кадр `desktop-4`): копия с файлом `portable.txt` рядом с программой держит данные в `data\` в той же папке и ничего не пишет в профиль — ни автозапуска, ни секрета входа в хранилище ключей ОС (секрет живёт только в процессе, при следующем запуске вход повторяется), ни профиля WebView (`data\webview`). Строка состояния говорит «portable · папка»; страница настроек показывает «Everything lives here», не предлагает «Start at sign-in» и говорит, что обновление заменяет файлы в этой папке. Portable-копия — отдельное приложение для «одного экземпляра на пользователя»: работает рядом с установленной. Тесты `TestAPortableCopyKeepsItsDataBesideItself`, `TestTheStatusLineOfAPortableCopy`, `TestTheSettingsPageOfAPortableCopy`, `TestAPortableCopyKeepsTheSecretInTheProcessOnly`, `TestTheInstanceOfAPortableCopyIsItsOwn`. На Linux перенос каталогов XDG в папку копии написан, но не запускался: машина разработки — Windows.
