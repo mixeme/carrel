@@ -200,6 +200,42 @@ func run() error {
 	}()
 	app.OnShutdown(func() { close(stopPending) })
 
+	// Updates (D-8, the group «Updates» of frame desktop-13): with the tick on
+	// the app reads the releases in the background — at start, when the page
+	// turns the tick on, and every half hour when six have passed since the
+	// last check — and says once, by a notification, that a newer version is
+	// there. With the tick off nothing is asked. The link to the release
+	// opens in the system's browser.
+	proxy.onOpenExternal = func(at string) {
+		if app.Browser != nil {
+			_ = app.Browser.OpenURL(at)
+		}
+	}
+	watcher := updateWatcher{checker: updateChecker{dir: data, source: proxy.updates, version: version}, out: systemNotifier{ns: ns}}
+	requestUpdate := make(chan struct{}, 1)
+	stopUpdates := make(chan struct{})
+	proxy.onUpdateSettingsChanged = func() {
+		select {
+		case requestUpdate <- struct{}{}:
+		default:
+		}
+	}
+	go func() {
+		t := time.NewTicker(30 * time.Minute)
+		defer t.Stop()
+		watcher.once()
+		for {
+			select {
+			case <-t.C:
+			case <-requestUpdate:
+			case <-stopUpdates:
+				return
+			}
+			watcher.once()
+		}
+	}()
+	app.OnShutdown(func() { close(stopUpdates) })
+
 	win = app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      "main",
 		Title:     "Carrel",

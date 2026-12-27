@@ -40,6 +40,18 @@ type appSettings struct {
 	// «Global note shortcut»), as Wails names accelerators: «Ctrl+Shift+N».
 	// Empty is the default, defaultGlobalKey.
 	GlobalKey string `json:"globalKey,omitempty"`
+	// CheckUpdates is «Check for updates automatically» (D-8, frame
+	// desktop-13): off by default. Off, the app does not ask for the releases
+	// at all; the page's «Check now» works either way.
+	CheckUpdates bool `json:"checkUpdates,omitempty"`
+	// InstallOnClose is «Install when I close the app» (D-8, frame
+	// desktop-13): off by default. The first release does not download or
+	// install anything — it is updated by its installer — so the choice is
+	// kept for the release that does (owner's decision of 27.12.2026).
+	InstallOnClose bool `json:"installOnClose,omitempty"`
+	// IncludePrereleases is «Include pre-releases» (frame desktop-13): off by
+	// default, and then a pre-release is not the latest.
+	IncludePrereleases bool `json:"includePrereleases,omitempty"`
 }
 
 // defaultGlobalKey is the note's global shortcut when none is chosen: the one

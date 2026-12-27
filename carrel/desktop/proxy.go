@@ -53,6 +53,19 @@ type appProxy struct {
 	// key the settings page saved (frame desktop-13, «Global note shortcut»):
 	// the registration belongs to the application, not to this page.
 	onGlobalKeyChanged func(string)
+	// updates is where the releases are read from (D-8): the page's «Check
+	// now» and the background check go through it; a test points it elsewhere.
+	updates updateSource
+	// appVersion is the app's own number: what «Installed» shows and what a
+	// found release is compared with.
+	appVersion string
+	// onOpenExternal opens a link in the system's browser (the page of a
+	// release); nil is a page whose links are not followed.
+	onOpenExternal func(string)
+	// onUpdateSettingsChanged is called when the page saved the settings with
+	// «Check for updates automatically» on: a reason to look at the releases
+	// now rather than at the next turn of the background check.
+	onUpdateSettingsChanged func()
 	// target is the instance the proxy forwards to, and client is what it
 	// forwards with (the pinned transport): a kept quick sheet is sent back
 	// through them with the app's own marks (pending.go, D-5.3).
@@ -84,11 +97,13 @@ func startProxy(serverAddr string, status, notice, dataDir, startErr string) (*a
 		return nil, fmt.Errorf("proxy port: %w", err)
 	}
 	s := &appProxy{
-		addr:    "http://" + ln.Addr().String() + "/",
-		status:  status,
-		dataDir: dataDir,
-		target:  target,
-		client:  &http.Client{Transport: pinnedTransport(loadSettings(dataDir).CertPin), Timeout: 30 * time.Second},
+		addr:       "http://" + ln.Addr().String() + "/",
+		status:     status,
+		dataDir:    dataDir,
+		target:     target,
+		client:     &http.Client{Transport: pinnedTransport(loadSettings(dataDir).CertPin), Timeout: 30 * time.Second},
+		appVersion: version,
+		updates:    updateSource{base: releasesAPI, client: &http.Client{Timeout: 20 * time.Second}},
 	}
 	if startErr != "" {
 		failure := &http.Server{

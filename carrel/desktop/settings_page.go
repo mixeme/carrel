@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
 
 // appSettingsPath is the page's address on the proxy.
@@ -36,6 +37,14 @@ func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool
 		_, _ = w.Write([]byte(checkSentence(addr, got) + "\n"))
 		return true
 	}
+	if r.URL.Path == appSettingsPath+"/updates/check" {
+		s.serveUpdateCheck(w, r)
+		return true
+	}
+	if r.URL.Path == appSettingsPath+"/updates/open" {
+		s.serveUpdateOpen(w, r)
+		return true
+	}
 	if r.URL.Path != appSettingsPath {
 		return false
 	}
@@ -56,6 +65,9 @@ func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool
 		set.QuietFrom = strings.TrimSpace(form.Get("quietFrom"))
 		set.QuietTo = strings.TrimSpace(form.Get("quietTo"))
 		set.ShowReminderTitle = form.Get("showReminderTitle") != ""
+		set.CheckUpdates = form.Get("checkUpdates") != ""
+		set.InstallOnClose = form.Get("installOnClose") != ""
+		set.IncludePrereleases = form.Get("includePrereleases") != ""
 		// The confirmed fingerprint, as typed or copied from the check: the
 		// pin keeps it without colons (pinned_tls.go). Empty clears it.
 		set.CertPin = normalisePin(form.Get("certPin"))
@@ -73,6 +85,11 @@ func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool
 		if key := set.globalKey(); key != oldKey && s.onGlobalKeyChanged != nil {
 			s.onGlobalKeyChanged(key)
 		}
+		// A tick of the updates turned on is a reason to look at the releases
+		// now; the watcher itself decides whether it is time (D-8).
+		if set.CheckUpdates && s.onUpdateSettingsChanged != nil {
+			s.onUpdateSettingsChanged()
+		}
 		// «Start at sign-in» is the system's registration, not desktop.json:
 		// changed only when the tick differs from what the system says.
 		if a := s.autostart; a != nil && autostartOn(a) != (form.Get("startAtSignIn") != "") {
@@ -87,7 +104,8 @@ func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(settingsPageHTML(loadSettings(dir), s.autostart)))
+	_, _ = w.Write([]byte(settingsPageHTML(loadSettings(dir), s.autostart,
+		installedPair(s.status), updateHintHTML(loadUpdateState(dir), s.appVersion, time.Now()))))
 	return true
 }
 
@@ -97,11 +115,82 @@ func sameOrigin(origin string, r *http.Request) bool {
 	return err == nil && u.Host == r.Host
 }
 
+// sameSite tells whether a request comes from the app's own page. A page of
+// another site must not make the app go online (D-8: with the ticks clear it
+// does not) and must not open a browser window: these are GETs, which any
+// page may cause, so the browser's own word about where the request came from
+// is what is asked.
+func sameSite(r *http.Request) bool {
+	switch r.Header.Get("Sec-Fetch-Site") {
+	case "same-origin", "none", "":
+	default:
+		return false
+	}
+	if origin := r.Header.Get("Origin"); origin != "" && !sameOrigin(origin, r) {
+		return false
+	}
+	return true
+}
+
+// serveUpdateCheck is the page's «Check now» (D-8): it works whatever the
+// ticks say. It reads the releases, keeps what it found and answers the hint
+// line; asked with «back» it returns to the page, which then shows it.
+func (s *appProxy) serveUpdateCheck(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet || !sameSite(r) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	checker := updateChecker{dir: s.dataDir, source: s.updates, version: s.appVersion}
+	st, err := checker.check()
+	if err == nil && checker.newer(st) {
+		// The page is about to show it: no notification for it later.
+		checker.said(st)
+	}
+	if r.URL.Query().Has("back") {
+		http.Redirect(w, r, appSettingsPath, http.StatusSeeOther)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	if err != nil {
+		_, _ = w.Write([]byte("The check did not answer: " + html.EscapeString(err.Error()) + "."))
+		return
+	}
+	_, _ = w.Write([]byte(updateHintHTML(st, s.appVersion, time.Now())))
+}
+
+// serveUpdateOpen opens the page of the release the last check found, in the
+// system's browser: the app's window is not a browser, and a link followed
+// inside it would leave the app for a site that knows nothing of it.
+func (s *appProxy) serveUpdateOpen(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet || !sameSite(r) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	at := loadUpdateState(s.dataDir).URL
+	if s.onOpenExternal == nil || !releasePage(at) {
+		http.Error(w, "there is no release to open", http.StatusNotFound)
+		return
+	}
+	s.onOpenExternal(at)
+	http.Redirect(w, r, appSettingsPath, http.StatusSeeOther)
+}
+
+// installedPair is the frame's «Installed»: both versions, as the status line
+// has them. A proxy without a line (a test's) names the app's number with an
+// unknown server.
+func installedPair(status string) string {
+	if parts := strings.Split(status, " · "); len(parts) >= 2 {
+		return parts[0] + " · " + parts[1]
+	}
+	return "app " + version + " · server unknown"
+}
+
 // settingsPageHTML is the page: the frame's groups that are the app's, each
-// as a labelled field, and one Save. What is not here (updates) is not the
-// app's to set yet. a is the system's autostart registration for «Start at
-// sign-in», or nil where the page does not offer it.
-func settingsPageHTML(s appSettings, a autostart) string {
+// as a labelled field, and one Save. a is the system's autostart registration
+// for «Start at sign-in», or nil where the page does not offer it; installed
+// and updateHint are the group's «Installed» and the line under it.
+func settingsPageHTML(s appSettings, a autostart, installed, updateHint string) string {
 	esc := html.EscapeString
 	tick := func(name, label string, on bool) string {
 		checked := ""
@@ -163,6 +252,27 @@ func settingsPageHTML(s appSettings, a autostart) string {
 		field("quietFrom", "Quiet hours, from", s.QuietFrom, "22:00") +
 		field("quietTo", "Quiet hours, to", s.QuietTo, "08:00") +
 		tick("showReminderTitle", "Show the record's title in a notification (on a locked screen others read it)", s.ShowReminderTitle) +
+		// Updates (D-8): what is installed, the check that works whatever the
+		// ticks say, and the three ticks of the frame. The frame's hint about
+		// the signature is not shown: nothing is downloaded in the first
+		// release, and the hint would promise a check that is not made
+		// (owner's decision of 27.12.2026).
+		h("Updates") +
+		`<label style="display:block;margin:12px 0 4px;">Installed</label>` +
+		`<span style="display:flex;gap:8px;align-items:center;">` +
+		`<input type="text" readonly value="` + esc(installed) + `" style="font:14px/1.4 monospace;padding:4px 6px;border:.5px solid #c9c4b4;background:#fff;">` +
+		`<a href="` + appSettingsPath + `/updates/check?back=1" onclick="checkUpdates(); return false;" style="color:#2f2b22;">Check now</a></span>` +
+		`<p id="update-answer" style="margin:6px 0 6px;color:#5a5648;">` + updateHint + `</p>` +
+		`<script>function checkUpdates(){` +
+		`var o=document.getElementById('update-answer');o.textContent='checking…';` +
+		`fetch('` + appSettingsPath + `/updates/check').then(function(r){return r.text()})` +
+		`.then(function(t){o.innerHTML=t}).catch(function(e){o.textContent='the check did not run: '+e});}` +
+		`</script>` +
+		tick("checkUpdates", "Check for updates automatically", s.CheckUpdates) +
+		tick("installOnClose", "Install when I close the app", s.InstallOnClose) +
+		tick("includePrereleases", "Include pre-releases", s.IncludePrereleases) +
+		`<p style="margin:6px 0;color:#5a5648;">With these clear, the app does not go online.</p>` +
+		`<p style="margin:0 0 6px;color:#5a5648;">In local mode this updates the server too; with your own server, the app only.</p>` +
 		`<div style="margin:28px 0 0;"><button type="submit" style="font:14px system-ui,sans-serif;padding:6px 14px;border:.5px solid #8a8474;background:#efece4;">Save</button></div>` +
 		`</form></main></body></html>`
 }
