@@ -75,9 +75,9 @@ func menuItemOf(menu []view.MenuItem, id string) *view.MenuItem {
 }
 
 // The «⋯» of a folder's head (s-mailbox-40): New folder inside it, Download
-// as .zip, Rename folder, Delete folder last — and none of Move, Copy and
-// Add to album, whose server part and product are not there. A system folder
-// (s-mailbox-43) has Rename and Delete off with the reason.
+// as .zip, Rename folder, Move, Copy, Delete folder last — and none of Add
+// to album, whose product is not there. A system folder (s-mailbox-43) has
+// Rename, Move and Delete off with the reason.
 func TestMailFolderMenu(t *testing.T) {
 	h, alice, _ := foldersHome(t)
 	page := folderPage(t, h, alice, "Стройка")
@@ -85,7 +85,7 @@ func TestMailFolderMenu(t *testing.T) {
 	for _, it := range page.Menu {
 		ids = append(ids, it.ID)
 	}
-	if strings.Join(ids, " ") != "mail.folder.new.in mail.folder.download mail.folder.rename mail.folder.delete" {
+	if strings.Join(ids, " ") != "mail.folder.new.in mail.folder.download mail.folder.rename mail.folder.move mail.folder.copy mail.folder.delete" {
 		t.Fatalf("the menu = %v", ids)
 	}
 	for _, id := range ids {
@@ -97,12 +97,12 @@ func TestMailFolderMenu(t *testing.T) {
 		t.Errorf("Delete folder = %+v, want last, after a rule, in the danger's colour", del)
 	}
 	inbox := folderPage(t, h, alice, "inbox")
-	for _, id := range []string{"mail.folder.rename", "mail.folder.delete"} {
+	for _, id := range []string{"mail.folder.rename", "mail.folder.move", "mail.folder.delete"} {
 		if it := menuItemOf(inbox.Menu, id); it == nil || it.Enabled || it.Reason != "Inbox is a system folder." {
 			t.Errorf("the Inbox's %s = %+v, want off with the reason", id, it)
 		}
 	}
-	for _, id := range []string{"mail.folder.new.in", "mail.folder.download"} {
+	for _, id := range []string{"mail.folder.new.in", "mail.folder.download", "mail.folder.copy"} {
 		if it := menuItemOf(inbox.Menu, id); it == nil || !it.Enabled {
 			t.Errorf("the Inbox's %s = %+v, want on", id, it)
 		}

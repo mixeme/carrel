@@ -40,6 +40,8 @@ var fragmentRoutes = []fragmentRoute{
 	// of the files does. A POST of the deletion that is done is a move.
 	{"", "/app/mail/newfolder", render.TargetSheet},
 	{"", "/app/mail/rename", render.TargetSheet},
+	{"", "/app/mail/move", render.TargetSheet},
+	{"", "/app/mail/copy", render.TargetSheet},
 	{"GET", "/app/mail/delete", render.TargetSheet},
 	// C-5.4
 	{"", "/app/{kind}/{account}/{col}/{uid}/move", render.TargetSheet},

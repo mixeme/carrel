@@ -18,6 +18,28 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.50 — 2026-12-26
+
+**both** — Move and Copy of a mailbox's folder: the menu's items and their sheets
+(`/app/mail/move`, `/app/mail/copy`), by the candidate frames `s-mailbox-44` and
+`s-mailbox-45` of Typecase `d2272f6` (note 287). The frames themselves wait for
+their `data-screen` (Typecase's task 333).
+
+- The folder's «⋯» carries Move and Copy; a system folder has Move off with the
+  reason, as Rename and Delete.
+- The sheet: «Move folder» / «Copy folder», where from, «Where to put it» with
+  the tree of mailboxes and their folders (the folder itself off with «this
+  folder», a mailbox that did not answer off with «no reply · 8 s»), what goes
+  with the folder, Move or Copy (Enter), «Open the folder» without a script,
+  Cancel (Esc).
+- A folder goes with its letters and the folders inside it: in the same mailbox
+  `RENAME` (a server that leaves the folders inside behind gets them moved one
+  by one) and `COPY`; into another mailbox every letter arrives there whole,
+  with its flags and the time it came, and only then the folder leaves. A folder
+  cannot go into itself.
+- Fixtures: `app-mail-move/normal`, `app-mail-copy/normal`; the folder's
+  fixtures carry the two menu items.
+
 ## v0.6.49 — 2026-12-26
 
 **both** — the folders of a person's own mailbox: a folder's «⋯», its rename

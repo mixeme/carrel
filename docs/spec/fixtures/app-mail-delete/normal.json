@@ -264,6 +264,25 @@
           "target": "sheet"
         },
         {
+          "enabled": false,
+          "href": "/app/mail/move?folder=Trash\u0026mailbox=home",
+          "icon": "i-move",
+          "id": "mail.folder.move",
+          "label": "Move",
+          "method": "GET",
+          "reason": "Trash is a system folder.",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/copy?folder=Trash\u0026mailbox=home",
+          "icon": "i-dup",
+          "id": "mail.folder.copy",
+          "label": "Copy",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
           "danger": true,
           "enabled": false,
           "href": "/app/mail/delete?folder=Trash\u0026mailbox=home",

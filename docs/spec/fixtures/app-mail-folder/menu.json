@@ -143,6 +143,24 @@
       "target": "sheet"
     },
     {
+      "enabled": true,
+      "href": "/app/mail/move?folder=%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0\u0026mailbox=home",
+      "icon": "i-move",
+      "id": "mail.folder.move",
+      "label": "Move",
+      "method": "GET",
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/mail/copy?folder=%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0\u0026mailbox=home",
+      "icon": "i-dup",
+      "id": "mail.folder.copy",
+      "label": "Copy",
+      "method": "GET",
+      "target": "sheet"
+    },
+    {
       "danger": true,
       "enabled": true,
       "href": "/app/mail/delete?folder=%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0\u0026mailbox=home",

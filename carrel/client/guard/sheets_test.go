@@ -123,12 +123,24 @@ func outer(n *html.Node) string {
 	return b.String()
 }
 
+// overTheScreen says whether the frame draws its sheet over a screen: the
+// sheet stands in an overlay. Such a frame is held by its sheet, whatever its
+// label says — a candidate's label carries the fragment mark (s-mailbox-44:
+// «кандидат»).
+func overTheScreen(nodes []*html.Node) bool {
+	overlay := find(nodes, func(n *html.Node) bool { return hasClass(n, "tc-overlay") })
+	if overlay == nil {
+		return false
+	}
+	return find([]*html.Node{overlay}, func(n *html.Node) bool { return hasClass(n, "tc-sheet") }) != nil
+}
+
 // sheetParts are what a sheet's screen is held against in the frame id: the
-// sheet of a route's frame; the drawings of a fragment, each an element of
-// its root.
+// sheet of a route's frame, and of a frame that draws it over a screen; the
+// drawings of a fragment, each an element of its root.
 func sheetParts(mock, id string) []*html.Node {
 	nodes := parseHTML(frameBlock(mock, id))
-	if !fragment(mock, id) {
+	if !fragment(mock, id) || overTheScreen(nodes) {
 		if s := find(nodes, func(n *html.Node) bool { return hasClass(n, "tc-sheet") }); s != nil {
 			return []*html.Node{s}
 		}

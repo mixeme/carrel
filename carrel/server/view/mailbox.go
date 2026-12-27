@@ -178,10 +178,9 @@ type MailFolderPage struct {
 	Write *Action `json:"write"`
 	// Menu — «⋯» папки в шапке (s-mailbox-40, -43): New folder внутри этой,
 	// Download as .zip, Rename folder, Delete folder последним; у системной
-	// папки Rename и Delete выключены с причиной. Кадры пина d2272f6 рисуют
-	// ещё Move, Copy и Add to album: сервер их не присылает, пока нет серверной
-	// части их листов (s-mailbox-44, -45) и продукта альбомов. nil — не
-	// папка: без ящика (s-mailbox-2) или папка не прочитана
+	// папки Rename, Move и Delete выключены с причиной. Add to album кадры
+	// рисуют тоже, но сервер его не присылает, пока нет продукта альбомов.
+	// nil — не папка: без ящика (s-mailbox-2) или папка не прочитана
 	Menu []MenuItem `json:"menu"`
 	// Rows — письма страницы, новыми сверху
 	Rows []MailRow `json:"rows"`
@@ -468,6 +467,68 @@ type MailDeleteSheet struct {
 	Actions []Action `json:"actions"`
 	// Under — папка ящика под листом, пришедшим страницей; nil у фрагмента
 	Under *Under `json:"under"`
+}
+
+// MailFolderMoveSheet — лист переноса и копии папки ящика (s-mailbox-44,
+// -45; M-5): куда её поставить — дерево ящиков и их папок, — что уйдёт
+// вместе с ней, и кнопки. Перенос и копия — один лист с разным словом на
+// кнопке и своим сообщением.
+type MailFolderMoveSheet struct {
+	// Title — «Move folder» / «Copy folder»; Icon — «i-move» / «i-dup»
+	Title Text   `json:"title"`
+	Icon  string `json:"icon"`
+	// ID — «mail-move-sheet» / «mail-copy-sheet»: что узел дерева меняет на
+	// месте, когда его выбирают
+	ID string `json:"id"`
+	// Subject — откуда: «from home / Стройка»
+	Subject Text `json:"subject"`
+	// Rubric — «Where to put it»
+	Rubric Text `json:"rubric"`
+	// Tree — ящики и их папки; поле формы — to
+	Tree MailFolderTree `json:"tree"`
+	// Note — что будет с письмами и вложенными папками
+	Note Text `json:"note"`
+	// Failure — отказ ящика; nil — отказа не было
+	Failure *Notice `json:"failure"`
+	// Form — POST на адрес листа: _csrf; to — поле дерева; open=1 — «Open the
+	// folder»
+	Form Form `json:"form"`
+	// Actions — «Move» / «Copy» (основная, отправляет форму; выключена с
+	// причиной, пока строка не выбрана), «Open the folder» (кнопка формы без
+	// сценария) и Cancel (ссылка на папку)
+	Actions []Action `json:"actions"`
+	// Under — папка ящика под листом, пришедшим страницей; nil у фрагмента
+	Under *Under `json:"under"`
+}
+
+// MailFolderTree — дерево «куда» листа переноса и копии папки: строки
+// ящиков и их папок.
+type MailFolderTree struct {
+	Rows []MailFolderTreeRow `json:"rows"`
+	// Chosen — ID выбранной строки; пусто — не выбрано
+	Chosen string `json:"chosen"`
+	// Field — имя поля формы, которым отмечают строку, — «to»
+	Field string `json:"field"`
+}
+
+// MailFolderTreeRow — строка дерева «куда»: ящик (Depth 0) или его папка
+// (Depth 1 — папка, 2 — папка в папке…).
+type MailFolderTreeRow struct {
+	// ID — «home», «home/inbox», «home/Стройка/Этап 1»: значение поля to
+	ID    string `json:"id"`
+	Label Text   `json:"label"`
+	// Icon — «i-mail» у ящика, значок роли у специальной папки, «i-file» у
+	// прочей
+	Icon string `json:"icon"`
+	// Depth — уровень строки: 0 — ящик, 1 — папка, 2 — папка в папке…
+	Depth int `json:"depth"`
+	// Note — «top level» у ящика; пусто — нет
+	Note Text `json:"note"`
+	// Off — выбрать нельзя; Badge — почему: «this folder», «no reply · 8 s»
+	Off   bool `json:"off"`
+	Badge Text `json:"badge"`
+	// Href — тот же лист с этой строкой выбранной; пусто у выключенной
+	Href string `json:"href"`
 }
 
 // MailLetterSender — отправитель в правой колонке (s-mailbox-6).

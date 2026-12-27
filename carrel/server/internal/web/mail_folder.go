@@ -189,11 +189,10 @@ func mailFolderPath(folders []mailbox.Folder, name string) (string, string) {
 	return "", name
 }
 
-// mailFolderOf is the mailbox and the folder an address of a folder's own
-// sheet names (/app/mail/rename, /app/mail/delete without letters). False —
-// it names none of the person's, or a system folder, which is neither
-// renamed nor deleted (s-mailbox-43).
-func (s *Server) mailFolderOf(r *http.Request, sess *session.Session) (sealed.Mailbox, string, bool) {
+// mailFolderNamed is the mailbox and the folder an address of a folder's own
+// sheet names (/app/mail/rename, /app/mail/delete without letters,
+// /app/mail/move, /app/mail/copy). False — it names none of the person's.
+func (s *Server) mailFolderNamed(r *http.Request, sess *session.Session) (sealed.Mailbox, string, bool) {
 	q := r.URL.Query()
 	if q.Get("folder") == "" {
 		return sealed.Mailbox{}, "", false
@@ -202,7 +201,16 @@ func (s *Server) mailFolderOf(r *http.Request, sess *session.Session) (sealed.Ma
 	if !ok {
 		return sealed.Mailbox{}, "", false
 	}
-	name := folderOf(q.Get("folder"))
+	return m, folderOf(q.Get("folder")), true
+}
+
+// mailFolderOf is mailFolderNamed without a system folder, which is neither
+// renamed nor deleted (s-mailbox-43).
+func (s *Server) mailFolderOf(r *http.Request, sess *session.Session) (sealed.Mailbox, string, bool) {
+	m, name, ok := s.mailFolderNamed(r, sess)
+	if !ok {
+		return sealed.Mailbox{}, "", false
+	}
 	st, _ := s.boxes.StateOf(sess.ID(), m.ID)
 	if systemRole(m, name, st) != "" {
 		return sealed.Mailbox{}, "", false
@@ -456,24 +464,29 @@ func (s *Server) newMailFolderAction(open *sealed.Mailbox) view.Action {
 
 // mailFolderMenu is the «⋯» of a folder's head (s-mailbox-40, -43): what
 // can be done to the folder itself — New folder inside it, Download as
-// .zip, Rename folder, Delete folder last. The frames of pin d2272f6 draw
-// Move and Copy too, and Add to album: the server sends none of the three
-// until the server part of their sheets (s-mailbox-44, -45) and the album
-// product exist. A system folder is not renamed and not deleted: both stand
-// off with the reason (s-mailbox-43).
+// .zip, Rename folder, Move, Copy, Delete folder last. Move and Copy open
+// their sheets (s-mailbox-44, -45). Add to album the frames draw too: the
+// server sends none of it until the album product exists. A system folder
+// is not renamed, not moved and not deleted: the three stand off with the
+// reason (s-mailbox-43).
 func (s *Server) mailFolderMenu(m sealed.Mailbox, name, here string, st mailbox.State) []view.MenuItem {
 	q := url.Values{"mailbox": {m.Name()}, "folder": {folderSlug(name)}}
 	rename := view.Action{ID: "mail.folder.rename", Label: "Rename folder", Icon: "i-pencil", Href: s.postQuery("/app/mail/rename", q), Method: "GET", Target: "sheet", Enabled: true}
 	del := view.Action{ID: "mail.folder.delete", Label: "Delete folder", Icon: "i-trash", Href: s.mailFolderDeleteHref(m, name), Method: "GET", Target: "sheet", Danger: true, Enabled: true}
+	move := view.Action{ID: "mail.folder.move", Label: "Move", Icon: "i-move", Href: s.mailFolderSheetHref("move", m, name, ""), Method: "GET", Target: "sheet", Enabled: true}
+	copy := view.Action{ID: "mail.folder.copy", Label: "Copy", Icon: "i-dup", Href: s.mailFolderSheetHref("copy", m, name, ""), Method: "GET", Target: "sheet", Enabled: true}
 	if systemRole(m, name, st) != "" {
 		why := text(folderLabel(m, name) + " is a system folder.")
 		rename.Enabled, rename.Reason = false, why
+		move.Enabled, move.Reason = false, why
 		del.Enabled, del.Reason = false, why
 	}
 	return []view.MenuItem{
 		{Action: view.Action{ID: "mail.folder.new.in", Label: "New folder", Icon: "i-plus", Href: s.mailNewFolderHref(m.Name(), folderSlug(name), here), Method: "GET", Target: "sheet", Enabled: true}},
 		{Action: view.Action{ID: "mail.folder.download", Label: "Download as .zip", Icon: "i-download", Href: s.postQuery("/app/mail/eml", q), Method: "GET", Enabled: true}},
 		{Action: rename},
+		{Action: move},
+		{Action: copy},
 		{Separator: true, Action: del},
 	}
 }

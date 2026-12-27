@@ -246,6 +246,9 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     "app-mail-delete": "/app/mail/delete",
     # Переименование папки ящика (s-mailbox-41).
     "app-mail-rename": "/app/mail/rename",
+    # Перенос и копия папки ящика (s-mailbox-44, -45).
+    "app-mail-move": "/app/mail/move",
+    "app-mail-copy": "/app/mail/copy",
     "app-mail-link": "/app/mail/link",
     # Ответы отправки письма (записки Typecase 137, 139, 140): просмотр и
     # вопрос перед закрытием — фрагменты без адреса, итог — часть partly.
@@ -336,7 +339,7 @@ SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contac
           "app-contact-rewrite", "app-record-copies", "app-task-done", "app-event-ask",
           "app-settings-escrow-deposit", "app-settings-escrow-withdraw", "app-record-delete",
           "admin-reset", "admin-delete", "app-settings-backup-trigger", "app-settings-connections-disconnect",
-          "app-settings-davloom-scope", "app-settings-davloom-tree", "app-mail-clean", "app-mail-rename"}
+          "app-settings-davloom-scope", "app-settings-davloom-tree", "app-mail-clean", "app-mail-rename", "app-mail-move", "app-mail-copy"}
 
 FRAME_TODO = {
 }
@@ -730,6 +733,8 @@ STATE_FRAME = {
     "app-mail-folder/system": "s-mailbox-43",
     "app-mail-rename/normal": "s-mailbox-41",
     "app-mail-delete/folder": "s-mailbox-42",
+    "app-mail-move/normal": "s-mailbox-44",
+    "app-mail-copy/normal": "s-mailbox-45",
     # Открытое письмо: меню шапки, обрезка с неизвестной кодировкой и
     # переведённое в текст письмо только HTML — фрагменты главы 7.24.
     "app-mail-letter/normal": "s-mailbox-6",

@@ -409,6 +409,8 @@ spec/fixtures/<screen>/<state>.json
 | `/app/mail/eml` | GET | вход, почта ящиков включена | поток | — ; письма папки целиком, как лежат на сервере: `?mailbox=`, `?folder=`, `?uids=` (UID через запятую); одно письмо — его `.eml`, несколько — zip из `.eml`, названных по темам писем (M-8: «скачать или сохранить в файлы как .eml»); без `?uids=` — папка целиком, zip (s-mailbox-40: «Download as .zip»); потоком, `Content-Disposition: attachment` |
 | `/app/mail/newfolder` | GET, POST | вход, почта ящиков включена | лист (GET); лист, редирект (POST) | `FileOpSheet` — лист новой папки ящика (его кадр — s-files-23; s-mailbox-1, решение владельца 08.12.2026: «У почты можно создавать папки как аналог коллекций»): кнопка **New folder** в подвале рейла; `?mailbox=` — подпись ящика (без неё — первый), `?folder=` — папка, внутри которой делается новая (s-mailbox-40: «New folder — вложенная внутрь этой»; без неё — на верхнем уровне), `?back=` — куда ведёт Cancel. GET — лист с одним полем `name` «Name», Create и Cancel; POST — `CREATE` папки в ящике: сделана — страница этой папки, отказ (имя занято, сервер не даёт, в имени разделитель папок) — тот же лист с набранным и причиной |
 | `/app/mail/rename` | GET, POST | вход, почта ящиков включена | лист (GET); лист, редирект (POST) | `FileOpSheet` — лист переименования папки ящика (s-mailbox-41): `?mailbox=` — подпись ящика, `?folder=` — папка. GET — лист с одним полем `name` «Name» (нынешнее имя), строкой «Letters stay in it: only the name changes.», Rename и Cancel; POST — `RENAME` папки: сделана — страница папки под новым именем, отказ (имя занято, сервер не даёт, в имени разделитель папок) — тот же лист с набранным и причиной; системная папка — 404 |
+| `/app/mail/move` | GET, POST | вход, почта ящиков включена | лист (GET); лист, редирект (POST) | `MailFolderMoveSheet` — лист переноса папки ящика (s-mailbox-44): `?mailbox=` — подпись ящика, `?folder=` — папка, `?to=` — куда («home» — верхний уровень ящика, «home/Рассылки» — его папка). GET — лист: «Move folder», откуда («from home / Стройка»), рубрика «Where to put it», дерево ящиков и их папок (поле `to`; сама папка выключена с «this folder», не ответивший ящик — с «no reply · 8 s»), строка «Letters and folders inside go with it. Into another mailbox they arrive there before they leave this one.», Move, «Open the folder» и Cancel. POST — папка переносится с письмами и вложенными папками: в том же ящике — `RENAME` (сервер, который не переносит вложенные папки вместе с папкой, получает их перенесёнными по одной), в другой ящик — письма сначала приходят туда, потом папка уходит отсюда; ответ — страница папки на новом месте с сообщением «Folder «Стройка» moved to home / Рассылки.»; отказ (имя занято, сервер не даёт, папка в саму себя) — тот же лист с причиной; системная папка — 404 |
+| `/app/mail/copy` | GET, POST | вход, почта ящиков включена | лист (GET); лист, редирект (POST) | `MailFolderMoveSheet` — лист копии папки ящика (s-mailbox-45): тот же лист с «Copy folder» и строкой «Letters and folders inside are copied with it.». POST — копия папки с письмами и вложенными папками (в том же ящике — `COPY`, в другой — письма целиком, с флагами и временем прихода), ответ — страница копии с сообщением «Folder «Стройка» copied to home / Рассылки.»; отказ — тот же лист с причиной |
 | `/app/mail/clean` | GET, POST | вход, почта ящиков включена | лист (GET); редирект, страница (POST) | `MailCleanSheet` — лист чистки папки ящика (s-mailbox-31, записка Typecase 251): плашка переноса без UIDPLUS зовёт его кнопкой «Clean up Inbox now»; `?mailbox=` — подпись ящика, `?folder=` — папка на сервере (входящие — `inbox`), `?shown=` — докуда папка раскрыта. GET — лист как «удалить навсегда» без строки выгрузки (копии уже сделаны переносом): «Carrel keeps no copy: this cannot be undone.» и цена вычистки; POST — `EXPUNGE` папки: вычищает зачёркнутые и письма, удалённые в других почтовых программах (M-5), ответ — папка; отказ ящика — страница папки с уведомлением тревогой |
 | `/app/password` | GET, POST | вход | страница | `PasswordPage` |
 
@@ -3737,6 +3739,50 @@ type MailDeleteSheet struct {
     Form         Form
     Actions      []Action
     Under        *Under
+}
+// Лист переноса и копии папки ящика (s-mailbox-44, -45; M-5). Title —
+// «Move folder» / «Copy folder», Icon — «i-move» / «i-dup», ID —
+// «mail-move-sheet» / «mail-copy-sheet» (что узел дерева меняет на месте),
+// Subject — «from home / Стройка», Rubric — «Where to put it», Tree — ящики
+// и их папки (поле формы to), Note — что уйдёт вместе с папкой, Failure —
+// отказ ящика, Form — POST на адрес листа (_csrf; to — поле дерева; open=1 —
+// «Open the folder»), Actions — «Move» / «Copy» (выключена с причиной, пока
+// строка не выбрана), «Open the folder» и Cancel, Under — папка под листом.
+type MailFolderMoveSheet struct {
+    Title   Text
+    Icon    string
+    ID      string
+    Subject Text
+    Rubric  Text
+    Tree    MailFolderTree
+    Note    Text
+    Failure *Notice
+    Form    Form
+    Actions []Action
+    Under   *Under
+}
+// Дерево «куда» листа: Rows — строки ящиков и папок, Chosen — ID выбранной
+// строки, Field — имя поля формы («to»).
+type MailFolderTree struct {
+    Rows   []MailFolderTreeRow
+    Chosen string
+    Field  string
+}
+// Строка дерева «куда»: ID — «home», «home/inbox», «home/Стройка/Этап 1»
+// (значение поля to), Label, Icon — «i-mail» у ящика, значок роли у
+// специальной папки, «i-file» у прочей, Depth — уровень (0 — ящик, 1 —
+// папка, 2 — папка в папке), Note — «top level» у ящика, Off — выбрать
+// нельзя, Badge — почему («this folder», «no reply · 8 s»), Href — тот же
+// лист с этой строкой выбранной.
+type MailFolderTreeRow struct {
+    ID    string
+    Label Text
+    Icon  string
+    Depth int
+    Note  Text
+    Off   bool
+    Badge Text
+    Href  string
 }
 type MailLetterSender struct {
     Name     Text    // имя отправителя

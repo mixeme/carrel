@@ -8,10 +8,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"mime"
+	"net/http"
+	"net/http/httptest"
 	netmail "net/mail"
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -184,10 +187,11 @@ func disconnectLiveMailbox(t *testing.T, app *liveApp) {
 	}
 }
 
-// The folders of a mailbox (s-mailbox-40…-42) on the test box: New folder
-// makes one, the sheet of the rename renames it, the sheet of the deletion
-// takes it away — as a person does it, through the sheets. Whatever happens,
-// the folders this test made are taken off the server at its end.
+// The folders of a mailbox (s-mailbox-40…-45) on the test box: New folder
+// makes one, the sheet of the rename renames it, the sheets of the move and
+// of the copy carry it with the folder inside it, the sheet of the deletion
+// takes a copy away — as a person does it, through the sheets. Whatever
+// happens, the folders this test made are taken off the server at its end.
 func TestOwnMailboxFoldersLive(t *testing.T) {
 	liveCredEnv()
 	host, box, boxPass := os.Getenv("CARREL_IMAP_HOST"), os.Getenv("CARREL_IMAP_USER"), os.Getenv("CARREL_IMAP_PASS")
@@ -196,11 +200,17 @@ func TestOwnMailboxFoldersLive(t *testing.T) {
 	}
 	host, _, _ = strings.Cut(host, ":")
 	app, _ := connectLiveMailbox(t, liveMailbox{name: "SoGo", imap: host, smtp: host}, box, boxPass)
+	if im, err := dialIMAP(host, box, boxPass); err == nil {
+		sweepLiveFolders(t, im)
+		im.close()
+	}
 
 	tag := make([]byte, 6)
 	_, _ = rand.Read(tag)
 	name := "carrel-live-" + hex.EncodeToString(tag)
 	renamed := name + "-renamed"
+	inner := name + "-inner"
+	into := name + "-into"
 	defer func() {
 		im, err := dialIMAP(host, box, boxPass)
 		if err != nil {
@@ -208,7 +218,9 @@ func TestOwnMailboxFoldersLive(t *testing.T) {
 			return
 		}
 		defer im.close()
-		for _, n := range []string{name, renamed} {
+		// The folders inside go first: a server may refuse to delete a
+		// folder that holds them.
+		for _, n := range []string{into + "/" + renamed + "/" + inner, into + "/" + renamed, renamed + "/" + inner, renamed, into, name} {
 			if _, err := im.cmd(`DELETE "` + n + `"`); err != nil {
 				t.Logf("cleanup of %s: %v", n, err)
 			}
@@ -231,22 +243,171 @@ func TestOwnMailboxFoldersLive(t *testing.T) {
 	}
 	page = liveDecode[view.MailFolderPage](t, "the renamed folder", app.get("/app/mail/live/"+url.PathEscape(renamed)))
 
-	// The sheet of the deletion: the folder is gone from the server.
-	del := liveDecode[view.MailDeleteSheet](t, "the deletion sheet", app.get(menuHref(page.Menu, "mail.folder.delete")))
-	redirected(t, "delete", app.post(del.Form.Action, url.Values{}))
+	// A folder inside it, and a folder to put it in (s-mailbox-40).
+	redirected(t, "new folder inside", app.post("/app/mail/newfolder?mailbox=live&back=%2Fapp%2Fmail&folder="+url.QueryEscape(renamed), url.Values{"name": {inner}}))
+	redirected(t, "new folder to put it in", app.post("/app/mail/newfolder?mailbox=live&back=%2Fapp%2Fmail", url.Values{"name": {into}}))
+
+	// The sheet of the move (s-mailbox-44): the folder is inside the other
+	// one, the folder it holds with it.
+	move := liveDecode[view.MailFolderMoveSheet](t, "the move sheet", app.get(menuHref(page.Menu, "mail.folder.move")))
+	rec = app.post(move.Form.Action, url.Values{"to": {"live/" + into}})
+	redirected(t, "move", rec)
+	if loc := rec.Header().Get("Location"); loc != "/app/mail/live/"+url.PathEscape(into+"/"+renamed) {
+		t.Errorf("the move led to %q", loc)
+	}
+	moved := liveDecode[view.MailFolderPage](t, "the moved folder", app.get("/app/mail/live/"+url.PathEscape(into+"/"+renamed)))
+	liveDecode[view.MailFolderPage](t, "the folder inside it", app.get("/app/mail/live/"+url.PathEscape(into+"/"+renamed+"/"+inner)))
 	im, err := dialIMAP(host, box, boxPass)
 	if err != nil {
 		t.Fatalf("imap: %v", err)
 	}
 	defer im.close()
+	names := listFolders(t, im)
+	for _, n := range []string{into + "/" + renamed, into + "/" + renamed + "/" + inner} {
+		if !slices.Contains(names, n) {
+			t.Errorf("no folder %s after the move: %v", n, names)
+		}
+	}
+	if slices.Contains(names, renamed) {
+		t.Errorf("the folder is still at the top level after the move: %v", names)
+	}
+
+	// The sheet of the copy (s-mailbox-45): a copy at the top level, the
+	// moved folder as it was.
+	copySheet := liveDecode[view.MailFolderMoveSheet](t, "the copy sheet", app.get(menuHref(moved.Menu, "mail.folder.copy")))
+	rec = app.post(copySheet.Form.Action, url.Values{"to": {"live"}})
+	redirected(t, "copy", rec)
+	if loc := rec.Header().Get("Location"); loc != "/app/mail/live/"+url.PathEscape(renamed) {
+		t.Errorf("the copy led to %q", loc)
+	}
+	names = listFolders(t, im)
+	for _, n := range []string{renamed, renamed + "/" + inner, into + "/" + renamed, into + "/" + renamed + "/" + inner} {
+		if !slices.Contains(names, n) {
+			t.Errorf("no folder %s after the copy: %v", n, names)
+		}
+	}
+
+	// The sheet of the deletion: the folder inside the copy goes first, the
+	// copy after it — a folder that holds a folder is not deleted with it
+	// (the server takes the one and leaves the other: the debt in
+	// plan/server.md, «Открыто»). The sheet of the folder inside is asked for
+	// as the live layer asks it, a fragment: a page would open under it the
+	// folder the deletion takes away, and a server may drop the connection
+	// when the open folder is deleted (the same debt).
+	innerDel := liveFolderDeleteFragment(t, app, "the deletion sheet of the folder inside", "/app/mail/delete?"+url.Values{"mailbox": {"live"}, "folder": {renamed + "/" + inner}}.Encode())
+	redirected(t, "delete the folder inside", app.post(innerDel.Form.Action, url.Values{}))
+	page = liveDecode[view.MailFolderPage](t, "the copy", app.get("/app/mail/live/"+url.PathEscape(renamed)))
+	if page.NotRead {
+		t.Fatalf("the copy is not read after the folder inside it was deleted: %+v", page.Notices)
+	}
+	del := liveFolderDeleteSheet(t, app, "the deletion sheet", page)
+	redirected(t, "delete", app.post(del.Form.Action, url.Values{}))
+	names = listFolders(t, im)
+	for _, n := range []string{name, renamed, renamed + "/" + inner} {
+		if slices.Contains(names, n) {
+			t.Errorf("the folder %s is still on the server: %v", n, names)
+		}
+	}
+}
+
+// liveFolderDeleteSheet is the sheet of a folder's deletion the page's menu asks
+// for.
+func liveFolderDeleteSheet(t *testing.T, app *liveApp, step string, page view.MailFolderPage) view.MailDeleteSheet {
+	t.Helper()
+	return liveFolderDeleteSheetAt(t, app, step, menuHref(page.Menu, "mail.folder.delete"))
+}
+
+// liveFolderDeleteSheetAt is the sheet of a folder's deletion at an address,
+// as a page answers it.
+func liveFolderDeleteSheetAt(t *testing.T, app *liveApp, step, href string) view.MailDeleteSheet {
+	t.Helper()
+	body := liveSheetAnswer(t, step, app.get(href))
+	var sheet view.MailDeleteSheet
+	if err := json.Unmarshal(body, &sheet); err != nil || sheet.Form.Action == "" {
+		t.Fatalf("%s is not a sheet:\n%s", step, liveSheetText(body))
+	}
+	return sheet
+}
+
+// liveFolderDeleteFragment is the sheet of a folder's deletion at an address,
+// as the live layer asks for it: the fragment of the sheet's zone, without
+// the page under it.
+func liveFolderDeleteFragment(t *testing.T, app *liveApp, step, href string) view.MailDeleteSheet {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodGet, href, nil)
+	req.Header.Set("Carrel-View", "fragment")
+	req.Header.Set("Carrel-Target", "sheet")
+	req.AddCookie(&http.Cookie{Name: "carrel_sid", Value: app.sess.ID()})
+	rec := httptest.NewRecorder()
+	app.srv.Handler().ServeHTTP(rec, req)
+	body := liveSheetAnswer(t, step, rec)
+	var answer struct {
+		Body view.MailDeleteSheet `json:"body"`
+	}
+	if err := json.Unmarshal(body, &answer); err != nil || answer.Body.Form.Action == "" {
+		t.Fatalf("%s is not a sheet:\n%s", step, liveSheetText(body))
+	}
+	return answer.Body
+}
+
+// liveSheetAnswer is the body of a sheet's answer: 200, or the test fails
+// with what came.
+func liveSheetAnswer(t *testing.T, step string, rec *httptest.ResponseRecorder) []byte {
+	t.Helper()
+	if rec.Code != 200 {
+		t.Fatalf("%s: status %d:\n%s", step, rec.Code, rec.Body.String())
+	}
+	return rec.Body.Bytes()
+}
+
+// liveSheetText is the beginning of a body that is not a sheet.
+func liveSheetText(body []byte) string {
+	if len(body) > 3000 {
+		return string(body[:3000])
+	}
+	return string(body)
+}
+
+// sweepLiveFolders takes off the test box the folders earlier runs of the
+// folder test left: its own names, the folders inside them first.
+func sweepLiveFolders(t *testing.T, im *imapConn) {
+	t.Helper()
+	var left []string
+	for _, n := range listFolders(t, im) {
+		if strings.HasPrefix(n, "carrel-live-") {
+			left = append(left, n)
+		}
+	}
+	slices.SortFunc(left, func(a, b string) int { return strings.Count(b, "/") - strings.Count(a, "/") })
+	for _, n := range left {
+		if _, err := im.cmd(`DELETE "` + n + `"`); err != nil {
+			t.Logf("sweep of %s: %v", n, err)
+			continue
+		}
+		t.Logf("swept %s", n)
+	}
+}
+
+// listFolders are the folder names the server lists, as it writes them.
+func listFolders(t *testing.T, im *imapConn) []string {
+	t.Helper()
 	lines, err := im.cmd(`LIST "" "*"`)
 	if err != nil {
 		t.Fatalf("LIST: %v", err)
 	}
-	joined := strings.Join(lines, "\n")
-	if strings.Contains(joined, name) || strings.Contains(joined, renamed) {
-		t.Errorf("the folder is still on the server:\n%s", joined)
+	var out []string
+	for _, l := range lines {
+		m := listLine.FindStringSubmatch(l)
+		if m == nil {
+			continue
+		}
+		name := m[2]
+		if strings.HasPrefix(name, `"`) && strings.HasSuffix(name, `"`) && len(name) >= 2 {
+			name = strings.NewReplacer(`\"`, `"`, `\\`, `\`).Replace(name[1 : len(name)-1])
+		}
+		out = append(out, name)
 	}
+	return out
 }
 
 // menuHref is the address of a folder's menu item, by its id.

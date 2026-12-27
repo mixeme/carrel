@@ -95,6 +95,8 @@ var fixtureTypes = map[string]func() any{
 	"app-mail-delete":                     func() any { return &MailDeleteSheet{} },
 	"app-mail-files":                      func() any { return &MailFilesSheet{} },
 	"app-mail-rename":                     func() any { return &FileOpSheet{} },
+	"app-mail-move":                       func() any { return &MailFolderMoveSheet{} },
+	"app-mail-copy":                       func() any { return &MailFolderMoveSheet{} },
 	"app-mail-reply":                      func() any { return &MailSheet{} },
 	"app-mail-link":                       func() any { return &MailLinkSheet{} },
 	"app-mail-preview":                    func() any { return &MailPreviewSheet{} },

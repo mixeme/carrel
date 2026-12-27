@@ -88,6 +88,7 @@ var sheets = map[reflect.Type]bool{
 	reflect.TypeFor[view.MailSheet]():             true,
 	reflect.TypeFor[view.MailCleanSheet]():        true,
 	reflect.TypeFor[view.MailDeleteSheet]():       true,
+	reflect.TypeFor[view.MailFolderMoveSheet]():   true,
 	reflect.TypeFor[view.MailImportSheet]():       true,
 	reflect.TypeFor[view.MailFilesSheet]():        true,
 	reflect.TypeFor[view.MailAttachSheet]():       true,

@@ -220,6 +220,11 @@ func TestFixtureMail(t *testing.T) {
 	folder := url.Values{"mailbox": {"home"}, "folder": {"Стройка"}}
 	app.compare(t, "app-mail-rename/normal.json", app.h.do(get("/app/mail/rename?"+folder.Encode(), app.sess)))
 	app.compare(t, "app-mail-delete/folder.json", app.h.do(get("/app/mail/delete?"+folder.Encode(), app.sess)))
+	// The sheets of where a folder goes (s-mailbox-44, -45): the folder's own
+	// page under the sheet of its move, and the copy's sheet over the same.
+	place := url.Values{"mailbox": {"home"}, "folder": {"Стройка"}, "to": {"home/Рассылки"}}
+	app.compare(t, "app-mail-move/normal.json", app.h.do(get("/app/mail/move?"+place.Encode(), app.sess)))
+	app.compare(t, "app-mail-copy/normal.json", app.h.do(get("/app/mail/copy?"+place.Encode(), app.sess)))
 
 	// The letter (s-mailbox-6), and the menu of its head (-7): the frame's
 	// plain part with an HTML twin and attachments, already read so the three

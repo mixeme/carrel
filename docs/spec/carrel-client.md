@@ -1438,24 +1438,30 @@ Typecase (`frame2go -self`) — в 0.8.0; выбор столбцов — в 0.9
   как был, причина тревогой под To (`s-mail-17`); ушло не всем — лист итога
   (`s-mail-18`) с повтором для отвергнутых.
 
-#### `/app/mail/{mailbox}/{folder…}`, `/app/mail/rename` и `/app/mail/delete` — папка ящика
+#### `/app/mail/{mailbox}/{folder…}`, `/app/mail/rename`, `/app/mail/delete`, `/app/mail/move` и `/app/mail/copy` — папка ящика
 
 - **Вью-модели.** `MailFolderPage`; листы — `FileOpSheet` (переименование,
-  s-mailbox-41) и `MailDeleteSheet` (удаление папки, s-mailbox-42; удаление
-  писем — s-mailbox-30, -31).
+  s-mailbox-41), `MailDeleteSheet` (удаление папки, s-mailbox-42; удаление
+  писем — s-mailbox-30, -31) и `MailFolderMoveSheet` (перенос и копия папки,
+  s-mailbox-44, -45).
 - **Виджеты.** `tc-shell`, `tc-tree` (папки ящиков), `tc-head`, `tc-drop` +
   `tc-menu` («⋯» папки), `tc-bar`, `tc-list` + `tc-row--mailcols`, `tc-sheet`,
   `tc-field`, `tc-msg`.
 - **Контролы.** «⋯» папки: New folder (внутрь этой), Download as .zip, Rename
-  folder, за чертой Delete folder (s-mailbox-40); у системной папки Rename и
-  Delete выключены с причиной «Inbox is a system folder.» (s-mailbox-43). Без
-  ящика New folder в подвале рейла выключена с причиной (s-mailbox-2).
+  folder, Move, Copy, за чертой Delete folder (s-mailbox-40); у системной папки
+  Rename, Move и Delete выключены с причиной «Inbox is a system folder.»
+  (s-mailbox-43). Без ящика New folder в подвале рейла выключена с причиной
+  (s-mailbox-2).
 - **Особое.** Лист переименования стоит над списком папки: одно поле с нынешним
   именем, «Letters stay in it: only the name changes.», Rename (Enter), Cancel
   (Esc); занятое имя — отказ под полем. Лист удаления называет папку и её письма
   («2 letters go with it…»), имени не спрашивает; пустая папка — без этой строки.
-  Пункты Move, Copy и Add to album сервер не присылает, пока нет их листов и
-  продукта альбомов.
+  Листы переноса и копии — один лист с разным словом на кнопке: «Where to put
+  it» с деревом ящиков и их папок (поле `to`; сама папка выключена с «this
+  folder», не ответивший ящик — с «no reply · 8 s»), строка о письмах и
+  вложенных папках, Move или Copy (Enter), «Open the folder» без сценария,
+  Cancel (Esc); отказ ящика — тот же лист с причиной. Пункт Add to album сервер
+  не присылает, пока нет продукта альбомов.
 
 ### U-6.13 Администрирование
 

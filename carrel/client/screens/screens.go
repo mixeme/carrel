@@ -697,6 +697,16 @@ var All = []Screen{
 		Forms: func(model any) []widget.PostForm { return underForms(model.(*view.MailDeleteSheet).Under) },
 	},
 	{
+		Model:  func() any { return new(view.MailFolderMoveSheet) },
+		Frames: []string{"s-mailbox-44", "s-mailbox-45"},
+		Draw: func(model any) Root {
+			p := model.(*view.MailFolderMoveSheet)
+			return over(p.Under, mailbox.MoveSheet(p))
+		},
+		Title: func(model any) string { return string(model.(*view.MailFolderMoveSheet).Title) },
+		Forms: func(model any) []widget.PostForm { return underForms(model.(*view.MailFolderMoveSheet).Under) },
+	},
+	{
 		Model:  func() any { return new(view.MailCleanSheet) },
 		Frames: []string{"s-mailbox-31"},
 		Draw: func(model any) Root {

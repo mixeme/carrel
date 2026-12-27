@@ -206,6 +206,25 @@
           "target": "sheet"
         },
         {
+          "enabled": false,
+          "href": "/app/mail/move?folder=inbox\u0026mailbox=home",
+          "icon": "i-move",
+          "id": "mail.folder.move",
+          "label": "Move",
+          "method": "GET",
+          "reason": "Inbox is a system folder.",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/copy?folder=inbox\u0026mailbox=home",
+          "icon": "i-dup",
+          "id": "mail.folder.copy",
+          "label": "Copy",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
           "danger": true,
           "enabled": false,
           "href": "/app/mail/delete?folder=inbox\u0026mailbox=home",
