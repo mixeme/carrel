@@ -294,7 +294,10 @@ func credEnv(text string) map[string]string {
 	set("CARREL_MAILRU_MAIL_PASS", mailPass(mail, "mail.ru"))
 	set("CARREL_GOOGLE_MAIL_USER", google.get("login"))
 	set("CARREL_GOOGLE_MAIL_PASS", gpass)
-	set("CARREL_ICLOUD_MAIL_USER", icloud.get("login"))
+	// iCloud mail wants the address of the iCloud mailbox, not the Apple ID
+	// the calendars and the contacts take: the Apple ID answers «NO
+	// Authentication Failed» (28.12.2026). The file names it as «login, mail».
+	set("CARREL_ICLOUD_MAIL_USER", icloud.get("login, mail", "login"))
 	set("CARREL_ICLOUD_MAIL_PASS", ipass)
 
 	// The SelfPost relay sends Carrel's letters in the live check of S-26.

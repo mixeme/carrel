@@ -111,6 +111,7 @@ password: nc-pass
 
 # iCloud, CardDAV/CalDAV
 login: robot@example.org
+login, mail: robot@icloud.example
 app password, Carrel: qrst uvwx yzab cdef
 
 CardDAV: https://contacts.icloud.com
@@ -196,10 +197,12 @@ func TestCredentialsFileIsRead(t *testing.T) {
 
 		// The owner's own mailboxes over IMAP and SMTP: Google and iCloud
 		// take the app password of the account, Yandex and Mail.ru a mail
-		// one of their own, which this sample does not name.
+		// one of their own, which this sample does not name. iCloud mail
+		// takes the address of the iCloud mailbox under «login, mail»; the
+		// Apple ID is for the calendars and the contacts.
 		"CARREL_GOOGLE_MAIL_USER": "someone@gmail.com",
 		"CARREL_GOOGLE_MAIL_PASS": "abcdefghijklmnop",
-		"CARREL_ICLOUD_MAIL_USER": "robot@example.org",
+		"CARREL_ICLOUD_MAIL_USER": "robot@icloud.example",
 		"CARREL_ICLOUD_MAIL_PASS": "qrstuvwxyzabcdef",
 		"CARREL_YANDEX_MAIL_USER": "someone@yandex.ru",
 		"CARREL_MAILRU_MAIL_USER": "person@mail.ru",
