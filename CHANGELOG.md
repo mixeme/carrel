@@ -18,6 +18,13 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.53 — 2026-12-28
+
+**both** — The empty mentions screen says what the frame says (`mentions-5`): «No mentions. Type @ in a note, an event, a task or a card's note to name them.» How many sources answered and who did not stay in the poll's bar (the owner's decision of 16.12.2026).
+
+- The words appear when the search is over, not while it runs: «No mentions» is what a finished search found.
+- The words stand in their 580 px column, as the mailbox's empty words.
+
 ## v0.6.52 — 2026-12-28
 
 **both** — A mention in a text is read as what it names (`mentions-4`): `@[Анна Ковалёва](urn:uuid:…)` in a note is a link to the card when the card is in an address book the session has ticked and loaded, and the name of the text, not a link, when it is not — deleted, or in a book nobody looks in («This card is not in the books you look in»).

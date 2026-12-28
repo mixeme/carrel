@@ -85,7 +85,9 @@ func Screen(p *view.MentionsPage) w.Shell {
 		main = append(main, *r)
 	}
 	if p.Empty != "" && len(p.Groups) == 0 {
-		main = append(main, w.Empty{Parts: []w.EmptyPart{w.Text(p.Empty)}})
+		// The empty words stand in their 580 column, two phrases, as the
+		// mail's (mentions-5).
+		main = append(main, w.Empty{Parts: []w.EmptyPart{w.Text(p.Empty)}, Column: true})
 	}
 	shown := chosen(p.Bar.Columns)
 	for _, g := range p.Groups {

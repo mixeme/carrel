@@ -81,9 +81,10 @@ type MentionsPage struct {
 	Groups []MentionsGroup `json:"groups"`
 	// Note is the foot's line: what was not looked at, or nothing.
 	Note Text `json:"note"`
-	// Empty is the words of an empty screen (mentions-5), when no mention
-	// stands: «Nobody names … in five sources», with what did not answer and
-	// what keeps no links. Empty when some mention stands.
+	// Empty is the words of an empty screen (mentions-5), when the search is
+	// over and no mention stands: «No mentions. Type @ in a note, an event, a
+	// task or a card's note to name them.» Empty when some mention stands or
+	// the search is still running.
 	Empty   Text     `json:"empty"`
 	Actions []Action `json:"actions"`
 }

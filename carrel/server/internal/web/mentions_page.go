@@ -151,8 +151,11 @@ func (s *Server) mentionsPage(r *http.Request, c *collectionCtx, uid string, obj
 	// s-contacts-25): the choice is this screen's own cookie (columns.go).
 	page.Bar.Columns = s.columnsMenu(r, csrfField(c.sess), "mentions", card+"/mentions/columns", q, false)
 
-	if len(rows) == 0 {
-		page.Empty = text(s.mentionsEmpty(c, blob, name, snap))
+	// The empty words wait for the search to end (mentions-5 draws them under
+	// a finished poll): «No mentions» is what a search that is over found,
+	// and while it runs the bar says what it is asking.
+	if len(rows) == 0 && !snap.Running {
+		page.Empty = text(mentionsEmpty)
 	}
 	// «Write a note» is the primary button of the head (mentions-2), and the
 	// way to the timeline stands beside it: the two screens are companions.
@@ -464,31 +467,12 @@ func mentionWhyRuns(ref namedRef) view.Runs {
 	}
 }
 
-// mentionsEmpty is the frame's empty screen (mentions-5): «Nobody names Анна
-// Ковалёва in five sources. Type @ in a note, an event, a task or a card's
-// note to name her. Общий did not answer, and Архив does not keep links».
-// A source that did not answer is named, and one the server keeps no links
-// in too, when the server said so (mentions-5 draws both).
-func (s *Server) mentionsEmpty(c *collectionCtx, blob sealed.Blob, name string, snap fanout.Snapshot) string {
-	said := "Nobody names " + name + " in the " + plural(len(snap.Sources), "source") + " asked."
-	if n := failedSources(snap); n > 0 {
-		said += " " + plural(n, "source") + " did not answer."
-	}
-	said += " Type @ in a note, an event, a task or a card's note to name them."
-	return said
-}
-
-// failedSources is how many of a poll's sources did not answer (their state
-// is an error).
-func failedSources(snap fanout.Snapshot) int {
-	n := 0
-	for _, st := range snap.Sources {
-		if st.State == view.SourceUnavailable || st.State == view.SourceError {
-			n++
-		}
-	}
-	return n
-}
+// mentionsEmpty is the frame's empty screen (mentions-5): «No mentions. Type @
+// in a note, an event, a task or a card's note to name her.» The words name
+// the thing and say what to do; how many sources answered and who did not is
+// the bar's, not theirs (the owner's decision of 16.12.2026, note 274). The
+// pronoun is «them»: the card's gender is not known, as in the head's line.
+const mentionsEmpty = "No mentions. Type @ in a note, an event, a task or a card's note to name them."
 
 // mentionsRail is the screen's rail as mentions-2 draws it: the section's
 // navigation with Contacts open, the way back to the list apart under it, and

@@ -1,9 +1,11 @@
 package web_test
 
 import (
+	"net/http"
 	"net/url"
-	"strings"
 	"testing"
+
+	"github.com/emersion/go-webdav/carddav"
 
 	"carrel.dev/carrel/server/view"
 )
@@ -89,17 +91,34 @@ func TestTheMentionsScreenSaysWhoNamesThePerson(t *testing.T) {
 	}
 }
 
-// The empty screen (mentions-5) says «nobody names them» with what the search
-// asked, even when the book names nobody: not an error, not «not looked».
+// The empty screen (mentions-5) says what the frame says — «No mentions.» and
+// what to do — and nothing else: how many sources answered and who did not is
+// the bar's. A search still running says nothing yet.
 func TestTheMentionsScreenSaysWhatWasNotRead(t *testing.T) {
 	f := contactsFixture(t, false, "BEGIN:VCARD\nVERSION:4.0\nUID:ada\nFN:Ada\nEND:VCARD\n")
+	// A second book on a server that is held: the search is still running
+	// when the screen is first drawn.
+	other := searchServer(t)
+	other.AddAddressBook(carddav.AddressBook{Path: searchBook, Name: "Office"})
+	if rec := f.h.do(postForm("/app/settings/connections", f.sess, url.Values{
+		"server": {other.URL}, "login": {other.Login}, "password": {other.Password},
+	})); rec.Code != http.StatusSeeOther {
+		t.Fatalf("second connection: %d", rec.Code)
+	}
 	tickAll(t, f.h, f.sess)
+	release := other.Stall("REPORT")
+	here := f.path("contacts") + "/" + url.PathEscape("ada") + "/mentions"
+	first := decode[view.MentionsPage](t, f.h.do(get(here, f.sess)))
+	if first.Poll.TaskID == "" || !first.Poll.Running || first.Empty != "" {
+		t.Fatalf("while the search runs: poll %+v, empty %q", first.Poll, first.Empty)
+	}
+	release()
 	page := mentionsOf(t, f, "ada")
 	if len(page.Groups) != 0 || page.Empty == "" {
 		t.Fatalf("an empty screen: %d groups, empty %q", len(page.Groups), page.Empty)
 	}
-	if !strings.Contains(string(page.Empty), "Nobody names Ada") {
-		t.Errorf("the empty screen says %q", page.Empty)
+	if want := "No mentions. Type @ in a note, an event, a task or a card's note to name them."; string(page.Empty) != want {
+		t.Errorf("the empty screen says %q, want %q", page.Empty, want)
 	}
 }
 
