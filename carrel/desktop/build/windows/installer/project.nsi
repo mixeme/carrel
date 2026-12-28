@@ -1,4 +1,4 @@
-; Carrel setup (D-7, frame desktop-3): one question — whose copy this is —
+﻿; Carrel setup (D-7, frame desktop-3): one question — whose copy this is —
 ; and three answers. «Just for me» needs no administrator, «For everyone on
 ; this computer» asks for one once (the setup starts itself again, elevated),
 ; «Portable — do not install» unpacks into a folder and writes nothing outside
@@ -114,40 +114,56 @@ Function ModePage
   nsDialogs::Create 1018
   Pop $0
   ${If} $0 == error
-    Abort
+    ; The first screen could not be drawn, so nothing is chosen. A setup that
+    ; goes on with an answer the person never gave is worse than no setup: it
+    ; says so and stops (28.12.2026: the page did not open and the setup
+    ; installed itself).
+    MessageBox MB_OK|MB_ICONSTOP "The setup could not show its first screen, so it installed nothing. Run it again, or name the answer yourself: /MODE=me, /MODE=all, or /MODE=portable /FOLDER=<path> (add /S for a silent install)."
+    Quit
   ${EndIf}
 
-  ${NSD_CreateFirstRadioButton} 0 0 100% 10 "Just for me"
+  ; The three answers of the frame (desktop-3), each with what it means, in
+  ; the height its note needs: a note cut off is a note nobody reads.
+  ${NSD_CreateFirstRadioButton} 0 0 96% 10 "Just for me"
   Pop $ChoiceMe
-  ${NSD_CreateLabel} 14 10 100% 9 "Installs into your own profile. No administrator needed."
+  ${NSD_CreateLabel} 14 10 96% 14 "Installs into your own profile. No administrator needed."
   Pop $0
 
-  ${NSD_CreateAdditionalRadioButton} 0 21 100% 10 "For everyone on this computer"
+  ${NSD_CreateAdditionalRadioButton} 0 25 96% 10 "For everyone on this computer"
   Pop $ChoiceAll
-  ${NSD_CreateLabel} 14 31 100% 18 "Installs into Program Files. Asks for administrator once; each account still keeps its own data and password."
+  ${NSD_CreateLabel} 14 35 96% 27 "Installs into Program Files. Asks for administrator once; each account still keeps its own data and password."
   Pop $0
 
-  ${NSD_CreateAdditionalRadioButton} 0 51 100% 10 "Portable — do not install"
+  ${NSD_CreateAdditionalRadioButton} 0 63 96% 10 "Portable — do not install"
   Pop $ChoicePortable
-  ${NSD_CreateLabel} 14 61 100% 18 "Unpacks into a folder you choose and keeps everything inside it: the app, the server binary and your encrypted state."
+  ${NSD_CreateLabel} 14 73 96% 27 "Unpacks into a folder you choose and keeps everything inside it: the app, the server binary and your encrypted state."
   Pop $0
 
-  ${NSD_CreateText} 14 81 68% 12 ""
+  ${NSD_CreateText} 14 102 68% 13 ""
   Pop $FolderText
-  ${NSD_CreateButton} 84% 81 16% 12 "Choose…"
+  ${NSD_CreateButton} 84% 102 16% 13 "Choose…"
   Pop $ChooseButton
   ${NSD_OnClick} $ChooseButton ChooseFolder
-
-  ${NSD_CreateLabel} 0 94 100% 26 "Lose the stick, and the finder can guess your password as long as they like. The encryption holds only as well as the password: choose a long one."
-  Pop $0
-  ${NSD_CreateLabel} 0 120 100% 9 "${SIZE_MB} MB · app, server, WebView2 check"
+  ${NSD_CreateLabel} 14 116 96% 14 "Nothing is written outside this folder; move it, and Carrel moves with it."
   Pop $0
 
-${NSD_SetState} $ChoiceMe ${BST_CHECKED}
+  ${NSD_CreateLabel} 0 133 100% 27 "Lose the stick, and the finder can guess your password as long as they like. The encryption holds only as well as the password: choose a long one."
+  Pop $0
+  ${NSD_CreateLabel} 0 162 100% 14 "${SIZE_MB} MB · app, server, WebView2 check"
+  Pop $0
+
+  ${NSD_SetState} $ChoiceMe ${BST_CHECKED}
   ${NSD_SetState} $ChoiceAll ${BST_UNCHECKED}
   ${NSD_SetState} $ChoicePortable ${BST_UNCHECKED}
+  ; The button that goes on says what it does (desktop-3: «Continue»).
+  System::Call 'user32::GetDlgItem(i $HWNDPARENT, i 1) i .r0'
+  System::Call 'user32::SetWindowTextW(i r0, w "Continue")'
   ${NSD_CreateTimer} OnTick 200
   Call OnTick
+  ; The page shows itself and waits here until Continue or Cancel is pressed
+  ; (NSIS 3.13: a custom page that does not call Show is skipped, and the
+  ; setup went on with «Just for me» — 28.12.2026).
+  nsDialogs::Show
 FunctionEnd
 
 ; WhichChoice puts the chosen answer into $0: 0 just for me, 1 for everyone,
