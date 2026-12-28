@@ -1,6 +1,7 @@
 package mailbox
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -69,8 +70,12 @@ func TestDeleteFolder(t *testing.T) {
 	s.Append(t, "INBOX", plainLetter, day)
 	p, m := poolOver(t, s, 2)
 	use(t, p, "s1", m, func(c *Conn) error {
-		if err := c.DeleteFolder("Стройка"); err != nil {
+		open, err := c.DeleteFolder("Стройка")
+		if err != nil {
 			return err
+		}
+		if open {
+			t.Error("a folder that was not open on the connection was reported as open")
 		}
 		if hasFolder(c, "Стройка") {
 			t.Error("the folder is still there")
@@ -88,7 +93,7 @@ func TestDeleteFolder(t *testing.T) {
 
 // s-mailbox-42 on a server that will not delete a folder with letters in
 // it: the letters go and the folder after them. A folder with a folder
-// inside it is left as the server refused it — its letters stay.
+// inside it is not deleted, and its letters stay.
 func TestDeleteFolderWithLettersOnAStrictServer(t *testing.T) {
 	s := mailboxtest.StartStrict(t, "mix@home.example", "secret", map[string][]imap.MailboxAttr{
 		"Стройка": nil, "Стройка/Этап 1": nil,
@@ -97,8 +102,8 @@ func TestDeleteFolderWithLettersOnAStrictServer(t *testing.T) {
 	s.Append(t, "Стройка/Этап 1", plainLetter, day)
 	p, m := poolOver(t, s, 2)
 	use(t, p, "s1", m, func(c *Conn) error {
-		if err := c.DeleteFolder("Стройка"); err == nil {
-			t.Error("a folder with a folder inside it was deleted")
+		if _, err := c.DeleteFolder("Стройка"); !errors.Is(err, ErrHasChildren) {
+			t.Errorf("a folder with a folder inside it: %v, want ErrHasChildren", err)
 		}
 		page, err := c.Page("Стройка", 10)
 		if err != nil {
@@ -107,15 +112,74 @@ func TestDeleteFolderWithLettersOnAStrictServer(t *testing.T) {
 		if page.Total != 1 {
 			t.Errorf("letters of a folder that stayed = %d, want 1", page.Total)
 		}
-		if err := c.DeleteFolder("Стройка/Этап 1"); err != nil {
+		if _, err := c.DeleteFolder("Стройка/Этап 1"); err != nil {
 			return err
 		}
 		if hasFolder(c, "Стройка/Этап 1") {
 			t.Error("the folder inside is still there")
 		}
-		if err := c.DeleteFolder("Стройка"); err != nil {
+		if _, err := c.DeleteFolder("Стройка"); err != nil {
 			return err
 		}
+		if hasFolder(c, "Стройка") {
+			t.Error("the folder is still there")
+		}
+		return nil
+	})
+}
+
+// s-mailbox-42 on a server that does not refuse to delete a folder with
+// folders inside it (SoGo, 26.12.2026): the server is asked about them
+// first, and the folder is not deleted — nothing in it is touched. Left to
+// the server, it would take the folder and leave the one inside with a
+// parent that is gone.
+func TestDeleteFolderWithFoldersInsideOnAServerThatTakesIt(t *testing.T) {
+	s := mailboxtest.StartCaps(t, "mix@home.example", "secret", map[string][]imap.MailboxAttr{
+		"Стройка": nil, "Стройка/Этап 1": nil,
+	}, imap.CapSet{imap.CapIMAP4rev2: {}})
+	s.Append(t, "Стройка", plainLetter, day)
+	s.Append(t, "Стройка/Этап 1", plainLetter, day)
+	p, m := poolOver(t, s, 2)
+	use(t, p, "s1", m, func(c *Conn) error {
+		if _, err := c.DeleteFolder("Стройка"); !errors.Is(err, ErrHasChildren) {
+			t.Fatalf("a folder with a folder inside it: %v, want ErrHasChildren", err)
+		}
+		if !hasFolder(c, "Стройка") || !hasFolder(c, "Стройка/Этап 1") {
+			t.Error("a refused deletion took a folder away")
+		}
+		page, err := c.Page("Стройка/Этап 1", 10)
+		if err != nil {
+			return err
+		}
+		if page.Total != 1 {
+			t.Errorf("letters of the folder inside = %d, want 1", page.Total)
+		}
+		return nil
+	})
+}
+
+// The folder open on the connection: DeleteFolder says so, and the caller
+// closes the connection (Drop) — a server may close it with the folder
+// (SoGo), and the next request opens another.
+func TestDeleteFolderOfTheOpenFolder(t *testing.T) {
+	s := mailboxtest.StartCaps(t, "mix@home.example", "secret", map[string][]imap.MailboxAttr{"Стройка": nil}, imap.CapSet{imap.CapIMAP4rev2: {}})
+	s.Append(t, "Стройка", plainLetter, day)
+	p, m := poolOver(t, s, 2)
+	use(t, p, "s1", m, func(c *Conn) error {
+		if _, err := c.selectFolder("Стройка"); err != nil {
+			return err
+		}
+		open, err := c.DeleteFolder("Стройка")
+		if err != nil {
+			return err
+		}
+		if !open {
+			t.Error("the folder open on the connection was not reported")
+		}
+		c.Drop()
+		return nil
+	})
+	use(t, p, "s1", m, func(c *Conn) error {
 		if hasFolder(c, "Стройка") {
 			t.Error("the folder is still there")
 		}

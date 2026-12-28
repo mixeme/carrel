@@ -126,7 +126,10 @@ func MoveFolderTo(from, to *Conn, src, dst string) error {
 }
 
 // RemoveFolderTree removes a folder with the folders inside it, the deepest
-// first.
+// first. A folder the connection has selected is not deleted while it is
+// selected: the connection is moved to the Inbox before that folder goes,
+// because a server may close the connection with its selected folder (SoGo)
+// and the folders still to go would find nothing.
 func (c *Conn) RemoveFolderTree(name string) error {
 	delim, err := c.delim(name)
 	if err != nil {
@@ -143,12 +146,17 @@ func (c *Conn) RemoveFolderTree(name string) error {
 		}
 	}
 	slices.SortStableFunc(inside, func(a, b string) int { return strings.Count(b, delim) - strings.Count(a, delim) })
-	for _, f := range inside {
-		if err := c.DeleteFolder(f); err != nil {
+	for _, f := range append(inside, name) {
+		if c.selected == f {
+			if _, serr := c.selectFolder("INBOX"); serr != nil {
+				return serr
+			}
+		}
+		if _, err := c.DeleteFolder(f); err != nil {
 			return err
 		}
 	}
-	return c.DeleteFolder(name)
+	return nil
 }
 
 // children are the folders inside this one, by their full names in the order

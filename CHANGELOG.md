@@ -18,6 +18,14 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.51 — 2026-12-28
+
+**server** — Deleting a folder of a mailbox on a server that does not refuse by itself (SoGo): a folder with folders inside it is not deleted, and deleting the folder the connection has open no longer leaves the connection dead.
+
+- `Conn.DeleteFolder` asks `LIST` about the folders inside before `DELETE` and refuses with `ErrHasChildren`; the page says «not deleted» with the reason. SoGo took the folder and left the one inside with a parent that was gone.
+- After the folder the connection had selected is deleted, the connection is closed and the next request opens another (SoGo closes it with the folder). When a folder tree is removed after a move to another mailbox, the connection is moved to the Inbox before the open folder goes.
+- The live set on the SoGo test box deletes a folder with a folder inside (the refusal, both folders still there) and the folder open on the connection.
+
 ## v0.6.50 — 2026-12-26
 
 **both** — Move and Copy of a mailbox's folder: the menu's items and their sheets

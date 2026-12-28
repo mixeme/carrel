@@ -222,6 +222,12 @@ func (c *Conn) closeNet() {
 	c.pool.release()
 }
 
+// Drop closes the connection: the next request opens another. It is what a
+// caller does after DeleteFolder took the folder the connection had
+// selected: a server may close the connection with it, and what follows on
+// it would find nothing to answer.
+func (c *Conn) Drop() { c.closeNet() }
+
 // closeIfIdle closes the connection when nothing used it for IdleClose; a
 // request going on keeps it, and so does a watch: a folder a tab shows is in
 // use, and its IDLE holds the connection while the tab is open (M-4).

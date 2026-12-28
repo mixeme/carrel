@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"html"
 	"io"
 	"mime/quotedprintable"
@@ -341,41 +342,61 @@ func (c *Conn) RenameFolder(old, name string) error {
 	return c.c.Rename(old, name, nil).Wait()
 }
 
+// ErrHasChildren is a folder with folders inside it: it is not deleted, and
+// nothing in it is touched (s-mailbox-42).
+var ErrHasChildren = errors.New("mailbox: the folder has folders inside it")
+
 // DeleteFolder removes a folder of the mailbox with its letters (IMAP
-// DELETE, M-5; s-mailbox-42). A server that will not delete a folder with
-// letters in it gets them removed first — marked \Deleted and expunged —
-// and the folder deleted then. A folder with folders inside it is left as
-// the server refused it, its letters with it.
-func (c *Conn) DeleteFolder(name string) error {
-	err := c.c.Delete(name).Wait()
+// DELETE, M-5; s-mailbox-42). A folder with folders inside it is not
+// deleted, and nothing in it is touched: the server is asked about them
+// first, because a server that does not refuse such a DELETE — SoGo —
+// would take the folder and leave the ones inside it with a parent that is
+// gone (26.12.2026). A server that will not delete a folder with letters
+// in it gets them removed first — marked \Deleted and expunged — and the
+// folder deleted then.
+//
+// open says whether the folder was selected on the connection when it was
+// deleted. A server may close the connection with its selected folder
+// (SoGo does), and what follows on it would find nothing: the caller
+// closes it (Drop), and the next request opens another.
+func (c *Conn) DeleteFolder(name string) (open bool, err error) {
+	inside, err := c.hasChildren(name)
+	if err != nil {
+		return false, err
+	}
+	if inside {
+		return false, fmt.Errorf("%w: %s", ErrHasChildren, name)
+	}
+	open = c.selected == name
+	err = c.c.Delete(name).Wait()
 	if err == nil {
-		return nil
+		if open {
+			c.selected = ""
+		}
+		return open, nil
 	}
 	var ie *imap.Error
 	if !asIMAP(err, &ie) {
-		return err
-	}
-	inside, lerr := c.hasChildren(name)
-	if lerr != nil || inside {
-		return err
+		return false, err
 	}
 	if _, serr := c.selectFolder(name); serr != nil {
-		return err
+		return false, err
 	}
 	found, serr := c.c.UIDSearch(&imap.SearchCriteria{}, nil).Wait()
 	if serr != nil {
-		return err
+		return false, err
 	}
 	if all := found.AllUIDs(); len(all) > 0 {
 		if serr := c.c.Store(imap.UIDSetNum(all...), &imap.StoreFlags{Op: imap.StoreFlagsAdd, Silent: true, Flags: []imap.Flag{imap.FlagDeleted}}, nil).Close(); serr != nil {
-			return err
+			return false, err
 		}
 	}
 	if serr := c.c.Expunge().Close(); serr != nil {
-		return err
+		return false, err
 	}
 	c.selected = ""
-	return c.c.Delete(name).Wait()
+	// The folder is selected on the connection when this DELETE goes out.
+	return true, c.c.Delete(name).Wait()
 }
 
 // hasChildren says whether the mailbox holds folders inside this one.

@@ -204,6 +204,46 @@ func TestMailFolderDelete(t *testing.T) {
 	}
 }
 
+// s-mailbox-42: a folder with folders inside it is not deleted, and nothing
+// in it is touched: the folder's page says so, and both folders are there.
+// The server is not asked to delete it — one that would not refuse (SoGo,
+// 26.12.2026) would take the folder and leave the one inside with a parent
+// that is gone.
+func TestMailFolderWithFoldersInsideIsNotDeleted(t *testing.T) {
+	h, alice, _ := foldersHome(t)
+	page := folderPage(t, h, alice, "Стройка")
+	sheet := decode[view.FileOpSheet](t, h.do(get(menuItemOf(page.Menu, "mail.folder.new.in").Href, alice)))
+	form := formFields(*sheet.Form)
+	form.Set("name", "Этап 1")
+	if rec := h.do(postForm(sheet.Form.Action, alice, form)); rec.Code != 303 {
+		t.Fatalf("new folder: %d %s", rec.Code, rec.Body)
+	}
+
+	page = folderPage(t, h, alice, "Стройка")
+	del := decode[view.MailDeleteSheet](t, h.do(get(menuItemOf(page.Menu, "mail.folder.delete").Href, alice)))
+	rec := h.do(postForm(del.Form.Action, alice, formFields(del.Form)))
+	if rec.Code != 200 {
+		t.Fatalf("delete: %d %q, want the folder's page with the refusal", rec.Code, rec.Header().Get("Location"))
+	}
+	refused := decode[view.MailFolderPage](t, rec)
+	said := false
+	for _, n := range refused.Notices {
+		if strings.Contains(string(n.Title), "not deleted") && strings.Contains(string(n.Body), "folders inside it") {
+			said = true
+		}
+	}
+	if !said {
+		t.Errorf("the page does not say the folder was not deleted: %+v", refused.Notices)
+	}
+	after := folderPage(t, h, alice, "Стройка")
+	if !railHasFolder(railBox(after.Rail.Mailboxes, "home"), "Стройка") || !railHasFolder(railBox(after.Rail.Mailboxes, "home"), "Стройка/Этап 1") {
+		t.Errorf("the rail = %+v, want both folders", after.Rail.Mailboxes)
+	}
+	if len(after.Rows) != 2 {
+		t.Errorf("letters of the folder = %d, want 2", len(after.Rows))
+	}
+}
+
 // s-mailbox-40: New folder of the menu makes a folder inside this one, and
 // Download as .zip gives the letters of the folder whole, newest first.
 func TestMailFolderInsideAndZip(t *testing.T) {

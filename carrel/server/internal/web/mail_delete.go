@@ -272,8 +272,16 @@ func (s *Server) postMailDeleteFolder(w http.ResponseWriter, r *http.Request, se
 	defer cancel()
 	sess.OnEnd("mailboxes", func() { s.boxes.End(sess.ID()) })
 	err := s.boxes.Use(ctx, sess.ID(), m, func(c *mailbox.Conn) error {
-		if err := c.DeleteFolder(name); err != nil {
+		open, err := c.DeleteFolder(name)
+		if err != nil {
 			return err
+		}
+		if open {
+			// The folder was open on this connection, and a server may close
+			// the connection with it (SoGo): it is closed here, and the page
+			// that answers reads the folders on a connection of its own.
+			c.Drop()
+			return nil
 		}
 		// The rail's folders and their counts change with it: read them now.
 		folders, ferr := c.Folders()

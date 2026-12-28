@@ -287,20 +287,33 @@ func TestOwnMailboxFoldersLive(t *testing.T) {
 		}
 	}
 
-	// The sheet of the deletion: the folder inside the copy goes first, the
-	// copy after it — a folder that holds a folder is not deleted with it
-	// (the server takes the one and leaves the other: the debt in
-	// plan/server.md, «Открыто»). The sheet of the folder inside is asked for
-	// as the live layer asks it, a fragment: a page would open under it the
-	// folder the deletion takes away, and a server may drop the connection
-	// when the open folder is deleted (the same debt).
-	innerDel := liveFolderDeleteFragment(t, app, "the deletion sheet of the folder inside", "/app/mail/delete?"+url.Values{"mailbox": {"live"}, "folder": {renamed + "/" + inner}}.Encode())
+	// The copy holds a folder inside: its sheet's button does not delete it —
+	// the page of the copy answers with the refusal, and both folders are on
+	// the server (a folder that holds a folder is not deleted with it).
+	page = liveDecode[view.MailFolderPage](t, "the copy", app.get("/app/mail/live/"+url.PathEscape(renamed)))
+	del := liveFolderDeleteSheet(t, app, "the deletion sheet", page)
+	rec = app.post(del.Form.Action, url.Values{})
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "not deleted") {
+		t.Fatalf("delete the copy with the folder inside it: %d %s", rec.Code, rec.Header().Get("Location"))
+	}
+	names = listFolders(t, im)
+	for _, n := range []string{renamed, renamed + "/" + inner} {
+		if !slices.Contains(names, n) {
+			t.Fatalf("the folder %s is gone from the server: %v", n, names)
+		}
+	}
+	// The folder inside, open on the connection: its page, the sheet from the
+	// page's menu, the button — and the copy's page answers afterwards (a
+	// server may close the connection with the folder it had open).
+	inside := liveDecode[view.MailFolderPage](t, "the folder inside", app.get("/app/mail/live/"+url.PathEscape(renamed+"/"+inner)))
+	innerDel := liveFolderDeleteSheet(t, app, "the deletion sheet of the folder inside", inside)
 	redirected(t, "delete the folder inside", app.post(innerDel.Form.Action, url.Values{}))
 	page = liveDecode[view.MailFolderPage](t, "the copy", app.get("/app/mail/live/"+url.PathEscape(renamed)))
 	if page.NotRead {
 		t.Fatalf("the copy is not read after the folder inside it was deleted: %+v", page.Notices)
 	}
-	del := liveFolderDeleteSheet(t, app, "the deletion sheet", page)
+	// The copy itself, open as well.
+	del = liveFolderDeleteSheet(t, app, "the deletion sheet", page)
 	redirected(t, "delete", app.post(del.Form.Action, url.Values{}))
 	names = listFolders(t, im)
 	for _, n := range []string{name, renamed, renamed + "/" + inner} {

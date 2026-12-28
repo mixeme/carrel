@@ -401,6 +401,10 @@ func (s *Server) mailFailure(m sealed.Mailbox, err error) (view.Text, view.Text)
 		return text(fmt.Sprintf("no reply · %d s", secs)), text(fmt.Sprintf("%s did not answer in %d s.", at, secs) + rest)
 	case errors.Is(err, mailbox.ErrRefused):
 		return "password refused", text(at + " refused the saved password: " + strings.TrimPrefix(err.Error(), mailbox.ErrRefused.Error()+": ") + ". Open Connections to update it.")
+	case errors.Is(err, mailbox.ErrHasChildren):
+		// Carrel's own refusal, before the server is asked: the folder and
+		// everything in it stay.
+		return "not deleted", text("The folder has folders inside it, so it was not deleted. Delete the folders inside it first." + rest)
 	case errors.As(err, &ie):
 		return "refused", text(at + " answered " + string(ie.Type) + " " + ie.Text + "." + rest)
 	}
