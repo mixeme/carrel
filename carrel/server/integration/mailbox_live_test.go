@@ -143,10 +143,26 @@ func connectLiveMailbox(t *testing.T, m liveMailbox, address, pass string) (*liv
 	}
 	t.Logf("kept: IMAP %s:%d, SMTP %s:%d, folders %+v", box.IMAP.Host, box.IMAP.Port, box.SMTP.Host, box.SMTP.Port, box.Folders)
 
-	// The roles the server announced or the question of the rest.
+	// The roles the server announced or the question of the rest: answered
+	// as a person answers it — Save with what the question offers — so the
+	// card then says who named each folder. Nothing of it reaches the mail
+	// server: the roles live in Carrel's own record of the mailbox.
 	if loc := rec.Header().Get("Location"); strings.HasSuffix(loc, "/folders") {
 		q := liveDecode[view.MailboxFoldersPage](t, "the question of roles", app.get(loc))
 		t.Logf("asked: %s", q.Subtitle)
+		answer := url.Values{}
+		var offered []string
+		for _, set := range q.Form.Sets {
+			for _, row := range set.Rows {
+				if row.Kind != view.InputSelect {
+					continue
+				}
+				answer.Set(row.Name, string(row.Value))
+				offered = append(offered, string(row.Label)+"="+string(row.Value)+" ("+string(row.Hint)+")")
+			}
+		}
+		t.Logf("offered: %s", strings.Join(offered, "; "))
+		redirected(t, "the answer of roles", app.post(q.Form.Action, answer))
 	}
 	conns := liveDecode[view.ConnectionsPage](t, "connections", app.get("/app/settings/connections"))
 	if len(conns.Mailboxes) != 1 || conns.Mailboxes[0].SendRefused {
