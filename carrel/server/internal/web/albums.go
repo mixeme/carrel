@@ -10,11 +10,12 @@ import (
 	"carrel.dev/carrel/server/view"
 )
 
-// An album is a task with links (docs/plan/server.md, «Альбомы»; the owner's
-// decision of 27.12.2026, note 288): the task itself is the album, and its
-// links are its material. Album-ness is the task's own, not a mark on a
-// collection: an album lies in any collection that holds tasks. A link leads
-// from the album down to the material, so nothing in the material changes.
+// An album is a task that carries Carrel's own field — the colour of its
+// theme mark — and its links are its material (docs/plan/server.md, «Альбомы»;
+// the owner's decisions of 27.12.2026, note 288, and 28.12.2026). Album-ness
+// is the task's own, not a mark on a collection: an album lies in any
+// collection that holds tasks. A link leads from the album down to the
+// material, so nothing in the material changes.
 
 // album is one album of a list marked as albums.
 type album struct {
@@ -43,6 +44,14 @@ type albumLink struct {
 // albumColourProp is the album's own colour. Carrel writes it; the server
 // keeps it as any other property of the record (S-7).
 const albumColourProp = "X-CARREL-ALBUM-COLOR"
+
+// isAlbum says whether a task is an album: it carries Carrel's own field,
+// the colour of its theme mark. A task that only has the standard's links is
+// not an album — another client writes RELATED-TO;RELTYPE=CHILD on a parent
+// task with subtasks, and that task stays a task.
+func isAlbum(obj *model.Object) bool {
+	return strings.TrimSpace(firstValue(obj, albumColourProp)) != ""
+}
 
 // albumOf reads a task as an album: its title, its colour
 // and its links. A link that does not lead to material is not material: a
@@ -117,9 +126,9 @@ func albumCollections(blob sealed.Blob) []origin {
 	return out
 }
 
-// albumsOf reads the tasks of one collection as albums: every task of it, in
-// the order the server gave them. It is the whole read of the list's tasks,
-// kept by the session as any other (S-4.2).
+// albumsOf reads the albums of one collection: the tasks that carry Carrel's
+// own field, in the order the server gave them. It is the whole read of the
+// list's tasks, kept by the session as any other (S-4.2).
 func (c *collectionCtx) albumsOf(ctx context.Context) ([]album, []cal.Unreadable, error) {
 	objs, bad, err := c.calQuery(ctx, recordKinds["tasks"].component, nil, nil)
 	if err != nil {
@@ -127,7 +136,9 @@ func (c *collectionCtx) albumsOf(ctx context.Context) ([]album, []cal.Unreadable
 	}
 	out := make([]album, 0, len(objs))
 	for _, o := range objs {
-		out = append(out, albumOf(o))
+		if isAlbum(o) {
+			out = append(out, albumOf(o))
+		}
 	}
 	return out, bad, nil
 }

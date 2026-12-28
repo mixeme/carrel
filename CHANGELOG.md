@@ -18,6 +18,10 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.55 — 2026-12-28
+
+**server** — An album is a task that carries Carrel's own field, `X-CARREL-ALBUM-COLOR`, the colour of its theme mark (the owner's decision of 28.12.2026). A task that only has the standard's links is not an album: another client writes `RELATED-TO;RELTYPE=CHILD` on a parent task with subtasks, and that task stays a task.
+
 ## v0.6.54 — 2026-12-28
 
 **server** — The mark that made a list of tasks a list of albums is gone (Typecase's note 288, the owner's decision of 27.12.2026): an album is a task with links, wherever it lies, and no list leaves the Tasks section.

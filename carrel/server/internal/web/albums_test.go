@@ -82,3 +82,24 @@ func TestAlbumsAreReadFromEveryListOfTasks(t *testing.T) {
 		t.Errorf("the collections albums are read from = %v", paths)
 	}
 }
+
+// An album is the task that carries Carrel's own field (the owner's decision
+// of 28.12.2026): the colour of its theme mark. A task with the standard's
+// links and no field is another client's task — a parent with subtasks — and
+// is no album.
+func TestAnAlbumIsTheTaskWithCarrelsField(t *testing.T) {
+	withField := albumTask(t, "UID:album-1", "DTSTAMP:20261225T120000Z", "SUMMARY:Ремонт офиса",
+		"X-CARREL-ALBUM-COLOR:#4A6B52", "RELATED-TO;RELTYPE=CHILD:event-1")
+	if !isAlbum(withField) {
+		t.Error("a task with Carrel's field is not an album")
+	}
+	parent := albumTask(t, "UID:parent-1", "DTSTAMP:20261225T120000Z", "SUMMARY:Подготовить выставку",
+		"RELATED-TO;RELTYPE=CHILD:sub-1", "RELATED-TO;RELTYPE=CHILD:sub-2", "RELATED-TO;RELTYPE=CHILD:sub-3")
+	if isAlbum(parent) {
+		t.Error("a parent task with subtasks is taken for an album")
+	}
+	plain := albumTask(t, "UID:t1", "DTSTAMP:20261225T120000Z", "SUMMARY:Buy milk")
+	if isAlbum(plain) {
+		t.Error("a plain task is taken for an album")
+	}
+}
