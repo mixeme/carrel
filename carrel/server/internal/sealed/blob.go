@@ -295,7 +295,10 @@ type Connection struct {
 }
 
 // Collection is one catalog entry. Path is the address on the server, the key
-// everything else binds to (S-6.1); Name is only a label.
+// everything else binds to (S-6.1); Name is only a label. A blob written while
+// a list could be marked as albums carries an "album" key on an entry; it is
+// not read — album-ness is the task's own (the owner's decision of 27.12.2026,
+// note 288).
 type Collection struct {
 	AccountID       string      `json:"accountID"`
 	Path            string      `json:"path"`
@@ -309,12 +312,6 @@ type Collection struct {
 	// Gone marks an entry re-discovery no longer found and the person applied
 	// (S-6.1). It stays so a selection holding it says gone (C-8.2).
 	Gone bool `json:"gone,omitempty"`
-	// Album marks a task list that holds albums: every task in it is an album
-	// (docs/plan/server.md, «Альбомы»; the owner's decision of 25.12.2026).
-	// Carrel's own mark, like the ticks: nothing of it is on the server, and
-	// it stays with the entry through re-discovery and a move. A blob written
-	// before this field reads as no mark.
-	Album bool `json:"album,omitempty"`
 	// Feed marks a subscription answered as a collection; never stored.
 	Feed bool `json:"-"`
 	// Twin marks a collection whose connection holds another under the same
@@ -360,39 +357,6 @@ func (c Collection) Has(k view.Kind) bool {
 		}
 	}
 	return false
-}
-
-// Holds reports whether the collection is listed under kind k: it holds
-// records of that kind, and it is not a list marked as albums — such a list
-// leaves the Tasks section for Albums (docs/plan/server.md, «Альбомы»).
-func (c Collection) Holds(k view.Kind) bool {
-	return c.Has(k) && !(c.Album && k == view.KindTask)
-}
-
-// TasksOnly reports whether the collection holds tasks and nothing else: the
-// only kind of list that can hold albums (the owner's decision of 25.12.2026).
-func (c Collection) TasksOnly() bool {
-	if len(c.Kinds) == 0 {
-		return false
-	}
-	for _, k := range c.Kinds {
-		if k != view.KindTask {
-			return false
-		}
-	}
-	return true
-}
-
-// AlbumLists returns the live collections marked as albums, in catalog
-// order.
-func (b Blob) AlbumLists() []Collection {
-	var out []Collection
-	for _, c := range b.Collections {
-		if c.Album && !c.Gone {
-			out = append(out, c)
-		}
-	}
-	return out
 }
 
 // Selection is one tick of the combined view or the files root, bound to the

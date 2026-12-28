@@ -7,11 +7,13 @@ import (
 	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/internal/provider/cal"
 	"carrel.dev/carrel/server/internal/sealed"
+	"carrel.dev/carrel/server/view"
 )
 
-// An album is a task of a list marked as albums (sealed.Collection.Album;
-// docs/plan/server.md, «Альбомы»; the owner's decision of 25.12.2026): the
-// task itself is the album, and its links are its material. A link leads
+// An album is a task with links (docs/plan/server.md, «Альбомы»; the owner's
+// decision of 27.12.2026, note 288): the task itself is the album, and its
+// links are its material. Album-ness is the task's own, not a mark on a
+// collection: an album lies in any collection that holds tasks. A link leads
 // from the album down to the material, so nothing in the material changes.
 
 // album is one album of a list marked as albums.
@@ -42,7 +44,7 @@ type albumLink struct {
 // keeps it as any other property of the record (S-7).
 const albumColourProp = "X-CARREL-ALBUM-COLOR"
 
-// albumOf reads a task of a marked list as an album: its title, its colour
+// albumOf reads a task as an album: its title, its colour
 // and its links. A link that does not lead to material is not material: a
 // RELATED-TO that is not a child, and a LINK whose relation is not
 // «related».
@@ -99,11 +101,15 @@ func paramOf(v model.RawValue, name string) string {
 	return ""
 }
 
-// albumLists are the lists marked as albums, each with its connection, in
-// catalog order.
-func albumLists(blob sealed.Blob) []origin {
+// albumCollections are the collections albums are read from: every live
+// collection that holds tasks, each with its connection, in catalog order. No
+// mark says which: a task with links is an album wherever it lies.
+func albumCollections(blob sealed.Blob) []origin {
 	var out []origin
-	for _, col := range blob.AlbumLists() {
+	for _, col := range blob.Collections {
+		if col.Gone || !col.Has(view.KindTask) {
+			continue
+		}
 		if conn, ok := blob.Connection(col.AccountID); ok && !conn.Feed {
 			out = append(out, origin{conn: conn, col: col})
 		}
@@ -111,8 +117,8 @@ func albumLists(blob sealed.Blob) []origin {
 	return out
 }
 
-// albumsOf reads the albums of one marked list: every task of it, in the
-// order the server gave them. It is the whole read of the list's tasks,
+// albumsOf reads the tasks of one collection as albums: every task of it, in
+// the order the server gave them. It is the whole read of the list's tasks,
 // kept by the session as any other (S-4.2).
 func (c *collectionCtx) albumsOf(ctx context.Context) ([]album, []cal.Unreadable, error) {
 	objs, bad, err := c.calQuery(ctx, recordKinds["tasks"].component, nil, nil)

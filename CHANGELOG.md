@@ -18,6 +18,14 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.54 — 2026-12-28
+
+**server** — The mark that made a list of tasks a list of albums is gone (Typecase's note 288, the owner's decision of 27.12.2026): an album is a task with links, wherever it lies, and no list leaves the Tasks section.
+
+- A list of tasks stays a task list: its tasks stand in the combined list, the rail has a row of it, and it opens under `/app/tasks`.
+- Albums are read from every collection that holds tasks. A blob written with the mark opens as an ordinary list and does not carry it any more.
+- The mockup's copy moves to Typecase `7b4d003` (note 288): the frames of the Albums entry — `s-album-4` with the fork «In a CalDAV collection» / «In a folder on WebDAV», `s-album-22`, `s-album-24`…`-27`.
+
 ## v0.6.53 — 2026-12-28
 
 **both** — The empty mentions screen says what the frame says (`mentions-5`): «No mentions. Type @ in a note, an event, a task or a card's note to name them.» How many sources answered and who did not stay in the poll's bar (the owner's decision of 16.12.2026).

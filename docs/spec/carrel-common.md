@@ -632,7 +632,7 @@ C-11. Поля до, между и после файлов разбираютс�
 версией печатает в страницу отрисовщик клиента (`document`). Заголовки
 безопасности (C-11) — те же, что у страниц.
 
-**Адреса кадров, которых ещё нет в таблице.** Макет пина `d2272f6` несёт кадры-кандидаты раздела «Альбомы» (7.25); серверной части у них нет, и строки таблицы появятся вместе с ней: `/app/albums`, `/app/albums/new`, `/app/albums/{account}/{col}/{uid}`, `/app/albums/{account}/{col}/{uid}/add`, `/app/albums/{account}/{col}/{uid}/arrange`, `/app/albums/{account}/{col}/{uid}/copy`, `/app/albums/{account}/{col}/{uid}/delete`, `/app/albums/{account}/{col}/{uid}/edit`, `/app/albums/{account}/{col}/{uid}/move`, `/app/contacts/radicale/komanda/{uid}/albums`.
+**Адреса кадров, которых ещё нет в таблице.** Макет пина `7b4d003` несёт кадры-кандидаты раздела «Альбомы» (7.25); серверной части у них нет, и строки таблицы появятся вместе с ней: `/app/albums`, `/app/albums/new`, `/app/albums/{account}/{col}/{uid}`, `/app/albums/{account}/{col}/{uid}/add`, `/app/albums/{account}/{col}/{uid}/arrange`, `/app/albums/{account}/{col}/{uid}/copy`, `/app/albums/{account}/{col}/{uid}/delete`, `/app/albums/{account}/{col}/{uid}/edit`, `/app/albums/{account}/{col}/{uid}/move`, `/app/contacts/radicale/komanda/{uid}/albums`.
 
 ---
 

@@ -316,7 +316,9 @@ input.tc-tickrow__tick.tc-tickrow__tick:checked{background:var(--tc-ink);border:
 /* Корень файлов — навигация, не единый вид: значок раздела вместо сборной
    полоски. Флажок трёхпозиционный: отмеченные хранилища и есть корень. */
 .tc-tickrow.is-root{grid-template-columns:12px 13px minmax(3.5em,1fr);margin-bottom:2px}
-.tc-tickrow.is-root > svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.3;
+/* Значок вместо полоски — у корня и у папки, у которой нет цвета (задача Carrel 331). */
+.tc-tickrow:has(> svg){grid-template-columns:12px 13px minmax(3.5em,1fr)}
+.tc-tickrow > svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.3;
   fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 /* Чужая лента: цвет из адреса, полоска штрихованная. Штриховку знает
    сама полоска — она же стоит в таблице подключений. */
@@ -38302,35 +38304,290 @@ Read  2 min ago · changed on server 3 days ago</div>
   <div class="frame" data-frame="s-album-4" data-screen="/app/albums/new">
     <div class="frame-label"><span>Альбом · создание</span><span class="frag">кандидат</span><i>лист из New album</i></div>
     <div class="tc-root tc-root--on-bg tc-root--pad14">
-      <form class="tc-sheet tc-sheet--w480" action="/app/albums/new" method="post">
+            <form class="tc-sheet tc-sheet--w480" id="new-album-sheet" action="/app/albums/new" method="post">
         <div class="tc-sheet__head">
-        <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
-        <b class="tc-sheet__title">New album</b>
+          <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
+          <b class="tc-sheet__title">New album</b>
+          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">nextcloud</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=list&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" href="/app/albums/new?in=list&amp;on=radicale" data-tc-swap="new-album-sheet" role="menuitem">radicale · vps</a><a class="tc-menu__item" role="menuitem" title="davloom is off on this instance." aria-disabled="true">davloom</a></div></details>
         </div>
         <div class="tc-sheet__body">
-          <div class="tc-field tc-field--w100"><label>In which collection</label>
-                <details class="tc-drop"><summary class="tc-in is-pick tc-in--t12-fill" title="In which collection"><span class="tc-mark" data-tc-colour="#4A6B52"></span>nextcloud · Альбомы</summary><div class="tc-menu is-pop is-right tc-menu--w290">
-                  <label class="is-on tc-menu__item"><input class="tc-seg__box" type="radio" role="menuitemradio" name="into" value="nextcloud/albumy" checked><span class="tc-mark" data-tc-colour="#4A6B52"></span>nextcloud · Альбомы</label>
-                  <label class="tc-menu__item"><input class="tc-seg__box" type="radio" role="menuitemradio" name="into" value="radicale/albumy"><span class="tc-mark" data-tc-colour="#6B4E7A"></span>radicale · vps · Альбомы</label>
-                </div></details></div>
+          <div class="tc-field tc-field--w100"><label>Where to keep it</label>
+            <span class="tc-seg tc-seg--start" role="group"><a class="is-on tc-seg__opt" href="/app/albums/new?in=list" data-tc-swap="new-album-sheet" aria-current="true">In a CalDAV collection</a><a class="tc-seg__opt" href="/app/albums/new?in=folder" data-tc-swap="new-album-sheet">In a folder on WebDAV</a></span></div>
+          <div class="tc-rubric">In which collection</div>
+          <div class="tc-tree">
+            <label class="tc-tree__row"><input class="tc-tree__box" type="radio" name="into" value="nextcloud/dela" data-tc-href="/app/albums/new?in=list&amp;on=nextcloud&amp;into=nextcloud/dela" data-tc-swap="new-album-sheet"><span class="tc-mark" data-tc-colour="#4A6B52"></span>Дела</label>
+            <label class="tc-tree__row"><input class="tc-tree__box" type="radio" name="into" value="nextcloud/rabota" data-tc-href="/app/albums/new?in=list&amp;on=nextcloud&amp;into=nextcloud/rabota" data-tc-swap="new-album-sheet"><span class="tc-mark" data-tc-colour="#3F6E8C"></span>Работа</label>
+            <label class="is-on tc-tree__row"><input class="tc-tree__box" type="radio" name="into" value="nextcloud/albumy" checked data-tc-href="/app/albums/new?in=list&amp;on=nextcloud&amp;into=nextcloud/albumy" data-tc-swap="new-album-sheet"><span class="tc-mark" data-tc-colour="#4A6B52"></span>Альбомы</label>
+          </div>
           <div class="tc-field tc-field--w100"><label>Name</label>
-                <input class="tc-in is-focus" type="text" name="name" value="Казань" aria-label="Name"></div>
+            <input class="tc-in is-focus" type="text" name="name" value="Казань" aria-label="Name"></div>
           <div class="tc-field tc-field--w100"><label>Colour</label>
-                <span class="tc-line tc-line--normal tc-field__swatches">
-                  <label data-tc-colour="#4A6B52" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#4A6B52" aria-label="#4A6B52"></label>
-                  <label data-tc-colour="#3F6E8C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#3F6E8C" aria-label="#3F6E8C"></label>
-                  <label data-tc-colour="#6B4E7A" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#6B4E7A" aria-label="#6B4E7A" checked></label>
-                  <label data-tc-colour="#A05A2C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#A05A2C" aria-label="#A05A2C"></label>
-                  <label data-tc-colour="#8C6239" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#8C6239" aria-label="#8C6239"></label>
-                  <label data-tc-colour="#9A9280" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#9A9280" aria-label="#9A9280"></label>
-                </span>
-                <span class="tc-field__hint tc-field__hint--t11-dusty">The mark goes on the album's row in the rail and its name line.</span></div>
+          <span class="tc-line tc-line--normal tc-field__swatches">
+            <label data-tc-colour="#4A6B52" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#4A6B52" aria-label="#4A6B52"></label>
+            <label data-tc-colour="#3F6E8C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#3F6E8C" aria-label="#3F6E8C"></label>
+            <label data-tc-colour="#6B4E7A" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#6B4E7A" aria-label="#6B4E7A" checked></label>
+            <label data-tc-colour="#A05A2C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#A05A2C" aria-label="#A05A2C"></label>
+            <label data-tc-colour="#8C6239" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#8C6239" aria-label="#8C6239"></label>
+            <label data-tc-colour="#9A9280" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#9A9280" aria-label="#9A9280"></label>
+          </span>
+            <span class="tc-field__hint tc-field__hint--t11-dusty">The mark goes on the album's row in the rail and its name line.</span></div>
         </div>
         <div class="tc-sheet__foot"><button class="tc-btn is-primary" type="submit">Create</button><kbd class="tc-kbd">Enter</kbd><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="#">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
       </form>
     </div>
   </div>
-  <figcaption><b>Создание: коллекция, имя и цвет метки.</b> «New album» — плюс в подвале рейла; лист спрашивает, в какой коллекции жить альбому, имя и цвет — как New calendar (сервер → имя → цвет). «Create» заводит альбом и открывает его; занятое имя — отказом под строкой, как у папки.</figcaption>
+  <figcaption><b>Создание: где будет жить альбом.</b> Первый вопрос листа — где хранить: в коллекции CalDAV или в папке на WebDAV; от него зависит, что покажет дерево — коллекции подключения с их метками или папки хранилища. Альбом — задача VTODO со ссылками; в Задачах она не показывается, коллекция остаётся.</figcaption>
+</figure>
+<figure style="flex:1 1 330px">
+  <div class="frame" data-frame="s-album-22">
+    <div class="frame-label"><span>Альбом · создание</span><span class="frag">кандидат</span><i>лист из New album, хранить негде</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+            <form class="tc-sheet tc-sheet--w480" action="/app/albums/new" method="post">
+        <div class="tc-sheet__head">
+          <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
+          <b class="tc-sheet__title">New album</b>
+        </div>
+        <div class="tc-sheet__body">
+          <div class="tc-msg tc-msg--flush">There is nowhere to keep albums: connect an account that holds tasks or files first.</div>
+        </div>
+        <div class="tc-sheet__foot"><a class="tc-btn is-primary" href="/app/settings/connections/new"><svg viewBox="0 0 24 24"><use href="#i-server"/></svg>Connect account</a><kbd class="tc-kbd">Enter</kbd><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="#">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+      </form>
+    </div>
+  </div>
+  <figcaption><b>New album, когда хранить негде.</b> Ни одной коллекции, которая держит задачи, ни одной папки WebDAV: полей нет, лист говорит, почему, и ведёт в тот же диалог подключения, что кнопка в рейле, — как лист New note, когда писать некуда, и лист New calendar, когда календари держать негде.</figcaption>
+</figure>
+<figure style="flex:1 1 330px">
+  <div class="frame" data-frame="s-album-24" data-screen="/app/albums/new">
+    <div class="frame-label"><span>Альбом · создание</span><span class="frag">кандидат</span><i>лист из New album, папка на WebDAV</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <form class="tc-sheet tc-sheet--w480" id="new-album-sheet" action="/app/albums/new" method="post">
+        <div class="tc-sheet__head">
+          <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
+          <b class="tc-sheet__title">New album</b>
+          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=folder&amp;on=sftpgo" data-tc-swap="new-album-sheet" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/albums/new?in=folder&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="davloom is off on this instance." aria-disabled="true">davloom</a></div></details>
+        </div>
+        <div class="tc-sheet__body">
+          <div class="tc-field tc-field--w100"><label>Where to keep it</label>
+            <span class="tc-seg tc-seg--start" role="group"><a class="tc-seg__opt" href="/app/albums/new?in=list" data-tc-swap="new-album-sheet">In a CalDAV collection</a><a class="is-on tc-seg__opt" href="/app/albums/new?in=folder" data-tc-swap="new-album-sheet" aria-current="true">In a folder on WebDAV</a></span></div>
+          <div class="tc-rubric">In which folder <button class="tc-btn is-sm" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>New folder</button></div>
+          <div class="tc-tree">
+            <label class="tc-tree__row"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents" data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>Documents</label>
+            <label class="is-on tc-tree__row tc-tree__row--padl22" data-part="children"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents/albums" checked data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents/albums" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>albums</label>
+            <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents/carrel" data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents/carrel" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>carrel</label>
+            <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents/attachments" data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents/attachments" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>attachments</label>
+            <label class="tc-tree__row tc-tree__row--op-55"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/public" disabled><svg><use href="#i-file"/></svg>Public <span class="tc-badge tc-push">read-only</span></label>
+          </div>
+          <div class="tc-field tc-field--w100"><label>Name</label>
+            <input class="tc-in is-focus" type="text" name="name" value="Казань" aria-label="Name">
+            <span class="tc-field__hint tc-field__hint--t11-dusty">On WebDAV the album is a file: <span class="tc-mono">Казань.ics</span> in the folder you chose.</span></div>
+          <div class="tc-field tc-field--w100"><label>Colour</label>
+          <span class="tc-line tc-line--normal tc-field__swatches">
+            <label data-tc-colour="#4A6B52" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#4A6B52" aria-label="#4A6B52"></label>
+            <label data-tc-colour="#3F6E8C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#3F6E8C" aria-label="#3F6E8C"></label>
+            <label data-tc-colour="#6B4E7A" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#6B4E7A" aria-label="#6B4E7A" checked></label>
+            <label data-tc-colour="#A05A2C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#A05A2C" aria-label="#A05A2C"></label>
+            <label data-tc-colour="#8C6239" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#8C6239" aria-label="#8C6239"></label>
+            <label data-tc-colour="#9A9280" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#9A9280" aria-label="#9A9280"></label>
+          </span>
+            <span class="tc-field__hint tc-field__hint--t11-dusty">The mark goes on the album's row in the rail and its name line.</span></div>
+        </div>
+        <div class="tc-sheet__foot"><button class="tc-btn is-primary" type="submit">Create</button><kbd class="tc-kbd">Enter</kbd><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="#">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+      </form>
+    </div>
+  </div>
+  <figcaption><b>Тот же лист, ветка на папку.</b> В шапке — хранилище, в теле — его папки: альбом ложится файлом <code>.ics</code> в выбранную папку, имя файла — имя альбома. Папки нет — «New folder» рядом с рубрикой заводит её на месте, как в листах файлов. Папка только для чтения выключена с причиной.</figcaption>
+</figure>
+<figure style="flex:1 1 330px">
+  <div class="frame" data-frame="s-album-25" data-screen="/app/albums/new">
+    <div class="frame-label"><span>Альбом · папка на WebDAV</span><span class="frag">кандидат</span><i>дополнительный кадр: New folder в листе New album</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <form class="tc-sheet tc-sheet--w480" id="new-album-sheet" action="/app/albums/new" method="post">
+        <div class="tc-sheet__head">
+          <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
+          <b class="tc-sheet__title">New album</b>
+          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=folder&amp;on=sftpgo" data-tc-swap="new-album-sheet" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/albums/new?in=folder&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="davloom is off on this instance." aria-disabled="true">davloom</a></div></details>
+        </div>
+        <div class="tc-sheet__body">
+          <div class="tc-field tc-field--w100"><label>Where to keep it</label>
+            <span class="tc-seg tc-seg--start" role="group"><a class="tc-seg__opt" href="/app/albums/new?in=list" data-tc-swap="new-album-sheet">In a CalDAV collection</a><a class="is-on tc-seg__opt" href="/app/albums/new?in=folder" data-tc-swap="new-album-sheet" aria-current="true">In a folder on WebDAV</a></span></div>
+          <div class="tc-rubric">In which folder</div>
+          <div class="tc-line tc-line--normal"><input class="tc-in is-focus tc-in--fill" type="text" name="folder" value="albums" aria-label="Name of the new folder"><button class="tc-btn is-sm is-primary" type="submit" formaction="/app/albums/folders/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents">Create</button><button class="tc-btn is-sm" type="button">Cancel</button></div>
+          <div class="tc-msg is-alert tc-msg--flush-top2">There is a folder called «albums» in Documents already. Choose another name.</div>
+          <div class="tc-tree">
+            <label class="is-on tc-tree__row"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents" checked data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>Documents</label>
+            <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents/albums" data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents/albums" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>albums</label>
+            <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents/carrel" data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents/carrel" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>carrel</label>
+            <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents/attachments" data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents/attachments" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>attachments</label>
+            <label class="tc-tree__row tc-tree__row--op-55"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/public" disabled><svg><use href="#i-file"/></svg>Public <span class="tc-badge tc-push">read-only</span></label>
+          </div>
+          <div class="tc-field tc-field--w100"><label>Name</label>
+            <input class="tc-in is-focus" type="text" name="name" value="Казань" aria-label="Name">
+            <span class="tc-field__hint tc-field__hint--t11-dusty">On WebDAV the album is a file: <span class="tc-mono">Казань.ics</span> in the folder you chose.</span></div>
+          <div class="tc-field tc-field--w100"><label>Colour</label>
+          <span class="tc-line tc-line--normal tc-field__swatches">
+            <label data-tc-colour="#4A6B52" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#4A6B52" aria-label="#4A6B52"></label>
+            <label data-tc-colour="#3F6E8C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#3F6E8C" aria-label="#3F6E8C"></label>
+            <label data-tc-colour="#6B4E7A" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#6B4E7A" aria-label="#6B4E7A" checked></label>
+            <label data-tc-colour="#A05A2C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#A05A2C" aria-label="#A05A2C"></label>
+            <label data-tc-colour="#8C6239" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#8C6239" aria-label="#8C6239"></label>
+            <label data-tc-colour="#9A9280" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#9A9280" aria-label="#9A9280"></label>
+          </span>
+            <span class="tc-field__hint tc-field__hint--t11-dusty">The mark goes on the album's row in the rail and its name line.</span></div>
+        </div>
+        <div class="tc-sheet__foot"><button class="tc-btn is-primary" type="submit">Create</button><kbd class="tc-kbd">Enter</kbd><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="#">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+      </form>
+    </div>
+  </div>
+  <figcaption><b>Папка для альбомов заводится в том же листе.</b> «New folder» спрашивает имя строкой над деревом, в той папке, что выбрана; Create заводит её и сразу выбирает. Отказ — сообщением под строкой: имя занято.</figcaption>
+</figure>
+<figure style="flex:1 1 330px">
+  <div class="frame" data-frame="s-album-27" data-screen="/app/albums/new">
+    <div class="frame-label"><span>Альбом · создание</span><span class="frag">кандидат</span><i>дополнительный кадр: имя файла занято</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <form class="tc-sheet tc-sheet--w480" id="new-album-sheet" action="/app/albums/new" method="post">
+        <div class="tc-sheet__head">
+          <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
+          <b class="tc-sheet__title">New album</b>
+          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=folder&amp;on=sftpgo" data-tc-swap="new-album-sheet" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/albums/new?in=folder&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="davloom is off on this instance." aria-disabled="true">davloom</a></div></details>
+        </div>
+        <div class="tc-sheet__body">
+          <div class="tc-field tc-field--w100"><label>Where to keep it</label>
+            <span class="tc-seg tc-seg--start" role="group"><a class="tc-seg__opt" href="/app/albums/new?in=list" data-tc-swap="new-album-sheet">In a CalDAV collection</a><a class="is-on tc-seg__opt" href="/app/albums/new?in=folder" data-tc-swap="new-album-sheet" aria-current="true">In a folder on WebDAV</a></span></div>
+          <div class="tc-rubric">In which folder <button class="tc-btn is-sm" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>New folder</button></div>
+          <div class="tc-tree">
+            <label class="tc-tree__row"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents" data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>Documents</label>
+            <label class="is-on tc-tree__row tc-tree__row--padl22" data-part="children"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents/albums" checked data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents/albums" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>albums</label>
+            <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents/carrel" data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents/carrel" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>carrel</label>
+            <label data-part="children" class="tc-tree__row tc-tree__row--padl22"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/documents/attachments" data-tc-href="/app/albums/new?in=folder&amp;on=sftpgo&amp;into=sftpgo/documents/attachments" data-tc-swap="new-album-sheet"><svg><use href="#i-file"/></svg>attachments</label>
+            <label class="tc-tree__row tc-tree__row--op-55"><input class="tc-tree__box" type="radio" name="into" value="sftpgo/public" disabled><svg><use href="#i-file"/></svg>Public <span class="tc-badge tc-push">read-only</span></label>
+          </div>
+          <div class="tc-field tc-field--w100"><label>Name</label>
+            <input class="tc-in is-focus" type="text" name="name" value="Казань" aria-label="Name">
+            <span class="tc-field__hint tc-field__hint--t11-dusty">On WebDAV the album is a file: <span class="tc-mono">Казань.ics</span> in the folder you chose.</span></div>
+          <div class="tc-msg is-alert tc-msg--flush">There is a file called «Казань.ics» in albums already. Choose another name.</div>
+          <div class="tc-field tc-field--w100"><label>Colour</label>
+          <span class="tc-line tc-line--normal tc-field__swatches">
+            <label data-tc-colour="#4A6B52" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#4A6B52" aria-label="#4A6B52"></label>
+            <label data-tc-colour="#3F6E8C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#3F6E8C" aria-label="#3F6E8C"></label>
+            <label data-tc-colour="#6B4E7A" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#6B4E7A" aria-label="#6B4E7A" checked></label>
+            <label data-tc-colour="#A05A2C" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#A05A2C" aria-label="#A05A2C"></label>
+            <label data-tc-colour="#8C6239" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#8C6239" aria-label="#8C6239"></label>
+            <label data-tc-colour="#9A9280" class="tc-field__swatch"><input class="tc-seg__box" type="radio" name="colour" value="#9A9280" aria-label="#9A9280"></label>
+          </span>
+            <span class="tc-field__hint tc-field__hint--t11-dusty">The mark goes on the album's row in the rail and its name line.</span></div>
+        </div>
+        <div class="tc-sheet__foot"><button class="tc-btn is-primary" type="submit">Create</button><kbd class="tc-kbd">Enter</kbd><span class="tc-push tc-line tc-line--normal"><a class="tc-btn" href="#">Cancel</a><kbd class="tc-kbd">Esc</kbd></span></div>
+      </form>
+    </div>
+  </div>
+  <figcaption><b>Имя файла занято.</b> На WebDAV альбом — файл, и файл с таким именем в папке уже лежит: Carrel не перезаписывает его, а отказывает под полем имени. Лист остаётся с набранным.</figcaption>
+</figure>
+<figure style="flex:1 1 330px">
+  <div class="frame" data-frame="s-album-26" data-screen="/app/albums">
+  <div class="frame-label"><span>Открытие раздела · альбомы в папке</span><span class="frag">кандидат</span><i>/app/albums</i></div>
+  <div class="tc-root tc-shell">
+    <div class="tc-top">
+      <div class="tc-brand"><svg class="tc-brand__logo" viewBox="4.79 -31.36 291.08 116.63" role="img" aria-label="Carrel"><use href="#logo-word" class="tc-logo__word"/><use href="#logo-shade" class="tc-logo__shade"/></svg></div>
+      <div class="tc-search" role="search"><svg width="13" height="13" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-search"/></svg><input class="tc-q" type="search" placeholder="Search everything…" aria-label="Search everything…"></div>
+      <div class="tc-top__actions">
+        <span class="tc-split"><button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-quill"/></svg>New note</button><button class="tc-btn is-primary" type="button" title="More to create" aria-label="More to create"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button></span>
+        <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg>2 min ago</button>
+        <button class="tc-usermenu" type="button">mix<svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="tc-shell__body">
+      <div class="tc-shell__rail">
+        <div class="tc-nav">
+          <a class="tc-nav__item" href="#"><svg><use href="#i-con"/></svg>Contacts<span class="tc-num">8</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-cal"/></svg>Events<span class="tc-num">10</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-task"/></svg>Tasks<span class="tc-num">2</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-note"/></svg>Notes<span class="tc-num">5</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-file"/></svg>Files</a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-mail"/></svg>Mail<span class="tc-num">12</span></a>
+          <a class="is-on tc-nav__item" href="#"><svg><use href="#i-grid"/></svg>Albums<span class="tc-num">13</span></a>
+          <a class="tc-nav__item" href="#"><svg><use href="#i-dup"/></svg>Duplicates<span class="tc-num">2</span></a>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-tickrow is-all is-on"><button class="tc-tickrow__tick is-part" type="button"></button><span class="tc-mark is-multi"></span><a class="tc-tickrow__label" href="/app/albums">Combined album</a><span class="tc-tickrow__meta">13</span></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric">nextcloud</div>
+          <div class="tc-tickrow"><button class="tc-tickrow__tick" type="button"></button><span class="tc-mark" data-tc-colour="#4A6B52"></span><a class="tc-tickrow__label" href="/app/albums/nextcloud/albumy">Альбомы</a><span class="tc-tickrow__meta">8</span></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric">radicale · vps</div>
+          <div class="tc-tickrow"><button class="tc-tickrow__tick" type="button"></button><span class="tc-mark" data-tc-colour="#6B4E7A"></span><a class="tc-tickrow__label" href="/app/albums/radicale/albumy">Альбомы</a><span class="tc-tickrow__meta">4</span></div>
+        </div>
+        <div class="tc-railsec">
+          <div class="tc-rubric">sftpgo · vps</div>
+          <div class="tc-tickrow"><button class="tc-tickrow__tick" type="button"></button><svg viewBox="0 0 24 24"><use href="#i-file"/></svg><a class="tc-tickrow__label" href="/app/albums/sftpgo/documents/albums">albums</a><span class="tc-tickrow__meta">1</span></div>
+        </div>
+        <div class="tc-railfoot">
+          <button class="tc-btn" title="New album" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+          <button class="tc-btn" title="Connect account" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-server"/></svg></button>
+          <button class="tc-btn" title="Subscribe to a feed" type="button"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-link"/></svg></button>
+          <svg class="tc-emblem" viewBox="0 0 16 16" role="img"><title>davloom · running · 3 devices</title><use href="#davloom-stroke" class="tc-emblem__stroke"/><use href="#davloom-fill" class="tc-emblem__fill"/><use href="#davloom-accent" class="tc-emblem__accent"/></svg>
+          <a class="tc-railfoot__about" href="#rest">Carrel <span class="tc-mono">0.0.1 · 786949a</span></a>
+        </div>
+      </div>
+      <div class="tc-main">
+        <div class="tc-head tc-head--snug">
+          <div class="tc-head__titles"><div class="tc-head__title">Combined album</div><div class="tc-head__sub">3 accounts · 2 collections · 1 folder · 13 albums</div></div>
+          <div class="tc-acts">
+            <button class="tc-btn is-primary" type="button"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>New album</button>
+            <button class="tc-btn is-3rd" type="button"><svg viewBox="0 0 24 24"><use href="#i-print"/></svg>Print</button>
+            <details class="tc-drop"><summary class="tc-btn" title="More"><svg class="tc-ico--alone" viewBox="0 0 24 24"><use href="#i-dots"/></svg></summary><div class="tc-menu is-pop is-right tc-menu--w212"><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-move"/></svg>Move</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-dup"/></svg>Copy</button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-export"/></svg>Export <span class="tc-mono tc-mono--t11">.ics</span></button><button class="tc-menu__item" type="button" role="menuitem"><svg><use href="#i-link"/></svg>Publish a link</button></div></details>
+          </div>
+        </div>
+        <div class="tc-list__group"><span class="tc-rubric">nextcloud · Альбомы</span><span class="tc-num">3</span></div>
+        <div class="tc-list">
+          <a class="tc-row tc-row--cols" href="/app/albums/nextcloud/albumy/2b41-9c07-6e5d">
+            <span class="tc-mark" data-tc-colour="#4A6B52"></span>
+            <span class="tc-row__title tc-row__name tc-col--name"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span class="tc-row__words">Друзья</span></span>
+            <span class="tc-row__cell tc-mono tc-col--value">15 materials</span>
+            <span class="tc-row__cell tc-mono tc-col--date">2 min ago</span>
+            <span class="tc-row__cell tc-col--source">nextcloud · Альбомы</span>
+          </a>
+          <a class="tc-row tc-row--cols" href="/app/albums/nextcloud/albumy/c4e2-8b15-3a71">
+            <span class="tc-mark" data-tc-colour="#A05A2C"></span>
+            <span class="tc-row__title tc-row__name tc-col--name"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span class="tc-row__words">Поездки</span></span>
+            <span class="tc-row__cell tc-mono tc-col--value">8 materials</span>
+            <span class="tc-row__cell tc-mono tc-col--date">yesterday</span>
+            <span class="tc-row__cell tc-col--source">nextcloud · Альбомы</span>
+          </a>
+          <a class="tc-row tc-row--cols" href="/app/albums/nextcloud/albumy/1f6d-a092-4c58">
+            <span class="tc-mark" data-tc-colour="#3F6E8C"></span>
+            <span class="tc-row__title tc-row__name tc-col--name"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span class="tc-row__words">Дом</span></span>
+            <span class="tc-row__cell tc-mono tc-col--value">5 materials</span>
+            <span class="tc-row__cell tc-mono tc-col--date">11 Dec</span>
+            <span class="tc-row__cell tc-col--source">nextcloud · Альбомы</span>
+          </a>
+        </div>
+        <div class="tc-list__group"><span class="tc-rubric">radicale · vps · Альбомы</span><span class="tc-num">1</span></div>
+        <div class="tc-list">
+          <a class="tc-row tc-row--cols" href="/app/albums/radicale/albumy/9b3e-71c4-0d2a">
+            <span class="tc-mark" data-tc-colour="#6B4E7A"></span>
+            <span class="tc-row__title tc-row__name tc-col--name"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span class="tc-row__words">Сканы к сборнику</span></span>
+            <span class="tc-row__cell tc-mono tc-col--value">4 materials</span>
+            <span class="tc-row__cell tc-mono tc-col--date">4 Dec</span>
+            <span class="tc-row__cell tc-col--source">radicale · vps · Альбомы</span>
+          </a>
+        </div>
+        <div class="tc-list__group"><span class="tc-rubric">sftpgo · vps · albums</span><span class="tc-num">1</span></div>
+        <div class="tc-list">
+          <a class="tc-row tc-row--cols" href="/app/albums/sftpgo/documents/albums/7d20-4f31-b8a6">
+            <span class="tc-mark" data-tc-colour="#8C6239"></span>
+            <span class="tc-row__title tc-row__name tc-col--name"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span class="tc-row__words">Крым</span></span>
+            <span class="tc-row__cell tc-mono tc-col--value">6 materials</span>
+            <span class="tc-row__cell tc-mono tc-col--date">5 Dec</span>
+            <span class="tc-row__cell tc-col--source">sftpgo · vps · albums</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<figcaption><b>Альбомы, которые лежат в папке WebDAV, а не в коллекции.</b> Рейл держит места, где лежат альбомы: коллекции — меткой, папку — значком; группа списка и источник строки называют её так же, как коллекцию: «подключение · имя». Шапка считает коллекции и папки отдельно.</figcaption>
 </figure>
 <figure style="flex:1 1 330px">
   <div class="frame" data-frame="s-album-5" data-screen="/app/albums/{account}/{col}/{uid}/edit">

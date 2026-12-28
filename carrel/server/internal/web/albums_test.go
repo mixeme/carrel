@@ -60,55 +60,25 @@ func TestAnAlbumIsItsTaskWithItsLinks(t *testing.T) {
 	}
 }
 
-// A list marked as albums leaves the Tasks section (Holds): it is not
-// ticked into the combined list, takes no new task, has no row in the rail,
-// and its tick stays as it was when the rail's form is sent whole.
-func TestAMarkedListIsNotATaskList(t *testing.T) {
+// Albums are read from every collection that holds tasks (the owner's
+// decision of 27.12.2026, note 288): no mark tells one list from another. A
+// list of tasks alone and a mixed calendar are both places an album lies in;
+// an address book and a list the server no longer holds are not.
+func TestAlbumsAreReadFromEveryListOfTasks(t *testing.T) {
 	blob := sealed.Blob{
 		Connections: []sealed.Connection{{ID: "a1", Server: "https://dav.example.org/"}},
 		Collections: []sealed.Collection{
 			{AccountID: "a1", Path: "/dela/", Name: "Дела", Kinds: []view.Kind{view.KindTask}},
-			{AccountID: "a1", Path: "/albomy/", Name: "Альбомы", Kinds: []view.Kind{view.KindTask}, Album: true},
 			{AccountID: "a1", Path: "/work/", Name: "Работа", Kinds: []view.Kind{view.KindEvent, view.KindTask}},
-		},
-		Selected: []sealed.Selection{
-			{Kind: view.KindTask, AccountID: "a1", Path: "/dela/"},
-			{Kind: view.KindTask, AccountID: "a1", Path: "/albomy/"},
-			{Kind: view.KindTask, AccountID: "a1", Path: "/work/"},
+			{AccountID: "a1", Path: "/book/", Name: "Book", Kinds: []view.Kind{view.KindContact}},
+			{AccountID: "a1", Path: "/gone/", Name: "Было", Kinds: []view.Kind{view.KindTask}, Gone: true},
 		},
 	}
-	var tickedPaths []string
-	for _, c := range ticked(blob, view.KindTask) {
-		tickedPaths = append(tickedPaths, c.Path)
+	var paths []string
+	for _, o := range albumCollections(blob) {
+		paths = append(paths, o.col.Path)
 	}
-	if strings.Join(tickedPaths, " ") != "/dela/ /work/" {
-		t.Errorf("ticked = %v", tickedPaths)
-	}
-	if o, ok := firstWritable(blob, view.KindTask); !ok || o.col.Path != "/dela/" {
-		t.Errorf("first writable = %+v, %v", o.col, ok)
-	}
-	if lists := albumLists(blob); len(lists) != 1 || lists[0].col.Path != "/albomy/" {
-		t.Errorf("album lists = %+v", lists)
-	}
-	// Only the marked list is ticked here, so no row is counted and the
-	// rail needs no session: it must not show that list at all.
-	quiet := blob
-	quiet.Selected = []sealed.Selection{{Kind: view.KindTask, AccountID: "a1", Path: "/albomy/"}}
-	sections, live, on := (&Server{}).railSections(nil, quiet, recordKinds["tasks"], nil, nil)
-	var labels []string
-	for _, sec := range sections {
-		for _, row := range sec.Rows {
-			labels = append(labels, string(row.Label))
-		}
-	}
-	if strings.Join(labels, " ") != "Дела Работа" || live != 2 || on != 0 {
-		t.Errorf("rail = %v, live %d, on %d", labels, live, on)
-	}
-	kept := hiddenTicks(blob, recordKinds["tasks"], []sealed.Selection{{Kind: view.KindTask, AccountID: "a1", Path: "/dela/"}})
-	if len(kept) != 1 || kept[0].Path != "/albomy/" {
-		t.Errorf("kept ticks = %+v", kept)
-	}
-	if got := hiddenTicks(blob, recordKinds["calendar"], nil); got != nil {
-		t.Errorf("kept ticks of another kind = %+v", got)
+	if strings.Join(paths, " ") != "/dela/ /work/" {
+		t.Errorf("the collections albums are read from = %v", paths)
 	}
 }
