@@ -866,7 +866,7 @@ func (s *Server) notePage(c *collectionCtx, uid string, obj *model.Object, notic
 		page.Print.Sources += text(" · " + when)
 	}
 	page.Neighbours = s.cardNeighbours(c, uid)
-	page.Doc.Title, page.Doc.Body, page.Doc.Rendered = text(title), text(body), cal.RenderMarkdown(body)
+	page.Doc.Title, page.Doc.Body, page.Doc.Rendered = text(title), text(body), s.settleMentions(c.sess, s.catalogOf(c.ctx, c.sess), cal.RenderMarkdown(body))
 	// Edit with its pencil, Export Markdown — its icon and «.md», the whole
 	// name its hint (note 69) —, Send and Print sit in the bar over the
 	// text, Attach and the deletion in the column beside it; what the bar

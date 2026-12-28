@@ -18,6 +18,9 @@ import (
 
 	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/internal/provider/cal"
+	"carrel.dev/carrel/server/internal/sealed"
+	"carrel.dev/carrel/server/internal/session"
+	"carrel.dev/carrel/server/view"
 )
 
 // mentionRefs returns the UIDs a text names by urn:uuid:, in the order they
@@ -51,6 +54,60 @@ func namesPerson(text, cardUID string) bool {
 		}
 	}
 	return false
+}
+
+// settleMentions walks the blocks of a text and settles every mention: the
+// card it names is looked for in the address books the session has ticked
+// and loaded; found, the block leads to the card's own address, not found
+// it stays without one — the name of the text, not a link (mentions-4).
+// Nothing is asked of a server: the books' lists are what the session holds.
+func (s *Server) settleMentions(sess *session.Session, blob sealed.Blob, blocks []view.Block) []view.Block {
+	refs := map[string]bool{}
+	var look func([]view.Block)
+	look = func(bs []view.Block) {
+		for _, b := range bs {
+			if b.Mention && b.Ref != "" {
+				refs[b.Ref] = true
+			}
+			look(b.Children)
+		}
+	}
+	look(blocks)
+	if len(refs) == 0 {
+		return blocks
+	}
+	ticked := map[string]bool{}
+	for _, pick := range blob.Selected {
+		if pick.Kind == view.KindContact {
+			ticked[pick.AccountID+"\x00"+pick.Path] = true
+		}
+	}
+	found := map[string]string{}
+	eachIndexed(sess, blob, func(col sealed.Collection, e indexEntry) {
+		if e.Kind != view.KindContact || !refs[e.UID] || !ticked[col.AccountID+"\x00"+col.Path] {
+			return
+		}
+		if _, seen := found[e.UID]; seen {
+			return
+		}
+		conn, ok := blob.Connection(col.AccountID)
+		if !ok {
+			return
+		}
+		found[e.UID] = s.route(origin{conn: conn, col: col}.recordPath(segmentOf(view.KindContact), e.UID))
+	})
+	var settle func([]view.Block)
+	settle = func(bs []view.Block) {
+		for i := range bs {
+			if bs[i].Mention {
+				bs[i].Href = found[bs[i].Ref]
+				bs[i].Ref = ""
+			}
+			settle(bs[i].Children)
+		}
+	}
+	settle(blocks)
+	return blocks
 }
 
 // namedRef is one person a record names, and how: the UID of the card named,

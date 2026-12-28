@@ -4468,6 +4468,12 @@ type Block struct {
     // адрес виден до нажатия, потому что ссылка — главный способ обмана
     // (carrel-mailbox.md M-5, s-mailbox-6); у заметки пусто
     Address  string    // omitempty
+    // Mention — ссылка текста на карточку, @[Имя](urn:uuid:…): её слова с
+    // «@» (mentions-4). Ref — UID карточки, которую она называет, пока
+    // страница не нашла её; Href — адрес карточки, когда та есть в
+    // отмеченных книгах; без Href — имя текста, не ссылка
+    Mention  bool      // omitempty
+    Ref      string    // omitempty
     Checked  bool      // задача отмечена; только у BlockTask
     Header   bool      // строка заголовка таблицы; только у BlockRow
     Align    CellAlign // C-8; только у BlockCell, пусто — не задано

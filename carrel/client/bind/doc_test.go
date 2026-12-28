@@ -27,6 +27,12 @@ func TestSpans(t *testing.T) {
 		w.Text(", подробности — в "), w.Link{Text: "заметке о схеме", Href: "https://example.org/s", Address: "example.org/s"}, w.Text("."),
 	})
 	same(t, "plain words", bind.Spans(para("Текст."), faces), []w.Inline{w.Text("Текст.")})
+	// A mention of a card (mentions-4): the card's link when it is in the
+	// books, else the name as the text keeps it.
+	same(t, "a mention of a card that is there", bind.Spans(view.Block{Kind: view.BlockPara, Children: []view.Block{{Kind: view.BlockLink, Mention: true, Text: "@Анна", Href: "/app/contacts/a/b/anna"}}}, faces),
+		[]w.Inline{w.Link{Text: "@Анна", Href: "/app/contacts/a/b/anna"}})
+	same(t, "a mention of a card that is not", bind.Spans(view.Block{Kind: view.BlockPara, Children: []view.Block{{Kind: view.BlockLink, Mention: true, Text: "@Пётр"}}}, faces),
+		[]w.Inline{w.Mention{Name: "@Пётр"}})
 	same(t, "bold", bind.Spans(view.Block{Kind: view.BlockPara, Children: []view.Block{{Kind: view.BlockStrong, Text: "Виктор"}}}, faces), []w.Inline{w.Strong("Виктор")})
 	same(t, "nothing", bind.Spans(view.Block{Kind: view.BlockPara}, faces), []w.Inline(nil))
 }

@@ -172,6 +172,18 @@ func inlines(n ast.Node, src []byte) []view.Block {
 			}
 			out = append(out, inlineMark(kind, c, src, ""))
 		case ast.KindLink:
+			if uid, ok := mentionUID(c.(*ast.Link).Destination); ok {
+				// A mention: the card's name with @ in front — the @ of
+				// the text belongs to it. Where it leads is the card's own
+				// address, which the page settles (mentions-4) — never the
+				// destination as written.
+				if b := text.Bytes(); len(b) > 0 && b[len(b)-1] == '@' {
+					text.Truncate(text.Len() - 1)
+				}
+				flush()
+				out = append(out, view.Block{Kind: view.BlockLink, Text: view.Text("@" + textContent(c, src)), Mention: true, Ref: uid})
+				continue
+			}
 			if href := linkHref(c.(*ast.Link).Destination); href != "" {
 				flush()
 				out = append(out, inlineMark(view.BlockLink, c, src, href))
@@ -248,6 +260,28 @@ func linkHref(dest []byte) string {
 		return ""
 	}
 	return href
+}
+
+// SplitUIDRef reads a value that names a record by UID as the form it was
+// written in and the UID: prefix is "urn:uuid:" in the case it was written
+// («URN:UUID:» stays capitals), or "" for a bare UID. The UID is as written:
+// no case is folded, because a UID is compared as a string (RFC 5545
+// §3.8.4.7) and a urn:uuid:'s hex may come in either case. A value that is
+// the prefix alone names nothing of its own and is read as a bare value.
+func SplitUIDRef(v string) (prefix, uid string) {
+	const urnUUID = "urn:uuid:"
+	if len(v) > len(urnUUID) && strings.EqualFold(v[:len(urnUUID)], urnUUID) {
+		return v[:len(urnUUID)], v[len(urnUUID):]
+	}
+	return "", v
+}
+
+// mentionUID is the card a link of a text names, when it names one: a
+// urn:uuid: destination, read as LinkRefs reads it (the form Mentions counts
+// in a text; a bare UID is a card's property form, not a text's).
+func mentionUID(dest []byte) (string, bool) {
+	prefix, uid := SplitUIDRef(string(util.URLEscape(dest, true)))
+	return uid, prefix != "" && uid != ""
 }
 
 func inlineMark(kind view.BlockKind, n ast.Node, src []byte, href string) view.Block {

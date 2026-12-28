@@ -18,6 +18,14 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.52 — 2026-12-28
+
+**both** — A mention in a text is read as what it names (`mentions-4`): `@[Анна Ковалёва](urn:uuid:…)` in a note is a link to the card when the card is in an address book the session has ticked and loaded, and the name of the text, not a link, when it is not — deleted, or in a book nobody looks in («This card is not in the books you look in»).
+
+- The reader of a text keeps a `urn:uuid:` link as a mention: its words with `@` in front, the UID it names and no address of its own — never the destination as written (C-6.9).
+- The page settles it from the lists the session already holds: no server is asked. A mention nobody settled (a published page, a file preview) stays the name.
+- The form of a value that names a record by UID is decided in one place for a text's links, a card's properties and the mentions screen (`cal.SplitUIDRef`).
+
 ## v0.6.51 — 2026-12-28
 
 **server** — Deleting a folder of a mailbox on a server that does not refuse by itself (SoGo): a folder with folders inside it is not deleted, and deleting the folder the connection has open no longer leaves the connection dead.

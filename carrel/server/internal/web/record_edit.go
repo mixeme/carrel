@@ -3116,7 +3116,7 @@ func (s *Server) noteEditPage(c *collectionCtx, st editState, sh view.Shell, for
 	}
 	page.Doc = view.NoteDoc{
 		Mode: view.NoteEditing, Title: text(first(st.values["summary"])), Body: text(body),
-		Rendered: cal.RenderMarkdown(body), ReadOnly: c.col.ReadOnly,
+		Rendered: s.settleMentions(c.sess, s.catalogOf(c.ctx, c.sess), cal.RenderMarkdown(body)), ReadOnly: c.col.ReadOnly,
 		Bar: []view.Action{
 			// Save sends the document's form (Submits): without scripts the
 			// title, the text and the fields go with it (НД1, U-8).

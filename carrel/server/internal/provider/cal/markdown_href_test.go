@@ -11,7 +11,9 @@ import (
 // http, https, mailto, tel (C-6.9, docs/security.md «Ссылки из текста
 // записи»). The note is written by whoever writes to the collection, and
 // public notes (/p/) show it to anyone; a javascript: link on the page is the
-// page's own script. Anything else is the link's words without a link.
+// page's own script. Anything else is the link's words without a link; a
+// urn:uuid: link is a mention (markdown_mention_test.go), a block without an
+// address of its own.
 func TestRenderMarkdownLinkSchemes(t *testing.T) {
 	refused := []string{
 		"[a](javascript:alert(1))",
@@ -25,7 +27,6 @@ func TestRenderMarkdownLinkSchemes(t *testing.T) {
 		"[a](&#1;javascript:alert(1))",
 		"[a](java%0ascript:alert(1))",
 		"[a](file:///etc/passwd)",
-		"[a](urn:uuid:7c1e2a40-0000-4000-8000-000000000001)",
 		"[a](/admin/users)",
 		"[a](//evil.example/x)",
 		"[a](https:evil.example)",
