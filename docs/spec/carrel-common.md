@@ -563,7 +563,7 @@ C-11. Поля до, между и после файлов разбираютс�
 | `/app/settings/connections/disconnect` | GET, POST | вход | лист | `ConnectionRemoveSheet` |
 | `/app/settings/attachments` | GET, POST | вход | страница | `AttachmentsPage` |
 | `/app/settings/devices` | GET, POST | вход | страница | `DevicesPage` |
-| `/app/settings/devices/profile` | GET | вход | файл | — |
+| `/app/settings/devices/profile` | GET | вход или токен | файл | — ; `?t=` — токен одноразовой ссылки, выданной внутри окна выдачи (S-23; решение владельца 30.12.2026): без входа в Carrel ссылка сразу отдаёт файл |
 | `/app/settings/davloom` | GET, POST | вход | страница | `DavloomPage`; GET `?add=1` — диалог Add device (`DavloomPage.Dialog`, s-davloom-2); сразу после выдачи — пароль один раз (s-davloom-3). POST `op=issue` (`name`, `access`, `kind.‹род›`, `col.‹account›` с путём коллекции через вертикальную черту; без открытого окна набранное держится в сеансе, ответ — редирект на лист пароля `for=davloom`, s-davloom-5; GET `?add=1&held=1` — диалог с набранным, Cancel листа), `op=read&device=` и `op=write&device=` — право устройства кнопками общей формы страницы (записка Typecase 102), `op=revoke&device=` |
 | `/app/settings/davloom/scope` | GET, POST | вход | лист, редирект | `DavloomScopeSheet` (s-davloom-7, записка Typecase 96); `?device=` — устройство; POST `col` — каждая отмеченная коллекция (подключение и путь через вертикальную черту), без новой выдачи пароля; коллекция рода, которого устройство не видело, добавляет этот род; ни одной — отказ в листе; ответ — редирект на davloom |
 | `/app/settings/davloom/tree` | GET | вход | лист | `DavloomTreeSheet` — «What the client sees» (s-davloom-9; решение владельца 19.10): дерево адреса, Close |
