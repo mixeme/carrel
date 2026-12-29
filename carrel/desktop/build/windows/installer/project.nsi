@@ -7,7 +7,8 @@
 ; Built by scripts/package-windows.sh, which passes VERSION, COMMIT, PAYLOAD,
 ; SIZE_MB and OUTFILE. The answer can also be given on the command line, for a
 ; silent install (/S last): /MODE=me, /MODE=all, or /MODE=portable with
-; /FOLDER=<path>.
+; /FOLDER=<path>; a path that holds a space takes its quotes around the path
+; alone (/FOLDER="C:\My Folder").
 
 Unicode true
 SetCompressor /SOLID lzma
@@ -80,6 +81,24 @@ Function .onInit
   ${GetParameters} $0
   ${GetOptions} $0 "/MODE=" $1
   ${GetOptions} $0 "/FOLDER=" $2
+  ; The answer is the first word of the value. A shell that puts the quotes
+  ; around a later argument that holds a space (PowerShell passes
+  ; "/FOLDER=C:\My Folder" like that) leaves the rest of the line in it, and
+  ; that must not turn a named answer into «Just for me» (29.12.2026).
+  StrCpy $3 $1 9
+  ${If} $3 == "portable "
+    StrCpy $1 "portable"
+  ${Else}
+    StrCpy $3 $1 4
+    ${If} $3 == "all "
+      StrCpy $1 "all"
+    ${Else}
+      StrCpy $3 $1 3
+      ${If} $3 == "me "
+        StrCpy $1 "me"
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
   ${If} $1 == "all"
     StrCpy $Mode "all"
     ; «For everyone» writes where only an administrator may. A run that is
@@ -211,8 +230,10 @@ Function ModePageLeave
     StrCpy $INSTDIR "$LOCALAPPDATA\Programs\Carrel"
   ${ElseIf} $0 == 1
     ; The choice is made; the rest needs an administrator once. This run
-    ; starts again with the choice in hand.
-    ExecShell "runas" "$EXEPATH" "/MODE all"
+    ; starts again with the choice in hand — as /MODE=all, the form .onInit
+    ; reads: «/MODE all» is no option to GetOptions and was understood as
+    ; «Just for me» (29.12.2026).
+    ExecShell "runas" "$EXEPATH" "/MODE=all"
     Quit
   ${Else}
     StrCpy $Mode "portable"
