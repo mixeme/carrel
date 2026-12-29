@@ -37503,38 +37503,74 @@ Read  2 min ago · changed on server 3 days ago</div>
   </figure>
 
   <figure style="flex:1 1 380px">
-  <div class="frame" data-frame="desktop-4">
-    <div class="frame-label"><span>Portable · чем эта копия отличается</span><i>настройки приложения</i></div>
-    <div class="tc-root">
-      <div class="mk-win">
-        <div class="mk-titlebar"><span class="mk-titlebar__title">Carrel · portable</span><span class="mk-winbtns"><span class="mk-winbtns__btn"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span></div>
-        <div class="tc-stack tc-stack--wide tc-win__body--pad">
-          <div class="tc-form tc-form--gap-fields-pad0">
+  <div class="frame cap900" data-frame="desktop-4">
+  <div class="frame-label"><span>Portable · настройки приложения</span><i>портативная копия</i></div>
+  <div class="tc-root tc-shell">
+    <div class="mk-win">
+      <div class="mk-titlebar"><span class="mk-titlebar__title">Carrel · portable</span><span class="mk-winbtns"><span class="mk-winbtns__btn"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span></div>
+      <div class="tc-shell__body tc-shell__body--no-rail"><div class="tc-main">
+        <div class="tc-head tc-head--snug">
+          <div class="tc-head__titles"><div class="tc-head__title tc-head__title--t19">Application</div><div class="tc-head__sub">Account and collection settings are inside, in Settings</div></div>
+        </div>
+        <div class="tc-form">
+          <div class="tc-fset tc-fset--lead">
+            <div class="tc-rubric">Portable</div>
             <div class="tc-field tc-grow"><label>Everything lives here</label>
               <input class="tc-in is-mono tc-in--t11-5" type="text" value="E:\Carrel\ — app, carrel.exe, data\state.enc" aria-label="Everything lives here">
               <span class="tc-field__hint">The same folder on any computer: plug the stick in, run, sign in. In this mode the data folder always sits next to the app.</span></div>
+          </div>
+          <div class="tc-fset">
+            <div class="tc-rubric">Connection</div>
+            <div class="tc-field tc-grow"><label>Signed in as</label>
+              <span class="tc-line tc-line--normal">
+                <input class="tc-in is-mono tc-in--fill" type="text" value="mix · https://carrel.example" aria-label="Signed in as">
+                <button class="tc-btn" type="button">Sign out…</button>
+              </span>
+              <span class="tc-field__hint">Nothing is deleted: the app returns to the first screen.</span></div>
+          </div>
+          <div class="tc-fset">
+            <div class="tc-rubric">Behaviour</div>
             <div class="tc-field tc-grow tc-field--gap">
               <button class="tc-check" type="button"><span class="tc-tickrow__tick is-off"></span><span class="tc-dim">Start at sign-in — not available in a portable copy</span></button>
               <button class="tc-check" type="button"><span class="tc-tickrow__tick"></span>Closing the window hides to the tray</button>
             </div>
-            <div class="tc-field tc-grow"><label>Updates</label>
-              <span class="tc-line tc-line--normal">
-                <input class="tc-in is-ph tc-in--fill" type="text" placeholder="Replaces the files in this folder" aria-label="Replaces the files in this folder">
-                <button class="tc-btn" type="button">Check now</button>
-              </span>
-              <span class="tc-field__hint">Works while the folder is writable. On a read-only medium the app says so and offers the download instead of installing it.</span></div>
+            <div class="tc-field tc-field--md"><label>Global note shortcut</label><input class="tc-in is-mono" type="text" value="Ctrl+Shift+N" aria-label="Global note shortcut">
+              <span class="tc-field__hint">The note opens on the screen the pointer is on; the main window comes back where it was left.</span></div>
+            <div class="tc-field tc-field--md"><label>Downloads folder</label><input class="tc-in is-mono" type="text" value="E:\Carrel\Downloads" aria-label="Downloads folder"></div>
+            <div class="tc-field tc-field--md"><label>Open files with</label><button class="tc-in is-pick" type="button">default application</button></div>
           </div>
-          <div class="tc-msg tc-msg--flush">A portable copy is a full Carrel, local or remote as usual.</div>
+          <div class="tc-fset">
+            <div class="tc-rubric">Network</div>
+            <div class="tc-field tc-field--md"><label>Proxy</label><button class="tc-in is-pick" type="button">system</button></div>
+            <div class="tc-field"><button class="tc-check" type="button"><span class="tc-tickrow__tick is-off"></span>Trust this instance’s self-signed certificate</button></div>
+            <div class="tc-field tc-grow"><span class="tc-field__hint">Appears only after a certificate was rejected; it trusts that one fingerprint, checking stays on.</span></div>
+          </div>
+          <div class="tc-fset">
+            <div class="tc-rubric">Updates</div>
+            <div class="tc-field tc-field--fill300">
+              <span class="tc-line tc-line--normal">
+                <button class="tc-btn" type="button">Check now</button>
+              <span class="tc-dim tc-dim--t11-5">Not checked yet.</span>
+              </span></div>
+            <div class="tc-field tc-grow tc-field--gap">
+              <button class="tc-check" type="button"><span class="tc-tickrow__tick is-off"></span>Check for updates automatically</button>
+              <button class="tc-check" type="button"><span class="tc-tickrow__tick is-off"></span>Install when I close the app</button>
+              <button class="tc-check" type="button"><span class="tc-tickrow__tick is-off"></span>Include pre-releases</button>
+              <span class="tc-field__hint">With these clear, the app does not look for a new release.</span></div>
+            <div class="tc-field tc-grow"><span class="tc-field__hint">In local mode this updates the server too; when the server runs elsewhere, the app only.</span></div>
+            <div class="tc-field tc-grow"><span class="tc-field__hint">In a portable copy an update replaces the files in this folder; the folder has to be writable.</span></div>
+          </div>
         </div>
-        <div class="mk-status">
-          <span class="mk-status__text"><span class="mk-status__dot"></span>portable · <span class="tc-mono">E:\Carrel</span></span>
-          <span class="tc-mono tc-push">app 0.8.0 · server 0.8.0</span>
-        </div>
+      </div></div>
+      <div class="mk-status">
+        <span class="mk-status__text"><span class="mk-status__dot"></span>portable · <span class="tc-mono">E:\Carrel</span></span>
+        <span class="tc-mono tc-push">app 0.8.0 · server 0.8.0</span>
       </div>
     </div>
   </div>
-  <figcaption>Portable отличается тремя вещами, и все три названы на экране, а не в примечании: данные лежат рядом с программой и не отвязываются, автозапуск невозможен (его некуда прописать, не оставив следа), обновление заменяет файлы в этой же папке и требует прав на запись. Всё остальное — тот же Carrel: Remote и Local, трей, напоминания, глобальная клавиша.</figcaption>
-  </figure>
+</div>
+<figcaption>Портативная копия — те же настройки приложения, тем же окном и с той же строкой состояния. Отличия названы на экране, а не в примечании: группа Portable с папкой, где лежат программа и данные; автозапуск недоступен (его некуда прописать, не оставив следа); обновление заменяет файлы в этой же папке и требует прав на запись. Всё остальное — тот же Carrel: Remote и Local, трей, напоминания, глобальная клавиша.</figcaption>
+</figure>
 </div>
 
 <table class="doc">
@@ -37912,26 +37948,96 @@ Read  2 min ago · changed on server 3 days ago</div>
           </div>
           <div class="tc-fset">
             <div class="tc-rubric">Updates</div>
-            <div class="tc-field tc-field--fill300"><label>Installed</label>
+            <div class="tc-field tc-field--fill300">
               <span class="tc-line tc-line--normal">
-                <input class="tc-in is-mono tc-in--t11-5-fill" type="text" value="app 0.8.0 · server 0.8.0" aria-label="Installed">
                 <button class="tc-btn" type="button">Check now</button>
-              </span>
-              <span class="tc-field__hint">Last checked 2 hours ago: <span class="tc-mono">0.8.0</span> was the latest.</span></div>
+              <span class="tc-dim tc-dim--t11-5">Last checked 2 hours ago: <span class="tc-mono">0.8.0</span> was the latest.</span>
+              </span></div>
             <div class="tc-field tc-grow tc-field--gap">
               <button class="tc-check" type="button"><span class="tc-tickrow__tick is-off"></span>Check for updates automatically</button>
               <button class="tc-check" type="button"><span class="tc-tickrow__tick is-off"></span>Install when I close the app</button>
               <button class="tc-check" type="button"><span class="tc-tickrow__tick is-off"></span>Include pre-releases</button>
-              <span class="tc-field__hint">With these clear, the app does not go online. An update is verified by its signature; without the second tick it waits until you install it.</span></div>
-            <div class="tc-field tc-grow"><span class="tc-field__hint">In local mode this updates the server too; with your own server, the app only.</span></div>
+              <span class="tc-field__hint">With these clear, the app does not look for a new release.</span></div>
+            <div class="tc-field tc-grow"><span class="tc-field__hint">In local mode this updates the server too; when the server runs elsewhere, the app only.</span></div>
           </div>
         </div>
       </div></div>
+      <div class="mk-status">
+        <span class="mk-status__text"><span class="mk-status__dot"></span>carrel.example</span>
+        <span class="tc-mono tc-push">app 0.8.0 · server 0.8.0</span>
+      </div>
     </div>
   </div>
 </div>
-<figcaption>Здесь только то, чего в вебе не бывает: кем и к какому экземпляру подключено окно, автозапуск, глобальная клавиша, папка загрузок, сертификат, обновления.<br><br><b>Имя и адрес стоят одним полем, и кнопка выхода — за ним.</b> Раньше «Sign out…» висела у строки адреса, а «Signed in as mix» шла следующим полем: выйти предлагали <b>раньше, чем называли, чей это сеанс</b>, да и заканчивает эта кнопка не адрес, а учётную запись. Теперь строка читается тем же порядком, что в заголовке окна и в вопросе при выходе, — <span class="tc-mono">mix · carrel.example</span>, — и кнопка стоит после обоих её слов. Флажка «открывать на мониторе, где указатель» здесь больше нет: это было не решение человека, а поведение окна, и его место — в правиле, а не в списке настроек. Правило простое: вызванная клавишей заметка появляется там, где сейчас указатель, потому что клавишу нажимают не глядя; главное окно возвращается туда, где его оставили, потому что его ищут глазами. Всё, что относится к учётной записи и коллекциям, осталось внутри интерфейса и не продублировано — иначе через полгода два места настроек начнут расходиться. Флажок про самоподписанный сертификат намеренно не «отключить проверку»: он запоминает отпечаток одного сервера и появляется только тогда, когда проблема уже случилась.</figcaption>
+<figcaption>Здесь только то, чего в вебе не бывает: кем и к какому экземпляру подключено окно, автозапуск, глобальная клавиша, папка загрузок, сертификат, обновления.<br><br><b>Имя и адрес стоят одним полем, и кнопка выхода — за ним.</b> Раньше «Sign out…» висела у строки адреса, а «Signed in as mix» шла следующим полем: выйти предлагали <b>раньше, чем называли, чей это сеанс</b>, да и заканчивает эта кнопка не адрес, а учётную запись. Теперь строка читается тем же порядком, что в заголовке окна и в вопросе при выходе, — <span class="tc-mono">mix · carrel.example</span>, — и кнопка стоит после обоих её слов. Флажка «открывать на мониторе, где указатель» здесь больше нет: это было не решение человека, а поведение окна, и его место — в правиле, а не в списке настроек. Правило простое: вызванная клавишей заметка появляется там, где сейчас указатель, потому что клавишу нажимают не глядя; главное окно возвращается туда, где его оставили, потому что его ищут глазами. Всё, что относится к учётной записи и коллекциям, осталось внутри интерфейса и не продублировано — иначе через полгода два места настроек начнут расходиться. Флажок про самоподписанный сертификат намеренно не «отключить проверку»: он запоминает отпечаток одного сервера и появляется только тогда, когда проблема уже случилась. Первый выпуск: приложение ничего не скачивает и обновляется установщиком, поэтому под галочками остаётся одна фраза — приложение не ищет новый выпуск; состояния проверки нарисованы кадрами ниже. Строка состояния — та же, что у других окон приложения: версии стоят в ней, поэтому в группе Updates остались кнопка и результат проверки рядом с ней.</figcaption>
 </figure>
+
+<div class="frames">
+  <figure style="flex:1 1 330px">
+  <div class="frame" data-frame="desktop-23">
+    <div class="frame-label"><span>Обновление · проверки ещё не было</span><span class="frag">фрагмент</span><i>дополнительный кадр: группа Updates</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <div class="tc-fset">
+        <div class="tc-rubric">Updates</div>
+        <div class="tc-field tc-field--fill300">
+          <span class="tc-line tc-line--normal">
+            <button class="tc-btn" type="button">Check now</button>
+          <span class="tc-dim tc-dim--t11-5">Not checked yet.</span>
+          </span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Проверки ещё не было: приложение только что поставили или проверку выключили. Строка говорит это и ничего не обещает.</figcaption>
+  </figure>
+  <figure style="flex:1 1 330px">
+  <div class="frame" data-frame="desktop-24">
+    <div class="frame-label"><span>Обновление · есть новее</span><span class="frag">фрагмент</span><i>дополнительный кадр: группа Updates</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <div class="tc-fset">
+        <div class="tc-rubric">Updates</div>
+        <div class="tc-field tc-field--fill300">
+          <span class="tc-line tc-line--normal">
+            <button class="tc-btn" type="button">Check now</button>
+          <span class="tc-dim--accent tc-dim--t11-5">Last checked just now: <span class="tc-mono">0.9.0</span> is available.</span> <a class="tc-btn is-sm is-primary" href="https://github.com/mixeme/carrel/releases/tag/desktop-v0.9.0">Open the release</a>
+          </span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Есть более новая версия — единственное состояние, которое выделено: обновление не должно пройти незаметно. Приложение его не скачивает: кнопка открывает страницу релиза в системном браузере, дальше человек ставит сам.</figcaption>
+  </figure>
+  <figure style="flex:1 1 330px">
+  <div class="frame" data-frame="desktop-25">
+    <div class="frame-label"><span>Обновление · релизов ещё нет</span><span class="frag">фрагмент</span><i>дополнительный кадр: группа Updates</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <div class="tc-fset">
+        <div class="tc-rubric">Updates</div>
+        <div class="tc-field tc-field--fill300">
+          <span class="tc-line tc-line--normal">
+            <button class="tc-btn" type="button">Check now</button>
+          <span class="tc-dim tc-dim--t11-5">Last checked just now: no release of the app was found.</span>
+          </span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Релизов приложения ещё нет — ответ проверки, а не отказ: она сходила и ничего не нашла.</figcaption>
+  </figure>
+  <figure style="flex:1 1 330px">
+  <div class="frame" data-frame="desktop-26">
+    <div class="frame-label"><span>Обновление · проверка не ответила</span><span class="frag">фрагмент</span><i>дополнительный кадр: группа Updates</i></div>
+    <div class="tc-root tc-root--on-bg tc-root--pad14">
+      <div class="tc-fset">
+        <div class="tc-rubric">Updates</div>
+        <div class="tc-field tc-field--fill300">
+          <span class="tc-line tc-line--normal">
+            <button class="tc-btn" type="button">Check now</button>
+          <span class="tc-dim--danger tc-dim--t11-5">The check did not answer: 403 Forbidden.</span>
+          </span></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Проверка не ответила. Причина названа как есть; «Check now» рядом — повторить.</figcaption>
+  </figure>
+</div>
 
 <div class="frames">
   <figure style="flex:0 1 250px">
@@ -38002,7 +38108,7 @@ Read  2 min ago · changed on server 3 days ago</div>
 
   <figure style="flex:1 1 380px">
   <div class="frame" data-frame="desktop-15">
-    <div class="frame-label"><span>Обновление · сервер отстал</span><i>подключение к своему серверу</i></div>
+    <div class="frame-label"><span>Обновление · сервер отстал</span><i>сервер вне приложения</i></div>
     <div class="tc-root">
       <div class="mk-win">
         <div class="mk-titlebar"><span class="mk-titlebar__title">Carrel · carrel.example</span><span class="mk-winbtns"><span class="mk-winbtns__btn"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span></div>
