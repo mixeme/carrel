@@ -70,6 +70,14 @@
       (нужен администратор), диалог папки, установка с первого экрана. В кадре
       `desktop-3` размер «64 MB», у установщика 42 MB.
 
+      *29.12.2026 (приложение 0.1.39).* Записка Typecase 289 (задачи 335 и 334
+      закрыты, Typecase `40690ee`): настройки обычной и портативной копии —
+      одно окно со строкой состояния; поле «Installed» убрано, результат
+      проверки стоит рядом с «Check now»; четыре состояния проверки
+      (`desktop-23`…`-26`); слова «does not look for a new release» и «when the
+      server runs elsewhere». Сделано в `settings_page.go`, `updates.go`,
+      `proxy.go`, `main.go`. Пин макета на `40690ee` — отдельным шагом.
+
       *27.12.2026.* Сборка установщика в CI: `.github/workflows/desktop-installer.yml`
       (Windows-раннер, Typecase из пина `docs/plan/client.md`, NSIS через
       Chocolatey, `scripts/package-windows.sh`). Запускается при изменении

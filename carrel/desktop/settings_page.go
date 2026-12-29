@@ -106,11 +106,12 @@ func (s *appProxy) serveAppSettings(w http.ResponseWriter, r *http.Request) bool
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write([]byte(settingsPageHTML(loadSettings(dir), s.autostart, settingsPageInfo{
-		installed:  installedPair(s.status),
 		updateHint: updateHintHTML(loadUpdateState(dir), s.appVersion, time.Now()),
 		portable:   s.portable,
 		appDir:     s.appDir,
 		exeName:    s.exeName,
+		status:     s.status,
+		notice:     s.notice,
 	})))
 	return true
 }
@@ -159,7 +160,7 @@ func (s *appProxy) serveUpdateCheck(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	if err != nil {
-		_, _ = w.Write([]byte("The check did not answer: " + html.EscapeString(err.Error()) + "."))
+		_, _ = w.Write([]byte(updateFailureHTML(err)))
 		return
 	}
 	_, _ = w.Write([]byte(updateHintHTML(st, s.appVersion, time.Now())))
@@ -182,23 +183,14 @@ func (s *appProxy) serveUpdateOpen(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, appSettingsPath, http.StatusSeeOther)
 }
 
-// installedPair is the frame's «Installed»: both versions, as the status line
-// has them. A proxy without a line (a test's) names the app's number with an
-// unknown server.
-func installedPair(status string) string {
-	if parts := strings.Split(status, " · "); len(parts) >= 2 {
-		return parts[0] + " · " + parts[1]
-	}
-	return "app " + version + " · server unknown"
-}
-
 // settingsPageInfo is what the page says beyond the settings themselves.
 type settingsPageInfo struct {
-	installed  string // the pair of versions, «Installed»
-	updateHint string // the line under it: what the last check found
+	updateHint string // what stands beside «Check now»: what the last check found
 	portable   bool   // a copy that keeps everything beside itself (D-7)
 	appDir     string // its folder
 	exeName    string // the app's file in it
+	status     string // the window's status line: the pair of versions and where
+	notice     string // the warning above it, when the app is newer than the server
 }
 
 // settingsPageHTML is the page: the frame's groups that are the app's, each
@@ -221,12 +213,12 @@ func settingsPageHTML(s appSettings, a autostart, info settingsPageInfo) string 
 		return `<h2 style="font-size:15px;margin:28px 0 8px;">` + esc(title) + `</h2>`
 	}
 	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Application settings</title></head>` +
-		`<body style="margin:0;font:14px/1.5 system-ui,sans-serif;color:#2f2b22;background:#f6f4ee;">` +
+		`<body style="margin:0;padding:0 0 28px;font:14px/1.5 system-ui,sans-serif;color:#2f2b22;background:#f6f4ee;">` +
 		`<main style="max-width:640px;margin:8vh auto;padding:0 24px;">` +
-		`<h1 style="font-size:20px;margin:0 0 4px;">Application settings</h1>` +
+		`<h1 style="font-size:20px;margin:0 0 4px;">Application</h1>` +
 		// The window has no navigation of its own: the way back is a link.
 		`<p style="margin:0 0 4px;"><a href="/" style="color:#2f2b22;">Back to Carrel</a></p>` +
-		`<p style="margin:0;color:#5a5648;">What the web version does not have. Account and collection settings are inside, in Settings.</p>` +
+		`<p style="margin:0;color:#5a5648;">Account and collection settings are inside, in Settings.</p>` +
 		`<form method="post" action="` + appSettingsPath + `">` +
 		// A portable copy says first where everything is (frame desktop-4).
 		portableBlock(info) +
@@ -273,31 +265,30 @@ func settingsPageHTML(s appSettings, a autostart, info settingsPageInfo) string 
 		field("quietFrom", "Quiet hours, from", s.QuietFrom, "22:00") +
 		field("quietTo", "Quiet hours, to", s.QuietTo, "08:00") +
 		tick("showReminderTitle", "Show the record's title in a notification (on a locked screen others read it)", s.ShowReminderTitle) +
-		// Updates (D-8): what is installed, the check that works whatever the
-		// ticks say, and the three ticks of the frame. The frame's hint about
-		// the signature is not shown: nothing is downloaded in the first
-		// release, and the hint would promise a check that is not made
-		// (owner's decision of 27.12.2026).
+		// Updates (D-8): the check that works whatever the ticks say, its
+		// result beside the button, and the three ticks of the frame. The
+		// versions stand in the window's status line, so the group has no
+		// «Installed» (note 289). The frame's hint about the signature is not
+		// shown: nothing is downloaded in the first release, and the hint
+		// would promise a check that is not made (owner's decision of
+		// 27.12.2026).
 		h("Updates") +
-		`<label style="display:block;margin:12px 0 4px;">Installed</label>` +
-		`<span style="display:flex;gap:8px;align-items:center;">` +
-		`<input type="text" readonly value="` + esc(info.installed) + `" style="font:14px/1.4 monospace;padding:4px 6px;border:.5px solid #c9c4b4;background:#fff;">` +
-		`<a href="` + appSettingsPath + `/updates/check?back=1" onclick="checkUpdates(); return false;" style="color:#2f2b22;">Check now</a></span>` +
-		`<p id="update-answer" style="margin:6px 0 6px;color:#5a5648;">` + info.updateHint + `</p>` +
+		`<p style="margin:12px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">` +
+		`<a href="` + appSettingsPath + `/updates/check?back=1" onclick="checkUpdates(); return false;" style="` + updateButtonStyle + `">Check now</a>` +
+		`<span id="update-answer">` + info.updateHint + `</span></p>` +
 		`<script>function checkUpdates(){` +
 		`var o=document.getElementById('update-answer');o.textContent='checking…';` +
 		`fetch('` + appSettingsPath + `/updates/check').then(function(r){return r.text()})` +
-		`.then(function(t){o.innerHTML=t}).catch(function(e){o.textContent='the check did not run: '+e});}` +
+		`.then(function(t){o.innerHTML=t}).catch(function(e){o.innerHTML='<span style="` + updateAlertStyle + `">The check did not run: '+String(e).replace(/</g,'&lt;')+'</span>'});}` +
 		`</script>` +
 		tick("checkUpdates", "Check for updates automatically", s.CheckUpdates) +
 		tick("installOnClose", "Install when I close the app", s.InstallOnClose) +
 		tick("includePrereleases", "Include pre-releases", s.IncludePrereleases) +
-		`<p style="margin:6px 0;color:#5a5648;">With these clear, the app does not go online.</p>` +
-		`<p style="margin:0 0 6px;color:#5a5648;">In local mode this updates the server too; with your own server, the app only.</p>` +
+		`<p style="margin:6px 0;color:#5a5648;">With these clear, the app does not look for a new release.</p>` +
+		`<p style="margin:0 0 6px;color:#5a5648;">In local mode this updates the server too; when the server runs elsewhere, the app only.</p>` +
 		portableUpdateLine(info) +
-		portableMessage(info) +
 		`<div style="margin:28px 0 0;"><button type="submit" style="font:14px system-ui,sans-serif;padding:6px 14px;border:.5px solid #8a8474;background:#efece4;">Save</button></div>` +
-		`</form></main></body></html>`
+		`</form></main>` + statusLineHTML(info.status) + noticeHTML(info.notice) + `</body></html>`
 }
 
 // portableBlock is what a portable copy says of itself first (frame
@@ -320,12 +311,4 @@ func portableUpdateLine(info settingsPageInfo) string {
 		return ""
 	}
 	return `<p style="margin:0 0 6px;color:#5a5648;">In a portable copy an update replaces the files in this folder; the folder has to be writable.</p>`
-}
-
-// portableMessage is the frame's last word: what a portable copy is.
-func portableMessage(info settingsPageInfo) string {
-	if !info.portable {
-		return ""
-	}
-	return `<p style="margin:20px 0 0;padding:8px 10px;background:#efece4;border:.5px solid #c9c4b4;">A portable copy is a full Carrel, local or remote as usual.</p>`
 }

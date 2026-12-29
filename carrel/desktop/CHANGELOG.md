@@ -4,6 +4,17 @@
 (решение владельца 14.12.2026). Номер продукта ([`VERSION`](../../VERSION) в
 корне) — сервер и браузерный клиент; у приложения свой.
 
+## 0.1.39 — 2026-12-29
+
+**Настройки приложения — одно окно, состояния проверки обновлений** (записка Typecase 289, кадры `desktop-13`, `desktop-4`, `desktop-23`…`-26`).
+
+- Обычная и портативная копия — то же окно: та же шапка, те же группы, та же строка состояния. В портативной отличия стоят на экране: группа Portable с папкой, «Start at sign-in — not available in a portable copy», подсказка про замену файлов в папке. Последняя фраза старого кадра («A portable copy is a full Carrel…») убрана.
+- Строка состояния есть и на странице настроек: версии стоят в ней, поэтому поле «Installed» из группы Updates убрано; рядом с «Check now» стоит результат проверки.
+- Четыре состояния проверки: «Not checked yet.», «Last checked just now: 0.9.0 is available.» с кнопкой «Open the release» (акцент), «Last checked just now: no release of the app was found.», «The check did not answer: 403 Forbidden.» (тревожным цветом).
+- Слова: «With these clear, the app does not look for a new release.» и «when the server runs elsewhere» — как в кадрах.
+- Заголовок окна настроек: «Carrel · application settings», у портативной копии «Carrel · portable».
+- Тесты: `TestTheHintSaysWhenAndWhatTheCheckFound`, `TestTheUpdatesGroupReadsSavesAndChecks`, `TestTheCheckThatDidNotAnswerIsSaidInAlert`, `TestTheSettingsPageOfAPortableCopy`.
+
 ## 0.1.38 — 2026-12-28
 
 **Первый экран установщика показан** (D-7, кадр `desktop-3`). До сих пор установщик, запущенный без ключей, первый экран не показывал: NSIS 3.13 пропускает свою страницу, если она не вызвала `nsDialogs::Show`, и установщик молча ставил копию «Just for me». Теперь страница показывает себя и ждёт ответа; если создать её не удалось, установщик говорит об этом и ничего не ставит.

@@ -37,7 +37,10 @@ type appProxy struct {
 	addr string // http://127.0.0.1:<port>/ — what the window opens
 	// status is what the line says: both versions as a pair, the address;
 	// in local mode — that the server is local and where the data live.
-	status  string
+	status string
+	// notice is the warning above the line, when the app is newer than the
+	// server: the app's own page carries it as the instance's pages do.
+	notice  string
 	dataDir string // where desktop.json lives: the settings page reads and saves it
 	server  *http.Server
 	// onQuickSheetSaved is called when the quick sheet's POST was saved:
@@ -107,6 +110,7 @@ func startProxy(serverAddr string, status, notice, dataDir, startErr string) (*a
 	s := &appProxy{
 		addr:       "http://" + ln.Addr().String() + "/",
 		status:     status,
+		notice:     notice,
 		dataDir:    dataDir,
 		target:     target,
 		client:     &http.Client{Transport: pinnedTransport(loadSettings(dataDir).CertPin), Timeout: 30 * time.Second},

@@ -84,9 +84,10 @@ func TestTheCheckReadsTheLatestReleaseOfTheApp(t *testing.T) {
 	}
 }
 
-// The line under «Installed» (frame desktop-13): «Last checked 2 hours ago:
-// 0.8.0 was the latest.» A version newer than the app's is named with a link
-// to the release; what was never checked, or is not a release, is said.
+// What stands beside «Check now» (frames desktop-13, -23…-25): «Last checked
+// 2 hours ago: 0.8.0 was the latest.» A version newer than the app's is the
+// one state that stands out — accent words and the button to the release; what
+// was never checked, or is not a release, is said in dim words.
 func TestTheHintSaysWhenAndWhatTheCheckFound(t *testing.T) {
 	now := time.Date(2026, 12, 27, 12, 0, 0, 0, time.UTC)
 	page := "https://github.com/mixeme/carrel/releases/tag/desktop-v0.9.0"
@@ -112,6 +113,13 @@ func TestTheHintSaysWhenAndWhatTheCheckFound(t *testing.T) {
 			app = "dev"
 		}
 		got := updateHintHTML(tc.st, app, now)
+		face := updateDimStyle
+		if strings.HasPrefix(tc.name, "newer") {
+			face = updateAccentStyle
+		}
+		if !strings.Contains(got, face) {
+			t.Errorf("%s: the hint is not in its face: %s", tc.name, got)
+		}
 		for _, want := range tc.want {
 			if !strings.Contains(got, want) {
 				t.Errorf("%s: the hint does not say %q: %s", tc.name, want, got)
@@ -125,10 +133,11 @@ func TestTheHintSaysWhenAndWhatTheCheckFound(t *testing.T) {
 	}
 }
 
-// D-8, the group «Updates» of frame desktop-13: what is installed, the three
-// ticks of the frame, and the line of the last check. Save keeps the ticks;
-// «Check now» works whatever the ticks say; the hint about the signature is
-// not shown, since nothing is downloaded.
+// D-8, the group «Updates» of frame desktop-13: the three ticks of the frame
+// and the result of the last check beside «Check now»; the versions stand in
+// the window's status line (note 289). Save keeps the ticks; «Check now» works
+// whatever the ticks say; the hint about the signature is not shown, since
+// nothing is downloaded.
 func TestTheUpdatesGroupReadsSavesAndChecks(t *testing.T) {
 	dir := t.TempDir()
 	srv, asked := releasesServer(t, http.StatusOK, releasesList)
@@ -142,15 +151,20 @@ func TestTheUpdatesGroupReadsSavesAndChecks(t *testing.T) {
 
 	page := getText(t, p.addr+"app-settings")
 	for _, want := range []string{
-		`value="app 0.1.33 · server 0.6.50"`, "Check now", "Not checked yet.",
+		"Check now", "Not checked yet.",
 		`name="checkUpdates"`, `name="installOnClose"`, `name="includePrereleases"`,
 		"Check for updates automatically", "Install when I close the app", "Include pre-releases",
-		"With these clear, the app does not go online.",
-		"In local mode this updates the server too; with your own server, the app only.",
+		"With these clear, the app does not look for a new release.",
+		"In local mode this updates the server too; when the server runs elsewhere, the app only.",
+		// The window's status line is on the app's own page too.
+		`app 0.1.33 · server 0.6.50 · local http://127.0.0.1:8090/ · data C:\data`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page does not show %q:\n%s", want, page)
 		}
+	}
+	if strings.Contains(page, "Installed") {
+		t.Error("the group still has «Installed»: the versions stand in the status line")
 	}
 	if strings.Contains(page, "signature") {
 		t.Error("the page promises a check of the signature that is not made")
@@ -164,7 +178,8 @@ func TestTheUpdatesGroupReadsSavesAndChecks(t *testing.T) {
 	// «Check now» with every tick clear: the newest release is newer than the
 	// app, and the page says so from then on.
 	frag := getText(t, p.addr+"app-settings/updates/check")
-	if !strings.Contains(frag, ">0.1.34</span> is available") || !strings.Contains(frag, "/app-settings/updates/open") {
+	if !strings.Contains(frag, ">0.1.34</span> is available") || !strings.Contains(frag, "/app-settings/updates/open") ||
+		!strings.Contains(frag, updateAccentStyle) || !strings.Contains(frag, updatePrimaryStyle) {
 		t.Errorf("the check's answer: %s", frag)
 	}
 	if asked.n.Load() != 1 {
@@ -208,6 +223,27 @@ func TestTheUpdatesGroupReadsSavesAndChecks(t *testing.T) {
 	}
 	if got := loadSettings(dir); got.CheckUpdates || got.InstallOnClose || got.IncludePrereleases {
 		t.Errorf("saved = %+v", got)
+	}
+}
+
+// The check that did not answer (frame desktop-26): the reason as it came, in
+// the alert's tone, beside the button that repeats it; nothing is kept.
+func TestTheCheckThatDidNotAnswerIsSaidInAlert(t *testing.T) {
+	dir := t.TempDir()
+	srv, _ := releasesServer(t, http.StatusForbidden, `{"message":"rate limit exceeded"}`)
+	p, err := startProxy("http://127.0.0.1:1/", "", "", dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = p.stop() }()
+	p.updates = sourceOf(srv)
+
+	frag := getText(t, p.addr+"app-settings/updates/check")
+	if !strings.Contains(frag, "The check did not answer: 403 Forbidden.") || !strings.Contains(frag, updateAlertStyle) {
+		t.Errorf("the refused check's answer: %s", frag)
+	}
+	if page := getText(t, p.addr+"app-settings"); !strings.Contains(page, "Not checked yet.") {
+		t.Errorf("a refused check changed what the page says:\n%s", page)
 	}
 }
 

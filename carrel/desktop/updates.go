@@ -234,27 +234,45 @@ func (w updateWatcher) once() {
 	w.checker.said(st)
 }
 
-// updateHintHTML is the line under «Installed» (frame desktop-13): when the
-// last check was and what it found. A version newer than the app's is named
-// with a link to the release; the app does not install it (D-8: the first
-// release is updated by its installer).
+// The faces of the check's result in the app's own page (frames desktop-23…-26):
+// dim words, the accent for a newer release, the alert's tone for a check that
+// did not answer. The colours are the mockup's.
+const (
+	updateDimStyle     = `color:#56503F;`
+	updateAccentStyle  = `color:#4A6B52;`
+	updateAlertStyle   = `color:#A84232;`
+	updateButtonStyle  = `display:inline-block;padding:2px 8px;border:.5px solid #8a8474;background:#efece4;color:#17211C;text-decoration:none;border-radius:3px;`
+	updatePrimaryStyle = `display:inline-block;padding:2px 8px;border:.5px solid #4A6B52;background:#4A6B52;color:#FFFDF7;text-decoration:none;border-radius:3px;`
+)
+
+// updateHintHTML is what stands beside «Check now» (frames desktop-13, -23…-25):
+// when the last check was and what it found. A version newer than the app's is
+// the one state that stands out — accent words and the button to the release's
+// page; the app does not install it (D-8: the first release is updated by its
+// installer).
 func updateHintHTML(st updateState, appVersion string, now time.Time) string {
 	if st.CheckedAt.IsZero() {
-		return "Not checked yet."
+		return `<span style="` + updateDimStyle + `">Not checked yet.</span>`
 	}
 	head := "Last checked " + agoText(now.Sub(st.CheckedAt)) + ": "
 	if st.Latest == "" {
-		return head + "no release of the app was found."
+		return `<span style="` + updateDimStyle + `">` + head + "no release of the app was found.</span>"
 	}
 	ver := `<span style="font-family:monospace;">` + html.EscapeString(st.Latest) + `</span>`
 	if cmp, ok := compareVersions(st.Latest, appVersion); ok && cmp > 0 {
-		hint := head + ver + " is available."
+		hint := `<span style="` + updateAccentStyle + `">` + head + ver + " is available.</span>"
 		if releasePage(st.URL) {
-			hint += ` <a href="` + appSettingsPath + `/updates/open" style="color:#2f2b22;">Open the release</a>`
+			hint += ` <a href="` + appSettingsPath + `/updates/open" style="` + updatePrimaryStyle + `">Open the release</a>`
 		}
 		return hint
 	}
-	return head + ver + " was the latest."
+	return `<span style="` + updateDimStyle + `">` + head + ver + " was the latest.</span>"
+}
+
+// updateFailureHTML is the check that did not answer (frame desktop-26): the
+// reason as it came, in the alert's tone, beside the button that repeats it.
+func updateFailureHTML(err error) string {
+	return `<span style="` + updateAlertStyle + `">The check did not answer: ` + html.EscapeString(err.Error()) + `.</span>`
 }
 
 // releasePage tells whether a URL is a page of this repository's releases:

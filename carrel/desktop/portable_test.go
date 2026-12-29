@@ -87,11 +87,15 @@ func TestTheSettingsPageOfAPortableCopy(t *testing.T) {
 		"The same folder on any computer: plug the stick in, run, sign in.",
 		"Start at sign-in — not available in a portable copy",
 		"In a portable copy an update replaces the files in this folder; the folder has to be writable.",
-		"A portable copy is a full Carrel, local or remote as usual.",
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the portable page does not show %q:\n%s", want, page)
 		}
+	}
+	// The frame of 28.12.2026 (note 289) ends with the hints: the old last
+	// word about what a portable copy is is gone.
+	if strings.Contains(page, "A portable copy is a full Carrel") {
+		t.Error("the portable page still ends with the old word about itself")
 	}
 	if strings.Contains(page, `name="startAtSignIn"`) {
 		t.Error("the portable page offers «Start at sign-in»")
