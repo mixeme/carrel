@@ -70,9 +70,13 @@ Var ChooseButton
 !define MUI_TEXT_NEXT "Continue"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APPEXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Start ${APPNAME}"
+; What the finish page starts when its box is ticked (FinishRun).
+!define MUI_FINISHPAGE_RUN_FUNCTION FinishRun
 
 Page custom ModePage ModePageLeave
 !insertmacro MUI_PAGE_INSTFILES
+; The finish page calls this before it shows itself (FinishShow).
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishShow
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_LANGUAGE "English"
@@ -243,6 +247,27 @@ Function ModePageLeave
       Abort
     ${EndIf}
     StrCpy $INSTDIR "$1"
+  ${EndIf}
+FunctionEnd
+
+; «For everyone» runs this setup with administrator rights, and a program
+; started from the finish page starts with the rights of the setup. Carrel is
+; not offered there (owner's decision, 29.12.2026): every account starts it
+; from its own Start menu. The box is hidden here, and FinishRun refuses the
+; start whatever the box says.
+Function FinishShow
+  ${If} $Mode == "all"
+    ; The run box of the finish page; Modern UI 2 keeps its handle here.
+    ShowWindow $mui.FinishPage.Run 0
+    EnableWindow $mui.FinishPage.Run 0
+    SendMessage $mui.FinishPage.Run 0x00F1 0 0 ; BM_SETCHECK, unchecked
+  ${EndIf}
+FunctionEnd
+
+; What the finish page starts when its box is ticked.
+Function FinishRun
+  ${If} $Mode != "all"
+    Exec '"$INSTDIR\${APPEXE}"'
   ${EndIf}
 FunctionEnd
 
