@@ -76,6 +76,12 @@ type Server struct {
 	// OpenCloud.
 	FolderCounts bool
 
+	// FolderModified answers a PROPFIND under FileRoot that asks for
+	// getlastmodified with when each folder was last changed, the way
+	// Nextcloud does. Without it a folder has none: go-webdav's own handler
+	// leaves the property out of a collection's answer.
+	FolderModified bool
+
 	// ChildCount answers DAV:childcount of each folder under FileRoot with
 	// how many members it holds, as the draft of collection properties
 	// (draft-hopmann-collection-props) names it. No server of the lineup
@@ -376,8 +382,9 @@ func (s *Server) Grow(p string, size int64) {
 	}
 }
 
-// SetModified sets when a file under FileRoot was last changed, as the
-// server reports it (getlastmodified).
+// SetModified sets when a file or a folder under FileRoot was last changed,
+// as the server reports it (getlastmodified; a folder's with
+// FolderModified).
 func (s *Server) SetModified(p string, at time.Time) {
 	if err := os.Chtimes(s.localPath(p), at, at); err != nil {
 		panic(err)
@@ -688,7 +695,8 @@ func (s *Server) Ranges() []string {
 }
 
 // serveFiles is the file tree behind FileRoot: go-webdav's own handler, with
-// what FolderCounts, ChildCount and FilesIgnoreRange add to it.
+// what FolderCounts, ChildCount, FolderModified and FilesIgnoreRange add to
+// it.
 func (s *Server) serveFiles(w http.ResponseWriter, r *http.Request, body []byte, files http.Handler) {
 	if r.Method == http.MethodGet {
 		s.mu.Lock()
@@ -705,7 +713,8 @@ func (s *Server) serveFiles(w http.ResponseWriter, r *http.Request, body []byte,
 	nc := s.FolderCounts && bytes.Contains(body, []byte("contained-folder-count"))
 	cc := s.ChildCount && bytes.Contains(body, []byte("childcount"))
 	pm := len(s.Permissions) > 0 && bytes.Contains(body, []byte("permissions"))
-	if r.Method != "PROPFIND" || !nc && !cc && !pm {
+	fm := s.FolderModified && bytes.Contains(body, []byte("getlastmodified"))
+	if r.Method != "PROPFIND" || !nc && !cc && !pm && !fm {
 		files.ServeHTTP(w, r)
 		return
 	}
@@ -713,7 +722,7 @@ func (s *Server) serveFiles(w http.ResponseWriter, r *http.Request, body []byte,
 	files.ServeHTTP(rec, r)
 	out := rec.Body.Bytes()
 	if rec.Code == http.StatusMultiStatus {
-		out = s.withFolderCounts(out, nc, cc, pm)
+		out = s.withFolderCounts(out, nc, cc, pm, fm)
 	}
 	for k, v := range rec.Header() {
 		w.Header()[k] = v
@@ -726,12 +735,14 @@ func (s *Server) serveFiles(w http.ResponseWriter, r *http.Request, body []byte,
 var fileResponse = regexp.MustCompile(`(?s)(<response xmlns="DAV:"><href>)([^<]*)(</href>)(.*?)(</response>)`)
 
 // withFolderCounts writes the counts into the 200 propstat of each folder
-// of a multistatus go-webdav wrote, and takes them out of its 404 one.
-func (s *Server) withFolderCounts(out []byte, nc, cc, pm bool) []byte {
+// of a multistatus go-webdav wrote, and takes them out of its 404 one; with
+// fm it writes when the folder was last changed there too.
+func (s *Server) withFolderCounts(out []byte, nc, cc, pm, fm bool) []byte {
 	const (
 		ncFolders = `<contained-folder-count xmlns="http://nextcloud.org/ns">`
 		ncFiles   = `<contained-file-count xmlns="http://nextcloud.org/ns">`
 		davChild  = `<childcount xmlns="DAV:">`
+		davLast   = `<getlastmodified xmlns="DAV:">`
 	)
 	return fileResponse.ReplaceAllFunc(out, func(m []byte) []byte {
 		parts := fileResponse.FindSubmatch(m)
@@ -753,12 +764,21 @@ func (s *Server) withFolderCounts(out []byte, nc, cc, pm bool) []byte {
 				inner = strings.Replace(inner, `<prop xmlns="DAV:">`, `<prop xmlns="DAV:">`+ocPerms+v+`</permissions>`, 1)
 			}
 		}
-		if !nc && !cc {
+		if !nc && !cc && !fm {
 			return []byte(string(parts[1]) + string(parts[2]) + string(parts[3]) + inner + string(parts[5]))
 		}
 		entries, err := os.ReadDir(s.localPath(href))
 		if err != nil {
-			return m
+			return m // a file: nothing of a folder's to write
+		}
+		var add string
+		if fm {
+			fi, err := os.Stat(s.localPath(href))
+			if err != nil {
+				return m
+			}
+			inner = strings.ReplaceAll(inner, davLast+`</getlastmodified>`, "")
+			add += davLast + fi.ModTime().UTC().Format(http.TimeFormat) + `</getlastmodified>`
 		}
 		folders := 0
 		for _, e := range entries {
@@ -766,7 +786,6 @@ func (s *Server) withFolderCounts(out []byte, nc, cc, pm bool) []byte {
 				folders++
 			}
 		}
-		var add string
 		if nc {
 			inner = strings.ReplaceAll(inner, ncFolders+`</contained-folder-count>`, "")
 			inner = strings.ReplaceAll(inner, ncFiles+`</contained-file-count>`, "")

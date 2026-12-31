@@ -93,7 +93,7 @@ type AlbumMosaic struct {
 }
 
 // AlbumMosaicTile — плитка: значок рода в углу и лицо материала; Half — у
-// материала без крупного превью плитка встаёт вполшины.
+// файла без крупного превью (не картинки) плитка встаёт вполшины.
 type AlbumMosaicTile struct {
 	Icon string        `json:"icon"`
 	Half bool          `json:"half"`

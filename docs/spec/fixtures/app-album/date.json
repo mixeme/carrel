@@ -207,7 +207,7 @@
           }
         ]
       },
-      "loaded": 11,
+      "loaded": 15,
       "range": null,
       "segments": [
         {
@@ -217,7 +217,7 @@
           "label": "All",
           "method": "GET",
           "on": true,
-          "tally": "11"
+          "tally": "15"
         },
         {
           "enabled": true,
@@ -225,7 +225,7 @@
           "id": "album.kind.contacts",
           "label": "Contacts",
           "method": "GET",
-          "tally": "1"
+          "tally": "3"
         },
         {
           "enabled": true,
@@ -233,7 +233,7 @@
           "id": "album.kind.events",
           "label": "Events",
           "method": "GET",
-          "tally": "1"
+          "tally": "2"
         },
         {
           "enabled": true,
@@ -249,7 +249,7 @@
           "id": "album.kind.notes",
           "label": "Notes",
           "method": "GET",
-          "tally": "3"
+          "tally": "2"
         },
         {
           "enabled": true,
@@ -257,7 +257,7 @@
           "id": "album.kind.files",
           "label": "Files",
           "method": "GET",
-          "tally": "2"
+          "tally": "4"
         },
         {
           "enabled": true,
@@ -269,12 +269,23 @@
         }
       ],
       "selected": 0,
-      "total": 11
+      "total": 15
     },
     "groups": [
       {
         "count": 2,
         "rows": [
+          {
+            "colour": "#a05a2c",
+            "detail": "from Анна Ковалёва",
+            "done": false,
+            "href": "/app/mail/home/inbox/1",
+            "kind": "",
+            "letter": true,
+            "stamp": "home · Inbox",
+            "title": "Вёрстка сборника: правки и встреча в четверг",
+            "when": "24 Sep"
+          },
           {
             "colour": "#a05a2c",
             "detail": "from Пётр Смирнов",
@@ -285,90 +296,13 @@
             "stamp": "home · Inbox",
             "title": "Смета по второму этапу",
             "when": "24 Sep"
-          },
-          {
-            "colour": "#a05a2c",
-            "detail": "from Анна Ковалёва",
-            "done": false,
-            "href": "/app/mail/home/inbox/1",
-            "kind": "",
-            "letter": true,
-            "stamp": "home · Inbox",
-            "title": "Правки к сборнику",
-            "when": "24 Sep"
           }
         ],
         "rubric": "September 2026"
       },
       {
-        "count": 8,
+        "count": 10,
         "rows": [
-          {
-            "colour": "#4a6b52",
-            "detail": "not done",
-            "done": false,
-            "href": "/app/tasks/a-nc/dela/t5",
-            "kind": "task",
-            "letter": false,
-            "stamp": "nextcloud · Дела",
-            "title": "Продлить страховку",
-            "when": "30 Aug"
-          },
-          {
-            "colour": "#4a6b52",
-            "detail": "+7 495 123-45-67 · Издательство «Слово»",
-            "done": false,
-            "href": "/app/contacts/a-nc/kontakty/card1",
-            "kind": "contact",
-            "letter": false,
-            "stamp": "nextcloud · Контакты",
-            "title": "Анна Ковалёва",
-            "when": "25 Aug"
-          },
-          {
-            "colour": "#6b4e7a",
-            "detail": "Прислала правки к третьей вёрстке: съехали подписи к иллюстрациям.",
-            "done": false,
-            "href": "/app/notes/a-nc/zapisi/n1",
-            "kind": "note",
-            "letter": false,
-            "stamp": "nextcloud · Записи",
-            "title": "Правки к третьей вёрстке",
-            "when": "20 Aug"
-          },
-          {
-            "colour": "#6b4e7a",
-            "detail": "Собрать подписи к иллюстрациям и сверить с оглавлением.",
-            "done": false,
-            "href": "/app/notes/a-nc/zapisi/n2",
-            "kind": "note",
-            "letter": false,
-            "stamp": "nextcloud · Записи",
-            "title": "Список иллюстраций",
-            "when": "18 Aug"
-          },
-          {
-            "colour": "#4a6b52",
-            "detail": "11:00 · Издательство «Слово» · 3 attendees",
-            "done": false,
-            "href": "/app/calendar/a-nc/lichnyj/ev1",
-            "kind": "event",
-            "letter": false,
-            "stamp": "nextcloud · Личный",
-            "title": "Встреча в издательстве",
-            "when": "15 Aug"
-          },
-          {
-            "colour": "#a05a2c",
-            "detail": "1.5 KB · Files",
-            "done": false,
-            "href": "/app/files/a-files/files/%D0%9E%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0.png",
-            "kind": "file",
-            "letter": false,
-            "stamp": "sftpgo · vps · Files",
-            "title": "Обложка.png",
-            "when": "12 Aug"
-          },
           {
             "colour": "#4a6b52",
             "detail": "not done",
@@ -377,39 +311,149 @@
             "kind": "task",
             "letter": false,
             "stamp": "nextcloud · Дела",
+            "title": "Продлить страховку",
+            "when": "30 Aug"
+          },
+          {
+            "colour": "#6b4e7a",
+            "detail": "+7 916 555-31-08 · ИП Смирнов",
+            "done": false,
+            "href": "/app/contacts/a-rad/komanda/card3",
+            "kind": "contact",
+            "letter": false,
+            "stamp": "radicale · vps · Команда",
+            "title": "Алексей Смирнов",
+            "when": "25 Aug"
+          },
+          {
+            "colour": "#4a6b52",
+            "detail": "+7 912 445-10-88 · Издательство «Слово»",
+            "done": false,
+            "href": "/app/contacts/a-nc/kontakty/card1",
+            "kind": "contact",
+            "letter": false,
+            "stamp": "nextcloud · Контакты",
+            "title": "Анна Ковалёва",
+            "when": "20 Aug"
+          },
+          {
+            "colour": "#6b4e7a",
+            "detail": "+7 903 114-22-05 · Команда",
+            "done": false,
+            "href": "/app/contacts/a-rad/komanda/card2",
+            "kind": "contact",
+            "letter": false,
+            "stamp": "radicale · vps · Команда",
+            "title": "Артём Белов",
+            "when": "18 Aug"
+          },
+          {
+            "colour": "#4a6b52",
+            "detail": "11:30 · Переговорная 2 · 6 attendees",
+            "done": false,
+            "href": "/app/calendar/a-nc/lichnyj/ev1",
+            "kind": "event",
+            "letter": false,
+            "stamp": "nextcloud · Личный",
+            "title": "Ретро спринта",
+            "when": "15 Aug"
+          },
+          {
+            "colour": "#4a6b52",
+            "detail": "10:00 · Переговорная 2 · 4 attendees",
+            "done": false,
+            "href": "/app/calendar/a-nc/lichnyj/ev2",
+            "kind": "event",
+            "letter": false,
+            "stamp": "nextcloud · Личный",
+            "title": "Синк-ап по релизу",
+            "when": "12 Aug"
+          },
+          {
+            "colour": "#4a6b52",
+            "detail": "not done",
+            "done": false,
+            "href": "/app/tasks/a-nc/dela/t2",
+            "kind": "task",
+            "letter": false,
+            "stamp": "nextcloud · Дела",
             "title": "Собрать чемодан",
             "when": "12 Aug"
           },
           {
             "colour": "#6b4e7a",
-            "detail": "Утвердить обложку и цвет корешка.",
+            "detail": "Договорились заморозить ветку в среду.",
             "done": false,
-            "href": "/app/notes/a-nc/zapisi/n3",
+            "href": "/app/notes/a-nc/zapisi/n1",
             "kind": "note",
             "letter": false,
             "stamp": "nextcloud · Записи",
-            "title": "Обложка сборника",
+            "title": "Заметка со встречи 10.08",
             "when": "10 Aug"
+          },
+          {
+            "colour": "#a05a2c",
+            "detail": "1.5 KB · Сканы",
+            "done": false,
+            "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BF%D0%BB%D0%B0%D0%BA%D0%B0%D1%82.png",
+            "kind": "file",
+            "letter": false,
+            "stamp": "sftpgo · vps · Files",
+            "title": "плакат.png",
+            "when": "5 Aug"
+          },
+          {
+            "colour": "#6b4e7a",
+            "detail": "Ссылки на статьи про совместное редактирование.",
+            "done": false,
+            "href": "/app/notes/a-nc/dnevnik/n2",
+            "kind": "note",
+            "letter": false,
+            "stamp": "nextcloud · Дневник",
+            "title": "Что почитать про CRDT",
+            "when": "2 Aug"
           }
         ],
         "rubric": "August 2026"
       },
       {
-        "count": 1,
+        "count": 3,
         "rows": [
           {
             "colour": "#a05a2c",
-            "detail": "folder · 2 items",
+            "detail": "1.5 KB · Сканы",
             "done": false,
-            "href": "/app/files/a-files/files/%D0%A1%D0%BC%D0%B5%D1%82%D1%8B/",
+            "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82-1.jpg",
             "kind": "file",
             "letter": false,
             "stamp": "sftpgo · vps · Files",
-            "title": "Сметы",
-            "when": ""
+            "title": "объект-1.jpg",
+            "when": "28 Jul"
+          },
+          {
+            "colour": "#a05a2c",
+            "detail": "909 B · Сканы",
+            "done": false,
+            "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BE%D1%82%D1%87%D1%91%D1%82-%D0%B8%D1%8E%D0%BB%D1%8C.pdf",
+            "kind": "file",
+            "letter": false,
+            "stamp": "sftpgo · vps · Files",
+            "title": "отчёт-июль.pdf",
+            "when": "20 Jul"
+          },
+          {
+            "colour": "#a05a2c",
+            "detail": "folder · 3 items",
+            "done": false,
+            "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/",
+            "kind": "file",
+            "letter": false,
+            "stamp": "sftpgo · vps · Files",
+            "title": "Сканы",
+            "when": "12 Jul"
           }
         ],
-        "rubric": "Without a date"
+        "rubric": "July 2026"
       }
     ],
     "range": {
@@ -586,11 +630,11 @@
     "poll": "/app/search/progress/t-task/poll",
     "retryAll": null,
     "running": false,
-    "short": "8 of 8 · 11 records",
+    "short": "11 of 11 · 15 records",
     "sources": [
       {
         "colour": "#a05a2c",
-        "count": 2,
+        "count": 4,
         "fromCache": false,
         "message": "",
         "retry": null,
@@ -607,8 +651,17 @@
         "state": "done"
       },
       {
+        "colour": "#6b4e7a",
+        "count": 2,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "radicale · vps · Команда",
+        "state": "done"
+      },
+      {
         "colour": "#4a6b52",
-        "count": 1,
+        "count": 2,
         "fromCache": false,
         "message": "",
         "retry": null,
@@ -617,7 +670,7 @@
       },
       {
         "colour": "#6b4e7a",
-        "count": 3,
+        "count": 1,
         "fromCache": false,
         "message": "",
         "retry": null,
@@ -625,13 +678,13 @@
         "state": "done"
       },
       {
-        "colour": "#3f6e8c",
-        "count": 0,
+        "colour": "#6b4e7a",
+        "count": 1,
         "fromCache": false,
         "message": "",
         "retry": null,
-        "stamp": "nextcloud · Альбомы",
-        "state": "empty"
+        "stamp": "nextcloud · Дневник",
+        "state": "done"
       },
       {
         "colour": "#4a6b52",
@@ -641,6 +694,24 @@
         "retry": null,
         "stamp": "nextcloud · Дела",
         "state": "done"
+      },
+      {
+        "colour": "#3f6e8c",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Работа",
+        "state": "empty"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Альбомы",
+        "state": "empty"
       },
       {
         "colour": "#6b4e7a",
@@ -664,16 +735,16 @@
     "stream": "/app/search/progress/t-task",
     "summary": [
       {
-        "text": "Polled · 8 of 8 answered · 11 records"
+        "text": "Polled · 11 of 11 answered · 15 records"
       }
     ],
     "taskID": "t-task"
   },
   "print": {
-    "foot": "Carrel · album · Друзья · captured 2026-08-10 17:04 · 11 of 11 shown",
-    "heading": "Друзья · 11 materials",
+    "foot": "Carrel · album · Друзья · captured 2026-08-10 17:04 · 15 of 15 shown",
+    "heading": "Друзья · 15 materials",
     "range": "",
-    "sources": "sftpgo · vps · Files · nextcloud · Контакты, Личный, Записи, Альбомы, Дела · radicale · vps · Альбомы · home · Inbox",
+    "sources": "sftpgo · vps · Files · nextcloud · Контакты, Личный, Записи, Дневник, Дела, Работа, Альбомы · radicale · vps · Команда, Альбомы · home · Inbox",
     "taken": "10 August 2026, 17:04",
     "title": "Друзья"
   },
@@ -725,7 +796,7 @@
         "method": "GET"
       },
       {
-        "count": 1,
+        "count": 2,
         "enabled": true,
         "href": "/app/calendar",
         "icon": "i-cal",
@@ -815,7 +886,7 @@
         "accountID": "a-nc",
         "rows": [
           {
-            "colour": "#3f6e8c",
+            "colour": "#4a6b52",
             "count": 3,
             "detail": "",
             "feed": false,
@@ -893,7 +964,7 @@
       "target": "rail"
     }
   },
-  "subtitle": "album · 11 materials",
+  "subtitle": "album · 15 materials",
   "title": "Друзья",
   "top": {
     "lock": null,

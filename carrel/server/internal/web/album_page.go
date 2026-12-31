@@ -799,7 +799,9 @@ func (s *Server) albumMosaic(tf timeFmt, sess *session.Session, mats []albumMat)
 		case m.kind == view.KindNote:
 			icon = "i-note"
 		}
-		half := !(m.kind == view.KindFile && face.Fill)
+		// Half a tile: a file without a large preview (not a picture), the
+		// way the frame's mosaic pairs a document and a folder (s-album-2).
+		half := m.kind == view.KindFile && !face.Fill
 		mosaic.Tiles = append(mosaic.Tiles, view.AlbumMosaicTile{Icon: icon, Half: half, Item: face})
 	}
 	return mosaic

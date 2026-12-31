@@ -18,6 +18,12 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.57 — 2026-12-31
+
+**both** — New album opens where albums already lie: the sheet picks the collection of the chosen connection that holds albums, else the first one that can be written to (frame `s-album-4`). In an album's mosaic only a file without a picture stands at half width; people, letters, events, notes and tasks take a whole tile (frame `s-album-2`).
+
+- The album's fixtures now hold the fifteen materials of the frames, so the album's page, its paper and the sheet are checked against their frames in full.
+
 ## v0.6.56 — 2026-12-31
 
 **both** — The Albums section: the list of your albums, the New album sheet and an album's page in three views with its paper (the owner's decision of 30.12.2026, «Сначала «Альбомы»»; Typecase `1b3445d`).

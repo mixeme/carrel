@@ -161,7 +161,31 @@
   "mosaic": {
     "tiles": [
       {
-        "half": true,
+        "half": false,
+        "icon": "i-file",
+        "item": {
+          "avatar": null,
+          "colour": "#a05a2c",
+          "date": "",
+          "day": "",
+          "detail": "1.5 KB · Сканы",
+          "fill": true,
+          "from": "",
+          "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82-1.jpg",
+          "kind": "file",
+          "letter": false,
+          "month": "",
+          "text": "",
+          "thumb": {
+            "href": "/app/files/a-files/files/download/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82-1.jpg?thumb=1",
+            "icon": "i-img"
+          },
+          "title": "объект-1.jpg",
+          "topic": ""
+        }
+      },
+      {
+        "half": false,
         "icon": "i-user",
         "item": {
           "avatar": {
@@ -172,7 +196,7 @@
           "colour": "#4a6b52",
           "date": "",
           "day": "",
-          "detail": "+7 495 123-45-67 · Издательство «Слово»",
+          "detail": "+7 912 445-10-88 · Издательство «Слово»",
           "fill": false,
           "from": "",
           "href": "/app/contacts/a-nc/kontakty/card1",
@@ -186,70 +210,99 @@
         }
       },
       {
-        "half": true,
+        "half": false,
+        "icon": "i-user",
+        "item": {
+          "avatar": {
+            "colour": "#4a6b52",
+            "href": "",
+            "initials": "АБ"
+          },
+          "colour": "#6b4e7a",
+          "date": "",
+          "day": "",
+          "detail": "+7 903 114-22-05 · Команда",
+          "fill": false,
+          "from": "",
+          "href": "/app/contacts/a-rad/komanda/card2",
+          "kind": "contact",
+          "letter": false,
+          "month": "",
+          "text": "",
+          "thumb": null,
+          "title": "Артём Белов",
+          "topic": ""
+        }
+      },
+      {
+        "half": false,
+        "icon": "i-user",
+        "item": {
+          "avatar": {
+            "colour": "#3f6e8c",
+            "href": "",
+            "initials": "АС"
+          },
+          "colour": "#6b4e7a",
+          "date": "",
+          "day": "",
+          "detail": "+7 916 555-31-08 · ИП Смирнов",
+          "fill": false,
+          "from": "",
+          "href": "/app/contacts/a-rad/komanda/card3",
+          "kind": "contact",
+          "letter": false,
+          "month": "",
+          "text": "",
+          "thumb": null,
+          "title": "Алексей Смирнов",
+          "topic": ""
+        }
+      },
+      {
+        "half": false,
+        "icon": "i-mail",
+        "item": {
+          "avatar": null,
+          "colour": "#a05a2c",
+          "date": "2026-09-24",
+          "day": "",
+          "detail": "",
+          "fill": false,
+          "from": "Анна Ковалёва",
+          "href": "/app/mail/home/inbox/1",
+          "kind": "",
+          "letter": true,
+          "month": "",
+          "text": "",
+          "thumb": null,
+          "title": "",
+          "topic": "Вёрстка сборника: правки и встреча в четверг"
+        }
+      },
+      {
+        "half": false,
         "icon": "i-cal",
         "item": {
           "avatar": null,
           "colour": "#4a6b52",
           "date": "",
-          "day": "15",
-          "detail": "11:00 · Издательство «Слово» · 3 attendees",
+          "day": "12",
+          "detail": "10:00 · Переговорная 2 · 4 attendees",
           "fill": false,
           "from": "",
-          "href": "/app/calendar/a-nc/lichnyj/ev1",
+          "href": "/app/calendar/a-nc/lichnyj/ev2",
           "kind": "event",
           "letter": false,
           "month": "Aug",
           "text": "",
           "thumb": null,
-          "title": "Встреча в издательстве",
+          "title": "Синк-ап по релизу",
           "topic": ""
         }
       },
       {
-        "half": true,
-        "icon": "i-task",
-        "item": {
-          "avatar": null,
-          "colour": "#4a6b52",
-          "date": "",
-          "day": "",
-          "detail": "12 Aug 12:00 · Дела",
-          "fill": false,
-          "from": "",
-          "href": "/app/tasks/a-nc/dela/t1",
-          "kind": "task",
-          "letter": false,
-          "month": "",
-          "text": "",
-          "thumb": null,
-          "title": "Собрать чемодан",
-          "topic": ""
-        }
-      },
-      {
-        "half": true,
-        "icon": "i-task",
-        "item": {
-          "avatar": null,
-          "colour": "#4a6b52",
-          "date": "",
-          "day": "",
-          "detail": "30 Aug 12:00 · Дела",
-          "fill": false,
-          "from": "",
-          "href": "/app/tasks/a-nc/dela/t5",
-          "kind": "task",
-          "letter": false,
-          "month": "",
-          "text": "",
-          "thumb": null,
-          "title": "Продлить страховку",
-          "topic": ""
-        }
-      },
-      {
-        "half": true,
+        "half": false,
         "icon": "i-note",
         "item": {
           "avatar": null,
@@ -263,56 +316,149 @@
           "kind": "note",
           "letter": false,
           "month": "",
-          "text": "Прислала правки к третьей вёрстке: съехали подписи к иллюстрациям.",
+          "text": "Договорились заморозить ветку в среду.",
           "thumb": null,
-          "title": "Правки к третьей вёрстке",
+          "title": "Заметка со встречи 10.08",
           "topic": ""
         }
       },
       {
-        "half": true,
-        "icon": "i-note",
+        "half": false,
+        "icon": "i-task",
         "item": {
           "avatar": null,
-          "colour": "#6b4e7a",
+          "colour": "#4a6b52",
           "date": "",
           "day": "",
-          "detail": "",
+          "detail": "12 Aug 10:00 · Дела",
           "fill": false,
           "from": "",
-          "href": "/app/notes/a-nc/zapisi/n2",
-          "kind": "note",
+          "href": "/app/tasks/a-nc/dela/t2",
+          "kind": "task",
           "letter": false,
           "month": "",
-          "text": "Собрать подписи к иллюстрациям и сверить с оглавлением.",
+          "text": "",
           "thumb": null,
-          "title": "Список иллюстраций",
+          "title": "Собрать чемодан",
           "topic": ""
         }
       },
       {
-        "half": true,
-        "icon": "i-note",
+        "half": false,
+        "icon": "i-file",
         "item": {
           "avatar": null,
-          "colour": "#6b4e7a",
+          "colour": "#a05a2c",
           "date": "",
           "day": "",
-          "detail": "",
-          "fill": false,
+          "detail": "1.5 KB · Сканы",
+          "fill": true,
           "from": "",
-          "href": "/app/notes/a-nc/zapisi/n3",
-          "kind": "note",
+          "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BF%D0%BB%D0%B0%D0%BA%D0%B0%D1%82.png",
+          "kind": "file",
           "letter": false,
           "month": "",
-          "text": "Утвердить обложку и цвет корешка.",
-          "thumb": null,
-          "title": "Обложка сборника",
+          "text": "",
+          "thumb": {
+            "href": "/app/files/a-files/files/download/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BF%D0%BB%D0%B0%D0%BA%D0%B0%D1%82.png?thumb=1",
+            "icon": "i-img"
+          },
+          "title": "плакат.png",
           "topic": ""
         }
       },
       {
         "half": true,
+        "icon": "i-file",
+        "item": {
+          "avatar": null,
+          "colour": "#a05a2c",
+          "date": "",
+          "day": "",
+          "detail": "909 B · Сканы",
+          "fill": false,
+          "from": "",
+          "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BE%D1%82%D1%87%D1%91%D1%82-%D0%B8%D1%8E%D0%BB%D1%8C.pdf",
+          "kind": "file",
+          "letter": false,
+          "month": "",
+          "text": "",
+          "thumb": {
+            "href": "",
+            "icon": "i-doc"
+          },
+          "title": "отчёт-июль.pdf",
+          "topic": ""
+        }
+      },
+      {
+        "half": true,
+        "icon": "i-file",
+        "item": {
+          "avatar": null,
+          "colour": "#a05a2c",
+          "date": "",
+          "day": "",
+          "detail": "3 items",
+          "fill": false,
+          "from": "",
+          "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/",
+          "kind": "file",
+          "letter": false,
+          "month": "",
+          "text": "",
+          "thumb": {
+            "href": "",
+            "icon": "i-file"
+          },
+          "title": "Сканы",
+          "topic": ""
+        }
+      },
+      {
+        "half": false,
+        "icon": "i-task",
+        "item": {
+          "avatar": null,
+          "colour": "#4a6b52",
+          "date": "",
+          "day": "",
+          "detail": "30 Aug 12:00 · Дела",
+          "fill": false,
+          "from": "",
+          "href": "/app/tasks/a-nc/dela/t1",
+          "kind": "task",
+          "letter": false,
+          "month": "",
+          "text": "",
+          "thumb": null,
+          "title": "Продлить страховку",
+          "topic": ""
+        }
+      },
+      {
+        "half": false,
+        "icon": "i-cal",
+        "item": {
+          "avatar": null,
+          "colour": "#4a6b52",
+          "date": "",
+          "day": "15",
+          "detail": "11:30 · Переговорная 2 · 6 attendees",
+          "fill": false,
+          "from": "",
+          "href": "/app/calendar/a-nc/lichnyj/ev1",
+          "kind": "event",
+          "letter": false,
+          "month": "Aug",
+          "text": "",
+          "thumb": null,
+          "title": "Ретро спринта",
+          "topic": ""
+        }
+      },
+      {
+        "half": false,
         "icon": "i-mail",
         "item": {
           "avatar": null,
@@ -334,71 +480,23 @@
       },
       {
         "half": false,
-        "icon": "i-file",
+        "icon": "i-note",
         "item": {
           "avatar": null,
-          "colour": "#a05a2c",
+          "colour": "#6b4e7a",
           "date": "",
-          "day": "",
-          "detail": "1.5 KB · Files",
-          "fill": true,
-          "from": "",
-          "href": "/app/files/a-files/files/%D0%9E%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0.png",
-          "kind": "file",
-          "letter": false,
-          "month": "",
-          "text": "",
-          "thumb": {
-            "href": "/app/files/a-files/files/download/%D0%9E%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0.png?thumb=1",
-            "icon": "i-img"
-          },
-          "title": "Обложка.png",
-          "topic": ""
-        }
-      },
-      {
-        "half": true,
-        "icon": "i-file",
-        "item": {
-          "avatar": null,
-          "colour": "#a05a2c",
-          "date": "",
-          "day": "",
-          "detail": "2 items",
-          "fill": false,
-          "from": "",
-          "href": "/app/files/a-files/files/%D0%A1%D0%BC%D0%B5%D1%82%D1%8B/",
-          "kind": "file",
-          "letter": false,
-          "month": "",
-          "text": "",
-          "thumb": {
-            "href": "",
-            "icon": "i-file"
-          },
-          "title": "Сметы",
-          "topic": ""
-        }
-      },
-      {
-        "half": true,
-        "icon": "i-mail",
-        "item": {
-          "avatar": null,
-          "colour": "#a05a2c",
-          "date": "2026-09-24",
           "day": "",
           "detail": "",
           "fill": false,
-          "from": "Анна Ковалёва",
-          "href": "/app/mail/home/inbox/1",
-          "kind": "",
-          "letter": true,
+          "from": "",
+          "href": "/app/notes/a-nc/dnevnik/n2",
+          "kind": "note",
+          "letter": false,
           "month": "",
-          "text": "",
+          "text": "Ссылки на статьи про совместное редактирование.",
           "thumb": null,
-          "title": "",
-          "topic": "Правки к сборнику"
+          "title": "Что почитать про CRDT",
+          "topic": ""
         }
       }
     ]
@@ -433,11 +531,11 @@
     "poll": "/app/search/progress/t-task/poll",
     "retryAll": null,
     "running": false,
-    "short": "8 of 8 · 11 records",
+    "short": "11 of 11 · 15 records",
     "sources": [
       {
         "colour": "#a05a2c",
-        "count": 2,
+        "count": 4,
         "fromCache": false,
         "message": "",
         "retry": null,
@@ -454,8 +552,17 @@
         "state": "done"
       },
       {
+        "colour": "#6b4e7a",
+        "count": 2,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "radicale · vps · Команда",
+        "state": "done"
+      },
+      {
         "colour": "#4a6b52",
-        "count": 1,
+        "count": 2,
         "fromCache": false,
         "message": "",
         "retry": null,
@@ -464,7 +571,7 @@
       },
       {
         "colour": "#6b4e7a",
-        "count": 3,
+        "count": 1,
         "fromCache": false,
         "message": "",
         "retry": null,
@@ -472,13 +579,13 @@
         "state": "done"
       },
       {
-        "colour": "#3f6e8c",
-        "count": 0,
+        "colour": "#6b4e7a",
+        "count": 1,
         "fromCache": false,
         "message": "",
         "retry": null,
-        "stamp": "nextcloud · Альбомы",
-        "state": "empty"
+        "stamp": "nextcloud · Дневник",
+        "state": "done"
       },
       {
         "colour": "#4a6b52",
@@ -488,6 +595,24 @@
         "retry": null,
         "stamp": "nextcloud · Дела",
         "state": "done"
+      },
+      {
+        "colour": "#3f6e8c",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Работа",
+        "state": "empty"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Альбомы",
+        "state": "empty"
       },
       {
         "colour": "#6b4e7a",
@@ -511,7 +636,7 @@
     "stream": "/app/search/progress/t-task",
     "summary": [
       {
-        "text": "Polled · 8 of 8 answered · 11 records"
+        "text": "Polled · 11 of 11 answered · 15 records"
       }
     ],
     "taskID": "t-task"
@@ -569,7 +694,7 @@
         "method": "GET"
       },
       {
-        "count": 1,
+        "count": 2,
         "enabled": true,
         "href": "/app/calendar",
         "icon": "i-cal",
@@ -659,7 +784,7 @@
         "accountID": "a-nc",
         "rows": [
           {
-            "colour": "#3f6e8c",
+            "colour": "#4a6b52",
             "count": 3,
             "detail": "",
             "feed": false,
@@ -737,7 +862,7 @@
       "target": "rail"
     }
   },
-  "subtitle": "album · 11 materials",
+  "subtitle": "album · 15 materials",
   "title": "Друзья",
   "top": {
     "lock": null,

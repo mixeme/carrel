@@ -402,8 +402,33 @@ func (s *Server) albumNewSheet(sess *session.Session, blob sealed.Blob, f albumN
 		{ID: "album.where.webdav", Label: "In a folder on WebDAV", Href: sheetURL(conn.ID, f.into), Method: "GET", Enabled: false,
 			Reason: text("Keeping an album in a WebDAV folder comes in the next step.")},
 	}
-	picker := view.TargetPicker{Field: "into"}
+	// Where the album goes: the collection the sheet was told (into), else
+	// the first collection of the connection where albums already lie
+	// (s-album-4), else the first one that can be written to.
 	chosenValue := ""
+	if f.into != "" {
+		for _, col := range havers[chosen].cols {
+			if !col.ReadOnly && f.into == conn.ID+"/"+url.PathEscape(col.Path) {
+				chosenValue = f.into
+			}
+		}
+	}
+	if chosenValue == "" {
+		for _, col := range havers[chosen].cols {
+			if col.ReadOnly {
+				continue
+			}
+			value := conn.ID + "/" + url.PathEscape(col.Path)
+			if chosenValue == "" {
+				chosenValue = value
+			}
+			if n := placeAlbumCount(sess, conn.ID, col); n != nil && *n > 0 {
+				chosenValue = value
+				break
+			}
+		}
+	}
+	picker := view.TargetPicker{Field: "into"}
 	for _, col := range havers[chosen].cols {
 		value := conn.ID + "/" + url.PathEscape(col.Path)
 		opt := view.TargetOption{
@@ -414,9 +439,6 @@ func (s *Server) albumNewSheet(sess *session.Session, blob sealed.Blob, f albumN
 			opt.ReadOnly, opt.Reason = true, "Read-only"
 		} else {
 			opt.Href = opt.ID
-			if chosenValue == "" || f.into == value {
-				chosenValue = value
-			}
 		}
 		picker.Options = append(picker.Options, opt)
 	}
@@ -450,7 +472,11 @@ func (s *Server) getAlbumNew(w http.ResponseWriter, r *http.Request) {
 	}
 	q := r.URL.Query()
 	f := albumNewForm{account: q.Get("on"), into: q.Get("into"), name: q.Get("name"), colour: q.Get("colour")}
-	s.writePage(w, r, http.StatusOK, s.albumNewSheet(sess, s.catalogOf(r.Context(), sess), f, nil))
+	blob := s.catalogOf(r.Context(), sess)
+	// Where albums lie is the place a new one goes to (s-album-4): the
+	// lists of tasks are read, and the session keeps the read (S-4.2).
+	s.readAlbums(r.Context(), sess, blob)
+	s.writePage(w, r, http.StatusOK, s.albumNewSheet(sess, blob, f, nil))
 }
 
 // postAlbumNew is POST /app/albums/new: makes the VTODO of the album in the

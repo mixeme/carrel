@@ -224,7 +224,7 @@
         "method": "GET"
       },
       {
-        "count": 1,
+        "count": 2,
         "enabled": true,
         "href": "/app/calendar",
         "icon": "i-cal",
@@ -314,7 +314,7 @@
         "accountID": "a-nc",
         "rows": [
           {
-            "colour": "#3f6e8c",
+            "colour": "#4a6b52",
             "count": 3,
             "detail": "",
             "feed": false,

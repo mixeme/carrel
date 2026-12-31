@@ -30,7 +30,7 @@
           "changed": "9 August, 15:00",
           "colour": "#3f6e8c",
           "href": "/app/albums/a-nc/als/druzya",
-          "materials": "11 materials",
+          "materials": "15 materials",
           "stamp": "nextcloud · Альбомы",
           "title": "Друзья",
           "uid": "druzya"
@@ -65,7 +65,7 @@
           "href": "/app/albums/a-rad/albumy/komandirovka",
           "materials": "1 material",
           "stamp": "radicale · vps · Альбомы",
-          "title": "Командировка",
+          "title": "Сканы к сборнику",
           "uid": "komandirovka"
         }
       ],
@@ -223,7 +223,7 @@
         "accountID": "a-nc",
         "rows": [
           {
-            "colour": "#3f6e8c",
+            "colour": "#4a6b52",
             "count": 3,
             "detail": "",
             "feed": false,

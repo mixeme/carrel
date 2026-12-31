@@ -27,69 +27,78 @@ import (
 // frames' (fixture_test.go); the data is this section's alone.
 
 var (
-	albumAls      = davtest.CalendarHome + "als/"  // nextcloud · Альбомы
-	albumDela     = davtest.CalendarHome + "dela/" // nextcloud · Дела: tasks, no album
-	albumLichnyj  = davtest.CalendarHome + "lichnyj/"
-	albumZapisi   = davtest.CalendarHome + "zapisi/"
-	albumKontakty = davtest.AddressBookHome + "kontakty/"
-	albumAlbumy   = davtest.CalendarHome + "albumy/" // radicale · vps · Альбомы
+	albumAls      = davtest.CalendarHome + "als/"         // nextcloud · Альбомы
+	albumDela     = davtest.CalendarHome + "dela/"        // nextcloud · Дела: tasks, no album
+	albumRabota   = davtest.CalendarHome + "rabota/"      // nextcloud · Работа: no tasks yet
+	albumLichnyj  = davtest.CalendarHome + "lichnyj/"     // nextcloud · Личный
+	albumZapisi   = davtest.CalendarHome + "zapisi/"      // nextcloud · Записи
+	albumDnevnik  = davtest.CalendarHome + "dnevnik/"     // nextcloud · Дневник
+	albumKontakty = davtest.AddressBookHome + "kontakty/" // nextcloud · Контакты
+	albumAlbumy   = davtest.CalendarHome + "albumy/"      // radicale · vps · Альбомы
+	albumKomanda  = davtest.AddressBookHome + "komanda/"  // radicale · vps · Команда
 )
 
 const (
-	albumEvent = "BEGIN:VEVENT\nUID:ev1\nDTSTAMP:20260805T090000Z\nDTSTART:20260815T080000Z\nDTEND:20260806T090000Z\nSUMMARY:Встреча в издательстве\nLOCATION:Издательство «Слово»\nORGANIZER;CN=Михаил Енученко:mailto:mix@example.org\nATTENDEE;CN=Анна Ковалёва;PARTSTAT=ACCEPTED:mailto:anna@example.org\nATTENDEE;CN=Пётр Смирнов;PARTSTAT=NEEDS-ACTION:mailto:petr@example.org\nEND:VEVENT"
-	albumTask1 = "BEGIN:VTODO\nUID:t1\nDTSTAMP:20260801T090000Z\nSUMMARY:Собрать чемодан\nDUE:20260812T090000Z\nSTATUS:NEEDS-ACTION\nEND:VTODO"
-	albumTask2 = "BEGIN:VTODO\nUID:t2\nDTSTAMP:20260728T090000Z\nSUMMARY:Позвонить в типографию\nDUE:20260805T090000Z\nSTATUS:NEEDS-ACTION\nEND:VTODO"
-	albumTask4 = "BEGIN:VTODO\nUID:t4\nDTSTAMP:20260803T100000Z\nSUMMARY:Проверить вёрстку\nDUE:20260803T100000Z\nSTATUS:COMPLETED\nCOMPLETED:20260803T100000Z\nEND:VTODO"
-	albumTask5 = "BEGIN:VTODO\nUID:t5\nDTSTAMP:20260806T090000Z\nSUMMARY:Продлить страховку\nDUE:20260830T090000Z\nSTATUS:NEEDS-ACTION\nEND:VTODO"
-	albumNote1 = "BEGIN:VJOURNAL\nUID:n1\nDTSTAMP:20260804T090000Z\nDTSTART;VALUE=DATE:20260820\nSUMMARY:Правки к третьей вёрстке\nDESCRIPTION:Прислала правки к третьей вёрстке: съехали подписи к иллюстрациям.\nEND:VJOURNAL"
-	albumNote2 = "BEGIN:VJOURNAL\nUID:n2\nDTSTAMP:20260730T090000Z\nDTSTART;VALUE=DATE:20260818\nSUMMARY:Список иллюстраций\nDESCRIPTION:Собрать подписи к иллюстрациям и сверить с оглавлением.\nEND:VJOURNAL"
-	albumNote3 = "BEGIN:VJOURNAL\nUID:n3\nDTSTAMP:20260715T090000Z\nDTSTART;VALUE=DATE:20260810\nSUMMARY:Обложка сборника\nDESCRIPTION:Утвердить обложку и цвет корешка.\nEND:VJOURNAL"
-	albumNote4 = "BEGIN:VJOURNAL\nUID:n4\nDTSTAMP:20260620T090000Z\nDTSTART;VALUE=DATE:20260620\nSUMMARY:План встречи\nDESCRIPTION:Обсудить сроки и порядок статей.\nEND:VJOURNAL"
-	albumCard1 = "BEGIN:VCARD\nVERSION:4.0\nUID:card1\nFN:Анна Ковалёва\nTEL;TYPE=work:+7 495 123-45-67\nORG:Издательство «Слово»\nREV:20260825T090000Z\nEND:VCARD"
+	albumEvent1 = "BEGIN:VEVENT\nUID:ev1\nDTSTAMP:20260805T090000Z\nDTSTART:20260815T083000Z\nDTEND:20260815T093000Z\nSUMMARY:Ретро спринта\nLOCATION:Переговорная 2\nORGANIZER;CN=Михаил Енученко:mailto:mix@example.org\nATTENDEE;CN=Анна Ковалёва;PARTSTAT=ACCEPTED:mailto:anna@example.org\nATTENDEE;CN=Пётр Смирнов;PARTSTAT=ACCEPTED:mailto:petr@example.org\nATTENDEE;CN=Алексей Смирнов;PARTSTAT=ACCEPTED:mailto:aleksey@example.org\nATTENDEE;CN=Артём Белов;PARTSTAT=ACCEPTED:mailto:artyom@example.org\nATTENDEE;CN=Мария Янковская;PARTSTAT=NEEDS-ACTION:mailto:maria@example.org\nEND:VEVENT"
+	albumEvent2 = "BEGIN:VEVENT\nUID:ev2\nDTSTAMP:20260805T090000Z\nDTSTART:20260812T070000Z\nDTEND:20260812T080000Z\nSUMMARY:Синк-ап по релизу\nLOCATION:Переговорная 2\nORGANIZER;CN=Михаил Енученко:mailto:mix@example.org\nATTENDEE;CN=Анна Ковалёва;PARTSTAT=ACCEPTED:mailto:anna@example.org\nATTENDEE;CN=Пётр Смирнов;PARTSTAT=ACCEPTED:mailto:petr@example.org\nATTENDEE;CN=Артём Белов;PARTSTAT=NEEDS-ACTION:mailto:artyom@example.org\nEND:VEVENT"
+	albumTask1  = "BEGIN:VTODO\nUID:t1\nDTSTAMP:20260801T090000Z\nSUMMARY:Продлить страховку\nDUE:20260830T090000Z\nSTATUS:NEEDS-ACTION\nEND:VTODO"
+	albumTask2  = "BEGIN:VTODO\nUID:t2\nDTSTAMP:20260728T090000Z\nSUMMARY:Собрать чемодан\nDUE:20260812T070000Z\nSTATUS:NEEDS-ACTION\nEND:VTODO"
+	albumTask3  = "BEGIN:VTODO\nUID:t3\nDTSTAMP:20260728T090000Z\nSUMMARY:Позвонить в типографию\nDUE:20260805T090000Z\nSTATUS:NEEDS-ACTION\nEND:VTODO"
+	albumTask4  = "BEGIN:VTODO\nUID:t4\nDTSTAMP:20260803T100000Z\nSUMMARY:Проверить вёрстку\nDUE:20260803T100000Z\nSTATUS:COMPLETED\nCOMPLETED:20260803T100000Z\nEND:VTODO"
+	albumNote1  = "BEGIN:VJOURNAL\nUID:n1\nDTSTAMP:20260804T090000Z\nDTSTART;VALUE=DATE:20260810\nSUMMARY:Заметка со встречи 10.08\nDESCRIPTION:Договорились заморозить ветку в среду.\nEND:VJOURNAL"
+	albumNote2  = "BEGIN:VJOURNAL\nUID:n2\nDTSTAMP:20260730T090000Z\nDTSTART;VALUE=DATE:20260802\nSUMMARY:Что почитать про CRDT\nDESCRIPTION:Ссылки на статьи про совместное редактирование.\nEND:VJOURNAL"
+	albumCard1  = "BEGIN:VCARD\nVERSION:4.0\nUID:card1\nFN:Анна Ковалёва\nTEL;TYPE=work:+7 912 445-10-88\nORG:Издательство «Слово»\nREV:20260820T090000Z\nEND:VCARD"
+	albumCard2  = "BEGIN:VCARD\nVERSION:4.0\nUID:card2\nFN:Артём Белов\nTEL;TYPE=work:+7 903 114-22-05\nORG:Команда\nREV:20260818T090000Z\nEND:VCARD"
+	albumCard3  = "BEGIN:VCARD\nVERSION:4.0\nUID:card3\nFN:Алексей Смирнов\nTEL;TYPE=work:+7 916 555-31-08\nORG:ИП Смирнов\nREV:20260825T090000Z\nEND:VCARD"
 	// The album «Друзья»: a link of every kind, in a fixed order — the
 	// mosaic's order is the album's. Its DUE is a month past: an album is no
 	// task of the lists and no overdue task of the navigation either.
 	albumDruzya = "BEGIN:VTODO\nUID:druzya\nDTSTAMP:20260809T120000Z\nLAST-MODIFIED:20260809T120000Z\nSUMMARY:Друзья\nX-CARREL-ALBUM-COLOR:#3f6e8c\n" +
+		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:/alice/files/Сканы/объект-1.jpg\n" +
 		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:urn:uuid:card1\n" +
-		"RELATED-TO;RELTYPE=CHILD:ev1\n" +
-		"RELATED-TO;RELTYPE=CHILD:t1\n" +
-		"RELATED-TO;RELTYPE=CHILD:t5\n" +
-		"RELATED-TO;RELTYPE=CHILD:n1\n" +
-		"RELATED-TO;RELTYPE=CHILD:n2\n" +
-		"RELATED-TO;RELTYPE=CHILD:n3\n" +
-		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:mid:letter2@example.org\n" +
-		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:/alice/files/Обложка.png\n" +
-		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:/alice/files/Сметы\n" +
+		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:urn:uuid:card2\n" +
+		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:urn:uuid:card3\n" +
 		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:mid:letter1@example.org\n" +
+		"RELATED-TO;RELTYPE=CHILD:ev2\n" +
+		"RELATED-TO;RELTYPE=CHILD:n1\n" +
+		"RELATED-TO;RELTYPE=CHILD:t2\n" +
+		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:/alice/files/Сканы/плакат.png\n" +
+		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:/alice/files/Сканы/отчёт-июль.pdf\n" +
+		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:/alice/files/Сканы\n" +
+		"RELATED-TO;RELTYPE=CHILD:t1\n" +
+		"RELATED-TO;RELTYPE=CHILD:ev1\n" +
+		"RELATED-TO;RELTYPE=CHILD;VALUE=URI:mid:letter2@example.org\n" +
+		"RELATED-TO;RELTYPE=CHILD:n2\n" +
 		"DUE:20260801T090000Z\nEND:VTODO"
 	albumEmpty = "BEGIN:VTODO\nUID:empty\nDTSTAMP:20260808T100000Z\nLAST-MODIFIED:20260808T100000Z\nSUMMARY:Пустой\nX-CARREL-ALBUM-COLOR:#a05a2c\nEND:VTODO"
-	albumTrip  = "BEGIN:VTODO\nUID:komandirovka\nDTSTAMP:20260807T090000Z\nLAST-MODIFIED:20260807T090000Z\nSUMMARY:Командировка\nX-CARREL-ALBUM-COLOR:#4a6b52\nRELATED-TO;RELTYPE=CHILD:t2\nEND:VTODO"
+	albumTrip  = "BEGIN:VTODO\nUID:komandirovka\nDTSTAMP:20260807T090000Z\nLAST-MODIFIED:20260807T090000Z\nSUMMARY:Сканы к сборнику\nX-CARREL-ALBUM-COLOR:#4a6b52\nRELATED-TO;RELTYPE=CHILD:t3\nEND:VTODO"
 	// The album «Поездки»: the third album of nextcloud's collection, as the
 	// frame's list draws three in its first group (s-album-15).
-	albumPoezdki = "BEGIN:VTODO\nUID:poezdki\nDTSTAMP:20260806T120000Z\nLAST-MODIFIED:20260806T120000Z\nSUMMARY:Поездки\nX-CARREL-ALBUM-COLOR:#8c6239\nRELATED-TO;RELTYPE=CHILD:t2\nEND:VTODO"
+	albumPoezdki = "BEGIN:VTODO\nUID:poezdki\nDTSTAMP:20260806T120000Z\nLAST-MODIFIED:20260806T120000Z\nSUMMARY:Поездки\nX-CARREL-ALBUM-COLOR:#8c6239\nRELATED-TO;RELTYPE=CHILD:t3\nEND:VTODO"
 )
 
-// albumLetter is the one letter the mailbox holds: its Message-ID is what
-// the album's mid: link names, without the angle brackets the header keeps.
+// albumLetter is the first letter of the album (s-album-1: two letters of
+// September): its Message-ID is what the album's mid: link names, without
+// the angle brackets the header keeps.
 var albumLetter = "From: " + mimeWord("Анна Ковалёва") + " <a.kovaleva@example.org>\r\n" +
 	"To: mix@home.example\r\n" +
-	"Subject: " + mimeWord("Правки к сборнику") + "\r\n" +
+	"Subject: " + mimeWord("Вёрстка сборника: правки и встреча в четверг") + "\r\n" +
 	"Date: Thu, 24 Sep 2026 10:00:00 +0300\r\n" +
 	"Message-ID: <letter1@example.org>\r\n" +
 	"MIME-Version: 1.0\r\n" +
 	"Content-Type: text/plain; charset=utf-8\r\n\r\n" +
-	"Михаил, добрый день! Прислала правки к третьей вёрстке сборника.\r\n"
+	"Прислала правки к третьей вёрстке, они в PDF и отмечены жёлтым. Давай всё обсудим в четверг.\r\n"
 
-// albumLetter2 is the second letter of the album (s-album-1: two letters of
-// September): its Message-ID is what the album's second mid: link names.
+// albumLetter2 is the second letter of the album: its Message-ID is what
+// the album's second mid: link names.
 var albumLetter2 = "From: " + mimeWord("Пётр Смирнов") + " <p.smirnov@example.org>\r\n" +
 	"To: mix@home.example\r\n" +
 	"Subject: " + mimeWord("Смета по второму этапу") + "\r\n" +
-	"Date: Thu, 24 Sep 2026 11:00:00 +0300\r\n" +
+	"Date: Thu, 24 Sep 2026 10:00:00 +0300\r\n" +
 	"Message-ID: <letter2@example.org>\r\n" +
 	"MIME-Version: 1.0\r\n" +
 	"Content-Type: text/plain; charset=utf-8\r\n\r\n" +
-	"Во вложении смета, кровлю пересчитал по новым ценам.\r\n"
+	"Во вложении смета, кровлю пересчитал по новым ценам, фасад без изменений.\r\n"
 
 // albumBaseInstance is the instance of these fixtures: the day, the zone,
 // the build and the name of the frames, one administrator signed in.
@@ -118,12 +127,15 @@ func albumBaseInstance(t *testing.T) (*harness, *session.Session) {
 
 // albumFixtureApp builds the album world of the fixtures: two DAV accounts
 // as the frames label them — nextcloud, whose collections hold the albums
-// «Друзья» and «Пустой», plain tasks, an event, notes and a card, and
-// radicale · vps with a collection of its own named «Альбомы» — a file
-// storage with a picture and a folder, and one mailbox with a letter. The
-// rail of the section holds the two collections where albums lie; «Дела»
-// holds tasks and no album, and is no place of it (s-album-15). Without
-// albums the same instance is the first run of the section (s-album-16).
+// «Друзья», «Поездки» and «Пустой», the tasks of «Дела», an empty «Работа»,
+// two events, two notes and a card, and radicale · vps with a collection of
+// its own named «Альбомы» and the book «Команда» — a file storage with a
+// folder of three files, and one mailbox with two letters. The album
+// «Друзья» holds the fifteen materials of the frames (s-album-1, -2, -3,
+// -14). The rail of the section holds the two collections where albums lie;
+// «Дела» and «Работа» hold no album, and are no places of it (s-album-15).
+// Without albums the same instance is the first run of the section
+// (s-album-16).
 func albumFixtureApp(t *testing.T, withAlbums bool) *mockupApp {
 	t.Helper()
 	h, sess := albumBaseInstance(t)
@@ -131,32 +143,40 @@ func albumFixtureApp(t *testing.T, withAlbums bool) *mockupApp {
 	srv := davtest.New(t)
 	srv.Login, srv.Password = "alice", "secret"
 	srv.Clock = func() time.Time { return at }
-	srv.AddCalendar(caldav.Calendar{Path: albumAls, Name: "Альбомы", SupportedComponentSet: []string{"VTODO"}})
 	srv.AddCalendar(caldav.Calendar{Path: albumDela, Name: "Дела", SupportedComponentSet: []string{"VTODO"}})
+	srv.AddCalendar(caldav.Calendar{Path: albumRabota, Name: "Работа", SupportedComponentSet: []string{"VTODO"}})
+	srv.AddCalendar(caldav.Calendar{Path: albumAls, Name: "Альбомы", SupportedComponentSet: []string{"VTODO"}})
 	srv.AddCalendar(caldav.Calendar{Path: albumLichnyj, Name: "Личный", SupportedComponentSet: []string{"VEVENT"}})
 	srv.AddCalendar(caldav.Calendar{Path: albumZapisi, Name: "Записи", SupportedComponentSet: []string{"VJOURNAL"}})
+	srv.AddCalendar(caldav.Calendar{Path: albumDnevnik, Name: "Дневник", SupportedComponentSet: []string{"VJOURNAL"}})
 	srv.AddAddressBook(carddav.AddressBook{Path: albumKontakty, Name: "Контакты"})
-	srv.Ranked = []string{albumAls, albumDela, albumLichnyj, albumZapisi, albumKontakty}
-	srv.SetColour(albumAls, "#3f6e8c")
+	srv.Ranked = []string{albumDela, albumRabota, albumAls, albumLichnyj, albumZapisi, albumDnevnik, albumKontakty}
 	srv.SetColour(albumDela, "#4a6b52")
+	srv.SetColour(albumRabota, "#3f6e8c")
+	srv.SetColour(albumAls, "#4a6b52")
 	srv.SetColour(albumLichnyj, "#4a6b52")
 	srv.SetColour(albumZapisi, "#6b4e7a")
+	srv.SetColour(albumDnevnik, "#6b4e7a")
 	srv.SetColour(albumKontakty, "#4a6b52")
 	srv.Seed(albumKontakty+"card1.vcf", albumCard1)
-	srv.Seed(albumLichnyj+"ev1.ics", ics(albumEvent))
-	for name, body := range map[string]string{"n1": albumNote1, "n2": albumNote2, "n3": albumNote3, "n4": albumNote4} {
-		srv.Seed(albumZapisi+name+".ics", ics(body))
-	}
+	srv.Seed(albumLichnyj+"ev1.ics", ics(albumEvent1))
+	srv.Seed(albumLichnyj+"ev2.ics", ics(albumEvent2))
+	srv.Seed(albumZapisi+"n1.ics", ics(albumNote1))
+	srv.Seed(albumDnevnik+"n2.ics", ics(albumNote2))
 	srv.Seed(albumDela+"t1.ics", ics(albumTask1))
 	srv.Seed(albumDela+"t2.ics", ics(albumTask2))
+	srv.Seed(albumDela+"t3.ics", ics(albumTask3))
 	srv.Seed(albumDela+"t4.ics", ics(albumTask4))
-	srv.Seed(albumDela+"t5.ics", ics(albumTask5))
 	rad := davtest.New(t)
 	rad.Login, rad.Password = "alice", "secret"
 	rad.Clock = func() time.Time { return at }
 	rad.AddCalendar(caldav.Calendar{Path: albumAlbumy, Name: "Альбомы", SupportedComponentSet: []string{"VTODO"}})
-	rad.Ranked = []string{albumAlbumy}
+	rad.AddAddressBook(carddav.AddressBook{Path: albumKomanda, Name: "Команда"})
+	rad.Ranked = []string{albumAlbumy, albumKomanda}
 	rad.SetColour(albumAlbumy, "#6b4e7a")
+	rad.SetColour(albumKomanda, "#6b4e7a")
+	rad.Seed(albumKomanda+"card2.vcf", albumCard2)
+	rad.Seed(albumKomanda+"card3.vcf", albumCard3)
 	if withAlbums {
 		srv.Seed(albumAls+"druzya.ics", ics(albumDruzya))
 		srv.Seed(albumAls+"empty.ics", ics(albumEmpty))
@@ -178,14 +198,15 @@ func albumFixtureApp(t *testing.T, withAlbums bool) *mockupApp {
 
 	files := davtest.New(t)
 	files.Login, files.Password = "alice", "secret"
-	files.FolderCounts = true // nextcloud counts a folder's members (SV-57)
-	files.SeedFile(davtest.FileRoot+"Обложка.png", "\x89PNG\r\n\x1a\n"+strings.Repeat("cover", 300))
-	files.SetModified(davtest.FileRoot+"Обложка.png", mockupDayAt(t, "2026-08-12 12:30"))
-	files.SeedFile(davtest.FileRoot+"Сметы/смета-1.pdf", "%PDF-1.4\n"+strings.Repeat("a", 900))
-	files.SeedFile(davtest.FileRoot+"Сметы/смета-2.pdf", "%PDF-1.4\n"+strings.Repeat("b", 1400))
-	files.SetModified(davtest.FileRoot+"Сметы/смета-1.pdf", mockupDayAt(t, "2026-08-02 10:00"))
-	files.SetModified(davtest.FileRoot+"Сметы/смета-2.pdf", mockupDayAt(t, "2026-08-03 11:00"))
-	files.SetModified(davtest.FileRoot+"Сметы", mockupDayAt(t, "2026-08-03 11:05"))
+	files.FolderCounts = true   // nextcloud counts a folder's members (SV-57)
+	files.FolderModified = true // and says when a folder was last changed
+	files.SeedFile(davtest.FileRoot+"Сканы/плакат.png", "\x89PNG\r\n\x1a\n"+strings.Repeat("cover", 300))
+	files.SetModified(davtest.FileRoot+"Сканы/плакат.png", mockupDayAt(t, "2026-08-05 12:30"))
+	files.SeedFile(davtest.FileRoot+"Сканы/объект-1.jpg", "\xff\xd8\xff"+strings.Repeat("photo", 300))
+	files.SetModified(davtest.FileRoot+"Сканы/объект-1.jpg", mockupDayAt(t, "2026-07-28 12:30"))
+	files.SeedFile(davtest.FileRoot+"Сканы/отчёт-июль.pdf", "%PDF-1.4\n"+strings.Repeat("a", 900))
+	files.SetModified(davtest.FileRoot+"Сканы/отчёт-июль.pdf", mockupDayAt(t, "2026-07-20 10:00"))
+	files.SetModified(davtest.FileRoot+"Сканы", mockupDayAt(t, "2026-07-12 11:05"))
 	key, _ := sess.DataKey()
 	filesID, err := h.users.AddConnection(sess.AccountID(), key, sealed.Connection{
 		Label: "sftpgo · vps", Server: files.URL, Login: "alice", Password: "secret", FileRoot: files.URL,
@@ -226,17 +247,17 @@ func albumFixtureApp(t *testing.T, withAlbums bool) *mockupApp {
 			t.Fatal(err)
 		}
 	}
-	pick(view.KindContact, "kontakty")
+	pick(view.KindContact, "kontakty", "komanda")
 	pick(view.KindEvent, "lichnyj")
-	pick(view.KindNote, "zapisi")
-	pick(view.KindTask, "als", "dela", "albumy")
+	pick(view.KindNote, "zapisi", "dnevnik")
+	pick(view.KindTask, "als", "dela", "rabota", "albumy")
 
 	// The letter's mailbox: one stand of home's, its folders the memory
 	// server gives; the album's links ask the folders for the mid: alone.
 	home, _ := mailboxWorld(t, app)
 	letters := mailboxtest.Start(t, "mix@home.example", "secret", map[string][]imap.MailboxAttr{"Sent": nil, "Drafts": nil, "Trash": nil}, false)
 	letters.Append(t, "INBOX", albumLetter, mockupDayAt(t, "2026-09-24 10:00"), imap.FlagSeen)
-	letters.Append(t, "INBOX", albumLetter2, mockupDayAt(t, "2026-09-24 11:00"), imap.FlagSeen)
+	letters.Append(t, "INBOX", albumLetter2, mockupDayAt(t, "2026-09-24 10:00"), imap.FlagSeen)
 	home.IMAP = letters.IMAP
 	if rec := h.do(postForm("/app/settings/mailboxes/new", sess, url.Values{
 		"address": {"mix@home.example"}, "label": {"home"}, "colour": {"#a05a2c"}, "password": {"secret"},
@@ -599,7 +620,7 @@ func TestAlbumsListStates(t *testing.T) {
 	}
 	druzya := rows["druzya"]
 	if druzya.Href != app.listPath(t, "albums", "als")+"/druzya" || druzya.Colour != "#3f6e8c" ||
-		druzya.Title != "Друзья" || druzya.Materials != "11 materials" || druzya.Changed != "9 August, 15:00" ||
+		druzya.Title != "Друзья" || druzya.Materials != "15 materials" || druzya.Changed != "9 August, 15:00" ||
 		druzya.Stamp != "nextcloud · Альбомы" {
 		t.Errorf("row «Друзья» = %+v", druzya)
 	}
@@ -609,7 +630,7 @@ func TestAlbumsListStates(t *testing.T) {
 	if p := rows["poezdki"]; p.Title != "Поездки" || p.Materials != "1 material" || p.Colour != "#8c6239" {
 		t.Errorf("row «Поездки» = %+v", p)
 	}
-	if row := rad.Rows[0]; row.Title != "Командировка" || row.Materials != "1 material" || row.Changed != "7 August, 12:00" ||
+	if row := rad.Rows[0]; row.Title != "Сканы к сборнику" || row.Materials != "1 material" || row.Changed != "7 August, 12:00" ||
 		row.Stamp != "radicale · vps · Альбомы" || row.Href != app.listPath(t, "albums", "albumy")+"/komandirovka" {
 		t.Errorf("row «Командировка» = %+v", row)
 	}
@@ -666,7 +687,7 @@ func TestAlbumsListStates(t *testing.T) {
 	// invitation with New album and its arrow.
 	fresh := albumFixtureApp(t, false)
 	empty := decode[view.AlbumsPage](t, fresh.h.do(get("/app/albums", fresh.sess)))
-	if empty.Title != "Combined album" || empty.Subtitle != "2 accounts · 3 collections · 0 albums" {
+	if empty.Title != "Combined album" || empty.Subtitle != "2 accounts · 4 collections · 0 albums" {
 		t.Errorf("first run head = %q, %q", empty.Title, empty.Subtitle)
 	}
 	if len(empty.Actions) != 0 || len(empty.Groups) != 0 || empty.Empty == nil {
@@ -721,14 +742,16 @@ func TestAlbumNewSheetAndCreate(t *testing.T) {
 		sheet.Where[1].Label != "In a folder on WebDAV" || sheet.Where[1].Enabled || sheet.Where[1].Reason == "" {
 		t.Errorf("where = %+v", sheet.Where)
 	}
-	if sheet.Rubric != "In which collection" || sheet.Into == nil || sheet.Into.Field != "into" || len(sheet.Into.Options) != 2 {
+	if sheet.Rubric != "In which collection" || sheet.Into == nil || sheet.Into.Field != "into" || len(sheet.Into.Options) != 3 {
 		t.Fatalf("into = %+v", sheet.Into)
 	}
-	if sheet.Into.Options[0].Label != "Альбомы" || sheet.Into.Options[0].Value != valueAls || sheet.Into.Options[1].Label != "Дела" || sheet.Into.Options[1].Value != valueDela {
+	if sheet.Into.Options[0].Label != "Дела" || sheet.Into.Options[0].Value != valueDela ||
+		sheet.Into.Options[1].Label != "Работа" || sheet.Into.Options[2].Label != "Альбомы" || sheet.Into.Options[2].Value != valueAls {
 		t.Errorf("into options = %+v", sheet.Into.Options)
 	}
-	if sheet.Into.Chosen == "" || !strings.Contains(sheet.Into.Chosen, "into=") {
-		t.Errorf("into chosen = %q", sheet.Into.Chosen)
+	// Where albums already lie is the place a new one goes to (s-album-4).
+	if !strings.Contains(sheet.Into.Chosen, "into="+url.QueryEscape(valueAls)) {
+		t.Errorf("into chosen = %q, want the collection where albums lie", sheet.Into.Chosen)
 	}
 	if name := formRowOf(sheet.Form, "name"); name == nil || !name.Focus || !name.Required || name.Kind != view.InputText {
 		t.Errorf("name row = %+v", name)
@@ -829,14 +852,14 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 	h, sess := app.h, app.sess
 	href := app.listPath(t, "albums", "als") + "/druzya"
 	page := albumReady(t, app, href)
-	if page.Title != "Друзья" || page.Subtitle != "album · 11 materials" || page.Place != "nextcloud · Альбомы" || page.Colour != "#3f6e8c" {
+	if page.Title != "Друзья" || page.Subtitle != "album · 15 materials" || page.Place != "nextcloud · Альбомы" || page.Colour != "#3f6e8c" {
 		t.Errorf("head = %q, %q, %q, %q", page.Title, page.Subtitle, page.Place, page.Colour)
 	}
 	if page.Poll == nil || page.Poll.Running {
 		t.Errorf("poll = %+v", page.Poll)
 	}
 	if page.Empty != nil {
-		t.Errorf("empty notice with 11 materials: %+v", page.Empty)
+		t.Errorf("empty notice with 15 materials: %+v", page.Empty)
 	}
 	add, edit, print := actionByID(page.Actions, "album.add"), actionByID(page.Actions, "album.edit"), actionByID(page.Actions, "album.print")
 	if add == nil || add.Enabled || add.Reason == "" || add.Target != "sheet" || add.Href != href+"/add" || len(add.Arrow) != 6 {
@@ -868,10 +891,10 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 		t.Fatalf("board page = board %v, mosaic %v, date %v", page.Board != nil, page.Mosaic != nil, page.Date != nil)
 	}
 	// The board: a card a kind, in the frame's order, with the full count;
-	// no card of this album holds more than the three faces.
+	// Files has more than the three faces and says «Show all».
 	wantTitles := []string{"People", "Events", "Tasks", "Notes", "Files", "Mail"}
 	wantIcons := []string{"i-con", "i-cal", "i-task", "i-note", "i-file", "i-mail"}
-	wantCounts := []int{1, 1, 2, 3, 2, 2}
+	wantCounts := []int{3, 2, 2, 2, 4, 2}
 	if len(page.Board.Cards) != len(wantTitles) {
 		t.Fatalf("board cards = %d, want %d: %+v", len(page.Board.Cards), len(wantTitles), page.Board.Cards)
 	}
@@ -880,21 +903,26 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 		if string(c.Title) != wantTitles[i] || c.Icon != wantIcons[i] || c.Count != wantCounts[i] {
 			t.Errorf("card %d = %q %q %d, want %q %q %d", i, c.Title, c.Icon, c.Count, wantTitles[i], wantIcons[i], wantCounts[i])
 		}
-		if c.More != nil {
+		if i != 4 && c.More != nil {
 			t.Errorf("card %q has Show all with %d materials", c.Title, c.Count)
 		}
 		cards = append(cards, c)
 	}
-	if len(cards[3].Items) != 3 || cards[3].Items[0].Title != "Правки к третьей вёрстке" || cards[3].Items[1].Title != "Список иллюстраций" ||
-		cards[3].Items[2].Title != "Обложка сборника" {
+	if more := cards[4].More; more == nil || more.Label != "Show all" || !strings.Contains(more.Href, "view=date") || !strings.Contains(more.Href, "kind=files") {
+		t.Errorf("Files Show all = %+v", more)
+	}
+	if len(cards[3].Items) != 2 || cards[3].Items[0].Title != "Заметка со встречи 10.08" || cards[3].Items[1].Title != "Что почитать про CRDT" {
 		t.Errorf("Notes faces = %+v", cards[3].Items)
 	}
-	if len(cards[0].Items) != 1 || cards[0].Items[0].Title != "Анна Ковалёва" || cards[0].Items[0].Avatar == nil ||
-		!strings.Contains(string(cards[0].Items[0].Detail), "123-45-67") || !strings.Contains(string(cards[0].Items[0].Detail), "Слово") {
+	if len(cards[0].Items) != 3 || cards[0].Items[0].Title != "Алексей Смирнов" || cards[0].Items[0].Avatar == nil ||
+		!strings.Contains(string(cards[0].Items[0].Detail), "555-31-08") || !strings.Contains(string(cards[0].Items[0].Detail), "ИП Смирнов") ||
+		cards[0].Items[1].Title != "Анна Ковалёва" || !strings.Contains(string(cards[0].Items[1].Detail), "445-10-88") ||
+		cards[0].Items[2].Title != "Артём Белов" || !strings.Contains(string(cards[0].Items[2].Detail), "114-22-05") {
 		t.Errorf("People face = %+v", cards[0].Items)
 	}
-	if len(cards[1].Items) != 1 || cards[1].Items[0].Title != "Встреча в издательстве" || cards[1].Items[0].Day != "15" || cards[1].Items[0].Month != "Aug" ||
-		!strings.Contains(string(cards[1].Items[0].Detail), "11:00") || !strings.Contains(string(cards[1].Items[0].Detail), "Слово") {
+	if len(cards[1].Items) != 2 || cards[1].Items[0].Title != "Ретро спринта" || cards[1].Items[0].Day != "15" || cards[1].Items[0].Month != "Aug" ||
+		!strings.Contains(string(cards[1].Items[0].Detail), "11:30") || !strings.Contains(string(cards[1].Items[0].Detail), "6 attendees") ||
+		cards[1].Items[1].Title != "Синк-ап по релизу" || cards[1].Items[1].Day != "12" || !strings.Contains(string(cards[1].Items[1].Detail), "4 attendees") {
 		t.Errorf("Events face = %+v", cards[1].Items)
 	}
 	var taskNames []string
@@ -913,48 +941,49 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 		}
 	}
 	slices.Sort(fileNames)
-	if !slices.Equal(fileNames, []string{"Обложка.png", "Сметы"}) {
+	if !slices.Equal(fileNames, []string{"объект-1.jpg", "отчёт-июль.pdf", "плакат.png"}) {
 		t.Errorf("Files faces = %v", fileNames)
 	}
 	for _, it := range cards[4].Items {
 		switch it.Title {
-		case "Обложка.png":
-			if !it.Fill || it.Thumb == nil || it.Thumb.Href == "" || !strings.Contains(string(it.Detail), "KB") {
+		case "плакат.png", "объект-1.jpg":
+			if !it.Fill || it.Thumb == nil || it.Thumb.Href == "" || !strings.Contains(string(it.Detail), "Сканы") {
 				t.Errorf("picture face = %+v", it)
 			}
-		case "Сметы":
-			if it.Fill || it.Detail != "2 items" {
-				t.Errorf("folder face = %+v", it)
+		case "отчёт-июль.pdf":
+			if it.Fill || it.Thumb == nil || !strings.Contains(string(it.Detail), "Сканы") {
+				t.Errorf("document face = %+v", it)
 			}
 		}
 	}
 	if len(cards[5].Items) != 2 || !cards[5].Items[0].Letter || cards[5].Items[0].Kind != "" ||
-		cards[5].Items[0].From != "Пётр Смирнов" || cards[5].Items[0].Topic != "Смета по второму этапу" || cards[5].Items[0].Date == "" ||
-		cards[5].Items[1].From != "Анна Ковалёва" || cards[5].Items[1].Topic != "Правки к сборнику" {
+		cards[5].Items[0].From != "Анна Ковалёва" || cards[5].Items[0].Topic != "Вёрстка сборника: правки и встреча в четверг" || cards[5].Items[0].Date == "" ||
+		cards[5].Items[1].From != "Пётр Смирнов" || cards[5].Items[1].Topic != "Смета по второму этапу" {
 		t.Errorf("Mail faces = %+v", cards[5].Items)
 	}
 
 	// The mosaic: a tile a material in the album's own order; the picture
 	// fills its tile, the rest stand in half.
 	mosaic := decode[view.AlbumPage](t, h.do(get(href+"?view=mosaic", sess)))
-	if mosaic.Mosaic == nil || len(mosaic.Mosaic.Tiles) != 11 || mosaic.Board != nil || mosaic.Date != nil {
+	if mosaic.Mosaic == nil || len(mosaic.Mosaic.Tiles) != 15 || mosaic.Board != nil || mosaic.Date != nil {
 		t.Fatalf("mosaic = %+v", mosaic.Mosaic)
 	}
-	wantTileIcons := []string{"i-user", "i-cal", "i-task", "i-task", "i-note", "i-note", "i-note", "i-mail", "i-file", "i-file", "i-mail"}
-	wantHalf := []bool{true, true, true, true, true, true, true, true, false, true, true}
+	wantTileIcons := []string{"i-file", "i-user", "i-user", "i-user", "i-mail", "i-cal", "i-note", "i-task", "i-file", "i-file", "i-file", "i-task", "i-cal", "i-mail", "i-note"}
+	wantHalf := []bool{false, false, false, false, false, false, false, false, false, true, true, false, false, false, false}
 	// A letter's face carries the sender and the topic, not a Title (s-album-2).
-	wantTileTitles := []string{"Анна Ковалёва", "Встреча в издательстве", "Собрать чемодан", "Продлить страховку",
-		"Правки к третьей вёрстке", "Список иллюстраций", "Обложка сборника", "", "Обложка.png", "Сметы", ""}
+	wantTileTitles := []string{"объект-1.jpg", "Анна Ковалёва", "Артём Белов", "Алексей Смирнов", "",
+		"Синк-ап по релизу", "Заметка со встречи 10.08", "Собрать чемодан", "плакат.png", "отчёт-июль.pdf", "Сканы",
+		"Продлить страховку", "Ретро спринта", "", "Что почитать про CRDT"}
 	for i, tile := range mosaic.Mosaic.Tiles {
 		if tile.Icon != wantTileIcons[i] || tile.Half != wantHalf[i] || string(tile.Item.Title) != wantTileTitles[i] {
 			t.Errorf("tile %d = %q half=%v %q, want %q %v %q", i, tile.Icon, tile.Half, tile.Item.Title, wantTileIcons[i], wantHalf[i], wantTileTitles[i])
 		}
 	}
-	if l := mosaic.Mosaic.Tiles[7].Item; !l.Letter || l.From != "Пётр Смирнов" || l.Topic != "Смета по второму этапу" || l.Date == "" {
-		t.Errorf("second letter tile = %+v", l)
-	}
-	if l := mosaic.Mosaic.Tiles[10].Item; !l.Letter || l.From != "Анна Ковалёва" || l.Topic != "Правки к сборнику" || l.Date == "" {
+	if l := mosaic.Mosaic.Tiles[4].Item; !l.Letter || l.From != "Анна Ковалёва" || l.Topic != "Вёрстка сборника: правки и встреча в четверг" || l.Date == "" {
 		t.Errorf("letter tile = %+v", l)
+	}
+	if l := mosaic.Mosaic.Tiles[13].Item; !l.Letter || l.From != "Пётр Смирнов" || l.Topic != "Смета по второму этапу" || l.Date == "" {
+		t.Errorf("second letter tile = %+v", l)
 	}
 
 	// By date: the bar with the kinds and their counts, the rows by months.
@@ -962,8 +991,8 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 	if date.Date == nil || date.Board != nil || date.Mosaic != nil {
 		t.Fatalf("date page = %+v", date.Date)
 	}
-	wantTally := map[string]string{"album.kind.all": "11", "album.kind.contacts": "1", "album.kind.events": "1",
-		"album.kind.tasks": "2", "album.kind.notes": "3", "album.kind.files": "2", "album.kind.mail": "2"}
+	wantTally := map[string]string{"album.kind.all": "15", "album.kind.contacts": "3", "album.kind.events": "2",
+		"album.kind.tasks": "2", "album.kind.notes": "2", "album.kind.files": "4", "album.kind.mail": "2"}
 	for id, want := range wantTally {
 		if got := segmentTally(t, date.Date.Bar.Segments, id); got != want {
 			t.Errorf("%s = %s, want %s", id, got, want)
@@ -990,7 +1019,7 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 				t.Errorf("row %q rubric %q when %q", r.Title, g.Rubric, r.When)
 			}
 			switch r.Title {
-			case "Правки к сборнику":
+			case "Вёрстка сборника: правки и встреча в четверг":
 				if !r.Letter || r.Kind != "" || r.Detail != "from Анна Ковалёва" || r.Stamp != "home · Inbox" {
 					t.Errorf("letter row = %+v", r)
 				}
@@ -1002,10 +1031,14 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 				if r.Done || r.Detail != "not done" {
 					t.Errorf("task row = %+v", r)
 				}
+			case "Сканы":
+				if r.When != "12 Jul" || r.Detail != "folder · 3 items" {
+					t.Errorf("folder row = %+v", r)
+				}
 			}
 		}
 	}
-	if total != 11 || !slices.Contains(rubrics, "September 2026") || !slices.Contains(rubrics, "August 2026") || !slices.Contains(rubrics, "Without a date") {
+	if total != 15 || !slices.Contains(rubrics, "September 2026") || !slices.Contains(rubrics, "August 2026") || !slices.Contains(rubrics, "July 2026") {
 		t.Errorf("date groups = %v with %d rows", rubrics, total)
 	}
 	notes := decode[view.AlbumPage](t, h.do(get(href+"?view=date&kind=notes", sess)))
@@ -1018,7 +1051,7 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 			}
 		}
 	}
-	if nrows != 3 || actionByID(notes.Date.Bar.Segments, "album.kind.notes") == nil || !actionByID(notes.Date.Bar.Segments, "album.kind.notes").On {
+	if nrows != 2 || actionByID(notes.Date.Bar.Segments, "album.kind.notes") == nil || !actionByID(notes.Date.Bar.Segments, "album.kind.notes").On {
 		t.Errorf("kind=notes rows = %d", nrows)
 	}
 	sifted := decode[view.AlbumPage](t, h.do(get(href+"?view=date&filter=анна", sess)))
@@ -1034,11 +1067,11 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 	// answered and the foot.
 	paper := decode[view.AlbumPage](t, h.do(get(href+"?print=1", sess)))
 	src := string(paper.Print.Sources)
-	if paper.Date == nil || !paper.Print.Paper || paper.Print.Heading != "Друзья · 11 materials" ||
+	if paper.Date == nil || !paper.Print.Paper || paper.Print.Heading != "Друзья · 15 materials" ||
 		!strings.Contains(src, "nextcloud · ") || !strings.Contains(src, "Альбомы") ||
 		!strings.Contains(src, "home · Inbox") || !strings.Contains(src, "sftpgo · vps · Files") ||
 		!strings.HasPrefix(string(paper.Print.Foot), "Carrel · album · Друзья · captured ") ||
-		!strings.HasSuffix(string(paper.Print.Foot), "11 of 11 shown") {
+		!strings.HasSuffix(string(paper.Print.Foot), "15 of 15 shown") {
 		t.Errorf("paper = %+v", paper.Print)
 	}
 
@@ -1075,14 +1108,14 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 	// ?again=1 asks the servers anew: the material changed on the server
 	// stands on the page after it, while the plain address keeps the
 	// snapshot it had.
-	changed := "BEGIN:VEVENT\nUID:ev1\nDTSTAMP:20260805T090000Z\nDTSTART:20260815T080000Z\nDTEND:20260806T090000Z\nSUMMARY:Встреча перенесена\nLOCATION:Издательство «Слово»\nEND:VEVENT"
+	changed := "BEGIN:VEVENT\nUID:ev1\nDTSTAMP:20260805T090000Z\nDTSTART:20260815T080000Z\nDTEND:20260806T090000Z\nSUMMARY:Ретро спринта перенесено\nLOCATION:Переговорная 3\nEND:VEVENT"
 	app.servers["nextcloud"].Seed(albumLichnyj+"ev1.ics", ics(changed))
 	kept := decode[view.AlbumPage](t, h.do(get(href, sess)))
-	if got := boardTitles(kept); !slices.Contains(got, "Встреча в издательстве") {
+	if got := boardTitles(kept); !slices.Contains(got, "Ретро спринта") {
 		t.Errorf("plain address reread the server: %v", got)
 	}
 	again := albumAgain(t, app, href)
-	if got := boardTitles(again); !slices.Contains(got, "Встреча перенесена") || slices.Contains(got, "Встреча в издательстве") {
+	if got := boardTitles(again); !slices.Contains(got, "Ретро спринта перенесено") || slices.Contains(got, "Ретро спринта") {
 		t.Errorf("?again=1 page = %v", got)
 	}
 }

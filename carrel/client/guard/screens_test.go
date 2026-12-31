@@ -583,17 +583,7 @@ var frameTodo = map[string]string{
 // what the frame draws. A new line here says what the server still owes the
 // frame; a line whose screen matches its frame goes.
 var serverTodo = map[string]string{
-	// Альбомы, шаг 1: листы альбома приходят в шаге 2 — до них Add, Edit и
-	// пункты меню выключены с причиной, а кадр рисует их включёнными. Набор
-	// фикстур альбома не повторяет кадр: 11 материалов против 15.
-	"app-album/normal": "листы альбома — шаг 2; набор фикстур не повторяет кадр (server.md)",
-	"app-album/mosaic": "листы альбома — шаг 2; набор фикстур не повторяет кадр (server.md)",
-	"app-album/date":   "листы альбома — шаг 2; набор фикстур не повторяет кадр (server.md)",
-	// Бумага альбома: тот же набор против кадра s-album-14.
-	"app-album/print": "набор фикстур не повторяет кадр s-album-14 (server.md)",
-	// Второй носитель — шаг 4: кадр рисует ветку папки на WebDAV. Дерево
-	// листа: 2 коллекции и 2 подключения против 3 и 3 в кадре s-album-4.
-	"app-albums-new/normal": "второй носитель — шаг 4; дерево листа не повторяет кадр (server.md)",
+	// Пусто: альбомы шага 1 сверяются со своими кадрами целиком (31.12.2026).
 }
 
 // heldBack takes out of found the differences of the fixtures a hold map

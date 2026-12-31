@@ -115,17 +115,6 @@
     "new": null,
     "options": [
       {
-        "colour": "#3f6e8c",
-        "href": "/app/albums/new?into=a-nc%2Fals\u0026on=a-nc",
-        "id": "/app/albums/new?into=a-nc%2Fals\u0026on=a-nc",
-        "label": "Альбомы",
-        "last": false,
-        "readOnly": false,
-        "reason": "",
-        "stamp": "nextcloud",
-        "value": "a-nc/als"
-      },
-      {
         "colour": "#4a6b52",
         "href": "/app/albums/new?into=a-nc%2Fdela\u0026on=a-nc",
         "id": "/app/albums/new?into=a-nc%2Fdela\u0026on=a-nc",
@@ -135,6 +124,28 @@
         "reason": "",
         "stamp": "nextcloud",
         "value": "a-nc/dela"
+      },
+      {
+        "colour": "#3f6e8c",
+        "href": "/app/albums/new?into=a-nc%2Frabota\u0026on=a-nc",
+        "id": "/app/albums/new?into=a-nc%2Frabota\u0026on=a-nc",
+        "label": "Работа",
+        "last": false,
+        "readOnly": false,
+        "reason": "",
+        "stamp": "nextcloud",
+        "value": "a-nc/rabota"
+      },
+      {
+        "colour": "#4a6b52",
+        "href": "/app/albums/new?into=a-nc%2Fals\u0026on=a-nc",
+        "id": "/app/albums/new?into=a-nc%2Fals\u0026on=a-nc",
+        "label": "Альбомы",
+        "last": false,
+        "readOnly": false,
+        "reason": "",
+        "stamp": "nextcloud",
+        "value": "a-nc/als"
       }
     ]
   },
