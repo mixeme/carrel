@@ -147,10 +147,6 @@ func TestRendererDrawsBuiltScreens(t *testing.T) {
 		for _, path := range l.fixtures(scr) {
 			at := label(scr) + " on " + key(path)
 			frame := l.frameOf(path)
-			if frame == "" {
-				t.Errorf("%s: no frame", at)
-				continue
-			}
 			model, err := decode(scr, path)
 			if err != nil {
 				t.Fatalf("%s: %v", at, err)
@@ -179,6 +175,9 @@ func TestRendererDrawsBuiltScreens(t *testing.T) {
 				if !ok {
 					t.Errorf("%s (base %q): no root between the sprite and the forms", at, base)
 					continue
+				}
+				if frame == "" {
+					continue // no frame of the route yet: frameFindings holds it (frameTodo)
 				}
 				found := served(l, scr, model, path, frame, fmt.Sprintf("%s (%s, page)", at, frame), root)
 				found = heldBack(t, "Typecase", frameTodo, found, nil)

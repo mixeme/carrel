@@ -434,6 +434,9 @@ type indexEntry struct {
 	// it again (the section's number, navRows).
 	Done bool `json:"done,omitempty"`
 	Day  bool `json:"day,omitempty"`
+	// Album marks a task that is an album: a VTODO carrying Carrel's own
+	// field (isAlbum). The list of tasks neither shows nor counts it.
+	Album bool `json:"album,omitempty"`
 	// Values are what the duplicates screen asks about when members
 	// disagree (valuesOf), without reading a record again.
 	Values recValues `json:"values,omitempty"`
@@ -486,7 +489,7 @@ func indexOf(tf timeFmt, k view.Kind, items []listed) []indexEntry {
 		case view.KindTask:
 			e.UID, e.Title, e.Related = cal.UID(o), titleOr(cal.Text(o, "SUMMARY"), "Untitled task"), cal.RelatedTo(o)
 			e.Mentions = mentionsOf(o)
-			e.Done, e.Row.Progress = taskDone(o), percentOf(o)
+			e.Done, e.Row.Progress, e.Album = taskDone(o), percentOf(o), isAlbum(o)
 			if due, err := cal.DueOf(o, tf.tz); err == nil && !due.Start.IsZero() {
 				e.Detail, e.At, e.Day = tf.shortDue(due), due.Start.Unix(), due.AllDay
 			}
@@ -1832,8 +1835,14 @@ func (s *Server) tasksList(r *http.Request, c *collectionCtx) view.TasksPage {
 	page.Bar.Filter, page.Bar.FilterForm = text(sift), s.listFilter(c.listPath(), r.URL.Query(), sift)
 	shown := filterByWord(linkedElsewhere(s.catalogOf(c.ctx, c.sess), view.KindTask, s.foldLinked(s.catalogOf(c.ctx, c.sess), view.KindTask, filter.keep(view.KindTask, items))), sift)
 	page.Groups, open, done, page.Bar.Loaded, more = s.taskGroups(c.sess, c.tf, show, shown, c.spec.segment, false, filter, c.tf.now, by, retryPath(c, r))
-	page.Subtitle = text(bookSubtitle(c, len(objs), true))
-	if len(objs) == 0 && len(bad) == 0 {
+	plain := 0
+	for _, o := range objs {
+		if !isAlbum(o) {
+			plain++
+		}
+	}
+	page.Subtitle = text(bookSubtitle(c, plain, true))
+	if plain == 0 && len(bad) == 0 {
 		page.Empty = listEmpty(c, page.Bar.Actions) // states-21
 	}
 	page.Details = s.openRow(r, c.sess, c.listPath(), c.spec, shown, taskRowsOn(page.Groups))
@@ -1870,6 +1879,9 @@ func (s *Server) taskGroups(sess *session.Session, tf timeFmt, show string, item
 	var rows []item
 	for _, it := range items {
 		o := it.obj
+		if isAlbum(o) {
+			continue // an album is no task of the list
+		}
 		uid := cal.UID(o)
 		isDone := taskDone(o)
 		var ticked bool

@@ -185,6 +185,8 @@ func allSheets() []any {
 		view.BackupTriggerSheet{},
 		view.DavloomScopeSheet{},
 		view.DavloomTreeSheet{},
+		view.AlbumNewSheet{}, view.AlbumEditSheet{}, view.AlbumPlaceSheet{}, view.AlbumDeleteSheet{},
+		view.AlbumAddSheet{}, view.AlbumArrangeSheet{}, view.RecordAlbumsSheet{},
 	}
 }
 

@@ -359,6 +359,11 @@ func (c Collection) Has(k view.Kind) bool {
 	return false
 }
 
+// KindAlbum is the kind of the selections of the albums rail (C-5.10): the
+// places albums are read from, those that hold tasks. It is kept beside the
+// kinds of records and is not a view.Kind.
+const KindAlbum view.Kind = "album"
+
 // Selection is one tick of the combined view or the files root, bound to the
 // collection address, not its name (S-6.1, S-14).
 type Selection struct {

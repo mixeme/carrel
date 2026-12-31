@@ -312,6 +312,22 @@ func NavItem(n view.NavRow) w.NavItem {
 	return it
 }
 
+// Nav is the navigation of the app's sections (Rail.Nav) as the rail's first
+// part: its items and the open one (On). The sections fold under «⋯» on a
+// phone, where the bar holds as many as fit (the owner's decision of
+// 29.12.2026, Typecase's note 290); a rail of return or of settings builds
+// its items itself and does not fold.
+func Nav(rows []view.NavRow) w.Nav {
+	nav := w.Nav{Fold: true}
+	for _, n := range rows {
+		nav.Items = append(nav.Items, NavItem(n))
+		if n.On {
+			nav.On = len(nav.Items)
+		}
+	}
+	return nav
+}
+
 // RailWords are what the rail takes from the screen: the ID of the rail's
 // form (Rail.Ticks), the name a tick sends its row by (toggle, C-5
 // /app/sources/{kind}), the screen's words for a count nobody has (the dash)
@@ -669,6 +685,24 @@ func Runbar(p *view.PollBar) *w.Runbar {
 	if p.Failed != "" {
 		bar.Parts = append(bar.Parts, Refusals(p))
 	}
+	if p.Aside != "" {
+		bar.Parts = append(bar.Parts, w.Mono{Text: string(p.Aside), Place: w.Pushed})
+	}
+	return bar
+}
+
+// Polled is Runbar for a poll whose bar stays after it ended clean: an
+// album's poll says what it gathered — «Polled · 8 of 8 answered · 15
+// records» (s-album-1) —, where a finished clean poll of the other sections
+// draws none (C-6.4).
+func Polled(p *view.PollBar) *w.Runbar {
+	if p == nil {
+		return nil
+	}
+	if r := Runbar(p); r != nil {
+		return r
+	}
+	bar := &w.Runbar{Result: RunResult(p), Parts: []w.RunbarPart{RunSay(p)}}
 	if p.Aside != "" {
 		bar.Parts = append(bar.Parts, w.Mono{Text: string(p.Aside), Place: w.Pushed})
 	}

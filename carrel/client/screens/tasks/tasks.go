@@ -226,13 +226,7 @@ func ticked(r view.Rail) bool {
 // railParts is the rail of sections: the sections, the sources and tags, the
 // foot.
 func railParts(r view.Rail) []w.RailPart {
-	nav := w.Nav{}
-	for _, n := range r.Nav {
-		nav.Items = append(nav.Items, bind.NavItem(n))
-		if n.On {
-			nav.On = len(nav.Items)
-		}
-	}
+	nav := bind.Nav(r.Nav)
 	parts := []w.RailPart{nav}
 	parts = append(parts, bind.Sources(r, rail)...)
 	return append(parts, bind.Foot(r, rail))

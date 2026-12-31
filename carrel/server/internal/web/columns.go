@@ -72,6 +72,11 @@ var listColumns = map[string][]listColumn{
 	"mentions": {
 		{"title", "Title", true}, {"date", "Date", true}, {"kind", "Kind", true}, {"source", "Source", true},
 	},
+	// An album's list by date (s-album-3): the timeline's columns over the
+	// album's materials.
+	"albums": {
+		{"title", "Title", true}, {"date", "Date", true}, {"kind", "Kind", true}, {"source", "Source", true},
+	},
 }
 
 // recordSections are the sections of records, whose lists are a combined

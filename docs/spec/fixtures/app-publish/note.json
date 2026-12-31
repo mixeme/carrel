@@ -161,6 +161,8 @@
     "account": null,
     "adminUsers": null,
     "agenda": null,
+    "album": null,
+    "albums": null,
     "backup": null,
     "connections": null,
     "contact": null,
@@ -630,6 +632,15 @@
             "icon": "i-file",
             "id": "nav.files",
             "label": "Files",
+            "method": "GET"
+          },
+          {
+            "count": null,
+            "enabled": true,
+            "href": "/app/albums",
+            "icon": "i-grid",
+            "id": "nav.albums",
+            "label": "Albums",
             "method": "GET"
           },
           {

@@ -1465,6 +1465,8 @@ func (s *Server) openSearchTask(w http.ResponseWriter, r *http.Request) (*sessio
 		return sess, v.Task, owner, true
 	case *timelineTask:
 		return sess, v.Task, timelineOwner(v), true
+	case *albumTask:
+		return sess, v.Task, albumOwner(v), true
 	case *mentionsTask:
 		return sess, v.Task, mentionsOwner(v), true
 	}
@@ -1624,6 +1626,8 @@ func (s *Server) railAtTheEnd(sess *session.Session, t any, snap fanout.Snapshot
 	switch v := t.(type) {
 	case *fanout.Task:
 		rail = s.searchRail(sess, blob, &snap)
+	case *albumTask:
+		rail = s.albumsRailWith(sess, blob, v.place, nil)
 	case *timelineTask:
 		c, ok := s.collectionOf(nil, sess, recordKinds["contacts"], v.account, v.col)
 		if !ok {
@@ -1663,6 +1667,8 @@ func (s *Server) pageAtTheEnd(r *http.Request, t any, query url.Values) (any, bo
 		at = searchHref(v.Snapshot().Query.Text)
 	case *timelineTask:
 		at = v.page
+	case *albumTask:
+		at = withQuery(v.page, "task", v.ID())
 	case *mentionsTask:
 		at = v.page
 	case *listTask:

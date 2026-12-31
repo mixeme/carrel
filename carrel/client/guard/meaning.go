@@ -301,6 +301,15 @@ var contract = map[string]rule{
 	// needs more; whether the words lead somewhere is the model's.
 	"Span":    func(control) string { return "" },
 	"NavItem": needs("Href"),
+	// A card of a board (BoardCard, Typecase's note 290): its Href is where
+	// «Show all» goes, and the library prints that link itself; a card that
+	// names «Show all» and gives it nowhere to go is the finding.
+	"BoardCard": func(c control) string {
+		if c.str("More") != "" && c.str("Href") == "" {
+			return "«Show all» with no Href"
+		}
+		return ""
+	},
 	// The account's button goes to the account's page, or opens its menu
 	// (a closed TopDrop: the summary of a details).
 	"UserMenu": func(c control) string {

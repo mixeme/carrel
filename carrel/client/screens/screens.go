@@ -5,6 +5,7 @@ import (
 	"carrel.dev/carrel/client/screens/about"
 	"carrel.dev/carrel/client/screens/admin"
 	"carrel.dev/carrel/client/screens/agenda"
+	"carrel.dev/carrel/client/screens/albums"
 	"carrel.dev/carrel/client/screens/ask"
 	"carrel.dev/carrel/client/screens/collection"
 	"carrel.dev/carrel/client/screens/confirm"
@@ -524,6 +525,37 @@ var All = []Screen{
 		Waits: []Wait{},
 	},
 	{
+		Model: func() any { return new(view.AlbumsPage) },
+		// s-album-26, the list with a folder on WebDAV as a place, comes
+		// with the second carrier.
+		Frames: []string{"s-album-15", "s-album-16"},
+		Draw:   func(model any) Root { return albums.List(model.(*view.AlbumsPage)) },
+		Title:  func(model any) string { return string(model.(*view.AlbumsPage).Title) },
+		Forms:  func(model any) []widget.PostForm { return albums.ListForms(model.(*view.AlbumsPage)) },
+	},
+	{
+		Model:  func() any { return new(view.AlbumPage) },
+		Frames: []string{"s-album-1", "s-album-2", "s-album-3", "s-album-20", "s-album-14"},
+		Draw: func(model any) Root {
+			p := model.(*view.AlbumPage)
+			if p.Print.Paper {
+				return albums.Paper(p)
+			}
+			return albums.Album(p)
+		},
+		Title: func(model any) string { return string(model.(*view.AlbumPage).Title) },
+		Poll:  func(model any) (widget.Runbar, bool) { return albums.Poll(model.(*view.AlbumPage)) },
+		Forms: func(model any) []widget.PostForm {
+			if p := model.(*view.AlbumPage); !p.Print.Paper {
+				return albums.AlbumForms(p)
+			}
+			return nil // nothing on paper is pressed
+		},
+		Waits: []Wait{
+			{Row: 22, Control: ".Items(Bar).Items(Drop).Menu(Menu).Items(MenuItem)"}, // ждёт библиотеку: U-5.5 #22
+		},
+	},
+	{
 		Model:  func() any { return new(view.EventPage) },
 		Frames: []string{"s-agenda-2", "s-agenda-25"},
 		Draw:   func(model any) Root { return event.Screen(model.(*view.EventPage)) },
@@ -544,6 +576,16 @@ var All = []Screen{
 		},
 		Forms: func(model any) []widget.PostForm { return eventedit.Forms(model.(*view.EventEditPage)) },
 		Waits: []Wait{},
+	},
+	{
+		Model:  func() any { return new(view.AlbumNewSheet) },
+		Frames: []string{"s-album-4", "s-album-22"},
+		Draw: func(model any) Root {
+			p := model.(*view.AlbumNewSheet)
+			return over(p.Under, albums.Sheet(p))
+		},
+		Title: func(model any) string { return string(model.(*view.AlbumNewSheet).Title) },
+		Forms: func(model any) []widget.PostForm { return underForms(model.(*view.AlbumNewSheet).Under) },
 	},
 	{
 		Model:  func() any { return new(view.TasksPage) },
@@ -1096,6 +1138,10 @@ func over(u *view.Under, sheet widget.Sheet) Root {
 		shell = mailbox.Screen(u.Mail)
 	case u.MailLetter != nil:
 		shell = mailbox.Letter(u.MailLetter)
+	case u.Albums != nil:
+		shell = albums.List(u.Albums)
+	case u.Album != nil:
+		shell = albums.Album(u.Album)
 	}
 	return bind.Over(shell, sheet)
 }
@@ -1159,6 +1205,10 @@ func pageForms(u *view.Under) []widget.PostForm {
 		return mailbox.Forms(u.Mail)
 	case u.MailLetter != nil:
 		return mailbox.LetterForms(u.MailLetter)
+	case u.Albums != nil:
+		return albums.ListForms(u.Albums)
+	case u.Album != nil:
+		return albums.AlbumForms(u.Album)
 	}
 	return nil
 }

@@ -140,13 +140,7 @@ func Forms(p *view.MailFolderPage) []w.PostForm {
 // railParts is the rail: the sections, the mailboxes with their folders —
 // or the rubric that says there is none —, the foot.
 func railParts(r view.Rail) []w.RailPart {
-	nav := w.Nav{}
-	for _, n := range r.Nav {
-		nav.Items = append(nav.Items, bind.NavItem(n))
-		if n.On {
-			nav.On = len(nav.Items)
-		}
-	}
+	nav := bind.Nav(r.Nav)
 	parts := []w.RailPart{nav}
 	parts = append(parts, bind.Sources(r, rail)...)
 	for _, b := range r.Mailboxes {

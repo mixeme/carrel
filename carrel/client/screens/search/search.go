@@ -329,13 +329,7 @@ func row(r view.FindRow) w.ListRow {
 
 // railParts is the rail of sections, the sources asked and the foot.
 func railParts(r view.Rail) []w.RailPart {
-	nav := w.Nav{}
-	for _, n := range r.Nav {
-		nav.Items = append(nav.Items, bind.NavItem(n))
-		if n.On {
-			nav.On = len(nav.Items)
-		}
-	}
+	nav := bind.Nav(r.Nav)
 	parts := append([]w.RailPart{nav}, bind.Sources(r, rail)...)
 	return append(parts, bind.Foot(r, rail))
 }

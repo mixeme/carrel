@@ -388,7 +388,7 @@ spec/fixtures/<screen>/<state>.json
 | `/app/duplicates` | GET | вход | страница | `DuplicatesPage` |
 | `/app/duplicates/decide` | POST | вход | страница, редирект | `DuplicatesPage` — решение по группе (`do=`): `do=link`, `ignore` («Not duplicates»), `again` («Offer again»), `choose` («Keep these values»), `merge` («Merge on the server» кнопкой формы карточки: редирект на слияние с ответами карточки — `pick.*`) и `unlink` с `group=` — группа (`DuplicateGroup.ID`); `link` и `choose` несут ответы `choice.<свойство>=` — номер варианта (`MergeRow.Name`, форма группы `DuplicateGroup.Form`); `do=threshold` с `value=` — порог (пусто или 0 — число экземпляра; форма `ThresholdControl.Form`); `do=weights` с `weight.<признак>=` (`WeightControl.Name`; пусто — вес экземпляра) и `do=defaults` — веса экземпляра всем (форма `ThresholdControl.WeightForm`). Ответ — дубликаты, как они теперь стоят, сказанное — в `notices`; форма без сценариев, когда сказать нечего, — редирект на `/app/duplicates`. Решение идёт под фильтром экрана: формы карточек, порога и весов шлют на адрес с `?kind=` отрезка, на котором стоят (`Bar.Segments`), и ответ и редирект стоят под ним же. Группа — не зона C-7.2, фрагментом не приходит |
 | `/app/duplicates/merge` | GET, POST | вход | страница | `DuplicatesMergePage`; `group=` — группа, `into=` — место оставляемой в группе (`Keep … instead`), `choice.<свойство>=` — номер варианта ответа (`MergeRow.Name`); `pick.<свойство>=` — место в группе записи, выбранной на карточке (`do=merge`), поверх ответов связанной группы; POST — ещё `v.<место>=` — версия каждой записи, показанная GET: изменившаяся с тех пор не сливается |
-| `/app/sources/{kind}` | POST | вход | фрагмент, редирект | `Rail`; `{kind}` — четыре рода и `files`; форма рейла (`Rail.Ticks`): `toggle` — одна строка, `tick` — весь выбор, `back` — страница раздела, куда вернуться без сценариев |
+| `/app/sources/{kind}` | POST | вход | фрагмент, редирект | `Rail`; `{kind}` — четыре рода, `files` и `albums`; форма рейла (`Rail.Ticks`): `toggle` — одна строка, `tick` — весь выбор, `back` — страница раздела, куда вернуться без сценариев |
 | `/app/publish` | GET, POST | вход | лист | `PublishSheet`; у контакта и книги (s-publish-3) форма несёт набор «What the visitor sees» — отметки `name` (стоит; снятая — гость получает одно имя, без организации и должности), `phones`, `emails`, `photo`, `note` — и `download` («Allow .vcf download and subscription»), все, кроме первой, сняты; `lives` — 7 дней, у папки (s-publish-5) — 14, у прочего 30; POST без `lives` даёт срок, на котором лист его рода стоит. POST без отметок публикует имя с организацией и без файла: снять `name` может только POST листа — тот, что несёт `lives`. У календаря, события, списка задач и задачи (s-publish-2, -19) — набор «What the visitor sees»: `time` (стоит, только для чтения), `title` (стоит; снятая — запись видна как «Busy»), `location`, `description`, `attendees`, `attachments`, `tags` (сняты); `download` («Allow .ics download and subscription»; снята, как у всякого рода — решение владельца 23.10.2026: файл и подписка — только отмеченные); у календаря целиком ещё `how` — `range` (дни `from`, `to`, оба в нём) или `whole`: дни стоят при обоих и открываются с сегодняшнего до последнего дня месяца, `whole` их выключает (`Option.Disables`) и при нём сервер их не читает; `range` без одного из дней — тот же лист и «Give both days, or choose The whole calendar.» под пустым полем; POST без отметок у календарных родов даёт время и название. Цели: `k` (род), `a`, `c`, у записи `uid`; файлы и папки — `k=files`, `f` (путь в коллекции), у папки `dir=1`. Лист стоит над страницей, откуда открыт (записка Typecase 105): коллекция — над Connections, запись — над своей страницей, файл и папка — над папкой; туда же ведут Cancel и крестик Close готового листа; `back` — иная страница. Ответ POST — тот же лист с готовой ссылкой (s-publish-13): «Send by letter» — `/app/mail/link?id=` (письмо этой ссылки), у бессрочной — «No expiry. …» (s-publish-22). `?op=revoke` (POST, поле `id` — `PublishedRow.ID`; общая форма списка, записка Typecase 110 п. 2) отзывает ссылку списка «Published links» и ведёт на `/app/files/published` |
 | `/app/mail` | GET | вход, почта ящиков включена | страница, редирект | `MailFolderPage` — раздел Mail (carrel-mailbox.md M-5): без ящика, без папки — что такое почта ящика и Connect a mailbox (s-mailbox-2); есть ящик — редирект на входящие первого (`/app/mail/{mailbox}/inbox`). Почта ящиков выключена — как несуществующий адрес (M-2) |
 | `/app/mail/{mailbox}/{folder…}` | GET | вход, почта ящиков включена | страница | `MailFolderPage` — папка ящика (s-mailbox-1, -3, -5); `{mailbox}` — подпись ящика, `{folder…}` — имя папки на сервере, входящие — `inbox`; `?shown=` — сколько писем раскрыто («Show 50 more», страница — `CARREL_MAILBOX_PAGE`, не больше двадцати страниц); `?letter=` — выбранные письма (UID, несколько); `?retry=` — подпись ящика, которого рейл не дождался: спросить снова; `?refresh=1` — перечитать рейл и папку. Рейл — `Rail.Mailboxes`, счёт папок из того, что сеанс прочитал за `CARREL_CACHE_COLLECTION_TTL`. Один сегмент после `/app/mail` — письмо релея (`compose`, `send`, `attach`…), ящик и папка — два |
@@ -632,7 +632,24 @@ C-11. Поля до, между и после файлов разбираютс�
 версией печатает в страницу отрисовщик клиента (`document`). Заголовки
 безопасности (C-11) — те же, что у страниц.
 
-**Адреса кадров, которых ещё нет в таблице.** Макет пина `40690ee` несёт кадры-кандидаты раздела «Альбомы» (7.25); серверной части у них нет, и строки таблицы появятся вместе с ней: `/app/albums`, `/app/albums/new`, `/app/albums/{account}/{col}/{uid}`, `/app/albums/{account}/{col}/{uid}/add`, `/app/albums/{account}/{col}/{uid}/arrange`, `/app/albums/{account}/{col}/{uid}/copy`, `/app/albums/{account}/{col}/{uid}/delete`, `/app/albums/{account}/{col}/{uid}/edit`, `/app/albums/{account}/{col}/{uid}/move`, `/app/contacts/radicale/komanda/{uid}/albums`.
+### C-5.10 Альбомы
+
+Альбом — задача со своим полем Carrel `X-CARREL-ALBUM-COLOR` (метка темы); его ссылки ведут вниз, к материалам, и ничего в материалах не меняют (решения владельца 27.12 и 28.12.2026). Второй носитель — файл `.ics` в папке WebDAV — приходит вместе со своими листами. `{kind}` в последней строке — четыре рода записей; кадр `s-album-11` несёт `data-screen` `/app/contacts/radicale/komanda/{uid}/albums`.
+
+| Маршрут | Метод | Доступ | Ответ | Вью-модель |
+|---|---|---|---|---|
+| `/app/albums` | GET | вход | страница | `AlbumsPage` — сводный список альбомов отмеченных мест (галки рейла — `POST /app/sources/albums`); `?print=1` — на бумаге |
+| `/app/albums/{account}/{col}` | GET | вход | страница | `AlbumsPage` — альбомы одного места |
+| `/app/albums/{account}/{col}/{uid}` | GET | вход | страница | `AlbumPage` — альбом: `?view=board` (по умолчанию), `?view=mosaic`, `?view=date`; `?print=1` — By date на бумаге |
+| `/app/albums/new` | GET, POST | вход | лист (GET); редирект, лист (POST) | `AlbumNewSheet` — «New album»: `?in=list` — коллекция задач, `?in=folder` — папка WebDAV, `?on=` — подключение; POST — создать и перейти к альбому, отказ — тот же лист |
+| `/app/albums/{account}/{col}/{uid}/edit` | GET, POST | вход | лист (GET); редирект, лист (POST) | `AlbumEditSheet` — имя и цвет метки |
+| `/app/albums/{account}/{col}/{uid}/move` | GET, POST | вход | лист (GET); редирект, лист (POST) | `AlbumPlaceSheet` — «Write into»: коллекции альбома, поле `to` |
+| `/app/albums/{account}/{col}/{uid}/copy` | GET, POST | вход | лист (GET); редирект, лист (POST) | `AlbumPlaceSheet` — тот же лист с Copy |
+| `/app/albums/{account}/{col}/{uid}/delete` | GET, POST | вход | лист (GET); редирект (POST) | `AlbumDeleteSheet` — цена удаления и что остаётся |
+| `/app/albums/{account}/{col}/{uid}/add` | GET, POST | вход | лист (GET); редирект (POST) | `AlbumAddSheet` — материалы всех родов: `?q=` — слово, `?c=` — источник; POST — отмеченные (`add`) входят в альбом |
+| `/app/albums/{account}/{col}/{uid}/arrange` | GET, POST | вход | лист (GET); редирект (POST) | `AlbumArrangeSheet` — порядок материалов: POST несёт `m` в порядке строк |
+| `/app/albums/{account}/{col}/{uid}/columns` | POST | вход | редирект | — ; меню Columns вида By date альбома (s-album-3), как у хронологии (S-9.6) |
+| `/app/{kind}/{account}/{col}/{uid}/albums` | GET, POST | вход | лист (GET); редирект (POST) | `RecordAlbumsSheet` — «Add to albums» с карточки материала: альбомы отметками (`albums`) |
 
 ---
 
@@ -2274,6 +2291,10 @@ type Under struct {
     Files      *FilesPage          // папка под листом публикации файла и папки (s-publish-5)
     Mail       *MailFolderPage     // папка ящика под листом чистки (s-mailbox-31: лист поверх Trash)
     MailLetter *MailLetterPage     // открытое письмо под листом Reply или Forward
+    // Albums — список альбомов под листом создания (s-album-4), Album — альбом
+    // под его листами (s-album-5, -7, -8, -9, -18, -19)
+    Albums *AlbumsPage
+    Album  *AlbumPage
 }
 
 // Вопрос перед записью (записка Typecase 56, s-agenda-22…-24; решение
@@ -4500,6 +4521,306 @@ type Block struct {
 чужой текст однажды доедет до страницы неэкранированным. Сервер разбирает
 Markdown и отдаёт дерево; собирает из него узлы клиент.
 
+### C-6.10 Альбомы
+
+```go
+// Альбомы (C-5.10, C-6.10): раздел «Albums» — личная тема, где собраны
+// материалы разных родов из разных коллекций. Альбом — задача со своим полем
+// Carrel X-CARREL-ALBUM-COLOR (метка темы); ссылки альбома ведут вниз, к
+// материалам, и ничего в материалах не меняют (решения владельца 27.12 и
+// 28.12.2026).
+
+// AlbumsPage — список альбомов (C-5.10): сводный `/app/albums` — альбомы
+// отмеченных мест, `/app/albums/{account}/{col}` — альбомы одного места
+// (s-album-15, -16, -26).
+type AlbumsPage struct {
+    Shell
+    // Subtitle — «2 accounts · 2 collections · 12 albums»; с папками —
+    // «3 accounts · 2 collections · 1 folder · 13 albums» (s-album-26)
+    Subtitle Text `json:"subtitle"`
+    // Actions — New album (основная) и Print (s-album-15); при первом запуске
+    // шапка без них, а кнопка стоит в Empty (s-album-16)
+    Actions []Action `json:"actions"`
+    // Groups — альбомы по местам, где они лежат: рубрика «подключение ·
+    // коллекция», счёт и строки
+    Groups []AlbumGroup `json:"groups"`
+    // Empty — первый запуск: «No albums yet. …» с New album; nil — есть что
+    // показать
+    Empty *Notice `json:"empty"`
+}
+
+// AlbumGroup — альбомы одного места.
+type AlbumGroup struct {
+    Rubric Text       `json:"rubric"`
+    Count  int        `json:"count"`
+    Rows   []AlbumRow `json:"rows"`
+}
+
+// AlbumRow — альбом в списке: метка темы, имя со значком рода, сколько в нём
+// материалов, когда обновлён и где лежит (s-album-15).
+type AlbumRow struct {
+    Href      string `json:"href"`
+    UID       string `json:"uid"`
+    Colour    Colour `json:"colour"`
+    Title     Text   `json:"title"`
+    Materials Text   `json:"materials"`
+    Changed   Text   `json:"changed"`
+    Stamp     Stamp  `json:"stamp"`
+}
+
+// AlbumPage — альбом (s-album-1, -2, -3, -20): три вида одного материала,
+// полоса хода веерного опроса и печать по виду By date.
+type AlbumPage struct {
+    Shell
+    // Subtitle — «album · 15 materials»
+    Subtitle Text `json:"subtitle"`
+    // Place и Colour — третья строка шапки: метка коллекции и «nextcloud ·
+    // Альбомы»
+    Place  Stamp  `json:"place"`
+    Colour Colour `json:"colour"`
+    // Actions — Add (основная, со стрелкой «More to add»), Edit, Print; в
+    // пустом альбоме без Add (s-album-20)
+    Actions []Action `json:"actions"`
+    // Menu — «⋯» альбома: Arrange, Move, Copy, Export .ics, Publish a link,
+    // черта, Delete album (s-album-6)
+    Menu []MenuItem `json:"menu"`
+    // View — Board · Mosaic · By date, ссылки на `?view=`; открытый вид On
+    View []Action `json:"view"`
+    // Board, Mosaic, Date — материал в трёх раскладках; не nil у своего вида
+    Board  *AlbumBoard  `json:"board"`
+    Mosaic *AlbumMosaic `json:"mosaic"`
+    Date   *AlbumDate   `json:"date"`
+    // Poll — полоса хода: «Polled · 8 of 8 answered · 15 records»
+    Poll *PollBar `json:"poll"`
+    // Empty — «No materials in this album yet.» с Add; nil — есть материалы
+    Empty *Notice `json:"empty"`
+}
+
+// AlbumBoard — доска: карточка рода с его лицом (s-album-1).
+type AlbumBoard struct {
+    Cards []AlbumBoardCard `json:"cards"`
+}
+
+// AlbumBoardCard — карточка рода: значок, название, полное число материалов,
+// «Show all» там, где лицо показывает только последние, и само лицо.
+type AlbumBoardCard struct {
+    Icon  string          `json:"icon"`
+    Title Text            `json:"title"`
+    Count int             `json:"count"`
+    More  *Action         `json:"more"`
+    Items []AlbumMaterial `json:"items"`
+}
+
+// AlbumMosaic — мозаика: плитка на материал (s-album-2).
+type AlbumMosaic struct {
+    Tiles []AlbumMosaicTile `json:"tiles"`
+}
+
+// AlbumMosaicTile — плитка: значок рода в углу и лицо материала; Half — у
+// материала без крупного превью плитка встаёт вполшины.
+type AlbumMosaicTile struct {
+    Icon string        `json:"icon"`
+    Half bool          `json:"half"`
+    Item AlbumMaterial `json:"item"`
+}
+
+// AlbumDate — вид By date (s-album-3): та же полоса, что у хронологии
+// человека, и строки по месяцам.
+type AlbumDate struct {
+    Bar    ListBar          `json:"bar"`
+    Range  Range            `json:"range"`
+    Groups []AlbumDateGroup `json:"groups"`
+}
+
+// AlbumDateGroup — месяц и его материалы.
+type AlbumDateGroup struct {
+    Rubric Text        `json:"rubric"`
+    Count  int         `json:"count"`
+    Rows   []AlbumItem `json:"rows"`
+}
+
+// AlbumItem — материал строкой (By date, Add, Arrange): метка коллекции,
+// дата, имя со значком рода, чем занят, род словом и источник.
+type AlbumItem struct {
+    Href   string `json:"href"`
+    Letter bool   `json:"letter"`
+    Kind   Kind   `json:"kind"`
+    Colour Colour `json:"colour"`
+    When   Text   `json:"when"`
+    Title  Text   `json:"title"`
+    Detail Text   `json:"detail"`
+    Stamp  Stamp  `json:"stamp"`
+    Done   bool   `json:"done"`
+}
+
+// AlbumMaterial — материал в лице своего рода (Board, Mosaic): у карточки
+// аватар и «телефон · организация», у события день и месяц, у задачи срок и
+// коллекция, у заметки начало текста, у файла миниатюра, размер и папка, у
+// письма отправитель, дата, тема и начало текста.
+type AlbumMaterial struct {
+    Letter bool    `json:"letter"`
+    Kind   Kind    `json:"kind"`
+    Href   string  `json:"href"`
+    Colour Colour  `json:"colour"`
+    Title  Text    `json:"title"`
+    Detail Text    `json:"detail"`
+    Day    Text    `json:"day"`
+    Month  Text    `json:"month"`
+    Text   Text    `json:"text"`
+    Avatar *Avatar `json:"avatar"`
+    Thumb  *Thumb  `json:"thumb"`
+    Fill   bool    `json:"fill"`
+    From   Text    `json:"from"`
+    Date   Text    `json:"date"`
+    Topic  Text    `json:"topic"`
+}
+
+// AlbumNewSheet — лист «New album» (s-album-4, -22, -24, -25, -27).
+type AlbumNewSheet struct {
+    Title Text `json:"title"`
+    // ID — «new-album-sheet»: что выбор сервера, места и папки меняет на месте
+    ID string `json:"id"`
+    // Servers — подключения в шапке: Href — тот же лист над этим подключением
+    Servers []FileServer `json:"servers"`
+    // Where — «Where to keep it»: In a CalDAV collection · In a folder on
+    // WebDAV (ссылки на `?in=`)
+    Where []Action `json:"where"`
+    // Rubric — «In which collection» / «In which folder»; пусто, когда
+    // хранить негде
+    Rubric Text `json:"rubric"`
+    // Into — коллекции задач выбранного подключения (поле `into`); Folders —
+    // папки его хранилища, когда выбрана папка на WebDAV
+    Into    *TargetPicker `json:"into"`
+    Folders *FileTree     `json:"folders"`
+    // Form — имя, цвет метки и скрытые поля; Actions — Create · Cancel
+    Form Form `json:"form"`
+    // Empty — хранить негде: «There is nowhere to keep albums…» (s-album-22)
+    Empty *Notice `json:"empty"`
+    // Failure — отказ под полем имени: файл с таким именем уже лежит
+    // (s-album-27); FolderFailure — отказ New folder под строкой имени
+    // (s-album-25); nil — отказа не было
+    Failure       *Notice `json:"failure"`
+    FolderFailure *Notice `json:"folderFailure"`
+    Actions       []Action `json:"actions"`
+    Under         *Under   `json:"under"`
+}
+
+// AlbumEditSheet — лист правки альбома: имя и цвет метки (s-album-5).
+type AlbumEditSheet struct {
+    Title   Text     `json:"title"`
+    Subject Text     `json:"subject"`
+    Form    Form     `json:"form"`
+    Actions []Action `json:"actions"`
+    Under   *Under   `json:"under"`
+}
+
+// AlbumPlaceSheet — лист переноса и копии альбома (s-album-18, -8): «Write
+// into» — коллекции альбома, поле `to`; копия — тот же лист с Copy.
+type AlbumPlaceSheet struct {
+    Copy    bool         `json:"copy"`
+    Title   Text         `json:"title"`
+    Subject Text         `json:"subject"`
+    Rubric  Text         `json:"rubric"`
+    Target  TargetPicker `json:"target"`
+    Form    Form         `json:"form"`
+    Actions []Action     `json:"actions"`
+    Under   *Under       `json:"under"`
+}
+
+// AlbumDeleteSheet — лист удаления альбома (s-album-7): что уходит и что
+// остаётся.
+type AlbumDeleteSheet struct {
+    Title   Text     `json:"title"`
+    Subject Text     `json:"subject"`
+    Warning Text     `json:"warning"`
+    Note    Text     `json:"note"`
+    Form    Form     `json:"form"`
+    Actions []Action `json:"actions"`
+    Under   *Under   `json:"under"`
+}
+
+// AlbumAddSheet — лист «Add to album» (s-album-9): материалы всех родов с
+// отметкой `add`; отмеченные входят в альбом, оставаясь в своих коллекциях.
+type AlbumAddSheet struct {
+    Title Text `json:"title"`
+    // Filter — форма GET на адрес листа: слово `q` и скрытые поля
+    Filter Form `json:"filter"`
+    // Rail — источники слева: All, подключения, коллекции, ящики, папки; Href —
+    // тот же лист с этим источником (`?c=`)
+    Rail []AlbumSourceRow `json:"rail"`
+    // Groups — найденное: рубрика, счёт и строки с отметкой
+    Groups  []AlbumAddGroup `json:"groups"`
+    Form    Form            `json:"form"`
+    Actions []Action        `json:"actions"`
+    Under   *Under          `json:"under"`
+}
+
+// AlbumSourceRow — строка дерева источников листа добавления.
+type AlbumSourceRow struct {
+    Label  Text   `json:"label"`
+    Href   string `json:"href"`
+    On     bool   `json:"on"`
+    Head   bool   `json:"head"`
+    Icon   string `json:"icon"`
+    Colour Colour `json:"colour"`
+    Depth  int    `json:"depth"`
+}
+
+// AlbumAddGroup — рубрика найденного и его строки.
+type AlbumAddGroup struct {
+    Rubric Text          `json:"rubric"`
+    Count  int           `json:"count"`
+    Rows   []AlbumAddRow `json:"rows"`
+}
+
+// AlbumAddRow — материал с отметкой: Value — что уходит под `add`.
+type AlbumAddRow struct {
+    Item   AlbumItem `json:"item"`
+    Value  string    `json:"value"`
+    Ticked bool      `json:"ticked"`
+}
+
+// AlbumArrangeSheet — лист порядка материалов (s-album-19): строки в порядке
+// альбома, форма несёт `m` в порядке строк.
+type AlbumArrangeSheet struct {
+    Title   Text              `json:"title"`
+    Subject Text              `json:"subject"`
+    Rubric  Text              `json:"rubric"`
+    Rows    []AlbumArrangeRow `json:"rows"`
+    Form    Form              `json:"form"`
+    Actions []Action          `json:"actions"`
+    Under   *Under            `json:"under"`
+}
+
+// AlbumArrangeRow — материал в порядке альбома: Value — что уходит под `m`.
+type AlbumArrangeRow struct {
+    Item  AlbumItem `json:"item"`
+    Value string    `json:"value"`
+}
+
+// RecordAlbumsSheet — «Add to albums» с карточки материала (s-album-11):
+// альбомы метками и счётом, отметка `albums`.
+type RecordAlbumsSheet struct {
+    Title   Text           `json:"title"`
+    Subject Text           `json:"subject"`
+    Rubric  Text           `json:"rubric"`
+    Albums  []AlbumTickRow `json:"albums"`
+    Form    Form           `json:"form"`
+    Actions []Action       `json:"actions"`
+    Under   *Under         `json:"under"`
+}
+
+// AlbumTickRow — альбом в списке листа: метка темы, имя, сколько в нём
+// материалов, отмечен ли он.
+type AlbumTickRow struct {
+    Value  string `json:"value"`
+    Label  Text   `json:"label"`
+    Colour Colour `json:"colour"`
+    Count  int    `json:"count"`
+    Ticked bool   `json:"ticked"`
+}
+```
+
 ---
 
 ## C-7. Фрагменты и цели
@@ -4558,7 +4879,7 @@ Markdown и отдаёт дерево; собирает из него узлы �
 | `rail` | `Shell.Rail` | — | — |
 | `details` | `Shell.Details`; только у `ContactTimelinePage` — своё поле `Card`: карточка стоит в панели контекстом экрана | — | — |
 | `notices` | `Shell.Notices` | — | — |
-| `poll` | своё поле `PollBar`: только у `SearchPage`, `ContactTimelinePage`, `MentionsPage`, `ContactsListPage`, `AgendaPage`, `TasksPage`, `NotesPage` | — | — |
+| `poll` | своё поле `PollBar`: только у `SearchPage`, `ContactTimelinePage`, `MentionsPage`, `ContactsListPage`, `AgendaPage`, `TasksPage`, `NotesPage`, `AlbumPage` | — | — |
 | `queue` | своё поле `TransferQueue`: только у `FilesPage` | — | — |
 | `sheet` | — | — | весь лист |
 | `topbar` | `Shell.Top` | — | — |
@@ -5125,6 +5446,9 @@ type LossReport struct { // сервер принял запись, но что-
 |---|---|---|
 | `normal` | Правдоподобные данные: длинные имена, кириллица и латиница рядом, несколько источников | Везде |
 | `empty` | Данных нет. Экран говорит, что сделать, и даёт кнопку | Везде, где есть список |
+| `board` | Альбом в виде доски: состав по родам | Страница альбома |
+| `mosaic` | Альбом в виде мозаики: плитка на материал | Страница альбома |
+| `date` | Альбом по датам: хронология материалов | Страница альбома |
 | `readonly` | Коллекция без права записи: элементы правки отсутствуют, а не выключены молча | Везде, где есть запись |
 | `source-error` | Один источник отвечает отказом, остальные работают | Везде, где есть рейл или опрос |
 | `partial` | Опрос не закончен: часть источников отвечает, часть ждёт | Везде, где есть `PollBar` |

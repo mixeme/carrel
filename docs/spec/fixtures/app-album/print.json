@@ -1,0 +1,1039 @@
+{
+  "actions": [
+    {
+      "arrow": [
+        {
+          "enabled": false,
+          "icon": "i-con",
+          "id": "album.add.contact",
+          "label": "Contact",
+          "method": "GET",
+          "reason": "Creating material from an album comes in the next step."
+        },
+        {
+          "enabled": false,
+          "icon": "i-cal",
+          "id": "album.add.event",
+          "label": "Event",
+          "method": "GET",
+          "reason": "Creating material from an album comes in the next step."
+        },
+        {
+          "enabled": false,
+          "icon": "i-task",
+          "id": "album.add.task",
+          "label": "Task",
+          "method": "GET",
+          "reason": "Creating material from an album comes in the next step."
+        },
+        {
+          "enabled": false,
+          "icon": "i-note",
+          "id": "album.add.note",
+          "label": "Note",
+          "method": "GET",
+          "reason": "Creating material from an album comes in the next step."
+        },
+        {
+          "enabled": false,
+          "icon": "i-upload",
+          "id": "album.add.upload",
+          "label": "Upload file",
+          "method": "GET",
+          "reason": "Creating material from an album comes in the next step.",
+          "separator": true
+        },
+        {
+          "enabled": false,
+          "icon": "i-mail",
+          "id": "album.add.letter",
+          "label": "Letter",
+          "method": "GET",
+          "reason": "Creating material from an album comes in the next step.",
+          "separator": true
+        }
+      ],
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/druzya/add",
+      "icon": "i-plus",
+      "id": "album.add",
+      "label": "Add",
+      "method": "GET",
+      "primary": true,
+      "reason": "Adding materials to an album comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/druzya/edit",
+      "icon": "i-pencil",
+      "id": "album.edit",
+      "label": "Edit",
+      "method": "GET",
+      "reason": "Editing an album comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/druzya?print=1",
+      "icon": "i-print",
+      "id": "album.print",
+      "label": "Print",
+      "method": "GET"
+    }
+  ],
+  "back": null,
+  "board": null,
+  "colour": "#3f6e8c",
+  "date": {
+    "bar": {
+      "actions": [],
+      "columns": {
+        "form": {
+          "action": "/app/albums/a-nc/als/druzya/columns?print=1",
+          "actions": [
+            {
+              "csrf": "csrf",
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/druzya/columns?print=1",
+              "id": "columns.apply",
+              "label": "Apply",
+              "method": "POST",
+              "primary": true
+            },
+            {
+              "csrf": "csrf",
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/druzya/columns?print=1",
+              "id": "columns.default",
+              "label": "Reset to defaults",
+              "method": "POST"
+            }
+          ],
+          "errors": [],
+          "method": "POST",
+          "sets": [
+            {
+              "legend": "",
+              "rows": [
+                {
+                  "add": null,
+                  "error": "",
+                  "extra": null,
+                  "hint": "",
+                  "kind": "hidden",
+                  "label": "",
+                  "name": "_csrf",
+                  "options": [],
+                  "readOnly": false,
+                  "required": false,
+                  "value": "csrf"
+                }
+              ],
+              "unfold": null
+            }
+          ]
+        },
+        "icon": "i-cols",
+        "items": [
+          {
+            "aside": "always",
+            "fixed": true,
+            "id": "title",
+            "label": "Title",
+            "on": true
+          },
+          {
+            "fixed": false,
+            "id": "date",
+            "label": "Date",
+            "on": true
+          },
+          {
+            "fixed": false,
+            "id": "kind",
+            "label": "Kind",
+            "on": true
+          },
+          {
+            "fixed": false,
+            "id": "source",
+            "label": "Source",
+            "on": true
+          }
+        ],
+        "label": "Columns"
+      },
+      "compact": null,
+      "drop": null,
+      "filter": "",
+      "filterForm": {
+        "action": "/app/albums/a-nc/als/druzya",
+        "actions": [],
+        "errors": [],
+        "method": "GET",
+        "sets": [
+          {
+            "legend": "",
+            "rows": [
+              {
+                "add": null,
+                "error": "",
+                "extra": null,
+                "hint": "",
+                "kind": "hidden",
+                "label": "",
+                "name": "view",
+                "options": [],
+                "readOnly": false,
+                "required": false,
+                "value": "date"
+              },
+              {
+                "add": null,
+                "error": "",
+                "extra": null,
+                "hint": "",
+                "kind": "text",
+                "label": "Filter by word",
+                "name": "filter",
+                "options": [],
+                "readOnly": false,
+                "required": false,
+                "value": ""
+              }
+            ],
+            "unfold": null
+          }
+        ]
+      },
+      "loaded": 11,
+      "range": null,
+      "segments": [
+        {
+          "enabled": true,
+          "href": "/app/albums/a-nc/als/druzya?view=date",
+          "id": "album.kind.all",
+          "label": "All",
+          "method": "GET",
+          "on": true,
+          "tally": "11"
+        },
+        {
+          "enabled": true,
+          "href": "/app/albums/a-nc/als/druzya?view=date\u0026kind=contacts",
+          "id": "album.kind.contacts",
+          "label": "Contacts",
+          "method": "GET",
+          "tally": "1"
+        },
+        {
+          "enabled": true,
+          "href": "/app/albums/a-nc/als/druzya?view=date\u0026kind=events",
+          "id": "album.kind.events",
+          "label": "Events",
+          "method": "GET",
+          "tally": "1"
+        },
+        {
+          "enabled": true,
+          "href": "/app/albums/a-nc/als/druzya?view=date\u0026kind=tasks",
+          "id": "album.kind.tasks",
+          "label": "Tasks",
+          "method": "GET",
+          "tally": "2"
+        },
+        {
+          "enabled": true,
+          "href": "/app/albums/a-nc/als/druzya?view=date\u0026kind=notes",
+          "id": "album.kind.notes",
+          "label": "Notes",
+          "method": "GET",
+          "tally": "3"
+        },
+        {
+          "enabled": true,
+          "href": "/app/albums/a-nc/als/druzya?view=date\u0026kind=files",
+          "id": "album.kind.files",
+          "label": "Files",
+          "method": "GET",
+          "tally": "2"
+        },
+        {
+          "enabled": true,
+          "href": "/app/albums/a-nc/als/druzya?view=date\u0026kind=mail",
+          "id": "album.kind.mail",
+          "label": "Mail",
+          "method": "GET",
+          "tally": "2"
+        }
+      ],
+      "selected": 0,
+      "total": 11
+    },
+    "groups": [
+      {
+        "count": 2,
+        "rows": [
+          {
+            "colour": "#a05a2c",
+            "detail": "from Пётр Смирнов",
+            "done": false,
+            "href": "/app/mail/home/inbox/2",
+            "kind": "",
+            "letter": true,
+            "stamp": "home · Inbox",
+            "title": "Смета по второму этапу",
+            "when": "24 Sep"
+          },
+          {
+            "colour": "#a05a2c",
+            "detail": "from Анна Ковалёва",
+            "done": false,
+            "href": "/app/mail/home/inbox/1",
+            "kind": "",
+            "letter": true,
+            "stamp": "home · Inbox",
+            "title": "Правки к сборнику",
+            "when": "24 Sep"
+          }
+        ],
+        "rubric": "September 2026"
+      },
+      {
+        "count": 8,
+        "rows": [
+          {
+            "colour": "#4a6b52",
+            "detail": "not done",
+            "done": false,
+            "href": "/app/tasks/a-nc/dela/t5",
+            "kind": "task",
+            "letter": false,
+            "stamp": "nextcloud · Дела",
+            "title": "Продлить страховку",
+            "when": "30 Aug"
+          },
+          {
+            "colour": "#4a6b52",
+            "detail": "+7 495 123-45-67 · Издательство «Слово»",
+            "done": false,
+            "href": "/app/contacts/a-nc/kontakty/card1",
+            "kind": "contact",
+            "letter": false,
+            "stamp": "nextcloud · Контакты",
+            "title": "Анна Ковалёва",
+            "when": "25 Aug"
+          },
+          {
+            "colour": "#6b4e7a",
+            "detail": "Прислала правки к третьей вёрстке: съехали подписи к иллюстрациям.",
+            "done": false,
+            "href": "/app/notes/a-nc/zapisi/n1",
+            "kind": "note",
+            "letter": false,
+            "stamp": "nextcloud · Записи",
+            "title": "Правки к третьей вёрстке",
+            "when": "20 Aug"
+          },
+          {
+            "colour": "#6b4e7a",
+            "detail": "Собрать подписи к иллюстрациям и сверить с оглавлением.",
+            "done": false,
+            "href": "/app/notes/a-nc/zapisi/n2",
+            "kind": "note",
+            "letter": false,
+            "stamp": "nextcloud · Записи",
+            "title": "Список иллюстраций",
+            "when": "18 Aug"
+          },
+          {
+            "colour": "#4a6b52",
+            "detail": "11:00 · Издательство «Слово» · 3 attendees",
+            "done": false,
+            "href": "/app/calendar/a-nc/lichnyj/ev1",
+            "kind": "event",
+            "letter": false,
+            "stamp": "nextcloud · Личный",
+            "title": "Встреча в издательстве",
+            "when": "15 Aug"
+          },
+          {
+            "colour": "#a05a2c",
+            "detail": "1.5 KB · Files",
+            "done": false,
+            "href": "/app/files/a-files/files/%D0%9E%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0.png",
+            "kind": "file",
+            "letter": false,
+            "stamp": "sftpgo · vps · Files",
+            "title": "Обложка.png",
+            "when": "12 Aug"
+          },
+          {
+            "colour": "#4a6b52",
+            "detail": "not done",
+            "done": false,
+            "href": "/app/tasks/a-nc/dela/t1",
+            "kind": "task",
+            "letter": false,
+            "stamp": "nextcloud · Дела",
+            "title": "Собрать чемодан",
+            "when": "12 Aug"
+          },
+          {
+            "colour": "#6b4e7a",
+            "detail": "Утвердить обложку и цвет корешка.",
+            "done": false,
+            "href": "/app/notes/a-nc/zapisi/n3",
+            "kind": "note",
+            "letter": false,
+            "stamp": "nextcloud · Записи",
+            "title": "Обложка сборника",
+            "when": "10 Aug"
+          }
+        ],
+        "rubric": "August 2026"
+      },
+      {
+        "count": 1,
+        "rows": [
+          {
+            "colour": "#a05a2c",
+            "detail": "folder · 2 items",
+            "done": false,
+            "href": "/app/files/a-files/files/%D0%A1%D0%BC%D0%B5%D1%82%D1%8B/",
+            "kind": "file",
+            "letter": false,
+            "stamp": "sftpgo · vps · Files",
+            "title": "Сметы",
+            "when": ""
+          }
+        ],
+        "rubric": "Without a date"
+      }
+    ],
+    "range": {
+      "form": {
+        "action": "/app/albums/a-nc/als/druzya",
+        "actions": [
+          {
+            "enabled": true,
+            "href": "/app/albums/a-nc/als/druzya",
+            "id": "range.show",
+            "label": "Show",
+            "method": "GET"
+          }
+        ],
+        "errors": [],
+        "method": "GET",
+        "sets": [
+          {
+            "legend": "",
+            "rows": [
+              {
+                "add": null,
+                "error": "",
+                "extra": null,
+                "hint": "",
+                "kind": "text",
+                "label": "From",
+                "mono": true,
+                "name": "from",
+                "numeric": true,
+                "options": [],
+                "readOnly": false,
+                "required": false,
+                "value": "10.08.2025"
+              },
+              {
+                "add": null,
+                "error": "",
+                "extra": null,
+                "hint": "",
+                "kind": "text",
+                "label": "To",
+                "mono": true,
+                "name": "to",
+                "numeric": true,
+                "options": [],
+                "readOnly": false,
+                "required": false,
+                "value": "10.11.2026"
+              },
+              {
+                "add": null,
+                "error": "",
+                "extra": null,
+                "hint": "",
+                "kind": "hidden",
+                "label": "",
+                "name": "view",
+                "options": [],
+                "readOnly": false,
+                "required": false,
+                "value": "date"
+              }
+            ],
+            "unfold": null
+          }
+        ]
+      },
+      "from": "10 August 2025",
+      "presets": [],
+      "to": "10 November 2026"
+    }
+  },
+  "details": null,
+  "empty": null,
+  "look": {
+    "compact": false,
+    "panel": true,
+    "source": true,
+    "theme": "auto",
+    "wide": false
+  },
+  "menu": [
+    {
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/druzya/arrange",
+      "icon": "i-drag",
+      "id": "album.arrange",
+      "label": "Arrange",
+      "method": "GET",
+      "reason": "Arranging materials comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/druzya/move",
+      "icon": "i-move",
+      "id": "album.move",
+      "label": "Move",
+      "method": "GET",
+      "reason": "Moving an album comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/druzya/copy",
+      "icon": "i-dup",
+      "id": "album.copy",
+      "label": "Copy",
+      "method": "GET",
+      "reason": "Copying an album comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "aside": ".ics",
+      "enabled": false,
+      "icon": "i-export",
+      "id": "album.export",
+      "label": "Export",
+      "method": "GET",
+      "reason": "Exporting an album comes in the next step."
+    },
+    {
+      "enabled": false,
+      "href": "/app/publish?a=a-nc\u0026c=als\u0026k=albums\u0026uid=druzya",
+      "icon": "i-link",
+      "id": "publish",
+      "label": "Publish a link",
+      "method": "GET",
+      "reason": "Publishing an album comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "danger": true,
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/druzya/delete",
+      "icon": "i-trash",
+      "id": "album.delete",
+      "label": "Delete album",
+      "method": "GET",
+      "reason": "Deleting an album comes in the next step.",
+      "separator": true,
+      "target": "sheet"
+    }
+  ],
+  "mosaic": null,
+  "notices": [],
+  "place": "nextcloud · Альбомы",
+  "poll": {
+    "actions": [
+      {
+        "csrf": "csrf",
+        "enabled": false,
+        "href": "/app/search/progress/t-task/cancel",
+        "id": "poll.stop",
+        "label": "Stop",
+        "method": "POST",
+        "reason": "The album has finished.",
+        "target": "poll"
+      },
+      {
+        "enabled": true,
+        "href": "/app/albums/a-nc/als/druzya?again=1",
+        "id": "poll.again",
+        "label": "Look again",
+        "method": "GET"
+      }
+    ],
+    "answeredAt": "10 August, 17:04",
+    "aside": "just now",
+    "every": 700,
+    "note": "",
+    "percent": 100,
+    "poll": "/app/search/progress/t-task/poll",
+    "retryAll": null,
+    "running": false,
+    "short": "8 of 8 · 11 records",
+    "sources": [
+      {
+        "colour": "#a05a2c",
+        "count": 2,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "sftpgo · vps · Files",
+        "state": "done"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Контакты",
+        "state": "done"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 1,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Личный",
+        "state": "done"
+      },
+      {
+        "colour": "#6b4e7a",
+        "count": 3,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Записи",
+        "state": "done"
+      },
+      {
+        "colour": "#3f6e8c",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Альбомы",
+        "state": "empty"
+      },
+      {
+        "colour": "#4a6b52",
+        "count": 2,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Дела",
+        "state": "done"
+      },
+      {
+        "colour": "#6b4e7a",
+        "count": 0,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "radicale · vps · Альбомы",
+        "state": "empty"
+      },
+      {
+        "colour": "#a05a2c",
+        "count": 2,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "home · Inbox",
+        "state": "done"
+      }
+    ],
+    "stream": "/app/search/progress/t-task",
+    "summary": [
+      {
+        "text": "Polled · 8 of 8 answered · 11 records"
+      }
+    ],
+    "taskID": "t-task"
+  },
+  "print": {
+    "foot": "Carrel · album · Друзья · captured 2026-08-10 17:04 · 11 of 11 shown",
+    "heading": "Друзья · 11 materials",
+    "paper": true,
+    "range": "",
+    "sources": "sftpgo · vps · Files · nextcloud · Контакты, Личный, Записи, Альбомы, Дела · radicale · vps · Альбомы · home · Inbox",
+    "taken": "10 August 2026, 17:04",
+    "title": "Друзья"
+  },
+  "rail": {
+    "about": {
+      "build": "0.0.1 · 786949a",
+      "enabled": true,
+      "href": "/about",
+      "id": "about",
+      "label": "Carrel",
+      "method": "GET"
+    },
+    "davloom": "davloom · running · 0 devices",
+    "foot": [
+      {
+        "enabled": true,
+        "href": "/app/albums/new",
+        "icon": "i-plus",
+        "id": "album.new",
+        "label": "New album",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections/new",
+        "icon": "i-server",
+        "id": "account.connect",
+        "label": "Connect account",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections?op=feed",
+        "icon": "i-link",
+        "id": "feed.subscribe",
+        "label": "Subscribe to a feed",
+        "method": "GET"
+      }
+    ],
+    "nav": [
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/contacts",
+        "icon": "i-con",
+        "id": "nav.contacts",
+        "label": "Contacts",
+        "method": "GET"
+      },
+      {
+        "count": 1,
+        "enabled": true,
+        "href": "/app/calendar",
+        "icon": "i-cal",
+        "id": "nav.calendar",
+        "label": "Events",
+        "method": "GET"
+      },
+      {
+        "count": 1,
+        "enabled": true,
+        "href": "/app/tasks",
+        "icon": "i-task",
+        "id": "nav.tasks",
+        "label": "Tasks",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/notes",
+        "icon": "i-note",
+        "id": "nav.notes",
+        "label": "Notes",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/files",
+        "icon": "i-file",
+        "id": "nav.files",
+        "label": "Files",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/mail",
+        "icon": "i-mail",
+        "id": "nav.mail",
+        "label": "Mail",
+        "method": "GET"
+      },
+      {
+        "count": 4,
+        "enabled": true,
+        "href": "/app/albums",
+        "icon": "i-grid",
+        "id": "nav.albums",
+        "label": "Albums",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "count": 0,
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "nav.duplicates",
+        "label": "Duplicates",
+        "method": "GET"
+      }
+    ],
+    "note": "2 of 2 collections ticked",
+    "sections": [
+      {
+        "account": "",
+        "accountID": "",
+        "rows": [
+          {
+            "colour": "",
+            "count": 4,
+            "detail": "",
+            "feed": false,
+            "href": "/app/albums",
+            "label": "Combined album",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      },
+      {
+        "account": "nextcloud",
+        "accountID": "a-nc",
+        "rows": [
+          {
+            "colour": "#3f6e8c",
+            "count": 3,
+            "detail": "",
+            "feed": false,
+            "href": "/app/albums/a-nc/als",
+            "label": "Альбомы",
+            "on": true,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      },
+      {
+        "account": "radicale · vps",
+        "accountID": "a-rad",
+        "rows": [
+          {
+            "colour": "#6b4e7a",
+            "count": 1,
+            "detail": "",
+            "feed": false,
+            "href": "/app/albums/a-rad/albumy",
+            "label": "Альбомы",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      }
+    ],
+    "shortcuts": [],
+    "tags": [],
+    "ticks": {
+      "action": "/app/sources/albums",
+      "actions": [],
+      "errors": [],
+      "method": "POST",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "_csrf",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "csrf"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "back",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "/app/albums/a-nc/als"
+            }
+          ],
+          "unfold": null
+        }
+      ],
+      "target": "rail"
+    }
+  },
+  "subtitle": "album · 11 materials",
+  "title": "Друзья",
+  "top": {
+    "lock": null,
+    "new": {
+      "arrow": [
+        {
+          "enabled": true,
+          "href": "/app/contacts/quick",
+          "icon": "i-con",
+          "id": "new.contacts",
+          "label": "Contact",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/calendar/quick",
+          "icon": "i-cal",
+          "id": "new.calendar",
+          "label": "Event",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/tasks/quick",
+          "icon": "i-task",
+          "id": "new.tasks",
+          "label": "Task",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/files/picker?for=upload",
+          "icon": "i-upload",
+          "id": "new.upload",
+          "label": "Upload file",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/compose",
+          "icon": "i-mail",
+          "id": "new.letter",
+          "label": "Letter",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        }
+      ],
+      "enabled": true,
+      "href": "/app/notes/quick",
+      "icon": "i-quill",
+      "id": "new.notes",
+      "label": "New note",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    "refresh": {
+      "action": {
+        "enabled": true,
+        "href": "/app/albums/a-nc/als/druzya?again=1",
+        "icon": "i-refresh",
+        "id": "poll.again",
+        "label": "Refresh",
+        "method": "GET"
+      },
+      "answered": "just now",
+      "running": false
+    },
+    "search": {
+      "action": "/app/search",
+      "history": [],
+      "jump": [],
+      "name": "q",
+      "query": "",
+      "whole": []
+    },
+    "signed": {
+      "instance": "carrel.example",
+      "local": true,
+      "login": "mix"
+    },
+    "unlocked": null,
+    "user": [
+      {
+        "enabled": true,
+        "href": "/app/settings/account",
+        "icon": "i-gear",
+        "id": "user.settings",
+        "label": "Settings",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/admin/",
+        "icon": "i-adm",
+        "id": "user.admin",
+        "label": "Administration",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/logout",
+        "id": "user.logout",
+        "label": "Sign out",
+        "method": "POST",
+        "separator": true
+      }
+    ],
+    "userHref": "/app/settings/account"
+  },
+  "view": [
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/druzya?view=board",
+      "id": "album.view.board",
+      "label": "Board",
+      "method": "GET"
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/druzya?view=mosaic",
+      "id": "album.view.mosaic",
+      "label": "Mosaic",
+      "method": "GET"
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/druzya?view=date",
+      "id": "album.view.date",
+      "label": "By date",
+      "method": "GET",
+      "on": true
+    }
+  ]
+}

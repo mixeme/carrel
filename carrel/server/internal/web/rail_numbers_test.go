@@ -61,8 +61,18 @@ func frameTicks(frame string) []frameTick {
 	return out
 }
 
+// frameNavMore is the folded «More» block of the frames' nav (the pin
+// 1b3445d): its items are twins of the sections' own, drawn only where the
+// do not fit, and are no sections of the nav.
+var frameNavMore = regexp.MustCompile("(?s)<details class=\"tc-nav__more\">.*?</details>")
+
+// frameMainNav is a frame with its «More» block folded away: only the main
+// items of the nav stay.
+func frameMainNav(frame string) string { return frameNavMore.ReplaceAllString(frame, "") }
+
 // frameNav are the labels of a frame's navigation rows, in order.
 func frameNav(frame string) []string {
+	frame = frameMainNav(frame)
 	var out []string
 	for _, m := range frameNavItem.FindAllStringSubmatch(frame, -1) {
 		item := frameNavShort.ReplaceAllString(m[1], "")

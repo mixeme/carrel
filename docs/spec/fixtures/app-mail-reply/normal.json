@@ -330,6 +330,8 @@
     "account": null,
     "adminUsers": null,
     "agenda": null,
+    "album": null,
+    "albums": null,
     "backup": null,
     "connections": null,
     "contact": null,
@@ -2790,6 +2792,15 @@
             "label": "Mail",
             "method": "GET",
             "on": true
+          },
+          {
+            "count": 0,
+            "enabled": true,
+            "href": "/app/albums",
+            "icon": "i-grid",
+            "id": "nav.albums",
+            "label": "Albums",
+            "method": "GET"
           },
           {
             "count": 3,

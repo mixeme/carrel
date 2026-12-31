@@ -74,6 +74,8 @@ var fragmentRoutes = []fragmentRoute{
 	{"", "/app/settings/connections/disconnect", render.TargetSheet},
 	{"", "/app/settings/unlock", render.TargetSheet},
 	{"", "/app/settings/backup/trigger", render.TargetSheet},
+	// C-5.10
+	{"", "/app/albums/new", render.TargetSheet},
 	// C-5.8
 	{"", "/admin/reset", render.TargetSheet},
 	{"GET", "/admin/delete", render.TargetSheet},
@@ -123,8 +125,9 @@ func routeMatch(row routeRow, ps []string) (literal int, ok bool) {
 		}
 		switch {
 		case r == "{kind}":
-			// The rail's form of files is a kind too (C-5.3).
-			if !recordKindsInRoutes[ps[i]] && !(ps[i] == "files" && row.sources) {
+			// The rail's form of files and of albums is a kind too (C-5.3,
+			// C-5.10).
+			if !recordKindsInRoutes[ps[i]] && !((ps[i] == "files" || ps[i] == "albums") && row.sources) {
 				return 0, false
 			}
 		case strings.HasPrefix(r, "{"):

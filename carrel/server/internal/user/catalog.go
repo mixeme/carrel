@@ -574,31 +574,55 @@ func (s *Service) SetSelection(viewerID string, dataKey [crypt.KeyLen]byte, kind
 	for _, p := range picks {
 		want[at{p.AccountID, p.Path}] = true
 	}
+	albums := kind == sealed.KindAlbum
 	return s.editBlob(viewerID, dataKey, nil, func(blob *sealed.Blob) error {
 		was := map[at]bool{}
-		var out []sealed.Selection
+		var out, kept []sealed.Selection
 		for _, sel := range blob.Selected {
 			if sel.Kind == kind {
 				was[at{sel.AccountID, sel.Path}] = true
+				kept = append(kept, sel)
 				continue
 			}
 			out = append(out, sel)
 		}
-		cols := append([]sealed.Collection(nil), blob.Collections...)
-		for _, f := range blob.Subscriptions {
-			cols = append(cols, f.FeedCollection())
+		var cols []sealed.Collection
+		if albums {
+			// Albums are read from collections that hold tasks; a subscription
+			// is nobody's list of tasks (C-5.10).
+			for _, c := range blob.Collections {
+				if conn, ok := blob.Connection(c.AccountID); ok && !conn.Feed {
+					cols = append(cols, c)
+				}
+			}
+		} else {
+			cols = append(cols, blob.Collections...)
+			for _, f := range blob.Subscriptions {
+				cols = append(cols, f.FeedCollection())
+			}
 		}
+		var added []sealed.Selection
 		for _, c := range cols {
 			key := at{c.AccountID, c.Path}
-			if !want[key] || !c.Has(kind) || (c.Gone && !was[key]) {
+			holds := c.Has(kind)
+			if albums {
+				holds = c.Has(view.KindTask)
+			}
+			if !want[key] || !holds || (c.Gone && !was[key]) {
 				continue
 			}
 			if _, ok := blob.Connection(c.AccountID); !ok {
 				continue
 			}
-			out = append(out, sealed.Selection{Kind: kind, AccountID: c.AccountID, Path: c.Path})
+			added = append(added, sealed.Selection{Kind: kind, AccountID: c.AccountID, Path: c.Path})
 		}
-		blob.Selected = out
+		if albums && len(added) == 0 {
+			// An empty selection is not kept: the albums rail always has a
+			// place ticked, and the last one cannot be ticked off (C-5.10).
+			blob.Selected = append(out, kept...)
+			return nil
+		}
+		blob.Selected = append(out, added...)
 		return nil
 	})
 }

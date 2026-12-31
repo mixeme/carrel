@@ -74,8 +74,9 @@ func c5Match(route, path string) (int, bool) {
 		}
 		switch {
 		case r == "{kind}":
-			// The rail's form of files is a kind of /app/sources/ (C-5.3).
-			if !slices.Contains([]string{"contacts", "calendar", "tasks", "notes"}, ps[i]) && !(ps[i] == "files" && strings.HasPrefix(route, "/app/sources/")) {
+			// The rail's form of files and of albums is a kind of
+			// /app/sources/ (C-5.3, C-5.10: POST /app/sources/albums).
+			if !slices.Contains([]string{"contacts", "calendar", "tasks", "notes"}, ps[i]) && !((ps[i] == "files" || ps[i] == "albums") && strings.HasPrefix(route, "/app/sources/")) {
 				return 0, false
 			}
 		case strings.HasPrefix(r, "{"):

@@ -26,6 +26,10 @@ spec/fixtures/<screen>/<state>.json
 | `/p/{token}` | `p-token` |
 | `/confirm-email/{token}` | `confirm-email` |
 | `/app/contacts/suggest` (фрагмент, `SuggestList`) | `app-contacts-suggest` |
+| `/app/albums` | `app-albums` |
+| `/app/albums/{account}/{col}` | `app-albums-one` |
+| `/app/albums/{account}/{col}/{uid}` | `app-album` |
+| `/app/albums/new` (лист, `AlbumNewSheet`) | `app-albums-new` |
 | `/app/files/{account}/{col}/{path…}` | `app-files-folder` |
 | `/app/files/{account}/{col}/op/{path…}` (лист, `FileOpSheet`) | `app-files-op` |
 | мёртвый секрет любого адреса с токеном (rest-1, C-5.2) | `dead-link` |

@@ -61,6 +61,13 @@ func (s *Server) registerRoutes() {
 	s.handle("GET /app/duplicates/merge", (*Server).getDuplicatesMerge)
 	s.handle("POST /app/duplicates/merge", (*Server).postDuplicatesMerge)
 	s.handle("POST /app/sources/{kind}", (*Server).postSources)
+	// C-5.10 — albums: the lists, the album's page and the New album sheet.
+	s.handle("GET /app/albums", (*Server).getAlbums)
+	s.handle("GET /app/albums/new", (*Server).getAlbumNew)
+	s.handle("POST /app/albums/new", (*Server).postAlbumNew)
+	s.handle("GET /app/albums/{account}/{col}", (*Server).getAlbumPlace)
+	s.handle("GET /app/albums/{account}/{col}/{uid}", (*Server).getAlbum)
+	s.handle("POST /app/albums/{account}/{col}/{uid}/columns", (*Server).postAlbumColumns)
 	s.handle("GET /app/publish", (*Server).getPublish)
 	s.handle("POST /app/publish", (*Server).postPublish)
 	s.handle("GET /app/mail/compose", (*Server).getMailCompose)

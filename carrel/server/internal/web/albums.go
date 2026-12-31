@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"strings"
+	"time"
 
 	"carrel.dev/carrel/server/internal/model"
 	"carrel.dev/carrel/server/internal/provider/cal"
@@ -23,6 +24,8 @@ type album struct {
 	Title  string
 	Colour string
 	Links  []albumLink
+	// Changed is when the album's record last changed, as the read said it.
+	Changed time.Time
 }
 
 // What a link of an album points at.

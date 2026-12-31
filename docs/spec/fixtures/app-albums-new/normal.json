@@ -1,0 +1,176 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "href": "/app/albums/new?into=a-nc%2Fals\u0026on=a-nc",
+      "id": "album.create",
+      "label": "Create",
+      "method": "POST",
+      "primary": true,
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums",
+      "id": "album.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "empty": null,
+  "failure": null,
+  "folderFailure": null,
+  "folders": null,
+  "form": {
+    "action": "/app/albums/new",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "focus": true,
+            "hint": "",
+            "kind": "text",
+            "label": "Name",
+            "name": "name",
+            "options": [],
+            "readOnly": false,
+            "required": true,
+            "value": ""
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "The mark goes on the album's row in the rail and its name line.",
+            "kind": "radio",
+            "label": "Colour",
+            "name": "colour",
+            "options": [
+              {
+                "label": "#4a6b52",
+                "selected": true,
+                "value": "#4a6b52"
+              },
+              {
+                "label": "#3f6e8c",
+                "selected": false,
+                "value": "#3f6e8c"
+              },
+              {
+                "label": "#6b4e7a",
+                "selected": false,
+                "value": "#6b4e7a"
+              },
+              {
+                "label": "#a05a2c",
+                "selected": false,
+                "value": "#a05a2c"
+              },
+              {
+                "label": "#8c6239",
+                "selected": false,
+                "value": "#8c6239"
+              },
+              {
+                "label": "#9a9280",
+                "selected": false,
+                "value": "#9a9280"
+              }
+            ],
+            "readOnly": false,
+            "required": false,
+            "value": "#4a6b52"
+          }
+        ],
+        "unfold": null
+      }
+    ],
+    "target": "sheet"
+  },
+  "id": "new-album-sheet",
+  "into": {
+    "chosen": "/app/albums/new?into=a-nc%2Fals\u0026on=a-nc",
+    "field": "into",
+    "new": null,
+    "options": [
+      {
+        "colour": "#3f6e8c",
+        "href": "/app/albums/new?into=a-nc%2Fals\u0026on=a-nc",
+        "id": "/app/albums/new?into=a-nc%2Fals\u0026on=a-nc",
+        "label": "Альбомы",
+        "last": false,
+        "readOnly": false,
+        "reason": "",
+        "stamp": "nextcloud",
+        "value": "a-nc/als"
+      },
+      {
+        "colour": "#4a6b52",
+        "href": "/app/albums/new?into=a-nc%2Fdela\u0026on=a-nc",
+        "id": "/app/albums/new?into=a-nc%2Fdela\u0026on=a-nc",
+        "label": "Дела",
+        "last": false,
+        "readOnly": false,
+        "reason": "",
+        "stamp": "nextcloud",
+        "value": "a-nc/dela"
+      }
+    ]
+  },
+  "rubric": "In which collection",
+  "servers": [
+    {
+      "href": "/app/albums/new?on=a-nc",
+      "label": "nextcloud",
+      "on": true
+    },
+    {
+      "href": "/app/albums/new?on=a-rad",
+      "label": "radicale · vps",
+      "on": false
+    }
+  ],
+  "title": "New album",
+  "under": null,
+  "where": [
+    {
+      "enabled": true,
+      "href": "/app/albums/new?on=a-nc",
+      "id": "album.where.caldav",
+      "label": "In a CalDAV collection",
+      "method": "GET",
+      "on": true,
+      "target": "sheet"
+    },
+    {
+      "enabled": false,
+      "href": "/app/albums/new?on=a-nc",
+      "id": "album.where.webdav",
+      "label": "In a folder on WebDAV",
+      "method": "GET",
+      "reason": "Keeping an album in a WebDAV folder comes in the next step.",
+      "target": "sheet"
+    }
+  ]
+}

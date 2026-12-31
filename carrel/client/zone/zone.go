@@ -117,6 +117,13 @@ var sheets = map[reflect.Type]bool{
 	reflect.TypeFor[view.BackupTriggerSheet]():    true,
 	reflect.TypeFor[view.DavloomScopeSheet]():     true,
 	reflect.TypeFor[view.DavloomTreeSheet]():      true,
+	reflect.TypeFor[view.AlbumNewSheet]():         true,
+	reflect.TypeFor[view.AlbumEditSheet]():        true,
+	reflect.TypeFor[view.AlbumPlaceSheet]():       true,
+	reflect.TypeFor[view.AlbumDeleteSheet]():      true,
+	reflect.TypeFor[view.AlbumAddSheet]():         true,
+	reflect.TypeFor[view.AlbumArrangeSheet]():     true,
+	reflect.TypeFor[view.RecordAlbumsSheet]():     true,
 }
 
 // KindOf tells what model is: a page in the shell, a page outside it, a

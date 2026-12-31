@@ -163,7 +163,7 @@ func TestNoteEditIsThePage(t *testing.T) {
 	list := f.path("notes")
 	rec := list + "/n3"
 	_ = f.h.do(get(list, f.sess))
-	frame := mockupFrame(t, "s-notes-20")
+	frame := frameMainNav(mockupFrame(t, "s-notes-20"))
 
 	for _, req := range []struct {
 		what string

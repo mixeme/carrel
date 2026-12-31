@@ -162,13 +162,11 @@ func removeID(a view.Action) string {
 // s-notes-20), or the back rail of a new note (s-notes-30) — «Back to list»,
 // with the phone's short «Back» (U-1.3) on that row alone.
 func railParts(r view.Rail) []w.RailPart {
-	nav := w.Nav{}
-	for _, n := range r.Nav {
-		it := bind.NavItem(n)
+	nav := bind.Nav(r.Nav)
+	for i, n := range r.Nav {
 		if n.ID == "nav.back" {
-			it.Short = back
+			nav.Items[i].Short = back
 		}
-		nav.Items = append(nav.Items, it)
 	}
 	parts := []w.RailPart{nav}
 	parts = append(parts, bind.Sources(r, rail)...)

@@ -103,6 +103,8 @@
     "account": null,
     "adminUsers": null,
     "agenda": null,
+    "album": null,
+    "albums": null,
     "backup": null,
     "connections": {
       "accounts": [

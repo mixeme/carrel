@@ -228,14 +228,15 @@ func (c *Conn) append(folder string, data []byte, flags []imap.Flag) (imap.UID, 
 // Searched is a letter the mailbox's server answered a search with: its
 // envelope, as the row of the results names it (carrel-mailbox.md M-6).
 type Searched struct {
-	UID    imap.UID
-	From   string
-	To     string
-	CC     string
-	Topic  string
-	Date   time.Time
-	Size   int64
-	Unread bool
+	UID       imap.UID
+	From      string
+	To        string
+	CC        string
+	Topic     string
+	Date      time.Time
+	Size      int64
+	Unread    bool
+	MessageID string // the letter's own id, angle brackets as the header had them
 }
 
 // Search asks the server for the letters of a folder that hold the words —
@@ -317,6 +318,7 @@ func (c *Conn) search(folder string, crit *imap.SearchCriteria, limit int) ([]Se
 		f.Unread = !slices.Contains(m.Flags, imap.FlagSeen)
 		if e := m.Envelope; e != nil {
 			f.Topic = strings.TrimSpace(e.Subject)
+			f.MessageID = strings.TrimSpace(e.MessageID)
 			f.From, f.To, f.CC = addrs(e.From), addrs(e.To), addrs(e.Cc)
 		}
 		out = append(out, f)

@@ -12,7 +12,7 @@ import (
 )
 
 // albumTask parses one task as the server would hand it over.
-func albumTask(t *testing.T, lines ...string) *model.Object {
+func albumObject(t *testing.T, lines ...string) *model.Object {
 	t.Helper()
 	doc := "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Other client//EN\nBEGIN:VTODO\n" + strings.Join(lines, "\n") + "\nEND:VTODO\nEND:VCALENDAR\n"
 	obj, err := cal.Parse("/albomy/a1.ics", "e1", strings.NewReader(doc))
@@ -26,7 +26,7 @@ func albumTask(t *testing.T, lines ...string) *model.Object {
 // that lead to its material (docs/plan/server.md, «Альбомы»). A link that
 // does not lead to material is not material.
 func TestAnAlbumIsItsTaskWithItsLinks(t *testing.T) {
-	a := albumOf(albumTask(t,
+	a := albumOf(albumObject(t,
 		"UID:album-1",
 		"DTSTAMP:20261225T120000Z",
 		"SUMMARY:Ремонт офиса",
@@ -54,7 +54,7 @@ func TestAnAlbumIsItsTaskWithItsLinks(t *testing.T) {
 		t.Errorf("links = %+v, want %+v", a.Links, want)
 	}
 	// An album may hold nothing yet.
-	empty := albumOf(albumTask(t, "UID:album-2", "DTSTAMP:20261225T120000Z", "SUMMARY:Поездка"))
+	empty := albumOf(albumObject(t, "UID:album-2", "DTSTAMP:20261225T120000Z", "SUMMARY:Поездка"))
 	if empty.Colour != "" || len(empty.Links) != 0 {
 		t.Errorf("an empty album = %+v", empty)
 	}
@@ -88,17 +88,17 @@ func TestAlbumsAreReadFromEveryListOfTasks(t *testing.T) {
 // links and no field is another client's task — a parent with subtasks — and
 // is no album.
 func TestAnAlbumIsTheTaskWithCarrelsField(t *testing.T) {
-	withField := albumTask(t, "UID:album-1", "DTSTAMP:20261225T120000Z", "SUMMARY:Ремонт офиса",
+	withField := albumObject(t, "UID:album-1", "DTSTAMP:20261225T120000Z", "SUMMARY:Ремонт офиса",
 		"X-CARREL-ALBUM-COLOR:#4A6B52", "RELATED-TO;RELTYPE=CHILD:event-1")
 	if !isAlbum(withField) {
 		t.Error("a task with Carrel's field is not an album")
 	}
-	parent := albumTask(t, "UID:parent-1", "DTSTAMP:20261225T120000Z", "SUMMARY:Подготовить выставку",
+	parent := albumObject(t, "UID:parent-1", "DTSTAMP:20261225T120000Z", "SUMMARY:Подготовить выставку",
 		"RELATED-TO;RELTYPE=CHILD:sub-1", "RELATED-TO;RELTYPE=CHILD:sub-2", "RELATED-TO;RELTYPE=CHILD:sub-3")
 	if isAlbum(parent) {
 		t.Error("a parent task with subtasks is taken for an album")
 	}
-	plain := albumTask(t, "UID:t1", "DTSTAMP:20261225T120000Z", "SUMMARY:Buy milk")
+	plain := albumObject(t, "UID:t1", "DTSTAMP:20261225T120000Z", "SUMMARY:Buy milk")
 	if isAlbum(plain) {
 		t.Error("a plain task is taken for an album")
 	}

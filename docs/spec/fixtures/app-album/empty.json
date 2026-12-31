@@ -1,0 +1,535 @@
+{
+  "actions": [
+    {
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/empty/edit",
+      "icon": "i-pencil",
+      "id": "album.edit",
+      "label": "Edit",
+      "method": "GET",
+      "reason": "Editing an album comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/empty?print=1",
+      "icon": "i-print",
+      "id": "album.print",
+      "label": "Print",
+      "method": "GET"
+    }
+  ],
+  "back": null,
+  "board": {
+    "cards": []
+  },
+  "colour": "#a05a2c",
+  "date": null,
+  "details": null,
+  "empty": {
+    "actions": [
+      {
+        "arrow": [
+          {
+            "enabled": false,
+            "icon": "i-con",
+            "id": "album.add.contact",
+            "label": "Contact",
+            "method": "GET",
+            "reason": "Creating material from an album comes in the next step."
+          },
+          {
+            "enabled": false,
+            "icon": "i-cal",
+            "id": "album.add.event",
+            "label": "Event",
+            "method": "GET",
+            "reason": "Creating material from an album comes in the next step."
+          },
+          {
+            "enabled": false,
+            "icon": "i-task",
+            "id": "album.add.task",
+            "label": "Task",
+            "method": "GET",
+            "reason": "Creating material from an album comes in the next step."
+          },
+          {
+            "enabled": false,
+            "icon": "i-note",
+            "id": "album.add.note",
+            "label": "Note",
+            "method": "GET",
+            "reason": "Creating material from an album comes in the next step."
+          },
+          {
+            "enabled": false,
+            "icon": "i-upload",
+            "id": "album.add.upload",
+            "label": "Upload file",
+            "method": "GET",
+            "reason": "Creating material from an album comes in the next step.",
+            "separator": true
+          },
+          {
+            "enabled": false,
+            "icon": "i-mail",
+            "id": "album.add.letter",
+            "label": "Letter",
+            "method": "GET",
+            "reason": "Creating material from an album comes in the next step.",
+            "separator": true
+          }
+        ],
+        "enabled": false,
+        "href": "/app/albums/a-nc/als/empty/add",
+        "icon": "i-plus",
+        "id": "album.add",
+        "label": "Add",
+        "method": "GET",
+        "primary": true,
+        "reason": "Adding materials to an album comes in the next step.",
+        "target": "sheet"
+      }
+    ],
+    "body": "No materials in this album yet.",
+    "details": null,
+    "role": "info",
+    "title": ""
+  },
+  "look": {
+    "compact": false,
+    "panel": true,
+    "source": true,
+    "theme": "auto",
+    "wide": false
+  },
+  "menu": [
+    {
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/empty/arrange",
+      "icon": "i-drag",
+      "id": "album.arrange",
+      "label": "Arrange",
+      "method": "GET",
+      "reason": "Arranging materials comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/empty/move",
+      "icon": "i-move",
+      "id": "album.move",
+      "label": "Move",
+      "method": "GET",
+      "reason": "Moving an album comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/empty/copy",
+      "icon": "i-dup",
+      "id": "album.copy",
+      "label": "Copy",
+      "method": "GET",
+      "reason": "Copying an album comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "aside": ".ics",
+      "enabled": false,
+      "icon": "i-export",
+      "id": "album.export",
+      "label": "Export",
+      "method": "GET",
+      "reason": "Exporting an album comes in the next step."
+    },
+    {
+      "enabled": false,
+      "href": "/app/publish?a=a-nc\u0026c=als\u0026k=albums\u0026uid=empty",
+      "icon": "i-link",
+      "id": "publish",
+      "label": "Publish a link",
+      "method": "GET",
+      "reason": "Publishing an album comes in the next step.",
+      "target": "sheet"
+    },
+    {
+      "danger": true,
+      "enabled": false,
+      "href": "/app/albums/a-nc/als/empty/delete",
+      "icon": "i-trash",
+      "id": "album.delete",
+      "label": "Delete album",
+      "method": "GET",
+      "reason": "Deleting an album comes in the next step.",
+      "separator": true,
+      "target": "sheet"
+    }
+  ],
+  "mosaic": null,
+  "notices": [],
+  "place": "nextcloud · Альбомы",
+  "poll": null,
+  "print": {
+    "range": "",
+    "taken": "10 August 2026, 17:04",
+    "title": "Пустой"
+  },
+  "rail": {
+    "about": {
+      "build": "0.0.1 · 786949a",
+      "enabled": true,
+      "href": "/about",
+      "id": "about",
+      "label": "Carrel",
+      "method": "GET"
+    },
+    "davloom": "davloom · running · 0 devices",
+    "foot": [
+      {
+        "enabled": true,
+        "href": "/app/albums/new",
+        "icon": "i-plus",
+        "id": "album.new",
+        "label": "New album",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections/new",
+        "icon": "i-server",
+        "id": "account.connect",
+        "label": "Connect account",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections?op=feed",
+        "icon": "i-link",
+        "id": "feed.subscribe",
+        "label": "Subscribe to a feed",
+        "method": "GET"
+      }
+    ],
+    "nav": [
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/contacts",
+        "icon": "i-con",
+        "id": "nav.contacts",
+        "label": "Contacts",
+        "method": "GET"
+      },
+      {
+        "count": 1,
+        "enabled": true,
+        "href": "/app/calendar",
+        "icon": "i-cal",
+        "id": "nav.calendar",
+        "label": "Events",
+        "method": "GET"
+      },
+      {
+        "count": 1,
+        "enabled": true,
+        "href": "/app/tasks",
+        "icon": "i-task",
+        "id": "nav.tasks",
+        "label": "Tasks",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/notes",
+        "icon": "i-note",
+        "id": "nav.notes",
+        "label": "Notes",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/files",
+        "icon": "i-file",
+        "id": "nav.files",
+        "label": "Files",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/mail",
+        "icon": "i-mail",
+        "id": "nav.mail",
+        "label": "Mail",
+        "method": "GET"
+      },
+      {
+        "count": 4,
+        "enabled": true,
+        "href": "/app/albums",
+        "icon": "i-grid",
+        "id": "nav.albums",
+        "label": "Albums",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "count": 0,
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "nav.duplicates",
+        "label": "Duplicates",
+        "method": "GET"
+      }
+    ],
+    "note": "2 of 2 collections ticked",
+    "sections": [
+      {
+        "account": "",
+        "accountID": "",
+        "rows": [
+          {
+            "colour": "",
+            "count": 4,
+            "detail": "",
+            "feed": false,
+            "href": "/app/albums",
+            "label": "Combined album",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      },
+      {
+        "account": "nextcloud",
+        "accountID": "a-nc",
+        "rows": [
+          {
+            "colour": "#3f6e8c",
+            "count": 3,
+            "detail": "",
+            "feed": false,
+            "href": "/app/albums/a-nc/als",
+            "label": "Альбомы",
+            "on": true,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      },
+      {
+        "account": "radicale · vps",
+        "accountID": "a-rad",
+        "rows": [
+          {
+            "colour": "#6b4e7a",
+            "count": 1,
+            "detail": "",
+            "feed": false,
+            "href": "/app/albums/a-rad/albumy",
+            "label": "Альбомы",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      }
+    ],
+    "shortcuts": [],
+    "tags": [],
+    "ticks": {
+      "action": "/app/sources/albums",
+      "actions": [],
+      "errors": [],
+      "method": "POST",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "_csrf",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "csrf"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "back",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "/app/albums/a-nc/als"
+            }
+          ],
+          "unfold": null
+        }
+      ],
+      "target": "rail"
+    }
+  },
+  "subtitle": "album · 0 materials",
+  "title": "Пустой",
+  "top": {
+    "lock": null,
+    "new": {
+      "arrow": [
+        {
+          "enabled": true,
+          "href": "/app/contacts/quick",
+          "icon": "i-con",
+          "id": "new.contacts",
+          "label": "Contact",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/calendar/quick",
+          "icon": "i-cal",
+          "id": "new.calendar",
+          "label": "Event",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/tasks/quick",
+          "icon": "i-task",
+          "id": "new.tasks",
+          "label": "Task",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/files/picker?for=upload",
+          "icon": "i-upload",
+          "id": "new.upload",
+          "label": "Upload file",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/compose",
+          "icon": "i-mail",
+          "id": "new.letter",
+          "label": "Letter",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        }
+      ],
+      "enabled": true,
+      "href": "/app/notes/quick",
+      "icon": "i-quill",
+      "id": "new.notes",
+      "label": "New note",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    "refresh": {
+      "action": {
+        "enabled": false,
+        "id": "",
+        "label": "",
+        "method": ""
+      },
+      "answered": "",
+      "running": false
+    },
+    "search": {
+      "action": "/app/search",
+      "history": [],
+      "jump": [],
+      "name": "q",
+      "query": "",
+      "whole": []
+    },
+    "signed": {
+      "instance": "carrel.example",
+      "local": true,
+      "login": "mix"
+    },
+    "unlocked": null,
+    "user": [
+      {
+        "enabled": true,
+        "href": "/app/settings/account",
+        "icon": "i-gear",
+        "id": "user.settings",
+        "label": "Settings",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/admin/",
+        "icon": "i-adm",
+        "id": "user.admin",
+        "label": "Administration",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/logout",
+        "id": "user.logout",
+        "label": "Sign out",
+        "method": "POST",
+        "separator": true
+      }
+    ],
+    "userHref": "/app/settings/account"
+  },
+  "view": [
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/empty?view=board",
+      "id": "album.view.board",
+      "label": "Board",
+      "method": "GET",
+      "on": true
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/empty?view=mosaic",
+      "id": "album.view.mosaic",
+      "label": "Mosaic",
+      "method": "GET"
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/empty?view=date",
+      "id": "album.view.date",
+      "label": "By date",
+      "method": "GET"
+    }
+  ]
+}

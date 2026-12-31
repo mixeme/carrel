@@ -375,6 +375,15 @@
         "on": true
       },
       {
+        "count": 0,
+        "enabled": true,
+        "href": "/app/albums",
+        "icon": "i-grid",
+        "id": "nav.albums",
+        "label": "Albums",
+        "method": "GET"
+      },
+      {
         "count": 3,
         "enabled": true,
         "href": "/app/duplicates",

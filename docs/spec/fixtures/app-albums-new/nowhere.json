@@ -1,0 +1,44 @@
+{
+  "actions": [
+    {
+      "enabled": true,
+      "href": "/app/settings/connections/new",
+      "icon": "i-server",
+      "id": "album.connect",
+      "label": "Connect account",
+      "method": "GET",
+      "primary": true
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums",
+      "id": "album.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "empty": {
+    "actions": [],
+    "body": "There is nowhere to keep albums: connect an account that holds tasks or files first.",
+    "details": null,
+    "role": "info",
+    "title": ""
+  },
+  "failure": null,
+  "folderFailure": null,
+  "folders": null,
+  "form": {
+    "action": "",
+    "actions": [],
+    "errors": [],
+    "method": "",
+    "sets": []
+  },
+  "id": "new-album-sheet",
+  "into": null,
+  "rubric": "",
+  "servers": [],
+  "title": "New album",
+  "under": null,
+  "where": []
+}

@@ -137,18 +137,17 @@ func Forms(p *view.MentionsPage) []w.PostForm {
 // the timeline draws it.
 func railParts(r view.Rail) []w.RailPart {
 	nav, back := w.Nav{}, w.Nav{Apart: true}
+	var rows []view.NavRow
 	for _, n := range r.Nav {
-		it := bind.NavItem(n)
 		if n.ID == "nav.back" {
+			it := bind.NavItem(n)
 			it.Short = "Back"
 			back.Items = append(back.Items, it)
 			continue
 		}
-		nav.Items = append(nav.Items, it)
-		if n.On {
-			nav.On = len(nav.Items)
-		}
+		rows = append(rows, n)
 	}
+	nav = bind.Nav(rows)
 	parts := []w.RailPart{nav}
 	if len(back.Items) > 0 {
 		parts = append(parts, back)

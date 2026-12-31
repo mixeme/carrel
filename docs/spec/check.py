@@ -134,7 +134,7 @@ states = {"closed","saved","mailboxes-off","source","trash","notrash","folder-cu
           "addressbook","note","image","text","download",
           "unknown","deleted","write-refused","moving","broken","exercised","android","thunderbird","other","jobs","job","recovered","off","davloom","match","locked","found","shown","unset","file","too-large","server","history","file-match","filled",
           "calendar","event","link-never","gone","note-files-kept","contact","unanswered","account","none","storage","delete-refused","move-kept",
-          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck","system","menu","cut","html","mail"}
+          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck","system","menu","cut","html","mail","board","mosaic","date"}
 badfix = []
 for p in glob.glob(os.path.join(SPEC, "fixtures", "*", "*.json")):
     st = os.path.splitext(os.path.basename(p))[0]
@@ -323,6 +323,10 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     "app-conflict-event": "/app/calendar/{account}/{col}/{uid}/conflict",
     "app-conflict-task": "/app/tasks/{account}/{col}/{uid}/conflict",
     "app-conflict-note": "/app/notes/{account}/{col}/{uid}/conflict",
+    "app-albums": "/app/albums",
+    "app-albums-one": "/app/albums/{account}/{col}",
+    "app-album": "/app/albums/{account}/{col}/{uid}",
+    "app-albums-new": "/app/albums/new",
 }
 
 # FRAME_TODO — расхождения, где неверен кадр, а не фикстура. Каждое —
@@ -339,16 +343,22 @@ SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contac
           "app-contact-rewrite", "app-record-copies", "app-task-done", "app-event-ask",
           "app-settings-escrow-deposit", "app-settings-escrow-withdraw", "app-record-delete",
           "admin-reset", "admin-delete", "app-settings-backup-trigger", "app-settings-connections-disconnect",
-          "app-settings-davloom-scope", "app-settings-davloom-tree", "app-mail-clean", "app-mail-rename", "app-mail-move", "app-mail-copy"}
+          "app-settings-davloom-scope", "app-settings-davloom-tree", "app-mail-clean", "app-mail-rename", "app-mail-move", "app-mail-copy", "app-albums-new"}
 
 FRAME_TODO = {
+    # Альбомы, шаг 1: кадра списка одного места нет вовсе.
+    "app-albums-one:": "кадр списка одного места — задача Typecase 346",
+    # Первый запуск: рейл держит только «Combined album 0» (решение владельца
+    # 31.12.2026), а кадр s-album-16 рисует два места с 0.
+    "app-albums/empty:": "рейл первого запуска — задача Typecase 347",
 }
 
 # Расхождения, где кадр прав, а сервер ещё нет (макет первичен): каждое —
 # записка в from-typecase.md или долг сервера в plan/client.md. Закрылось на
 # сервере — строка уходит. Ключ — как у FRAME_TODO: «каталог: что
 # расходится», без состояния; держит проверки 8 и 9.
-SERVER_TODO = {}
+SERVER_TODO = {
+}
 
 # Состояние, которое рисует свой кадр маршрута — часть (data-part), а не
 # кадр экрана целиком: отказ входа — s-auth-13, не s-auth-1. Шаги страниц
@@ -788,6 +798,17 @@ STATE_FRAME = {
     "app-settings-attachments/unavailable": "attachments-6",
     "app-settings-connections/shown": "s-profile-4",
     "app-settings-connections-disconnect/normal": "s-profile-26",
+    # Альбомы: три вида одного альбома, пустой альбом, бумага и лист без мест.
+    # Сводный список шага 1 — s-album-15: s-album-26, первый кадр адреса
+    # /app/albums, рисует ещё и папку WebDAV как место (шаг 4).
+    "app-albums/normal": "s-album-15",
+    "app-albums/empty": "s-album-16",
+    "app-album/normal": "s-album-1",
+    "app-album/mosaic": "s-album-2",
+    "app-album/date": "s-album-3",
+    "app-album/empty": "s-album-20",
+    "app-album/print": "s-album-14",
+    "app-albums-new/nowhere": "s-album-22",
 }
 # Без строки: app-contact-new/normal и app-event-new/normal — полные формы
 # создания (`/new`) — свои кадры маршрута, s-contacts-27 (Typecase 4af7ad7,
@@ -892,6 +913,9 @@ def frame_rail(frame):
     # Строки навигации собираются по самим строкам, а не по обёртке: рейл
     # настроек делит их на два `tc-nav`, и поиск по первому видел одну строку
     # из девяти — и считал полный рейл расхождением.
+    # Двойники пунктов под «⋯» (Nav.Fold, записка Typecase 290) — не строки
+    # навигатора: их не считаем.
+    frame = re.sub(r'<details class="tc-nav__more">.*?</details>', '', frame, flags=re.S)
     nav = []
     for a in re.finditer(r'<a[^>]*class="[^"]*tc-nav__item[^"]*"[^>]*>(.*?)</a>', frame, re.S):
         num = re.search(r'<span class="tc-num">([^<]*)</span>', a.group(1))
@@ -1003,10 +1027,12 @@ known, red = [], []
 held = set()  # строки FRAME_TODO и SERVER_TODO, которым нашлось расхождение
 for d in drift:
     # Ключ — «каталог: что расходится», без состояния: кадр неверен для
-    # экрана, а не для одного из его состояний.
+    # экрана, а не для одного из его состояний. Строка может назвать и одно
+    # состояние — «каталог/состояние:» — когда кадр неверен только в нём.
     flat = re.sub(r'^([^/]+)/[^:]+:', lambda m: m.group(1) + ':', d)
+    exact = re.sub(r'^([^/]+/[^:]+):', lambda m: m.group(1) + ':', d)
     for who, todo in (("Typecase", FRAME_TODO), ("сервер", SERVER_TODO)):
-        hit = [k for k in todo if flat.startswith(k)]
+        hit = [k for k in todo if flat.startswith(k) or exact.startswith(k)]
         if hit:
             known.append("ждёт %s: %s — %s" % (who, hit[0], todo[hit[0]]))
             held.add(hit[0])

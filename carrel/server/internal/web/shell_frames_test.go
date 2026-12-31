@@ -104,7 +104,7 @@ func TestTopBarIsTheFrames(t *testing.T) {
 func TestRailIsTheFrames(t *testing.T) {
 	app := newMockupApp(t)
 	page := combined(t, app.h, app.sess, "/app/contacts", contactsPoll)
-	frame, _, _ := strings.Cut(mockupFrame(t, "s-contacts-1"), "<figcaption")
+	frame, _, _ := strings.Cut(frameMainNav(mockupFrame(t, "s-contacts-1")), "<figcaption")
 
 	// The sections, each with its icon.
 	var want, got []string

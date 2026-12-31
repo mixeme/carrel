@@ -38,6 +38,11 @@ type Item struct {
 	FileName                        string
 	FileSize                        int64
 	FileModified                    time.Time // the listing's getlastmodified; zero when the server sent none
+	// FileDir and FileItems — a folder an album links to (C-5.10): whether it
+	// is a folder and how many members it holds, as its server said; a
+	// search's answer has neither.
+	FileDir   bool
+	FileItems *int
 	// Letter — a letter of a mailbox; nil for records and files. A letter is
 	// no record of a kind (C-2.1): its Kind is empty.
 	Letter *Letter
@@ -57,6 +62,9 @@ type Letter struct {
 	Date    time.Time
 	Size    int64
 	Unread  bool
+	// MessageID is the letter's own id as its folder's search found it: the
+	// way an album's mid: link names it (C-5.10).
+	MessageID string
 }
 
 // Source is one collection behind a task.

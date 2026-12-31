@@ -306,6 +306,11 @@ func (st combinedState) counted() *int {
 // window on the screen.
 func (s *Server) seenRows(r *http.Request, tf timeFmt, blob sealed.Blob, spec kindSpec, items []listed) int {
 	rows := s.foldLinked(blob, spec.kind, items)
+	if spec.kind == view.KindTask {
+		// Albums are no rows of the list of tasks (C-5.10); cloned, as
+		// DeleteFunc shifts the caller's slice.
+		rows = slices.DeleteFunc(slices.Clone(rows), func(it listed) bool { return isAlbum(it.obj) })
+	}
 	if spec.kind != view.KindEvent {
 		return len(rows)
 	}
@@ -820,12 +825,34 @@ func overdueCount(sess *session.Session, blob sealed.Blob, tf timeFmt) *int {
 			return nil
 		}
 		for _, e := range entries {
+			if e.Album {
+				continue
+			}
 			if e.At != 0 && overdueBy(tf, cal.Timing{Start: time.Unix(e.At, 0), AllDay: e.Day}, e.Done) != "" {
 				late++
 			}
 		}
 	}
 	return &late
+}
+
+// sectionCount is the number a rail row of a section shows: a list of tasks
+// leaves albums out, as the section does (C-5.10).
+func sectionCount(sess *session.Session, accountID string, col sealed.Collection, spec kindSpec) *int {
+	if spec.kind == view.KindTask {
+		entries, ok := peekIndex(sess, accountID, col.Path, spec.component)
+		if !ok {
+			return nil
+		}
+		n := 0
+		for _, e := range entries {
+			if !e.Album {
+				n++
+			}
+		}
+		return &n
+	}
+	return collectionCount(sess, accountID, col, spec)
 }
 
 // countKey names the number a collection's component was last counted at.
@@ -865,7 +892,7 @@ func kindCount(sess *session.Session, blob sealed.Blob, spec kindSpec) *int {
 		if col.Gone || col.Feed || lastPollRefused(down, col) {
 			continue
 		}
-		n := collectionCount(sess, col.AccountID, col, spec)
+		n := sectionCount(sess, col.AccountID, col, spec)
 		if n == nil {
 			return nil
 		}
@@ -1029,11 +1056,11 @@ func (s *Server) kindRail(sess *session.Session, blob sealed.Blob, spec kindSpec
 		known := map[string]*int{}
 		for _, conn := range blob.Connections {
 			for _, col := range blob.CollectionsOf(conn.ID) {
-				known[conn.ID+":"+col.Path] = collectionCount(sess, conn.ID, col, spec)
+				known[conn.ID+":"+col.Path] = sectionCount(sess, conn.ID, col, spec)
 			}
 		}
 		for _, f := range blob.Subscriptions {
-			known[f.ID+":"+f.FeedCollection().Path] = collectionCount(sess, f.ID, f.FeedCollection(), spec)
+			known[f.ID+":"+f.FeedCollection().Path] = sectionCount(sess, f.ID, f.FeedCollection(), spec)
 		}
 		count = func(id string) *int {
 			if waits[id] {
@@ -1087,6 +1114,10 @@ func (s *Server) navRows(sess *session.Session, blob sealed.Blob, open string) [
 	if mail, ok := s.mailNav(sess, blob, open == "mail"); ok {
 		nav = append(nav, mail)
 	}
+	nav = append(nav, view.NavRow{
+		Action: view.Action{ID: "nav.albums", Label: "Albums", Icon: "i-grid", Href: s.route("/app/albums"), Method: "GET", Enabled: true, On: open == "albums"},
+		Count:  albumCount(sess, blob),
+	})
 	return append(nav,
 		view.NavRow{
 			Action: view.Action{ID: "nav.duplicates", Label: "Duplicates", Icon: "i-dup", Href: s.route("/app/duplicates"), Method: "GET", Enabled: true, On: open == "duplicates"},
@@ -1152,7 +1183,7 @@ func (s *Server) railSections(sess *session.Session, blob sealed.Blob, spec kind
 		if count != nil {
 			return count(accountID + ":" + col.Path)
 		}
-		return collectionCount(sess, accountID, col, spec)
+		return sectionCount(sess, accountID, col, spec)
 	}
 	for _, conn := range blob.Connections {
 		sec := view.RailSection{Account: text(connLabel(conn)), AccountID: conn.ID, State: view.CollectionOK}
@@ -1256,8 +1287,12 @@ func (s *Server) postSources(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	spec, known := recordKinds[r.PathValue("kind")]
+	albums := r.PathValue("kind") == albumSpec.segment
 	if r.PathValue("kind") == filesSpec.segment {
 		spec, known = filesSpec, true // the ticks of the files root (S-17.2)
+	}
+	if albums {
+		spec, known = albumSpec, true // the pseudo-kind of the albums rail (C-5.10)
 	}
 	key, live := sess.DataKey()
 	if !known || !live || readForm(r) != nil {
@@ -1267,7 +1302,11 @@ func (s *Server) postSources(w http.ResponseWriter, r *http.Request) {
 	blob := s.catalogOf(r.Context(), sess)
 	picks := s.tickPicks(spec, r.PostForm["tick"])
 	if v := r.FormValue("toggle"); v != "" {
-		picks = s.toggled(blob, spec, v)
+		if albums {
+			picks = s.albumToggled(sess, blob, v)
+		} else {
+			picks = s.toggled(blob, spec, v)
+		}
 	}
 	err := s.users.SetSelection(sess.AccountID(), key, spec.kind, picks)
 	if errors.Is(err, user.ErrNotFound) {
@@ -1295,6 +1334,10 @@ func (s *Server) postSources(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.redirect(w, r, "/app/"+spec.segment)
+		return
+	}
+	if albums {
+		s.albumsTickAnswer(w, r, sess, s.catalogOf(r.Context(), sess))
 		return
 	}
 	if spec.kind == view.KindFile {

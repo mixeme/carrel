@@ -18,6 +18,16 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.56 — 2026-12-31
+
+**both** — The Albums section: the list of your albums, the New album sheet and an album's page in three views with its paper (the owner's decision of 30.12.2026, «Сначала «Альбомы»»; Typecase `1b3445d`).
+
+- Albums stands in the navigation between Mail and Duplicates. An album is a task with Carrel's own field: the Tasks section shows neither its row nor its number, and the list it lies in stays.
+- The rail holds the collections where albums lie; while there is no album anywhere it holds the single row «Combined album 0» (the owner's decision of 31.12.2026). Ticks choose the places whose albums the combined list shows.
+- New album makes a task with the name and the colour mark in the chosen collection and opens its page.
+- An album's page gathers the materials of all six kinds — people, events, tasks, notes, files and letters — and shows them as Board, Mosaic or By date; on paper as By date. The materials stay in their collections.
+- Not yet: the album's own sheets (edit, arrange, move, copy, delete, add), «Add to album» and a folder on WebDAV as a place — those buttons stand off with their reason.
+
 ## v0.6.55 — 2026-12-28
 
 **server** — An album is a task that carries Carrel's own field, `X-CARREL-ALBUM-COLOR`, the colour of its theme mark (the owner's decision of 28.12.2026). A task that only has the standard's links is not an album: another client writes `RELATED-TO;RELTYPE=CHILD` on a parent task with subtasks, and that task stays a task.

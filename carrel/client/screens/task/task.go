@@ -349,10 +349,7 @@ func Forms(p *view.TaskPage) []w.PostForm {
 // the sections, the list's sources, the tags, the foot (snapshot ca67dc2).
 // The way back is no row here: it stands first in the head.
 func railParts(r view.Rail) []w.RailPart {
-	nav := w.Nav{}
-	for _, n := range r.Nav {
-		nav.Items = append(nav.Items, bind.NavItem(n))
-	}
+	nav := bind.Nav(r.Nav)
 	parts := []w.RailPart{nav}
 	parts = append(parts, bind.Sources(r, rail)...)
 	return append(parts, bind.Foot(r, rail))

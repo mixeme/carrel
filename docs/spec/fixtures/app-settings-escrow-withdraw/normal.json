@@ -539,6 +539,8 @@
     },
     "adminUsers": null,
     "agenda": null,
+    "album": null,
+    "albums": null,
     "backup": null,
     "connections": null,
     "contact": null,

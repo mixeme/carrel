@@ -76,6 +76,9 @@ type mailFolderSource struct {
 	// addresses in FROM, TO or CC inside the fan's window (M-6; s-mailbox-21),
 	// instead of the letters holding the query's words.
 	person *timelinePerson
+	// mids — the album's way: the letters whose Message-ID is one of the
+	// album's mid: links (C-5.10), angle brackets aside.
+	mids []string
 }
 
 func (src *mailFolderSource) ID() string { return mailFolderSourceID(src.m, src.folder) }
@@ -86,12 +89,17 @@ func (src *mailFolderSource) ID() string { return mailFolderSourceID(src.m, src.
 // nobody up).
 func (src *mailFolderSource) Run(ctx context.Context, q fanout.Query) ([]fanout.Item, error) {
 	byAddress := src.person != nil
-	if !byAddress && strings.TrimSpace(q.Text) == "" {
+	byMid := len(src.mids) > 0
+	if !byAddress && !byMid && strings.TrimSpace(q.Text) == "" {
 		return nil, nil
 	}
 	var found []mailbox.Searched
 	err := src.s.boxes.Use(ctx, src.sess.ID(), src.m, func(c *mailbox.Conn) error {
 		var err error
+		if byMid {
+			found, err = c.SearchByMessageID(src.folder, src.mids, src.s.cfg.MailboxPage)
+			return err
+		}
 		if byAddress {
 			from, to := time.Time{}, time.Time{}
 			if q.From != nil {
@@ -115,6 +123,7 @@ func (src *mailFolderSource) Run(ctx context.Context, q fanout.Query) ([]fanout.
 		out = append(out, fanout.Item{Letter: &fanout.Letter{
 			Mailbox: src.m.Name(), Account: src.m.ID, Folder: src.folder, UID: uint32(f.UID),
 			Topic: f.Topic, From: f.From, To: f.To, CC: f.CC, Date: f.Date, Size: f.Size, Unread: f.Unread,
+			MessageID: f.MessageID,
 		}})
 	}
 	return out, nil

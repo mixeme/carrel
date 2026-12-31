@@ -1528,6 +1528,15 @@
         "method": "GET"
       },
       {
+        "count": null,
+        "enabled": true,
+        "href": "/app/albums",
+        "icon": "i-grid",
+        "id": "nav.albums",
+        "label": "Albums",
+        "method": "GET"
+      },
+      {
         "count": 2,
         "enabled": true,
         "href": "/app/duplicates",

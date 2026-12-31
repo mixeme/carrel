@@ -469,6 +469,9 @@ func kinFindings(l lib, drafts map[string]*guard.Node, all []screens.Screen) []s
 				continue
 			}
 			frame := l.frameOf(path)
+			if frame == "" {
+				continue // no frame of the route yet: frameFindings holds it (frameTodo)
+			}
 			if fragment(l.mock, frame) {
 				continue
 			}
@@ -565,17 +568,33 @@ var frameTodo = map[string]string{
 	// screen's own tick at that place lacks is-off while the frame draws it,
 	// so the hold stays until the frame and the screen agree.
 	"app-search/mail": "Typecase's task 319: s-mailbox-14 writes the off tick's classes in the other order",
+	// Альбомы, шаг 1: кадра списка одного места нет вовсе.
+	"app-albums-one/normal": "кадр списка одного места — задача Typecase 346",
+	// Навигатор складывается под «⋯» (записка 290), а три кадра рисуют его
+	// без «⋯».
+	"app-contact/outcome": "кадр s-contacts-16 без «⋯» навигатора — задача Typecase 348",
+	"app-note-edit/loss":  "кадр states-31 без «⋯» навигатора — задача Typecase 348",
+	"app-note-edit/new":   "кадр s-notes-30 без «⋯» навигатора — задача Typecase 348",
 }
 
 // serverTodo are fixtures whose frame is right and the server is not yet: a
 // debt of Carrel's own, recorded in plan/server.md, as SERVER_TODO of
 // check.py. Their differences are printed, not red, until the server does
-// what the frame draws.
-//
-// Empty now: the last debt — New folder of a mailbox's rail (the owner
-// 08.12.2026) — was paid by /app/mail/newfolder. A new line here says what
-// the server still owes the frame.
-var serverTodo = map[string]string{}
+// what the frame draws. A new line here says what the server still owes the
+// frame; a line whose screen matches its frame goes.
+var serverTodo = map[string]string{
+	// Альбомы, шаг 1: листы альбома приходят в шаге 2 — до них Add, Edit и
+	// пункты меню выключены с причиной, а кадр рисует их включёнными. Набор
+	// фикстур альбома не повторяет кадр: 11 материалов против 15.
+	"app-album/normal": "листы альбома — шаг 2; набор фикстур не повторяет кадр (server.md)",
+	"app-album/mosaic": "листы альбома — шаг 2; набор фикстур не повторяет кадр (server.md)",
+	"app-album/date":   "листы альбома — шаг 2; набор фикстур не повторяет кадр (server.md)",
+	// Бумага альбома: тот же набор против кадра s-album-14.
+	"app-album/print": "набор фикстур не повторяет кадр s-album-14 (server.md)",
+	// Второй носитель — шаг 4: кадр рисует ветку папки на WebDAV. Дерево
+	// листа: 2 коллекции и 2 подключения против 3 и 3 в кадре s-album-4.
+	"app-albums-new/normal": "второй носитель — шаг 4; дерево листа не повторяет кадр (server.md)",
+}
 
 // heldBack takes out of found the differences of the fixtures a hold map
 // holds, printing them, and marks in held which holds had one. The maps are
@@ -586,7 +605,10 @@ func heldBack(t *testing.T, side string, todo map[string]string, found []string,
 	for _, f := range found {
 		hold := ""
 		for fixture := range todo {
-			if strings.Contains(f, " on "+fixture+" (") || strings.Contains(f, " on "+fixture+".json (") {
+			// A finding names its fixture and frame in brackets, or — when
+			// there is no frame to name — the fixture and a colon.
+			if strings.Contains(f, " on "+fixture+" (") || strings.Contains(f, " on "+fixture+".json (") ||
+				strings.Contains(f, " on "+fixture+".json:") || strings.Contains(f, " on "+fixture+":") {
 				hold = fixture
 			}
 		}

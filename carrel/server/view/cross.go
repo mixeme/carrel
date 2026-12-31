@@ -545,6 +545,10 @@ type Under struct {
 	// MailLetter — открытое письмо под листом Reply или Forward.
 	Mail       *MailFolderPage `json:"mail"`
 	MailLetter *MailLetterPage `json:"mailLetter"`
+	// Albums — список альбомов под листом создания (s-album-4), Album — альбом
+	// под его листами (s-album-5, -7, -8, -9, -18, -19)
+	Albums *AlbumsPage `json:"albums"`
+	Album  *AlbumPage  `json:"album"`
 }
 
 type MoveSheet struct {
