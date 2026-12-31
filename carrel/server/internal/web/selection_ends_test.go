@@ -33,6 +33,11 @@ func TestFolderSelectionEndsWithSelectAllAndClear(t *testing.T) {
 		if !slices.Equal(ids, []string{"files.select.all", "files.select.clear"}) {
 			t.Fatalf("%s: the selection's actions = %q, want Select all, Clear selection", query, ids)
 		}
+		for id, want := range map[string]string{"files.select.all": "all", "files.select.clear": "none"} {
+			if a := actionByID(page.Select.Actions, id); a.Pick != want {
+				t.Errorf("%s: %s Pick = %q, want %q", query, id, a.Pick, want)
+			}
+		}
 		read := func(id, label string) url.Values {
 			a := actionByID(page.Select.Actions, id)
 			if string(a.Label) != label || a.Method != "GET" || !a.Enabled {

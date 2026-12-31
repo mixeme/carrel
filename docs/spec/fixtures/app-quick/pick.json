@@ -659,7 +659,8 @@
                   "icon": "i-cal",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -667,7 +668,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -746,7 +748,8 @@
                   "icon": "i-cal",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -754,7 +757,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -837,7 +841,8 @@
                   "icon": "i-cal",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -845,7 +850,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -904,12 +910,14 @@
                 {
                   "href": "/app/calendar?from=2026-08-10\u0026tag=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7\u0026task=t-task",
                   "label": "релиз",
-                  "on": false
+                  "on": false,
+                  "plain": true
                 },
                 {
                   "href": "/app/calendar?from=2026-08-10\u0026tag=%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0\u0026task=t-task",
                   "label": "работа",
-                  "on": false
+                  "on": false,
+                  "plain": true
                 }
               ],
               "target": "details",
@@ -935,7 +943,8 @@
                   "icon": "i-cal",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -943,7 +952,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1028,7 +1038,8 @@
                   "icon": "i-cal",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1036,7 +1047,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1110,7 +1122,8 @@
                   "icon": "i-cal",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1118,7 +1131,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1203,7 +1217,8 @@
                   "icon": "i-cal",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1211,7 +1226,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1297,7 +1313,8 @@
                   "icon": "i-cal",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1305,7 +1322,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1391,7 +1409,8 @@
                   "icon": "i-cal",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1399,7 +1418,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,

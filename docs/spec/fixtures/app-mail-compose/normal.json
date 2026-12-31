@@ -742,7 +742,8 @@
                   "icon": "i-con",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -750,7 +751,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -835,7 +837,8 @@
                   "icon": "i-con",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -843,7 +846,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -908,12 +912,14 @@
                 {
                   "href": "/app/contacts?tag=%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0\u0026task=t-task",
                   "label": "работа",
-                  "on": false
+                  "on": false,
+                  "plain": true
                 },
                 {
                   "href": "/app/contacts?tag=%D0%B8%D0%B7%D0%B4%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%BE\u0026task=t-task",
                   "label": "издательство",
-                  "on": false
+                  "on": false,
+                  "plain": true
                 }
               ],
               "target": "details",
@@ -943,7 +949,8 @@
                   "icon": "i-con",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1011,7 +1018,8 @@
                   "icon": "i-con",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1019,7 +1027,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1099,7 +1108,8 @@
                   "icon": "i-con",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1107,7 +1117,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1193,7 +1204,8 @@
                   "icon": "i-con",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1201,7 +1213,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1287,7 +1300,8 @@
                   "icon": "i-con",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -1295,7 +1309,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,

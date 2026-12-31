@@ -194,10 +194,14 @@ type MailFolderPage struct {
 	// у ящика в рейле
 	NotRead bool `json:"notRead"`
 	// Select — форма выбора (s-mailbox-3): POST на адрес папки со скрытым
-	// _csrf; галка строки — поле SelectField со значением MailRow.UID;
-	// кнопки полосы выбора — её кнопки (Action.Submits, операция — в
-	// адресе). Без сценариев полоса стоит всегда. Actions — «Select all»
-	// (только со сценарием) и «Clear selection», пока выбрано адресом
+	// _csrf; Target — main, а Select — адрес папки с «shown» и без letter:
+	// его спрашивает живой слой сменой отметки и ставит ответ в main
+	// (записка Typecase 292). Галка строки — поле SelectField со значением
+	// MailRow.UID; кнопки полосы выбора — её кнопки (Action.Submits,
+	// операция — в адресе; Plain: их ответ — редирект 303, не фрагмент).
+	// Без сценариев полоса стоит всегда. Actions — «Select all» (только со
+	// сценарием, Pick all) и «Clear selection» (Pick none), пока выбрано
+	// адресом; Href — для работы без сценария
 	Select      *Form  `json:"select"`
 	SelectField string `json:"selectField"`
 	// Selected и SelectedSize — сколько писем выбрано и их объём, «3

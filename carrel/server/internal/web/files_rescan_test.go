@@ -177,21 +177,26 @@ func TestSelectionIsTheOperationsForm(t *testing.T) {
 	if sel == nil || sel.Method != "POST" || sel.Action != f.at("op") || formRow(*sel, "_csrf") == nil || len(sel.Actions) != 0 {
 		t.Fatalf("selection form = %+v, want a POST of the operations with nothing to clear", sel)
 	}
+	if sel.Target != "main" || sel.Select != here {
+		t.Fatalf("selection form = target %q, selection at %q; want main, %q", sel.Target, sel.Select, here)
+	}
 	if page.SelectField != field {
 		t.Fatalf("a tick is the field %q, the frame's %q", page.SelectField, field)
 	}
 	// Nothing selected, the operations stand: each is the form's button
-	// with its operation in its address and no names of its own.
+	// with its operation in its address and no names of its own, a sheet
+	// of its own (the form answers its selection into main).
 	for _, id := range []string{"file.rename", "file.move", "file.copy", "file.delete"} {
 		a := actionByID(page.Bar.Actions, id)
 		if a == nil || !a.Enabled || !a.Submits || a.Method != "POST" || strings.Contains(a.Href, "item=") ||
-			!strings.HasPrefix(a.Href, f.at("op")+"?op=") {
-			t.Errorf("%s = %+v, want a button of the selection form", id, a)
+			!strings.HasPrefix(a.Href, f.at("op")+"?op=") || a.Target != "sheet" {
+			t.Errorf("%s = %+v, want a button of the selection form answering into sheet", id, a)
 		}
 	}
 	// Download is a button of the form too, to the folder's download: its
-	// answer is a file (s-files-2).
-	if d := actionByID(page.Bar.Actions, "file.download"); d == nil || !d.Enabled || !d.Submits || d.Href != f.at("download") {
+	// answer is a file (s-files-2), so it names no zone of its own (C-5,
+	// C-7.2) and its refusal is the folder in main.
+	if d := actionByID(page.Bar.Actions, "file.download"); d == nil || !d.Enabled || !d.Submits || d.Href != f.at("download") || d.Target != "" {
 		t.Errorf("Download with nothing selected = %+v", d)
 	}
 	send := func(id string, names ...string) *httptest.ResponseRecorder {
@@ -224,6 +229,17 @@ func TestSelectionIsTheOperationsForm(t *testing.T) {
 	if !fileRow(t, picked, "b.txt").Selected || picked.Bar.Selected != 1 ||
 		actionHref(t, picked.Select.Actions, "files.select.clear") != here+"?sort=size" {
 		t.Fatalf("selected by the address: bar %d, form %+v", picked.Bar.Selected, picked.Select)
+	}
+	if picked.Select.Target != "main" || picked.Select.Select != here+"?sort=size" {
+		t.Errorf("selection form of the address = target %q, selection at %q", picked.Select.Target, picked.Select.Select)
+	}
+	if all, clear := actionByID(picked.Select.Actions, "files.select.all"), actionByID(picked.Select.Actions, "files.select.clear"); all == nil || all.Pick != "all" || clear == nil || clear.Pick != "none" {
+		t.Errorf("Select all / Clear selection = %+v / %+v, want Pick all / none", all, clear)
+	}
+	// The selection address names the ticks «item», as the ticks do.
+	byItem := decode[view.FilesPage](t, f.h.do(get(here+"?sort=size&item=b.txt", f.sess)))
+	if !fileRow(t, byItem, "b.txt").Selected || byItem.Bar.Selected != 1 {
+		t.Fatalf("selected by ?item=: bar %d, rows %+v", byItem.Bar.Selected, byItem.Rows)
 	}
 	if d := actionByID(picked.Bar.Actions, "file.download"); d == nil || !d.Enabled || !d.Submits {
 		t.Errorf("Download of the one selected = %+v", d)

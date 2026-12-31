@@ -1083,7 +1083,7 @@ func (s *Server) contactGroups(ctx context.Context, sess *session.Session, tf ti
 			Phone:  text(firstValue(it.obj, "TEL")),
 			Email:  text(firstValue(it.obj, "EMAIL")),
 			Org:    text(structured(firstValue(it.pick("ORG"), "ORG"))),
-			Tags:   filter.tags(categoriesOf(view.KindContact, it.obj)),
+			Tags:   filter.rowTags(categoriesOf(view.KindContact, it.obj)),
 			State:  linkedState(it),
 		}
 		if bday := it.pick("BDAY").Prop("BDAY"); len(bday) > 0 {
@@ -1431,7 +1431,7 @@ func (s *Server) agenda(r *http.Request, c *collectionCtx) view.AgendaPage {
 	// tasks and notes live in their own sections.
 	shown := kindedAll(s.foldLinked(s.catalogOf(c.ctx, c.sess), view.KindEvent, filter.keep(view.KindEvent, items)), view.KindEvent)
 	var more []unreadable
-	page.Days, page.Bar.Loaded, more = s.agendaDays(tf, shown, from, to, c.spec.segment, false, filter.tags)
+	page.Days, page.Bar.Loaded, more = s.agendaDays(tf, shown, from, to, c.spec.segment, false, filter.rowTags)
 	events := eventsIn(page.Days)
 	page.Subtitle = agendaSubtitle(tf, connLabel(c.conn), from, to, &events)
 	if sift != "" {
@@ -1915,7 +1915,7 @@ func (s *Server) taskGroups(sess *session.Session, tf timeFmt, show string, item
 		row := view.TaskRow{
 			Href: s.route(it.from.recordPath(segment, uid)), Target: render.TargetDetails, UID: uid, Done: isDone || ticked,
 			Summary: text(titleOr(cal.Text(it.pick("SUMMARY"), "SUMMARY"), "Untitled task")),
-			Percent: percentOf(o), Tags: filter.tags(categoriesOf(view.KindTask, o)), State: linkedState(it),
+			Percent: percentOf(o), Tags: filter.rowTags(categoriesOf(view.KindTask, o)), State: linkedState(it),
 			Badges: linkedBadge(it), Sources: linkedSources(it),
 		}
 		if cal.HasRecurrence(o) {
@@ -2121,7 +2121,7 @@ func (s *Server) noteGroups(tf timeFmt, items []listed, segment string, mark boo
 		at := noteTime(o, tf.tz)
 		row := view.NoteRow{
 			Href: s.route(it.from.recordPath(segment, uid)), Target: render.TargetDetails, UID: uid, Title: text(title), Excerpt: text(noteExcerpt(body, title)),
-			Tags: filter.tags(categoriesOf(view.KindNote, o)), State: linkedState(it),
+			Tags: filter.rowTags(categoriesOf(view.KindNote, o)), State: linkedState(it),
 			Badges: linkedBadge(it), Sources: linkedSources(it),
 			Menu: s.recordOps(it.from, recordKinds[segment], uid, o.ETag).rowMenu(),
 		}

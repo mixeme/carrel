@@ -10,7 +10,11 @@ type Form struct {
 	// Clear — у формы фильтра со словом: тот же адрес без слова, со скрытыми
 	// полями формы — крестик в конце поля (записка Typecase 129 п. 2); пусто
 	// — у пустого фильтра и у прочих форм
-	Clear   string       `json:"clear,omitempty"`
+	Clear string `json:"clear,omitempty"`
+	// Select — у формы выделения адрес страницы, который живой слой спрашивает
+	// сменами её флажков (GET с парами name=value отмеченных) и ставит ответ в
+	// зону Target (записка Typecase 292); пусто — форма не о выделении
+	Select  string       `json:"select,omitempty"`
 	Sets    []FieldSet   `json:"sets"`
 	Errors  []FieldError `json:"errors"`
 	Actions []Action     `json:"actions"`

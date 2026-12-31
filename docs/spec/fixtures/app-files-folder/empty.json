@@ -532,6 +532,7 @@
     "actions": [],
     "errors": [],
     "method": "POST",
+    "select": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-07/%D1%87%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%B8%D0%BA%D0%B8/",
     "sets": [
       {
         "legend": "",
@@ -553,7 +554,7 @@
         "unfold": null
       }
     ],
-    "target": "sheet"
+    "target": "main"
   },
   "selectField": "item",
   "subtitle": "sftpgo · vps",

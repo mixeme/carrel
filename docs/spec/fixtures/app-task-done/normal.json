@@ -481,7 +481,8 @@
                   "icon": "i-task",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -489,7 +490,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -554,7 +556,8 @@
                 {
                   "href": "/app/tasks?tag=%D0%B4%D0%BE%D0%BC\u0026task=t-task",
                   "label": "дом",
-                  "on": false
+                  "on": false,
+                  "plain": true
                 }
               ],
               "target": "details",
@@ -585,7 +588,8 @@
                   "icon": "i-task",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -593,7 +597,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -658,7 +663,8 @@
                 {
                   "href": "/app/tasks?tag=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7\u0026task=t-task",
                   "label": "релиз",
-                  "on": false
+                  "on": false,
+                  "plain": true
                 }
               ],
               "target": "details",
@@ -701,7 +707,8 @@
                   "icon": "i-task",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -709,7 +716,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -777,7 +785,8 @@
                 {
                   "href": "/app/tasks?tag=%D0%B4%D0%BE%D0%BC\u0026task=t-task",
                   "label": "дом",
-                  "on": false
+                  "on": false,
+                  "plain": true
                 }
               ],
               "target": "details",
@@ -808,7 +817,8 @@
                   "icon": "i-task",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -816,7 +826,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -881,7 +892,8 @@
                 {
                   "href": "/app/tasks?tag=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7\u0026task=t-task",
                   "label": "релиз",
-                  "on": false
+                  "on": false,
+                  "plain": true
                 }
               ],
               "target": "details",
@@ -919,7 +931,8 @@
                   "icon": "i-task",
                   "id": "record.open",
                   "label": "Open",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,
@@ -927,7 +940,8 @@
                   "icon": "i-pencil",
                   "id": "record.edit",
                   "label": "Edit",
-                  "method": "GET"
+                  "method": "GET",
+                  "plain": true
                 },
                 {
                   "enabled": true,

@@ -135,7 +135,7 @@ func c5Target(r c5Row, method string) string {
 		if m == nil {
 			return "?"
 		}
-		return map[string]string{"Rail": render.TargetRail, "PollBar": render.TargetPoll, "TransferQueue": render.TargetQueue, "FilesPage": render.TargetMain, "TasksPage": render.TargetMain}[m[1]]
+		return map[string]string{"Rail": render.TargetRail, "PollBar": render.TargetPoll, "TransferQueue": render.TargetQueue, "FilesPage": render.TargetMain, "MailFolderPage": render.TargetMain, "TasksPage": render.TargetMain}[m[1]]
 	}
 	return ""
 }
@@ -186,6 +186,24 @@ func TestFixtureTargetsAreC5(t *testing.T) {
 			return
 		}
 		forms++
+		if f.Select != "" {
+			// A selection form's Target is the zone its selection address
+			// answers into (C-7.1): the fragment of a page whose view model
+			// C-5 sends to main (FilesPage, MailFolderPage), not the zone of
+			// the form's own POST.
+			row, route, ok := c5Of(rows, "GET", f.Select)
+			m := modelInCell.FindStringSubmatch(row.model)
+			want := ""
+			if ok && m != nil {
+				want = map[string]string{"FilesPage": render.TargetMain, "MailFolderPage": render.TargetMain}[m[1]]
+			}
+			if !ok || want == "" {
+				t.Errorf("%s %s (form selection): GET %s is no C-5 page whose fragment answers main", screen, at, f.Select)
+			} else if f.Target != want {
+				t.Errorf("%s %s (form selection): GET %s (C-5 %s) aims at %q, want %q", screen, at, f.Select, route, f.Target, want)
+			}
+			return
+		}
 		check(screen, at+" (form)", strings.ToUpper(f.Method), f.Action, f.Target)
 	})
 	record := func(screen, at, href, target string) {

@@ -16,7 +16,7 @@ import (
 
 // The IDs of the page's forms: the letters chosen (each row's tick and the
 // bar's buttons submit it).
-const formSelect = "select"
+const formSelect = "mail-sel"
 
 // The screen's words (U-1.3) for the shell.
 var (
@@ -230,7 +230,7 @@ func selection(p *view.MailFolderPage) w.Bar {
 		b.Folds, b.Title, b.Secondary = true, title, secondary[a.ID]
 		items = append(items, b)
 		if secondary[a.ID] && a.Enabled {
-			twins = append(twins, w.MenuItem{Icon: bind.Icon(a.Icon), Label: title, Form: formSelect, To: a.Href})
+			twins = append(twins, w.MenuItem{Icon: bind.Icon(a.Icon), Label: title, Form: formSelect, To: a.Href, Plain: a.Plain})
 		}
 	}
 	if len(twins) > 0 {
@@ -241,9 +241,16 @@ func selection(p *view.MailFolderPage) w.Bar {
 	if p.Select != nil && len(p.Select.Actions) > 0 {
 		b.Right = &w.BarRight{}
 		for _, a := range p.Select.Actions {
-			c := bind.Button(a, "")
+			// The button ticks the selection form (Pick) and asks the
+			// selection address again; beside it a page without a script
+			// follows the address the action keeps (Typecase's note 292).
+			c := bind.Button(a, formSelect)
 			c.Folds, c.Small, c.Title, c.ScriptOnly = true, true, string(a.Label), a.ID == selectAllID
 			b.Right.Items = append(b.Right.Items, c)
+			if a.Href != "" {
+				b.Right.Items = append(b.Right.Items, w.Button{Label: string(a.Label), Icon: bind.Icon(a.Icon), Href: a.Href,
+					Folds: true, Small: true, Title: string(a.Label), NoScript: true})
+			}
 		}
 	}
 	return b
@@ -260,7 +267,7 @@ func moveTo(p *view.MailFolderPage, a view.Action) w.Drop {
 		items = append(items, w.MenuHeading{Rubric: w.Rubric{Text: box}})
 	}
 	for _, it := range a.Arrow {
-		items = append(items, w.MenuItem{Icon: bind.Icon(it.Icon), Label: string(it.Label), Form: formSelect, To: it.Href})
+		items = append(items, w.MenuItem{Icon: bind.Icon(it.Icon), Label: string(it.Label), Form: formSelect, To: it.Href, Plain: it.Plain})
 	}
 	if p.MoveNote != "" {
 		items = append(items, w.MenuSep{}, w.MenuItem{Label: string(p.MoveNote), Tone: w.MenuToneAside})

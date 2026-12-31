@@ -752,7 +752,7 @@ func (s *Server) folderPage(r *http.Request, c *fileCtx, segs []string, entries 
 	filter := strings.TrimSpace(q.Get("filter"))
 	needle := strings.ToLower(filter)
 	selected := map[string]bool{}
-	for _, name := range q["select"] {
+	for _, name := range append(slices.Clone(q["select"]), q["item"]...) {
 		selected[name] = true
 	}
 
@@ -1079,24 +1079,35 @@ func (s *Server) detailsToggle(here string, q url.Values, picked []file.Entry, s
 // selectForm is the selection of a folder (s-files-5): the form of its
 // operations — a POST of the folder's op with the token —, whose ticks are
 // the fields «item» and whose buttons are the operations of the bar. The
-// bar ends with Select all — the folder with every row it shows selected —
-// and Clear selection — the folder with its query and nothing selected by
-// the address (Typecase's note 160).
+// form's selection address is the folder with its query and nothing
+// selected (Typecase's note 292), and its answers replace main: the live
+// layer asks that address on a tick and puts the folder there. The bar ends
+// with Select all — the folder with every row it shows selected — and Clear
+// selection — the folder with nothing selected (Typecase's note 160); both
+// say Pick for the live layer and keep their address for a page without a
+// script.
 func (s *Server) selectForm(c *fileCtx, segs []string, here string, q url.Values, rows []view.FileRow) *view.Form {
-	f := view.Form{Action: s.route(c.href("op", segs, true)), Method: "POST", Target: render.TargetSheet,
-		Sets: []view.FieldSet{{Rows: []view.FormRow{csrfField(c.sess)}}}}
-	if len(q["select"]) > 0 {
+	base := cloneValues(q)
+	base.Del("select")
+	base.Del("item")
+	base.Del("details")
+	f := view.Form{Action: s.route(c.href("op", segs, true)), Method: "POST", Target: render.TargetMain,
+		Select: s.route(here + querySuffix(base)),
+		Sets:   []view.FieldSet{{Rows: []view.FormRow{csrfField(c.sess)}}}}
+	if len(q["select"]) > 0 || len(q["item"]) > 0 {
 		all, clear := cloneValues(q), cloneValues(q)
 		all.Del("select")
+		all.Del("item")
 		all.Del("details")
 		for _, r := range rows {
 			all.Add("select", string(r.Name))
 		}
 		clear.Del("select")
+		clear.Del("item")
 		clear.Del("details")
 		f.Actions = []view.Action{
-			{ID: "files.select.all", Label: "Select all", Icon: "i-selectall", Href: s.route(here + querySuffix(all)), Method: "GET", Enabled: true},
-			{ID: "files.select.clear", Label: "Clear selection", Icon: "i-close", Href: s.route(here + querySuffix(clear)), Method: "GET", Enabled: true},
+			{ID: "files.select.all", Label: "Select all", Icon: "i-selectall", Href: s.route(here + querySuffix(all)), Method: "GET", Enabled: true, Pick: "all"},
+			{ID: "files.select.clear", Label: "Clear selection", Icon: "i-close", Href: s.route(here + querySuffix(clear)), Method: "GET", Enabled: true, Pick: "none"},
 		}
 	}
 	return &f
@@ -1176,8 +1187,13 @@ func (s *Server) folderActions(c *fileCtx, segs []string, picked []file.Entry, b
 	// (FilesPage.Select): what is ticked goes with the one pressed, so they
 	// name no item themselves and stand with nothing selected too — without
 	// scripts the bar is always there (the owner's decision of 09.10.2026).
+	// The operations that open a sheet name their own zone: sheet. The
+	// selection form answers its ticks into main (Typecase's note 292), and
+	// an operation must still open its sheet over the folder. Download has
+	// no zone of its own: its answer is a stream, and its refusal is the
+	// folder in main (C-5, C-7.2).
 	op := func(a view.Action, op view.FileOp) view.Action {
-		a.Href, a.Method, a.Enabled, a.Submits = s.opHref(c, segs, op), "POST", true, true
+		a.Href, a.Method, a.Enabled, a.Submits, a.Target = s.opHref(c, segs, op), "POST", true, true, render.TargetSheet
 		return a
 	}
 	// Download takes what is ticked (s-files-2): one file is the file,

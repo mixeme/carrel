@@ -581,6 +581,18 @@ var frameTodo = map[string]string{
 	"app-contact/outcome": "кадр s-contacts-16 без «⋯» навигатора — задача Typecase 348",
 	"app-note-edit/loss":  "кадр states-31 без «⋯» навигатора — задача Typecase 348",
 	"app-note-edit/new":   "кадр s-notes-30 без «⋯» навигатора — задача Typecase 348",
+	// Записка 292: полоса выделения рисует рядом с кнопкой Pick ещё и
+	// NoScript-ссылку с её адресом (решение шага), а кадры s-files-1, -2, -5
+	// и s-mailbox-1, -3, -40, -43 рисуют только кнопку. Вид данных у фикстур
+	// и кадра один, поэтому check.py этого не видит.
+	"app-files-folder/long":    "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-files-folder/normal":  "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-files-folder/refused": "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-files-folder/tiles":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-mail-folder/menu":     "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-mail-folder/normal":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-mail-folder/selected": "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-mail-folder/system":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
 }
 
 // serverTodo are fixtures whose frame is right and the server is not yet: a

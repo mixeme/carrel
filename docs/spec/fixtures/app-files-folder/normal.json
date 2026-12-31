@@ -1016,7 +1016,8 @@
         "icon": "i-selectall",
         "id": "files.select.all",
         "label": "Select all",
-        "method": "GET"
+        "method": "GET",
+        "pick": "all"
       },
       {
         "enabled": true,
@@ -1024,11 +1025,13 @@
         "icon": "i-close",
         "id": "files.select.clear",
         "label": "Clear selection",
-        "method": "GET"
+        "method": "GET",
+        "pick": "none"
       }
     ],
     "errors": [],
     "method": "POST",
+    "select": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-08/",
     "sets": [
       {
         "legend": "",
@@ -1050,7 +1053,7 @@
         "unfold": null
       }
     ],
-    "target": "sheet"
+    "target": "main"
   },
   "selectField": "item",
   "subtitle": "sftpgo · vps",

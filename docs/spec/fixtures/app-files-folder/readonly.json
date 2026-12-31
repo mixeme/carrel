@@ -708,6 +708,7 @@
     "actions": [],
     "errors": [],
     "method": "POST",
+    "select": "/app/files/a-sftp-vps/sftpgo/Public/",
     "sets": [
       {
         "legend": "",
@@ -729,7 +730,7 @@
         "unfold": null
       }
     ],
-    "target": "sheet"
+    "target": "main"
   },
   "selectField": "item",
   "subtitle": "sftpgo · vps",

@@ -56,15 +56,18 @@ type FilesPage struct {
 	Queue  *TransferQueue `json:"queue"`
 	Tree   *FileTree      `json:"tree"` // дерево выбора; на странице раздела nil
 	// Select — форма выделения (s-files-5; решение владельца 09.10.2026):
-	// POST на адрес операций папки (…/op/…) со скрытым _csrf. Отметка
-	// строки и плитки — поле этой формы SelectField со значением — именем
-	// строки, отмеченное у выделенных (FileRow.Selected); операции полосы
-	// выделения — Rename, Move, Copy, Delete — её кнопки (Action.Submits,
-	// операция — в адресе кнопки). Без сценариев полоса выделения стоит
-	// всегда, поэтому операции приходят и когда ничего не выделено. Actions
-	// — «Select all» (files.select.all, папка, где выделены все её показанные
-	// строки) и «Clear selection» (files.select.clear, папка без select), пока
-	// выделено адресом
+	// POST на адрес операций папки (…/op/…) со скрытым _csrf; Target — main,
+	// а Select — адрес папки с её запросом без выделения и без details: его
+	// спрашивает живой слой сменой отметки и ставит ответ в main (записка
+	// Typecase 292). Отметка строки и плитки — поле этой формы SelectField
+	// со значением — именем строки, отмеченное у выделенных
+	// (FileRow.Selected); операции полосы выделения — Rename, Move, Copy,
+	// Delete — её кнопки (Action.Submits, операция — в адресе кнопки; свои
+	// цели — sheet). Без сценариев полоса выделения стоит всегда, поэтому
+	// операции приходят и когда ничего не выделено. Actions — «Select all»
+	// (files.select.all, Pick all, папка, где выделены все её показанные
+	// строки) и «Clear selection» (files.select.clear, Pick none, папка без
+	// select и item), пока выделено адресом; Href — для работы без сценария
 	Select *Form `json:"select"`
 	// SelectField — имя поля отметки формы Select: «item»
 	SelectField string `json:"selectField"`

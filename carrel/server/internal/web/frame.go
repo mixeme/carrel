@@ -205,6 +205,17 @@ func (f tagFilter) tags(values []string) []view.Tag {
 	return out
 }
 
+// rowTags are a row's categories: the same links, plain — a row opens its
+// record in the panel (Target details), and a tag must leave for the
+// filtered list, not ask the list's zone (Typecase's note 291).
+func (f tagFilter) rowTags(values []string) []view.Tag {
+	out := f.tags(values)
+	for i := range out {
+		out[i].Plain = true
+	}
+	return out
+}
+
 // rail is Rail.Tags: "all", then every category of the records read, the
 // most used first. The set comes from everything read, not from what the
 // filter shows, so choosing a category does not take the others away. A

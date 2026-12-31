@@ -394,10 +394,16 @@ func (s *Server) recordOps(o origin, spec kindSpec, uid, etag string) recordOps 
 // rowMenu is the «⋯» of a row in a list (components-1…4): open, edit, the
 // card's menu, and the deletion last behind a line.
 func (ops recordOps) rowMenu() []view.MenuItem {
-	out := []view.MenuItem{{Action: *ops.open}}
+	// A row menu stands in a list whose rows open in the panel (Target
+	// details): Open and Edit are moves of their own and say Plain, so the
+	// list's zone does not take them; the sheets of the other items name
+	// sheet themselves (Typecase's note 291).
+	open := *ops.open
+	open.Plain = true
+	out := []view.MenuItem{{Action: open}}
 	if ops.edit != nil {
 		edit := *ops.edit
-		edit.Icon = "i-pencil"
+		edit.Icon, edit.Plain = "i-pencil", true
 		out = append(out, view.MenuItem{Action: edit})
 	}
 	out = append(out, ops.menu...)

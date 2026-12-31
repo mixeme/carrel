@@ -23,7 +23,7 @@ const listMain = "list-main"
 // selection's (each row's tick and the column's submit it).
 const (
 	formRail   = "rail"
-	formSelect = "select"
+	formSelect = "files-sel"
 )
 
 // The screen's words (U-1.3) for the shell: the mark, the search, the rail —
@@ -495,9 +495,16 @@ func selection(p *view.FilesPage) w.Bar {
 	if p.Select != nil && len(p.Select.Actions) > 0 {
 		b.Right = &w.BarRight{}
 		for _, a := range p.Select.Actions {
-			c := bind.Button(a, "")
+			// The button ticks the selection form (Pick) and asks the
+			// selection address again; beside it a page without a script
+			// follows the address the action keeps (Typecase's note 292).
+			c := bind.Button(a, formSelect)
 			c.Folds, c.Small, c.Title, c.ScriptOnly = true, true, string(a.Label), a.ID == selectAllID
 			b.Right.Items = append(b.Right.Items, c)
+			if a.Href != "" {
+				b.Right.Items = append(b.Right.Items, w.Button{Label: string(a.Label), Icon: bind.Icon(a.Icon), Href: a.Href,
+					Folds: true, Small: true, Title: string(a.Label), NoScript: true})
+			}
 		}
 	}
 	return b

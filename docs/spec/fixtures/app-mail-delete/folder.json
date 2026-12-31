@@ -75,6 +75,7 @@
           "id": "mail.read",
           "label": "Read",
           "method": "POST",
+          "plain": true,
           "submits": true
         },
         {
@@ -86,6 +87,7 @@
           "id": "mail.unread",
           "label": "Unread",
           "method": "POST",
+          "plain": true,
           "submits": true
         },
         {
@@ -97,6 +99,7 @@
           "id": "mail.flag",
           "label": "Important",
           "method": "POST",
+          "plain": true,
           "submits": true
         },
         {
@@ -109,6 +112,7 @@
               "id": "mail.move.to",
               "label": "Inbox",
               "method": "POST",
+              "plain": true,
               "submits": true
             },
             {
@@ -119,6 +123,7 @@
               "id": "mail.move.to",
               "label": "Рассылки",
               "method": "POST",
+              "plain": true,
               "submits": true
             },
             {
@@ -129,6 +134,7 @@
               "id": "mail.move.to",
               "label": "Drafts",
               "method": "POST",
+              "plain": true,
               "submits": true
             }
           ],
@@ -147,6 +153,7 @@
           "id": "mail.archive",
           "label": "Archive",
           "method": "POST",
+          "plain": true,
           "submits": true
         },
         {
@@ -157,6 +164,7 @@
           "id": "mail.spam",
           "label": "Spam",
           "method": "POST",
+          "plain": true,
           "submits": true
         },
         {
@@ -168,6 +176,7 @@
           "id": "mail.trash",
           "label": "Trash",
           "method": "POST",
+          "plain": true,
           "submits": true
         }
       ],
@@ -513,11 +522,13 @@
             "icon": "i-selectall",
             "id": "mail.select.all",
             "label": "Select all",
-            "method": "GET"
+            "method": "GET",
+            "pick": "all"
           }
         ],
         "errors": [],
         "method": "POST",
+        "select": "/app/mail/home/%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0",
         "sets": [
           {
             "legend": "",
@@ -538,7 +549,8 @@
             ],
             "unfold": null
           }
-        ]
+        ],
+        "target": "main"
       },
       "selectField": "letter",
       "selected": 0,

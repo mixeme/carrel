@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"carrel.dev/carrel/client/bind"
+	"carrel.dev/carrel/server/render"
 	"carrel.dev/carrel/server/view"
 	w "github.com/mixeme/typecase/widget"
 )
@@ -176,6 +177,26 @@ func TestMenuItems(t *testing.T) {
 	})
 	same(t, "their Upload", bind.Uploads(fresh, "Upload"), []w.MenuPart{w.MenuItem{Label: "Upload", NoScript: true, To: "/new?op=attach"}})
 	same(t, "their forms", bind.MenuForms(fresh), []w.PostForm(nil))
+}
+
+// Записка 291: an item of a menu says its own zone (Target) or that there
+// is none (Plain), as a tag does; a zone the pages do not carry is dropped.
+func TestMenuItemsAndTagsNameTheirZone(t *testing.T) {
+	old := bind.Zones
+	bind.Zones = render.Targets()
+	defer func() { bind.Zones = old }()
+	items := []view.MenuItem{
+		{Action: view.Action{Label: "Edit", Href: "/e", Method: "GET", Enabled: true, Target: "sheet"}},
+		{Action: view.Action{Label: "Open", Href: "/o", Method: "GET", Enabled: true, Plain: true}},
+		{Action: view.Action{Label: "Gone", Href: "/g", Method: "GET", Enabled: true, Target: "nonsense"}},
+	}
+	same(t, "menu items", bind.MenuItems(items, ""), []w.MenuPart{
+		w.MenuItem{Label: "Edit", Href: "/e", Target: "sheet"},
+		w.MenuItem{Label: "Open", Href: "/o", Plain: true},
+		w.MenuItem{Label: "Gone", Href: "/g"},
+	})
+	same(t, "a plain tag", bind.Tag(view.Tag{Label: "home", Href: "/app/tasks?tag=home", Plain: true}), w.Tag{Label: "home", Href: "/app/tasks?tag=home", Plain: true})
+	same(t, "a tag of its own zone", bind.Tag(view.Tag{Label: "home", Href: "/app/tasks", Target: "sheet"}), w.Tag{Label: "home", Href: "/app/tasks", Target: "sheet"})
 }
 
 func TestFileButton(t *testing.T) {

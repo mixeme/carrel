@@ -111,6 +111,11 @@ func Button(a view.Action, form string) w.Button {
 	case !a.Enabled:
 		b.State = w.ButtonDisabled
 		b.Reason = string(a.Reason)
+	case a.Pick != "":
+		// A button of the selection bar ticks the form named (Pick) and
+		// asks its selection address again; it sends no address of its own
+		// (Typecase's note 292).
+		b.Pick, b.Form = a.Pick, form
 	case a.Submits && a.File == "":
 		b.Submit, b.To, b.Name, b.Value = true, a.Href, a.Name, a.Value
 	case a.Method == "POST":
@@ -132,6 +137,10 @@ func Button(a view.Action, form string) w.Button {
 	// it): a sheet, the panel; without the layer, a plain link or form.
 	if a.Enabled {
 		b.Target = Live(a.Target)
+		// Plain says its own zone is none (Typecase's note 291): a link is
+		// left to the browser, a send goes the plain way, whatever its form
+		// and the container around it name.
+		b.Plain = a.Plain
 	}
 	return b
 }
@@ -260,7 +269,7 @@ func Form(f view.Form, id string) w.Form {
 // (page.Document.Forms), which the button submits by its ID from where it
 // stands.
 func PostForm(f view.Form, id string) w.PostForm {
-	return w.PostForm{ID: id, Action: f.Action, Target: Live(f.Target), Fields: Hidden(f)}
+	return w.PostForm{ID: id, Action: f.Action, Target: Live(f.Target), Select: f.Select, Fields: Hidden(f)}
 }
 
 // Input is a row that is typed into as a field of one line (C-6.8): its name

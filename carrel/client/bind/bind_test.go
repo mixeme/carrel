@@ -69,6 +69,18 @@ func TestButton(t *testing.T) {
 			view.Action{Label: "Delete", Href: "/x", Method: "POST", Danger: true, Enabled: false, Reason: "Read-only"}, "f",
 			w.Button{Label: "Delete", Kind: w.ButtonDangerSolid, State: w.ButtonDisabled, Reason: "Read-only"},
 		},
+		"a pick ticks its selection form": {
+			view.Action{ID: "files.select.all", Label: "Select all", Icon: "i-selectall", Href: "/app/files", Method: "GET", Enabled: true, Pick: "all"}, "files-sel",
+			w.Button{Label: "Select all", Icon: "selectall", Form: "files-sel", Pick: "all"},
+		},
+		"plain keeps a send off the form's zone": {
+			view.Action{Label: "Read", Href: "/op?op=read", Method: "POST", Enabled: true, Submits: true, Plain: true}, "mail-sel",
+			w.Button{Label: "Read", Submit: true, To: "/op?op=read", Plain: true},
+		},
+		"plain leaves a link to the browser": {
+			view.Action{Label: "Open", Href: "/r", Method: "GET", Enabled: true, Plain: true}, "",
+			w.Button{Label: "Open", Href: "/r", Plain: true},
+		},
 	} {
 		same(t, name, bind.Button(c.a, c.form), c.want)
 	}

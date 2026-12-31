@@ -16,12 +16,12 @@ func TestFormKeepsItsTarget(t *testing.T) {
 	old := bind.Zones
 	bind.Zones = render.Targets()
 	defer func() { bind.Zones = old }()
-	f := view.Form{Action: "/app/files/select", Method: "POST", Target: render.TargetSheet}
+	f := view.Form{Action: "/app/files/select", Method: "POST", Target: render.TargetSheet, Select: "/app/files/docs"}
 	if got := bind.Form(f, "f"); got.Target != render.TargetSheet {
 		t.Errorf("bind.Form Target = %q, want %q", got.Target, render.TargetSheet)
 	}
-	if got := bind.PostForm(f, "f"); got.Target != render.TargetSheet {
-		t.Errorf("bind.PostForm Target = %q, want %q", got.Target, render.TargetSheet)
+	if got := bind.PostForm(f, "f"); got.Target != render.TargetSheet || got.Select != "/app/files/docs" {
+		t.Errorf("bind.PostForm = Target %q, Select %q; want %q, %q", got.Target, got.Select, render.TargetSheet, "/app/files/docs")
 	}
 	q := view.TransferQueue{Rows: []view.TransferRow{{
 		Question: &view.NameClash{Form: &view.Form{Action: "/app/upload/answer", Method: "POST", Target: render.TargetQueue}},

@@ -18,6 +18,14 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.59 — 2026-12-31
+
+**both** — With a script the selection bar comes with the first tick and goes with the last one: a tick asks the server for the selection address, and the answer brings the bar with its count, its size and the states of its buttons (Typecase's notes 291 and 292, pin `1b3445d`). Files and mail.
+
+- A button's own zone now wins over its form's and its container's: a tick in a list that opens records in the panel changes the list, and a tag in such a row leaves for the filtered list.
+- Without a script nothing changes: the bar stands, the ticks are form fields, Select all and Clear selection are links.
+- The contract gains `Form.Select`, `Action.Pick`, `Action.Plain`, `Tag.Target` and `Tag.Plain`.
+
 ## v0.6.58 — 2026-12-31
 
 **both** — An album's own sheets: Edit, Arrange, Move, Copy, Delete and Add to album (frames `s-album-5`, `-19`, `-18`, `-8`, `-7`, `-9`). On an album's page Add, Edit and the menu's Arrange, Move, Copy and Delete album open their sheets.

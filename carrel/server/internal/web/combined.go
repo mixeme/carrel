@@ -492,7 +492,7 @@ func (s *Server) combinedPage(r *http.Request, sess *session.Session, blob seale
 		page.Subtitle = agendaSubtitle(tf, combinedSubtitle(page.Rail, spec, nil), from, to, nil)
 		var bad []unreadable
 		rows := kindedAll(shown, view.KindEvent)
-		page.Days, page.Bar.Loaded, bad = s.agendaDays(tf, rows, from, to, spec.segment, true, filter.tags)
+		page.Days, page.Bar.Loaded, bad = s.agendaDays(tf, rows, from, to, spec.segment, true, filter.rowTags)
 		if st.snap != nil && !st.snap.Running {
 			// The poll is over: the line counts the events of the window
 			// (s-agenda-1; states-13 — while it runs there is no count).

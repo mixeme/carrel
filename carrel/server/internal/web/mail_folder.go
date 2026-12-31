@@ -17,6 +17,7 @@ import (
 	"carrel.dev/carrel/server/internal/mailbox"
 	"carrel.dev/carrel/server/internal/sealed"
 	"carrel.dev/carrel/server/internal/session"
+	"carrel.dev/carrel/server/render"
 	"carrel.dev/carrel/server/view"
 )
 
@@ -680,23 +681,28 @@ func shownValue(q url.Values) []string {
 func (s *Server) selectionOf(page *view.MailFolderPage, sess *session.Session, m sealed.Mailbox, name, here string, q url.Values, got mailbox.Page) {
 	keep := url.Values{"shown": shownValue(q)}
 	f := s.plainForm(here, "POST", csrfField(sess))
+	// The selection form answers its ticks into main, asking the folder
+	// with «shown» kept and no «letter» (Typecase's note 292).
+	f.Target, f.Select = render.TargetMain, s.postQuery(here, keep)
 	all := url.Values{"shown": shownValue(q)}
 	for _, l := range got.Letters {
 		all.Add("letter", strconv.FormatUint(uint64(l.UID), 10))
 	}
 	f.Actions = []view.Action{
-		{ID: "mail.select.all", Label: "Select all", Icon: "i-selectall", Href: s.postQuery(here, all), Method: "GET", Enabled: true},
+		{ID: "mail.select.all", Label: "Select all", Icon: "i-selectall", Href: s.postQuery(here, all), Method: "GET", Enabled: true, Pick: "all"},
 	}
 	if page.Selected > 0 {
-		f.Actions = append(f.Actions, view.Action{ID: "mail.select.clear", Label: "Clear selection", Icon: "i-close", Href: s.postQuery(here, keep), Method: "GET", Enabled: true})
+		f.Actions = append(f.Actions, view.Action{ID: "mail.select.clear", Label: "Clear selection", Icon: "i-close", Href: s.postQuery(here, keep), Method: "GET", Enabled: true, Pick: "none"})
 	}
 	page.Select, page.SelectField = &f, "letter"
+	// An operation answers a redirect (303), not a fragment: it goes the
+	// plain way and does not ask the zone of the selection form.
 	op := func(id, label, icon, op string, extra url.Values) view.Action {
 		v := url.Values{"op": {op}, "shown": shownValue(q)}
 		for k, vs := range extra {
 			v[k] = vs
 		}
-		return view.Action{ID: id, Label: text(label), Icon: icon, Href: s.postQuery(here, v), Method: "POST", Enabled: true, Submits: true}
+		return view.Action{ID: id, Label: text(label), Icon: icon, Href: s.postQuery(here, v), Method: "POST", Enabled: true, Submits: true, Plain: true}
 	}
 	hinted := func(a view.Action, hint string) view.Action {
 		a.Hint = text(hint)

@@ -223,6 +223,9 @@ func MenuItems(items []view.MenuItem, ro string) []w.MenuPart {
 		if it.Danger {
 			m.Tone = w.MenuToneDanger
 		}
+		// An item names its own zone or that it has none, over its menu's and
+		// its container's (Typecase's note 291).
+		m.Target, m.Plain = Live(it.Target), it.Plain
 		out = append(out, m)
 	}
 	return out
@@ -523,9 +526,10 @@ func Tags(tags []view.Tag) []w.Tag {
 }
 
 // Tag is a category (C-6.2 Tag) as a tag: its words, the list filtered by it
-// where it goes (Href), the one chosen on.
+// where it goes (Href), the one chosen on, and its own zone — or none — over
+// the list's or the menu's (Target, Plain; Typecase's note 291).
 func Tag(t view.Tag) w.Tag {
-	return w.Tag{Label: string(t.Label), On: t.On, Href: t.Href}
+	return w.Tag{Label: string(t.Label), On: t.On, Href: t.Href, Target: Live(t.Target), Plain: t.Plain}
 }
 
 // RetryID is the ID of the form of a retry of the poll bar's menu of

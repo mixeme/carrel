@@ -319,7 +319,8 @@
               "icon": "i-task",
               "id": "record.open",
               "label": "Open",
-              "method": "GET"
+              "method": "GET",
+              "plain": true
             },
             {
               "enabled": true,
@@ -327,7 +328,8 @@
               "icon": "i-pencil",
               "id": "record.edit",
               "label": "Edit",
-              "method": "GET"
+              "method": "GET",
+              "plain": true
             },
             {
               "enabled": true,
@@ -393,7 +395,8 @@
             {
               "href": "/app/tasks/a-nc-home/dela?tag=%D0%B4%D0%BE%D0%BC",
               "label": "дом",
-              "on": false
+              "on": false,
+              "plain": true
             }
           ],
           "target": "details",
@@ -436,7 +439,8 @@
               "icon": "i-task",
               "id": "record.open",
               "label": "Open",
-              "method": "GET"
+              "method": "GET",
+              "plain": true
             },
             {
               "enabled": true,
@@ -444,7 +448,8 @@
               "icon": "i-pencil",
               "id": "record.edit",
               "label": "Edit",
-              "method": "GET"
+              "method": "GET",
+              "plain": true
             },
             {
               "enabled": true,
@@ -513,7 +518,8 @@
             {
               "href": "/app/tasks/a-nc-home/dela?tag=%D0%B4%D0%BE%D0%BC",
               "label": "дом",
-              "on": false
+              "on": false,
+              "plain": true
             }
           ],
           "target": "details",
@@ -551,7 +557,8 @@
               "icon": "i-task",
               "id": "record.open",
               "label": "Open",
-              "method": "GET"
+              "method": "GET",
+              "plain": true
             },
             {
               "enabled": true,
@@ -559,7 +566,8 @@
               "icon": "i-pencil",
               "id": "record.edit",
               "label": "Edit",
-              "method": "GET"
+              "method": "GET",
+              "plain": true
             },
             {
               "enabled": true,

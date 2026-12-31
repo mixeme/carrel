@@ -101,6 +101,14 @@ type Action struct {
 	// у полосы хода, queue у загрузки, main у новой папки — по C-5; пусто —
 	// переход. У кнопки формы (Href пуст) — пусто: цель у формы
 	Target string `json:"target,omitempty"`
+	// Pick — кнопка полосы выделения отмечает («all») или снимает («none»)
+	// все флажки формы Form и спрашивает адрес её выделения заново; форму
+	// такая кнопка не отправляет (записка Typecase 292); пусто — не Pick
+	Pick string `json:"pick,omitempty"`
+	// Plain — своей зоны у действия нет: ссылка уходит браузеру, отправка
+	// идёт обычным способом, что бы ни называли её форма и предок (записка
+	// Typecase 291); пусто — как без поля
+	Plain bool `json:"plain,omitempty"`
 }
 
 type MenuItem struct {
@@ -150,6 +158,11 @@ type Tag struct {
 	Label Text   `json:"label"`
 	Href  string `json:"href"`
 	On    bool   `json:"on"`
+	// Target — зона, которую спрашивает этот тег, что бы ни называл его
+	// контейнер; Plain — тег уходит браузеру (записка Typecase 291); пусто —
+	// как без поля
+	Target string `json:"target,omitempty"`
+	Plain  bool   `json:"plain,omitempty"`
 }
 
 // SourceBlock — «откуда запись и что с ней на сервере».
