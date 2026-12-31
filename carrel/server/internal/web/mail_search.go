@@ -79,6 +79,9 @@ type mailFolderSource struct {
 	// mids — the album's way: the letters whose Message-ID is one of the
 	// album's mid: links (C-5.10), angle brackets aside.
 	mids []string
+	// recent — the Add to album sheet's way: without a query the folder's
+	// newest letters, as the folder holds them now.
+	recent bool
 }
 
 func (src *mailFolderSource) ID() string { return mailFolderSourceID(src.m, src.folder) }
@@ -90,7 +93,7 @@ func (src *mailFolderSource) ID() string { return mailFolderSourceID(src.m, src.
 func (src *mailFolderSource) Run(ctx context.Context, q fanout.Query) ([]fanout.Item, error) {
 	byAddress := src.person != nil
 	byMid := len(src.mids) > 0
-	if !byAddress && !byMid && strings.TrimSpace(q.Text) == "" {
+	if !byAddress && !byMid && !src.recent && strings.TrimSpace(q.Text) == "" {
 		return nil, nil
 	}
 	var found []mailbox.Searched
@@ -109,6 +112,10 @@ func (src *mailFolderSource) Run(ctx context.Context, q fanout.Query) ([]fanout.
 				to = *q.To
 			}
 			found, err = c.SearchByAddress(src.folder, src.person.addresses, from, to, src.s.cfg.MailboxPage)
+			return err
+		}
+		if src.recent && strings.TrimSpace(q.Text) == "" {
+			found, err = c.Recent(src.folder, src.s.cfg.MailboxPage)
 			return err
 		}
 		found, err = c.Search(src.folder, q.Text, src.s.cfg.MailboxPage)

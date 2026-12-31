@@ -588,6 +588,59 @@ var All = []Screen{
 		Forms: func(model any) []widget.PostForm { return underForms(model.(*view.AlbumNewSheet).Under) },
 	},
 	{
+		Model:  func() any { return new(view.AlbumEditSheet) },
+		Frames: []string{"s-album-5"},
+		Draw: func(model any) Root {
+			p := model.(*view.AlbumEditSheet)
+			return over(p.Under, albums.Edit(p))
+		},
+		Title: func(model any) string { return string(model.(*view.AlbumEditSheet).Title) },
+		Forms: func(model any) []widget.PostForm { return underForms(model.(*view.AlbumEditSheet).Under) },
+	},
+	{
+		Model:  func() any { return new(view.AlbumPlaceSheet) },
+		Frames: []string{"s-album-18", "s-album-8"},
+		Draw: func(model any) Root {
+			p := model.(*view.AlbumPlaceSheet)
+			return over(p.Under, albums.Place(p))
+		},
+		Title: func(model any) string { return string(model.(*view.AlbumPlaceSheet).Title) },
+		Forms: func(model any) []widget.PostForm { return underForms(model.(*view.AlbumPlaceSheet).Under) },
+	},
+	{
+		Model:  func() any { return new(view.AlbumDeleteSheet) },
+		Frames: []string{"s-album-7"},
+		Draw: func(model any) Root {
+			p := model.(*view.AlbumDeleteSheet)
+			return over(p.Under, albums.Delete(p))
+		},
+		Title: func(model any) string { return string(model.(*view.AlbumDeleteSheet).Title) },
+		Forms: func(model any) []widget.PostForm { return underForms(model.(*view.AlbumDeleteSheet).Under) },
+	},
+	{
+		Model:  func() any { return new(view.AlbumAddSheet) },
+		Frames: []string{"s-album-9"},
+		Draw: func(model any) Root {
+			p := model.(*view.AlbumAddSheet)
+			return over(p.Under, albums.Add(p))
+		},
+		Title: func(model any) string { return string(model.(*view.AlbumAddSheet).Title) },
+		Forms: func(model any) []widget.PostForm {
+			p := model.(*view.AlbumAddSheet)
+			return append(albums.AddForms(p), underForms(p.Under)...)
+		},
+	},
+	{
+		Model:  func() any { return new(view.AlbumArrangeSheet) },
+		Frames: []string{"s-album-19"},
+		Draw: func(model any) Root {
+			p := model.(*view.AlbumArrangeSheet)
+			return over(p.Under, albums.Arrange(p))
+		},
+		Title: func(model any) string { return string(model.(*view.AlbumArrangeSheet).Title) },
+		Forms: func(model any) []widget.PostForm { return underForms(model.(*view.AlbumArrangeSheet).Under) },
+	},
+	{
 		Model:  func() any { return new(view.TasksPage) },
 		Frames: []string{"s-tasks-1", "s-tasks-15", "s-tasks-20", "states-18", "states-19", "states-20", "states-21", "states-22", "states-23", "states-1", "print-4"},
 		Draw: func(model any) Root {

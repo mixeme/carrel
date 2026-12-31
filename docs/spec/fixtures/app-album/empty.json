@@ -1,13 +1,12 @@
 {
   "actions": [
     {
-      "enabled": false,
+      "enabled": true,
       "href": "/app/albums/a-nc/als/empty/edit",
       "icon": "i-pencil",
       "id": "album.edit",
       "label": "Edit",
       "method": "GET",
-      "reason": "Editing an album comes in the next step.",
       "target": "sheet"
     },
     {
@@ -81,14 +80,13 @@
             "separator": true
           }
         ],
-        "enabled": false,
+        "enabled": true,
         "href": "/app/albums/a-nc/als/empty/add",
         "icon": "i-plus",
         "id": "album.add",
         "label": "Add",
         "method": "GET",
         "primary": true,
-        "reason": "Adding materials to an album comes in the next step.",
         "target": "sheet"
       }
     ],
@@ -106,33 +104,30 @@
   },
   "menu": [
     {
-      "enabled": false,
+      "enabled": true,
       "href": "/app/albums/a-nc/als/empty/arrange",
       "icon": "i-drag",
       "id": "album.arrange",
       "label": "Arrange",
       "method": "GET",
-      "reason": "Arranging materials comes in the next step.",
       "target": "sheet"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "href": "/app/albums/a-nc/als/empty/move",
       "icon": "i-move",
       "id": "album.move",
       "label": "Move",
       "method": "GET",
-      "reason": "Moving an album comes in the next step.",
       "target": "sheet"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "href": "/app/albums/a-nc/als/empty/copy",
       "icon": "i-dup",
       "id": "album.copy",
       "label": "Copy",
       "method": "GET",
-      "reason": "Copying an album comes in the next step.",
       "target": "sheet"
     },
     {
@@ -156,13 +151,12 @@
     },
     {
       "danger": true,
-      "enabled": false,
+      "enabled": true,
       "href": "/app/albums/a-nc/als/empty/delete",
       "icon": "i-trash",
       "id": "album.delete",
       "label": "Delete album",
       "method": "GET",
-      "reason": "Deleting an album comes in the next step.",
       "separator": true,
       "target": "sheet"
     }

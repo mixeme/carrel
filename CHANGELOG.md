@@ -18,6 +18,14 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.58 — 2026-12-31
+
+**both** — An album's own sheets: Edit, Arrange, Move, Copy, Delete and Add to album (frames `s-album-5`, `-19`, `-18`, `-8`, `-7`, `-9`). On an album's page Add, Edit and the menu's Arrange, Move, Copy and Delete album open their sheets.
+
+- Edit writes the name and the colour mark; Arrange takes the order of the materials; Move and Copy put the album into another collection that holds tasks; Delete removes the album with its links and says that the materials stay in their collections.
+- Add to album lists the materials of all kinds that are not in the album yet — by word or by source — and puts the ticked ones in as links; the materials stay where they lie.
+- Not yet: «Remove from album», «Add to albums» from a material's card, Export .ics, Publish a link and the arrow «More to add» — those stand off with their reason; a folder on WebDAV as a place comes with its own step.
+
 ## v0.6.57 — 2026-12-31
 
 **both** — New album opens where albums already lie: the sheet picks the collection of the chosen connection that holds albums, else the first one that can be written to (frame `s-album-4`). In an album's mosaic only a file without a picture stands at half width; people, letters, events, notes and tasks take a whole tile (frame `s-album-2`).

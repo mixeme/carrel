@@ -1,0 +1,263 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "id": "album.arrange.apply",
+      "label": "Apply",
+      "method": "POST",
+      "primary": true,
+      "submits": true
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/druzya",
+      "id": "album.arrange.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "form": {
+    "action": "/app/albums/a-nc/als/druzya/arrange",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          }
+        ],
+        "unfold": null
+      }
+    ]
+  },
+  "rows": [
+    {
+      "item": {
+        "colour": "#a05a2c",
+        "detail": "1.5 KB · Сканы",
+        "done": false,
+        "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82-1.jpg",
+        "kind": "file",
+        "letter": false,
+        "stamp": "sftpgo · vps · Files",
+        "title": "объект-1.jpg",
+        "when": "28 Jul"
+      },
+      "value": "file:/alice/files/Сканы/объект-1.jpg"
+    },
+    {
+      "item": {
+        "colour": "#4a6b52",
+        "detail": "+7 912 445-10-88 · Издательство «Слово»",
+        "done": false,
+        "href": "/app/contacts/a-nc/kontakty/card1",
+        "kind": "contact",
+        "letter": false,
+        "stamp": "nextcloud · Контакты",
+        "title": "Анна Ковалёва",
+        "when": "20 Aug"
+      },
+      "value": "card:card1"
+    },
+    {
+      "item": {
+        "colour": "#6b4e7a",
+        "detail": "+7 903 114-22-05 · Команда",
+        "done": false,
+        "href": "/app/contacts/a-rad/komanda/card2",
+        "kind": "contact",
+        "letter": false,
+        "stamp": "radicale · vps · Команда",
+        "title": "Артём Белов",
+        "when": "18 Aug"
+      },
+      "value": "card:card2"
+    },
+    {
+      "item": {
+        "colour": "#6b4e7a",
+        "detail": "+7 916 555-31-08 · ИП Смирнов",
+        "done": false,
+        "href": "/app/contacts/a-rad/komanda/card3",
+        "kind": "contact",
+        "letter": false,
+        "stamp": "radicale · vps · Команда",
+        "title": "Алексей Смирнов",
+        "when": "25 Aug"
+      },
+      "value": "card:card3"
+    },
+    {
+      "item": {
+        "colour": "#a05a2c",
+        "detail": "from Анна Ковалёва",
+        "done": false,
+        "href": "/app/mail/home/inbox/1",
+        "kind": "",
+        "letter": true,
+        "stamp": "home · Inbox",
+        "title": "Вёрстка сборника: правки и встреча в четверг",
+        "when": "24 Sep"
+      },
+      "value": "letter:letter1@example.org"
+    },
+    {
+      "item": {
+        "colour": "#4a6b52",
+        "detail": "10:00 · Переговорная 2 · 4 attendees",
+        "done": false,
+        "href": "/app/calendar/a-nc/lichnyj/ev2",
+        "kind": "event",
+        "letter": false,
+        "stamp": "nextcloud · Личный",
+        "title": "Синк-ап по релизу",
+        "when": "12 Aug"
+      },
+      "value": "record:ev2"
+    },
+    {
+      "item": {
+        "colour": "#6b4e7a",
+        "detail": "Договорились заморозить ветку в среду.",
+        "done": false,
+        "href": "/app/notes/a-nc/zapisi/n1",
+        "kind": "note",
+        "letter": false,
+        "stamp": "nextcloud · Записи",
+        "title": "Заметка со встречи 10.08",
+        "when": "10 Aug"
+      },
+      "value": "record:n1"
+    },
+    {
+      "item": {
+        "colour": "#4a6b52",
+        "detail": "not done",
+        "done": false,
+        "href": "/app/tasks/a-nc/dela/t2",
+        "kind": "task",
+        "letter": false,
+        "stamp": "nextcloud · Дела",
+        "title": "Собрать чемодан",
+        "when": "12 Aug"
+      },
+      "value": "record:t2"
+    },
+    {
+      "item": {
+        "colour": "#a05a2c",
+        "detail": "1.5 KB · Сканы",
+        "done": false,
+        "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BF%D0%BB%D0%B0%D0%BA%D0%B0%D1%82.png",
+        "kind": "file",
+        "letter": false,
+        "stamp": "sftpgo · vps · Files",
+        "title": "плакат.png",
+        "when": "5 Aug"
+      },
+      "value": "file:/alice/files/Сканы/плакат.png"
+    },
+    {
+      "item": {
+        "colour": "#a05a2c",
+        "detail": "909 B · Сканы",
+        "done": false,
+        "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/%D0%BE%D1%82%D1%87%D1%91%D1%82-%D0%B8%D1%8E%D0%BB%D1%8C.pdf",
+        "kind": "file",
+        "letter": false,
+        "stamp": "sftpgo · vps · Files",
+        "title": "отчёт-июль.pdf",
+        "when": "20 Jul"
+      },
+      "value": "file:/alice/files/Сканы/отчёт-июль.pdf"
+    },
+    {
+      "item": {
+        "colour": "#a05a2c",
+        "detail": "folder · 3 items",
+        "done": false,
+        "href": "/app/files/a-files/files/%D0%A1%D0%BA%D0%B0%D0%BD%D1%8B/",
+        "kind": "file",
+        "letter": false,
+        "stamp": "sftpgo · vps · Files",
+        "title": "Сканы",
+        "when": "12 Jul"
+      },
+      "value": "file:/alice/files/Сканы"
+    },
+    {
+      "item": {
+        "colour": "#4a6b52",
+        "detail": "not done",
+        "done": false,
+        "href": "/app/tasks/a-nc/dela/t1",
+        "kind": "task",
+        "letter": false,
+        "stamp": "nextcloud · Дела",
+        "title": "Продлить страховку",
+        "when": "30 Aug"
+      },
+      "value": "record:t1"
+    },
+    {
+      "item": {
+        "colour": "#4a6b52",
+        "detail": "11:30 · Переговорная 2 · 6 attendees",
+        "done": false,
+        "href": "/app/calendar/a-nc/lichnyj/ev1",
+        "kind": "event",
+        "letter": false,
+        "stamp": "nextcloud · Личный",
+        "title": "Ретро спринта",
+        "when": "15 Aug"
+      },
+      "value": "record:ev1"
+    },
+    {
+      "item": {
+        "colour": "#a05a2c",
+        "detail": "from Пётр Смирнов",
+        "done": false,
+        "href": "/app/mail/home/inbox/2",
+        "kind": "",
+        "letter": true,
+        "stamp": "home · Inbox",
+        "title": "Смета по второму этапу",
+        "when": "24 Sep"
+      },
+      "value": "letter:letter2@example.org"
+    },
+    {
+      "item": {
+        "colour": "#6b4e7a",
+        "detail": "Ссылки на статьи про совместное редактирование.",
+        "done": false,
+        "href": "/app/notes/a-nc/dnevnik/n2",
+        "kind": "note",
+        "letter": false,
+        "stamp": "nextcloud · Дневник",
+        "title": "Что почитать про CRDT",
+        "when": "2 Aug"
+      },
+      "value": "record:n2"
+    }
+  ],
+  "rubric": "In this order",
+  "subject": "nextcloud · Альбомы / Друзья",
+  "title": "Arrange album",
+  "under": null
+}

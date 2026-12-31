@@ -134,7 +134,7 @@ states = {"closed","saved","mailboxes-off","source","trash","notrash","folder-cu
           "addressbook","note","image","text","download",
           "unknown","deleted","write-refused","moving","broken","exercised","android","thunderbird","other","jobs","job","recovered","off","davloom","match","locked","found","shown","unset","file","too-large","server","history","file-match","filled",
           "calendar","event","link-never","gone","note-files-kept","contact","unanswered","account","none","storage","delete-refused","move-kept",
-          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck","system","menu","cut","html","mail","board","mosaic","date"}
+          "running","stopped","nothing","manual","role","mailboxes","noquery","noanswer","toomany","unticked","print","typed","files-gone","photo-gone","sole-admin","self","selected","struck","system","menu","cut","html","mail","board","mosaic","date","picked"}
 badfix = []
 for p in glob.glob(os.path.join(SPEC, "fixtures", "*", "*.json")):
     st = os.path.splitext(os.path.basename(p))[0]
@@ -327,6 +327,13 @@ FIXTURE_SCREEN = {           # каталог фикстуры -> маршрут
     "app-albums-one": "/app/albums/{account}/{col}",
     "app-album": "/app/albums/{account}/{col}/{uid}",
     "app-albums-new": "/app/albums/new",
+    # Листы альбома — шаг 2 плана «Альбомы».
+    "app-album-edit": "/app/albums/{account}/{col}/{uid}/edit",
+    "app-album-move": "/app/albums/{account}/{col}/{uid}/move",
+    "app-album-copy": "/app/albums/{account}/{col}/{uid}/copy",
+    "app-album-delete": "/app/albums/{account}/{col}/{uid}/delete",
+    "app-album-add": "/app/albums/{account}/{col}/{uid}/add",
+    "app-album-arrange": "/app/albums/{account}/{col}/{uid}/arrange",
 }
 
 # FRAME_TODO — расхождения, где неверен кадр, а не фикстура. Каждое —
@@ -343,7 +350,8 @@ SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contac
           "app-contact-rewrite", "app-record-copies", "app-task-done", "app-event-ask",
           "app-settings-escrow-deposit", "app-settings-escrow-withdraw", "app-record-delete",
           "admin-reset", "admin-delete", "app-settings-backup-trigger", "app-settings-connections-disconnect",
-          "app-settings-davloom-scope", "app-settings-davloom-tree", "app-mail-clean", "app-mail-rename", "app-mail-move", "app-mail-copy", "app-albums-new"}
+          "app-settings-davloom-scope", "app-settings-davloom-tree", "app-mail-clean", "app-mail-rename", "app-mail-move", "app-mail-copy", "app-albums-new",
+          "app-album-edit", "app-album-move", "app-album-copy", "app-album-delete", "app-album-add", "app-album-arrange"}
 
 FRAME_TODO = {
     # Альбомы, шаг 1: кадра списка одного места нет вовсе.
@@ -957,6 +965,10 @@ for p in sorted(glob.glob(os.path.join(SPEC, "fixtures", "*", "*.json"))):
         data = json.load(io.open(p, encoding="utf-8"))
     except Exception:
         continue                      # об этом уже сказала проверка 7
+    # Лист рисуется поверх экрана: рейл в кадре — того экрана, что под ним,
+    # а у фикстуры листа рейла нет вовсе (SHEETS).
+    if d in SHEETS:
+        continue
     fc, fn = frame_rail(frame)
     xc, xn = fixture_rail(data)
     where = "%s/%s" % (d, state)
@@ -972,8 +984,6 @@ for p in sorted(glob.glob(os.path.join(SPEC, "fixtures", "*", "*.json"))):
     # иллюстрация, а фикстура несёт числа набора (решение 20.09.2026).
     # Сверяется прочерк: «—» в кадре — это «не отвечала», и в фикстуре ему
     # обязан отвечать null, а не ноль.
-    if d in SHEETS:
-        continue
     # Кадр-фрагмент, нарисованный без оболочки (колонка выдачи поиска,
     # s-find-5…-10) или оболочкой без рейла (карточка связанной записи,
     # s-contacts-33, записка Typecase 117), и страница на бумаге (print-1,

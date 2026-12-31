@@ -1,0 +1,109 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "id": "album.edit.save",
+      "label": "Save",
+      "method": "POST",
+      "primary": true,
+      "submits": true
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/druzya",
+      "id": "album.edit.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "form": {
+    "action": "/app/albums/a-nc/als/druzya/edit",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "focus": true,
+            "hint": "",
+            "kind": "text",
+            "label": "Name",
+            "name": "name",
+            "options": [],
+            "readOnly": false,
+            "required": true,
+            "value": "Друзья"
+          },
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "The mark goes on the album's row in the rail and its name line.",
+            "kind": "radio",
+            "label": "Colour",
+            "name": "colour",
+            "options": [
+              {
+                "label": "#4a6b52",
+                "selected": false,
+                "value": "#4a6b52"
+              },
+              {
+                "label": "#3f6e8c",
+                "selected": true,
+                "value": "#3f6e8c"
+              },
+              {
+                "label": "#6b4e7a",
+                "selected": false,
+                "value": "#6b4e7a"
+              },
+              {
+                "label": "#a05a2c",
+                "selected": false,
+                "value": "#a05a2c"
+              },
+              {
+                "label": "#8c6239",
+                "selected": false,
+                "value": "#8c6239"
+              },
+              {
+                "label": "#9a9280",
+                "selected": false,
+                "value": "#9a9280"
+              }
+            ],
+            "readOnly": false,
+            "required": false,
+            "value": "#3f6e8c"
+          }
+        ],
+        "unfold": null
+      }
+    ],
+    "target": "sheet"
+  },
+  "subject": "nextcloud · Альбомы / Друзья",
+  "title": "Edit album",
+  "under": null
+}

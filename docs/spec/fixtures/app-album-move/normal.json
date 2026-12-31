@@ -1,0 +1,84 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/druzya/move?to=a-rad%2Falbumy",
+      "id": "album.move.confirm",
+      "label": "Move",
+      "method": "POST",
+      "primary": true,
+      "submits": true,
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/druzya",
+      "id": "album.move.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "copy": false,
+  "form": {
+    "action": "/app/albums/a-nc/als/druzya/move",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          }
+        ],
+        "unfold": null
+      }
+    ],
+    "target": "sheet"
+  },
+  "rubric": "Write into",
+  "subject": "Друзья · from nextcloud · Альбомы",
+  "target": {
+    "chosen": "/app/albums/a-nc/als/druzya/move?to=a-rad%2Falbumy",
+    "field": "to",
+    "new": null,
+    "options": [
+      {
+        "colour": "#4a6b52",
+        "here": true,
+        "id": "/app/albums/a-nc/als/druzya/move?to=a-nc%2Fals",
+        "label": "nextcloud · Альбомы",
+        "last": false,
+        "readOnly": true,
+        "reason": "already there",
+        "stamp": "nextcloud",
+        "value": "a-nc/als"
+      },
+      {
+        "colour": "#6b4e7a",
+        "href": "/app/albums/a-nc/als/druzya/move?to=a-rad%2Falbumy",
+        "id": "/app/albums/a-nc/als/druzya/move?to=a-rad%2Falbumy",
+        "label": "radicale · vps · Альбомы",
+        "last": false,
+        "readOnly": false,
+        "reason": "",
+        "stamp": "radicale · vps",
+        "value": "a-rad/albumy"
+      }
+    ]
+  },
+  "title": "Move album",
+  "under": null
+}

@@ -76,6 +76,12 @@ var fragmentRoutes = []fragmentRoute{
 	{"", "/app/settings/backup/trigger", render.TargetSheet},
 	// C-5.10
 	{"", "/app/albums/new", render.TargetSheet},
+	{"", "/app/albums/{account}/{col}/{uid}/edit", render.TargetSheet},
+	{"", "/app/albums/{account}/{col}/{uid}/move", render.TargetSheet},
+	{"", "/app/albums/{account}/{col}/{uid}/copy", render.TargetSheet},
+	{"GET", "/app/albums/{account}/{col}/{uid}/delete", render.TargetSheet},
+	{"GET", "/app/albums/{account}/{col}/{uid}/add", render.TargetSheet},
+	{"GET", "/app/albums/{account}/{col}/{uid}/arrange", render.TargetSheet},
 	// C-5.8
 	{"", "/admin/reset", render.TargetSheet},
 	{"GET", "/admin/delete", render.TargetSheet},

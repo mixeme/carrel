@@ -252,6 +252,12 @@ func (c *Conn) Search(folder, text string, limit int) ([]Searched, error) {
 	return c.search(folder, &imap.SearchCriteria{Text: words}, limit)
 }
 
+// Recent asks the server for the newest letters of a folder without a
+// search: what the folder holds now (the Add to album sheet's rows).
+func (c *Conn) Recent(folder string, limit int) ([]Searched, error) {
+	return c.search(folder, &imap.SearchCriteria{}, limit)
+}
+
 // SearchByAddress asks the server for the letters of a folder that name one
 // of the addresses in FROM, TO or CC, inside the window — a person's
 // timeline (M-6). A match is by an address, never by a name, and the window

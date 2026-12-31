@@ -1,0 +1,261 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "id": "album.add.confirm",
+      "label": "Add 2",
+      "method": "POST",
+      "primary": true,
+      "submits": true
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/druzya",
+      "id": "album.add.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "filter": {
+    "action": "/app/albums/a-nc/als/druzya/add",
+    "actions": [],
+    "errors": [],
+    "method": "GET",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "text",
+            "label": "Filter by word",
+            "name": "q",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": ""
+          }
+        ],
+        "unfold": null
+      }
+    ],
+    "target": "sheet"
+  },
+  "form": {
+    "action": "/app/albums/a-nc/als/druzya/add",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          }
+        ],
+        "unfold": null
+      }
+    ]
+  },
+  "groups": [
+    {
+      "count": 2,
+      "rows": [
+        {
+          "item": {
+            "colour": "#4a6b52",
+            "detail": "not done",
+            "done": false,
+            "href": "/app/tasks/a-nc/dela/t3",
+            "kind": "task",
+            "letter": false,
+            "stamp": "nextcloud · Дела",
+            "title": "Позвонить в типографию",
+            "when": "5 Aug"
+          },
+          "ticked": true,
+          "value": "record:t3"
+        },
+        {
+          "item": {
+            "colour": "#4a6b52",
+            "detail": "done",
+            "done": true,
+            "href": "/app/tasks/a-nc/dela/t4",
+            "kind": "task",
+            "letter": false,
+            "stamp": "nextcloud · Дела",
+            "title": "Проверить вёрстку",
+            "when": "3 Aug"
+          },
+          "ticked": true,
+          "value": "record:t4"
+        }
+      ],
+      "rubric": "Found"
+    }
+  ],
+  "rail": [
+    {
+      "colour": "",
+      "depth": 0,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add",
+      "icon": "",
+      "label": "All",
+      "on": true
+    },
+    {
+      "colour": "",
+      "depth": 0,
+      "head": true,
+      "href": "",
+      "icon": "i-server",
+      "label": "nextcloud",
+      "on": false
+    },
+    {
+      "colour": "#4a6b52",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-nc%3Adela",
+      "icon": "",
+      "label": "Дела",
+      "on": false
+    },
+    {
+      "colour": "#3f6e8c",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-nc%3Arabota",
+      "icon": "",
+      "label": "Работа",
+      "on": false
+    },
+    {
+      "colour": "#4a6b52",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-nc%3Aals",
+      "icon": "",
+      "label": "Альбомы",
+      "on": false
+    },
+    {
+      "colour": "#4a6b52",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-nc%3Alichnyj",
+      "icon": "",
+      "label": "Личный",
+      "on": false
+    },
+    {
+      "colour": "#6b4e7a",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-nc%3Azapisi",
+      "icon": "",
+      "label": "Записи",
+      "on": false
+    },
+    {
+      "colour": "#6b4e7a",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-nc%3Adnevnik",
+      "icon": "",
+      "label": "Дневник",
+      "on": false
+    },
+    {
+      "colour": "#4a6b52",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-nc%3Akontakty",
+      "icon": "",
+      "label": "Контакты",
+      "on": false
+    },
+    {
+      "colour": "",
+      "depth": 0,
+      "head": true,
+      "href": "",
+      "icon": "i-server",
+      "label": "radicale · vps",
+      "on": false
+    },
+    {
+      "colour": "#6b4e7a",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-rad%3Aalbumy",
+      "icon": "",
+      "label": "Альбомы",
+      "on": false
+    },
+    {
+      "colour": "#6b4e7a",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-rad%3Akomanda",
+      "icon": "",
+      "label": "Команда",
+      "on": false
+    },
+    {
+      "colour": "",
+      "depth": 0,
+      "head": true,
+      "href": "",
+      "icon": "i-server",
+      "label": "sftpgo · vps",
+      "on": false
+    },
+    {
+      "colour": "#a05a2c",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-files%3Afiles",
+      "icon": "",
+      "label": "Files",
+      "on": false
+    },
+    {
+      "colour": "",
+      "depth": 0,
+      "head": true,
+      "href": "",
+      "icon": "i-mail",
+      "label": "home",
+      "on": false
+    },
+    {
+      "colour": "#a05a2c",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=mail%3Am-home%3AINBOX",
+      "icon": "",
+      "label": "Inbox",
+      "on": false
+    }
+  ],
+  "title": "Add to album",
+  "under": null
+}

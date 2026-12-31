@@ -40,6 +40,9 @@ type albumTask struct {
 	// page is the album's address; place is the album's place in the albums
 	// rail (empty — the combined row).
 	page, place string
+	// linksKey names the album's links the fanout was started for: a kept
+	// fanout of another set of links is no answer for this album.
+	linksKey string
 }
 
 func albumOwner(at *albumTask) pollOwner {
@@ -53,14 +56,26 @@ func albumOwner(at *albumTask) pollOwner {
 	}
 }
 
-// keptAlbumTask is this session's newest fanout of the album.
-func keptAlbumTask(sess *session.Session, account, col, uid string) *albumTask {
+// keptAlbumTask is this session's newest fanout of the album with these
+// links: a fanout started before the links changed is not this album's answer.
+func keptAlbumTask(sess *session.Session, account, col, uid, linksKey string) *albumTask {
 	for _, t := range sess.Tasks() {
-		if at, ok := t.(*albumTask); ok && at.account == account && at.col == col && at.uid == uid {
+		if at, ok := t.(*albumTask); ok && at.account == account && at.col == col && at.uid == uid && at.linksKey == linksKey {
 			return at
 		}
 	}
 	return nil
+}
+
+// albumLinksKey names the set of an album's links, in their order: what a
+// kept fanout is matched against (keptAlbumTask).
+func albumLinksKey(links []albumLink) string {
+	var b strings.Builder
+	for _, l := range links {
+		b.WriteString(albumLinkKey(l))
+		b.WriteByte(0)
+	}
+	return b.String()
 }
 
 // albumKey names one found material in the fanout: a record by its place and
@@ -271,10 +286,10 @@ func (s *Server) albumMailSources(sess *session.Session, blob sealed.Blob, mids 
 	return out
 }
 
-// startAlbum starts the fanout of an album: the ticked collections (all their
-// kinds), the file storages the links name, and the mailboxes' folders when
-// the album links to letters.
-func (s *Server) startAlbum(sess *session.Session, blob sealed.Blob, links []albumLink) (*albumTask, error) {
+// albumSources are the sources an album asks: the ticked collections (all
+// their kinds), the file storages the links name, and the mailboxes' folders
+// when the album links to letters.
+func (s *Server) albumSources(sess *session.Session, blob sealed.Blob, links []albumLink) []fanout.Source {
 	recs, cards := map[string]bool{}, map[string]bool{}
 	var mids []string
 	filesByPlace := map[string]map[string]bool{}
@@ -332,6 +347,11 @@ func (s *Server) startAlbum(sess *session.Session, blob sealed.Blob, links []alb
 	if len(mids) > 0 {
 		sources = append(sources, s.albumMailSources(sess, blob, mids)...)
 	}
+	return sources
+}
+
+// startAlbum starts the fanout of an album over its sources.
+func (s *Server) startAlbum(sess *session.Session, blob sealed.Blob, links []albumLink) (*albumTask, error) {
 	id, err := user.NewTaskID()
 	if err != nil {
 		return nil, err
@@ -339,7 +359,7 @@ func (s *Server) startAlbum(sess *session.Session, blob sealed.Blob, links []alb
 	opts := s.searchOptions(sess)
 	opts.Finished = nil // an album's fanout is not a query of the history
 	opts.Key = albumKey
-	ft, err := fanout.Start(id, fanout.Query{}, sources, opts)
+	ft, err := fanout.Start(id, fanout.Query{}, s.albumSources(sess, blob, links), opts)
 	if err != nil {
 		return nil, err
 	}
@@ -425,6 +445,23 @@ func (s *Server) albumMats(tf timeFmt, blob sealed.Blob, links []albumLink, item
 		}
 	}
 	return out
+}
+
+// albumMatsNow asks the album's sources right away and resolves its links
+// against what they found: the sheets that need the materials now (Arrange)
+// cannot wait for a fanout.
+func (s *Server) albumMatsNow(ctx context.Context, sess *session.Session, blob sealed.Blob, tf timeFmt, links []albumLink) []albumMat {
+	var items []fanout.Item
+	for _, src := range s.albumSources(sess, blob, links) {
+		found, err := fanout.AskingKind(src.ID(), func() ([]fanout.Item, error) {
+			return src.Run(ctx, fanout.Query{})
+		})
+		if err != nil && !errors.Is(err, fanout.ErrIncomplete) {
+			continue
+		}
+		items = append(items, found...)
+	}
+	return s.albumMats(tf, blob, links, items)
 }
 
 // joinDots joins the non-empty parts of a line with « · ».
@@ -937,11 +974,11 @@ func (s *Server) albumAddArrow() []view.MenuItem {
 }
 
 // albumMenu is «⋯» of an album (s-album-6): Arrange, Move, Copy, Export .ics,
-// Publish a link, a line, Delete album. The sheets and the export come in
-// the next steps: every item is off with its reason.
+// Publish a link, a line, Delete album. The export and the publishing come
+// in the next steps: those two items are off with their reasons.
 func (s *Server) albumMenu(o origin, uid, pagePath string) []view.MenuItem {
-	off := func(id, label, icon, sub, reason string, danger bool) view.MenuItem {
-		a := view.Action{ID: "album." + id, Label: text(label), Icon: icon, Method: "GET", Enabled: false, Reason: text(reason)}
+	on := func(id, label, icon, sub string, danger bool) view.MenuItem {
+		a := view.Action{ID: "album." + id, Label: text(label), Icon: icon, Method: "GET", Enabled: true}
 		if sub != "" {
 			a.Href = s.route(pagePath + "/" + sub)
 			a.Target = render.TargetSheet
@@ -955,20 +992,21 @@ func (s *Server) albumMenu(o origin, uid, pagePath string) []view.MenuItem {
 	pub.Label, pub.Icon = "Publish a link", "i-link"
 	pub.Target = render.TargetSheet
 	pub.Enabled, pub.Reason = false, text("Publishing an album comes in the next step.")
-	del := off("delete", "Delete album", "i-trash", "delete", "Deleting an album comes in the next step.", true)
+	del := on("delete", "Delete album", "i-trash", "delete", true)
 	del.Separator = true
 	return []view.MenuItem{
-		off("arrange", "Arrange", "i-drag", "arrange", "Arranging materials comes in the next step.", false),
-		off("move", "Move", "i-move", "move", "Moving an album comes in the next step.", false),
-		off("copy", "Copy", "i-dup", "copy", "Copying an album comes in the next step.", false),
+		on("arrange", "Arrange", "i-drag", "arrange", false),
+		on("move", "Move", "i-move", "move", false),
+		on("copy", "Copy", "i-dup", "copy", false),
 		export,
 		pub,
 		del,
 	}
 }
 
-// albumPage builds the album's page as its address asks it.
-func (s *Server) albumPage(r *http.Request, sess *session.Session, blob sealed.Blob, o origin, obj *model.Object) view.AlbumPage {
+// albumPage builds the album's page as its address asks it. extra notices
+// stand on the page over its content: what a refused write or a save said.
+func (s *Server) albumPage(r *http.Request, sess *session.Session, blob sealed.Blob, o origin, obj *model.Object, extra ...view.Notice) view.AlbumPage {
 	tf, now := s.timeFor(sess), s.now()
 	alb := albumOf(obj)
 	alb.Changed = changedAt(obj, tf.tz)
@@ -983,9 +1021,10 @@ func (s *Server) albumPage(r *http.Request, sess *session.Session, blob sealed.B
 		viewName = "date" // the paper of an album is its list by date (s-album-14)
 	}
 
+	linksKey := albumLinksKey(alb.Links)
 	var task *albumTask
 	if r.URL.Query().Get("again") == "" {
-		task = keptAlbumTask(sess, o.conn.ID, o.col.Path, uid)
+		task = keptAlbumTask(sess, o.conn.ID, o.col.Path, uid, linksKey)
 	} else {
 		dropAllWholeReads(sess, blob) // what the servers hold now (S-4.2)
 	}
@@ -995,6 +1034,7 @@ func (s *Server) albumPage(r *http.Request, sess *session.Session, blob sealed.B
 		switch {
 		case err == nil:
 			t.account, t.col, t.uid, t.page, t.place = o.conn.ID, o.col.Path, uid, pagePath, albumPlaceHref(o)
+			t.linksKey = linksKey
 			sess.KeepTask(t)
 			task = t
 		case errors.Is(err, fanout.ErrBusy):
@@ -1012,6 +1052,7 @@ func (s *Server) albumPage(r *http.Request, sess *session.Session, blob sealed.B
 	sh := s.buildShell(sess, title)
 	sh.Rail = s.albumsRailWith(sess, blob, albumPlaceHref(o), rd.down)
 	sh.Notices = append(sh.Notices, notices...)
+	sh.Notices = append(sh.Notices, extra...)
 	page := view.AlbumPage{Shell: sh, Place: o.stamp(), Colour: view.Colour(alb.Colour)}
 
 	var mats []albumMat
@@ -1029,14 +1070,13 @@ func (s *Server) albumPage(r *http.Request, sess *session.Session, blob sealed.B
 	total := len(mats)
 	page.Subtitle = text("album · " + plural(total, "material"))
 
-	// The head: Add (primary, with its arrow), Edit, Print. The materials are
-	// added and the album is edited in the next step: those are off with
-	// their reasons; Print is on.
+	// The head: Add (primary, with its arrow), Edit, Print. The arrow's own
+	// items — making material from an album — come in the next step: they
+	// are off with their reasons; Print is on.
 	add := view.Action{ID: "album.add", Label: "Add", Icon: "i-plus", Href: s.route(pagePath + "/add"), Method: "GET",
-		Target: render.TargetSheet, Primary: true, Enabled: false, Arrow: s.albumAddArrow(),
-		Reason: text("Adding materials to an album comes in the next step.")}
+		Target: render.TargetSheet, Primary: true, Enabled: true, Arrow: s.albumAddArrow()}
 	edit := view.Action{ID: "album.edit", Label: "Edit", Icon: "i-pencil", Href: s.route(pagePath + "/edit"), Method: "GET",
-		Target: render.TargetSheet, Enabled: false, Reason: text("Editing an album comes in the next step.")}
+		Target: render.TargetSheet, Enabled: true}
 	print := s.printAction(pagePath)
 	print.ID = "album.print"
 	empty := total == 0 && !running

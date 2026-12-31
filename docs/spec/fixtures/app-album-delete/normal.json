@@ -1,0 +1,52 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "danger": true,
+      "enabled": true,
+      "id": "album.delete.confirm",
+      "label": "Delete",
+      "method": "POST",
+      "submits": true
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als/druzya",
+      "id": "album.delete.cancel",
+      "label": "Cancel",
+      "method": "GET"
+    }
+  ],
+  "form": {
+    "action": "/app/albums/a-nc/als/druzya/delete",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          }
+        ],
+        "unfold": null
+      }
+    ]
+  },
+  "note": "The materials stay in their collections.",
+  "subject": "nextcloud · Альбомы / Друзья",
+  "title": "Delete album",
+  "under": null,
+  "warning": "The album goes with its 15 links. Carrel keeps no copy: this cannot be undone."
+}

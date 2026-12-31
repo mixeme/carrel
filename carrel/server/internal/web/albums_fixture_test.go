@@ -862,20 +862,23 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 		t.Errorf("empty notice with 15 materials: %+v", page.Empty)
 	}
 	add, edit, print := actionByID(page.Actions, "album.add"), actionByID(page.Actions, "album.edit"), actionByID(page.Actions, "album.print")
-	if add == nil || add.Enabled || add.Reason == "" || add.Target != "sheet" || add.Href != href+"/add" || len(add.Arrow) != 6 {
+	if add == nil || !add.Enabled || add.Reason != "" || !add.Primary || add.Target != "sheet" || add.Href != href+"/add" || len(add.Arrow) != 6 {
 		t.Errorf("Add = %+v", add)
 	}
-	if edit == nil || edit.Enabled || edit.Reason == "" || edit.Target != "sheet" {
+	if edit == nil || !edit.Enabled || edit.Reason != "" || edit.Target != "sheet" || edit.Href != href+"/edit" {
 		t.Errorf("Edit = %+v", edit)
 	}
 	if print == nil || !print.Enabled || print.Href != href+"?print=1" {
 		t.Errorf("Print = %+v", print)
 	}
 	var menu []string
+	onMenu := map[string]bool{"album.arrange": true, "album.move": true, "album.copy": true, "album.delete": true}
 	for _, m := range page.Menu {
 		menu = append(menu, m.ID)
-		if m.Enabled || m.Reason == "" {
-			t.Errorf("menu item %s is enabled or has no reason: %+v", m.ID, m)
+		// Export .ics and Publish a link come in a later step: off with
+		// their reasons; the rest of the menu is on (step 2).
+		if m.Enabled != onMenu[m.ID] || (m.Enabled && m.Reason != "") || (!m.Enabled && m.Reason == "") {
+			t.Errorf("menu item %s = %+v", m.ID, m)
 		}
 	}
 	if want := []string{"album.arrange", "album.move", "album.copy", "album.export", "publish", "album.delete"}; !slices.Equal(menu, want) {
@@ -1075,8 +1078,7 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 		t.Errorf("paper = %+v", paper.Print)
 	}
 
-	// The empty album: the notice with Add off and its reason, the head
-	// without Add.
+	// The empty album: the notice with Add on, the head without Add.
 	emptyHref := app.listPath(t, "albums", "als") + "/empty"
 	empty := decode[view.AlbumPage](t, h.do(get(emptyHref, sess)))
 	if empty.Title != "Пустой" || empty.Subtitle != "album · 0 materials" || empty.Poll != nil || empty.Empty == nil {
@@ -1085,7 +1087,7 @@ func TestAlbumPageMaterialsAndViews(t *testing.T) {
 	if empty.Empty.Body != "No materials in this album yet." || len(empty.Empty.Actions) != 1 {
 		t.Errorf("empty notice = %+v", empty.Empty)
 	}
-	if a := empty.Empty.Actions[0]; a.ID != "album.add" || a.Enabled || a.Reason == "" || len(a.Arrow) == 0 {
+	if a := empty.Empty.Actions[0]; a.ID != "album.add" || !a.Enabled || a.Reason != "" || len(a.Arrow) == 0 {
 		t.Errorf("empty Add = %+v", a)
 	}
 	if actionByID(empty.Actions, "album.add") != nil || actionByID(empty.Actions, "album.edit") == nil || actionByID(empty.Actions, "album.print") == nil {
