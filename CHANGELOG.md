@@ -18,6 +18,10 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.66 — 2027-01-01
+
+**both** — The mockup moves to Typecase `40c656f` (note 301): `davloom` is gone from the menu of connections in the «New album» sheet — it is a proxy mode, not a place to keep an album —, and a disabled item of a menu is dimmed, as a disabled button is. The product's own screens did not change.
+
 ## v0.6.65 — 2027-01-01
 
 **both** — «Remove from album»: materials ticked on an album's page leave the album with one action (frame `s-album-10`); the materials stay in their collections and the order of the links that remain does not change.

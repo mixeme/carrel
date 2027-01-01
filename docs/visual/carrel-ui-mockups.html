@@ -1008,7 +1008,7 @@ span.tc-drop:has(> .tc-btn + .tc-menu:not(.is-pop):not([hidden])){flex-direction
 label.tc-menu__item{position:relative;cursor:pointer}
 .tc-menu__item.is-drag{opacity:.5}
 .tc-menu__item > .tc-ico--op-35:first-of-type{cursor:grab}
-.tc-menu__item:disabled{opacity:.45;cursor:default}
+.tc-menu__item:disabled,.tc-menu__item[aria-disabled=true]{opacity:.45;cursor:default}
 /* Выбор коллекции (задача 103): метка — и в пункте, и в поле; коллекция только для чтения видна со значком ro, не выбирается, причина — в подсказке. */
 .tc-menu__item:has(> .tc-seg__box:disabled){cursor:default}
 .tc-in.is-pick > .tc-mark{margin-right:7px}
@@ -40862,7 +40862,7 @@ Read  2 min ago · changed on server 3 days ago</div>
         <div class="tc-sheet__head">
           <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
           <b class="tc-sheet__title">New album</b>
-          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">nextcloud</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=list&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" href="/app/albums/new?in=list&amp;on=radicale" data-tc-swap="new-album-sheet" role="menuitem">radicale · vps</a><a class="tc-menu__item" role="menuitem" title="davloom is off on this instance." aria-disabled="true">davloom</a></div></details>
+          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">nextcloud</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=list&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" href="/app/albums/new?in=list&amp;on=radicale" data-tc-swap="new-album-sheet" role="menuitem">radicale · vps</a></div></details>
         </div>
         <div class="tc-sheet__body">
           <div class="tc-field tc-field--w100"><label>Where to keep it</label>
@@ -40918,7 +40918,7 @@ Read  2 min ago · changed on server 3 days ago</div>
         <div class="tc-sheet__head">
           <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
           <b class="tc-sheet__title">New album</b>
-          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=folder&amp;on=sftpgo" data-tc-swap="new-album-sheet" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/albums/new?in=folder&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="davloom is off on this instance." aria-disabled="true">davloom</a></div></details>
+          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=folder&amp;on=sftpgo" data-tc-swap="new-album-sheet" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/albums/new?in=folder&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="webdav · nas did not answer." aria-disabled="true">webdav · nas</a></div></details>
         </div>
         <div class="tc-sheet__body">
           <div class="tc-field tc-field--w100"><label>Where to keep it</label>
@@ -40959,7 +40959,7 @@ Read  2 min ago · changed on server 3 days ago</div>
         <div class="tc-sheet__head">
           <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
           <b class="tc-sheet__title">New album</b>
-          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=folder&amp;on=sftpgo" data-tc-swap="new-album-sheet" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/albums/new?in=folder&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="davloom is off on this instance." aria-disabled="true">davloom</a></div></details>
+          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=folder&amp;on=sftpgo" data-tc-swap="new-album-sheet" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/albums/new?in=folder&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="webdav · nas did not answer." aria-disabled="true">webdav · nas</a></div></details>
         </div>
         <div class="tc-sheet__body">
           <div class="tc-field tc-field--w100"><label>Where to keep it</label>
@@ -41002,7 +41002,7 @@ Read  2 min ago · changed on server 3 days ago</div>
         <div class="tc-sheet__head">
           <svg width="15" height="15" viewBox="0 0 24 24" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="tc-ico--accent"><use href="#i-plus"/></svg>
           <b class="tc-sheet__title">New album</b>
-          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=folder&amp;on=sftpgo" data-tc-swap="new-album-sheet" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/albums/new?in=folder&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="davloom is off on this instance." aria-disabled="true">davloom</a></div></details>
+          <details class="tc-drop tc-push"><summary class="tc-in is-pick tc-in--t12-w240" aria-label="Connection">sftpgo · vps</summary><div class="tc-menu is-pop is-right tc-menu--w290" role="menu"><a class="is-on tc-menu__item" href="/app/albums/new?in=folder&amp;on=sftpgo" data-tc-swap="new-album-sheet" role="menuitem">sftpgo · vps</a><a class="tc-menu__item" href="/app/albums/new?in=folder&amp;on=nextcloud" data-tc-swap="new-album-sheet" role="menuitem">nextcloud</a><a class="tc-menu__item" role="menuitem" title="webdav · nas did not answer." aria-disabled="true">webdav · nas</a></div></details>
         </div>
         <div class="tc-sheet__body">
           <div class="tc-field tc-field--w100"><label>Where to keep it</label>
