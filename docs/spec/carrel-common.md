@@ -1377,7 +1377,6 @@ type AgendaRow struct {
     Stamp     Stamp
     Time      Text // «10:00» или «all day» в поясе экземпляра (s-agenda-1); пояса у строки нет — исходный пояс в карточке, бейджем у When (задача 77)
     Summary   Text
-    TitleBadge *Badge // метка после имени — у альбома (s-agenda-1; запись Typecase 296); nil — метки нет
     Location  Text
     // По важности: «Cancelled» отменённого вхождения, статус
     // «tentative» или «cancelled» (тревога), «linked ×2», «4 attendees» —
@@ -1606,7 +1605,6 @@ type TimelineRow struct {
     Kind    Kind   // C-8; значение и есть слово столбца Kind — «event», «task», «file» (s-contacts-7)
     When    Text // день списка коротко, «10 Aug» (s-contacts-7, -26; C-10)
     Title   Text
-    TitleBadge *Badge // метка после имени — у альбома (s-contacts-7; запись Typecase 296): слово метки шлёт сервер («project»); nil — метки нет
     Album      bool   // строка альбома: слово столбца Kind — «album», значок имени — grid, галки выполнения нет; нет — поля нет в JSON
     Stamp   Stamp
     Why     Text // «attendee · accepted», «organiser · done», «attached to «…»» — колонка обязательна, за названием, в меню Columns не входит
@@ -2012,7 +2010,6 @@ type FindRow struct {
     Colour Colour
     Stamp  Stamp
     Title  Text
-    TitleBadge *Badge // метка после имени — у альбома (s-find-1; запись Typecase 296); слово метки шлёт сервер
     Album      bool   // строка альбома (s-find-1): своя группа «Albums», значок grid, слово рода «album», без галки и без Done/Progress; нет — поля нет в JSON
     Marked Runs // Title кусками в выдаче поиска: совпавшее с запросом — strong, без учёта регистра (s-find-1: «**Ковал**ёва Анна»); пусто — найдено не по названию
     Detail Text // контакт — почта; событие — время и место «15:00 · Zoom», «all day · ‹место›»; заметка — выдержка
@@ -3924,10 +3921,19 @@ type DevicesPage struct {
     UnlockNote Runs
     Link       *DeviceLink // выданная ссылка, пока жива и не открыта, и после перезагрузки (s-plan-1); только Apple; nil — нет
 }
-// «Link ready until 09:46», значок «local» у локального экземпляра,
-// подсказка, Download profile и Revoke (тревожная). Ссылка держится в
-// сеансе, в памяти: в состоянии — только её хэш.
-type DeviceLink struct { Title Text; Local bool; Hint Text; Actions []Action }
+// «Link ready until 09:46», значок «local» у локального экземпляра, код
+// ссылки картинкой и слова подписи под ним, подсказка, Download profile и
+// Revoke (тревожная) (s-plan-1; запись Typecase 298). Ссылка держится в
+// сеансе, в памяти: в состоянии — только её хэш; код и слова подписи шлёт
+// сервер.
+type DeviceLink struct {
+    Title   Text   // «Link ready until 09:46»
+    Local   bool   // локальный экземпляр — значок «local»
+    Caption Text   // слова подписи под кодом: «Scan it with the iPhone camera: the profile downloads at once.»
+    QR      string // код ссылки картинкой от сервера (data:image/png;base64,…); пусто — кода нет
+    Hint    Text   // «Opens once, for you signed in to Carrel.»
+    Actions []Action
+}
 // Учётные данные — у своего аккаунта, на этой же странице: за паролем на
 // «Connections» не уходят. Пароль показан внутри общего окна разблокировки
 // (S-10.7), каждый показ пишется в журнал; пока окно закрыто — Reveal «Show»,

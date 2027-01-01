@@ -441,10 +441,11 @@ func (s *Server) findRow(tf timeFmt, blob sealed.Blob, it fanout.Item) view.Find
 		// in its list or on its card.
 		row.Title = text(titleOr(cal.Text(o, "SUMMARY"), "Untitled task"))
 		if isAlbum(o) {
-			// An album is no task of the lists: its row carries the mark
-			// after the name (s-find-1; Typecase's note 296), how many
+			// An album is no task of the lists: its row is the album's
+			// (s-find-1; Typecase's notes 296 and 297) — the word «album»
+			// in its kind and no badge after the name —, how many
 			// materials it holds and the day it changed, and no tick.
-			row.Album, row.TitleBadge = true, albumBadge()
+			row.Album = true
 			row.Detail = text(plural(len(albumOf(o).Links), "material"))
 			if at := changedAt(o, tf.tz); !at.IsZero() {
 				row.When = text(tf.shortDay(at))

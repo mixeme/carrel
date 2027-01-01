@@ -143,20 +143,23 @@ func appleForm(p *view.DevicesPage, generate *view.Action) w.Form {
 		if l.Local {
 			r.Items = append(r.Items, w.Badge{Label: localBadge, Tone: w.BadgeLocal, Title: localHint})
 		}
-		card := w.Card{Items: []w.CardPart{r}}
-		if l.Hint != "" {
-			card.Items = append(card.Items, w.CardHint{Parts: []w.CardTextPart{w.Text(l.Hint)}})
+		// The code is the server's picture, and the captions under it are
+		// the server's words (Typecase's note 298).
+		qr := w.CardQR{Colour: qrPaper, Src: l.QR}
+		for _, c := range []view.Text{l.Caption, l.Hint} {
+			if c != "" {
+				qr.Side = append(qr.Side, dimSide(c))
+			}
 		}
-		row := w.CardRow{Kind: w.CardTop9, Gap: w.LineGapNormal}
 		for _, a := range l.Actions {
 			b := bind.Button(a, bind.TickID(a))
 			if a.Danger {
 				b.Kind = w.ButtonDanger
 			}
-			row.Items = append(row.Items, b)
+			b.Variant = w.ButtonSelfStart
+			qr.Side = append(qr.Side, b)
 		}
-		card.Items = append(card.Items, row)
-		side.Items = append(side.Items, card)
+		side.Items = append(side.Items, w.Card{Items: []w.CardPart{r, qr}})
 	}
 	return w.Form{Items: []w.FormPart{wide, side}, Variant: w.FormFlushBottom}
 }
@@ -178,30 +181,38 @@ func androidForm(p *view.DevicesPage) w.Form {
 		if !a.Included || a.QR == "" {
 			continue
 		}
-		qr := w.CardQR{Colour: qrPaper, Src: a.QR, Side: []w.CardQRPart{w.Dim{Parts: []w.Inline{w.Text(inTheCode)}, Size: w.Dim11_5, Variant: w.DimWrap}}}
+		// The password stands under its code, in the code's own column
+		// (Typecase's note 298).
+		qr := w.CardQR{Colour: qrPaper, Src: a.QR, Side: []w.CardQRPart{dimSide(inTheCode)}}
 		var copyPw *view.Action
 		for i, act := range a.Actions {
 			switch act.ID {
 			case davx5ID:
 				b := bind.Button(act, "")
 				b.Small = true
+				b.Variant = w.ButtonSelfStart
 				qr.Side = append(qr.Side, b)
 			case passwordCopyID:
 				copyPw = &a.Actions[i]
 			}
 		}
-		card := w.Card{Items: []w.CardPart{w.Rubric{Text: string(a.Title)}, qr}}
 		if a.Password.Shown {
 			in := w.Input{Value: string(a.Password.Value), Label: passwordLabel, Mono: true, ReadOnly: true, Variant: w.InputFill}
 			line := w.Line{Items: []w.LinePart{in}, Gap: w.LineGapNormal}
 			if copyPw != nil {
 				line.Items = append(line.Items, copyButton(*copyPw, string(a.Password.Value)))
 			}
-			card.Items = append(card.Items, w.SpacedField{Field: w.Field{Label: passwordLabel, Parts: []w.FieldPart{line}, Width: w.FieldW100}})
+			qr.Side = append(qr.Side, w.Field{Label: passwordLabel, Parts: []w.FieldPart{line}, Width: w.FieldW100})
 		}
-		side.Items = append(side.Items, card)
+		side.Items = append(side.Items, w.Card{Items: []w.CardPart{w.Rubric{Text: string(a.Title)}, qr}})
 	}
 	return w.Form{Items: []w.FormPart{wide, side}, Variant: w.FormFlushBottom}
+}
+
+// dimSide is a line beside a code: the small dusty words under it
+// (s-plan-1, -2).
+func dimSide(t view.Text) w.Dim {
+	return w.Dim{Parts: []w.Inline{w.Text(string(t))}, Size: w.Dim11_5, Variant: w.DimWrap}
 }
 
 // copyButton is a Copy that puts text on the clipboard, small; without a

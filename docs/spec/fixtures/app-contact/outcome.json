@@ -413,7 +413,6 @@
       "kind": "event",
       "stamp": "nextcloud · Работа",
       "title": "Юбилей отдела",
-      "titleBadge": null,
       "when": "5 Sep",
       "why": "attendee · accepted"
     },
@@ -424,7 +423,6 @@
       "kind": "event",
       "stamp": "nextcloud · Работа",
       "title": "Планирование Q4",
-      "titleBadge": null,
       "when": "2 Sep",
       "why": "attendee · accepted"
     },
@@ -435,7 +433,6 @@
       "kind": "event",
       "stamp": "baikal · Общий",
       "title": "Демо для заказчика",
-      "titleBadge": null,
       "when": "21 Aug",
       "why": "attendee · accepted"
     }

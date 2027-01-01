@@ -57,21 +57,6 @@ func isAlbum(obj *model.Object) bool {
 	return strings.TrimSpace(firstValue(obj, albumColourProp)) != ""
 }
 
-// albumBadge is the mark after an album's name in the lists of other kinds
-// (s-agenda-1, s-contacts-7, s-find-1; Typecase's note 296): its word comes
-// from the server.
-func albumBadge() *view.Badge {
-	return &view.Badge{Label: "project", Role: view.BadgeNeutral}
-}
-
-// albumMark is albumBadge for a record that may be an album: nil otherwise.
-func albumMark(album bool) *view.Badge {
-	if !album {
-		return nil
-	}
-	return albumBadge()
-}
-
 // albumOf reads a task as an album: its title, its colour
 // and its links. A link that does not lead to material is not material: a
 // RELATED-TO that is not a child, and a LINK whose relation is not

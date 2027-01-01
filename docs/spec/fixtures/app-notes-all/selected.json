@@ -522,7 +522,6 @@
         "kind": "event",
         "stamp": "",
         "title": "Синк-ап по релизу",
-        "titleBadge": null,
         "when": "10 Aug",
         "why": "Related to · in another collection"
       },
@@ -536,7 +535,6 @@
         "kind": "task",
         "stamp": "",
         "title": "Дописать раздел про кэш",
-        "titleBadge": null,
         "when": "14 Aug",
         "why": "Related to · in another collection"
       }

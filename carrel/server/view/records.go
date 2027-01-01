@@ -131,9 +131,6 @@ type TimelineRow struct {
 	Kind   Kind   `json:"kind"`
 	When   Text   `json:"when"`
 	Title  Text   `json:"title"`
-	// TitleBadge — метка после имени: у альбома (s-contacts-7; запись
-	// Typecase 296); слово метки шлёт сервер; nil — метки нет
-	TitleBadge *Badge `json:"titleBadge"`
 	// Album — строка альбома (s-contacts-7): слово столбца Kind — «album»,
 	// значок имени — grid, галки выполнения нет; нет — поля нет в JSON
 	Album bool  `json:"album,omitempty"`

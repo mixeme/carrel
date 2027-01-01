@@ -94,10 +94,6 @@ func chosen(c *view.Columns) []string {
 // (ColumnDetail) always right after the title, leading to the record.
 func columnRow(r view.TimelineRow, shown []string) w.ColumnRow {
 	c := w.ColumnRow{Mark: w.Mark{Colour: string(r.Colour)}, Href: r.Href}
-	if r.TitleBadge != nil {
-		b := bind.Badge(*r.TitleBadge)
-		c.TitleBadge = &b
-	}
 	detail := w.ColumnCell{Column: w.ColumnDetail, Parts: []w.Inline{w.Text(r.Why)}}
 	for _, id := range shown {
 		col, ok := cells[id]
@@ -214,24 +210,18 @@ func Screen(p *view.ContactTimelinePage) w.Shell {
 			if r.Letter {
 				icon = letterIcon
 			}
-			var badge *w.Badge
-			if r.TitleBadge != nil {
-				b := bind.Badge(*r.TitleBadge)
-				badge = &b
-			}
 			if r.Album {
 				icon = albumIcon // the album's mark beside its name (s-contacts-7)
 			}
 			rows = append(rows, w.FindRow{
-				Mark:       w.Mark{Colour: string(r.Colour)},
-				Date:       string(r.When),
-				Icon:       icon,
-				Title:      []w.Inline{w.Text(r.Title)},
-				TitleBadge: badge,
-				Detail:     []w.Inline{w.Text(r.Why)},
-				What:       what,
-				Source:     string(r.Stamp),
-				Href:       r.Href,
+				Mark:   w.Mark{Colour: string(r.Colour)},
+				Date:   string(r.When),
+				Icon:   icon,
+				Title:  []w.Inline{w.Text(r.Title)},
+				Detail: []w.Inline{w.Text(r.Why)},
+				What:   what,
+				Source: string(r.Stamp),
+				Href:   r.Href,
 			})
 		}
 		main = append(main,

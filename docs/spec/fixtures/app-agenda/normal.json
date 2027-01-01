@@ -600,7 +600,6 @@
           ],
           "target": "details",
           "time": "10:00",
-          "titleBadge": null,
           "uid": "8f1c-4a02-b7d3"
         }
       ],
@@ -692,7 +691,6 @@
           "tags": [],
           "target": "details",
           "time": "18:00",
-          "titleBadge": null,
           "uid": "1d55-90fe-3c27"
         }
       ],
@@ -789,7 +787,6 @@
           "tags": [],
           "target": "details",
           "time": "all day",
-          "titleBadge": null,
           "uid": "3e6b-71d4-a209"
         }
       ],
@@ -887,7 +884,6 @@
           "tags": [],
           "target": "details",
           "time": "all day",
-          "titleBadge": null,
           "uid": "3e6b-71d4-a209"
         }
       ],
@@ -985,7 +981,6 @@
           "tags": [],
           "target": "details",
           "time": "all day",
-          "titleBadge": null,
           "uid": "3e6b-71d4-a209"
         }
       ],

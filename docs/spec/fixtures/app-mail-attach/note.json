@@ -182,7 +182,6 @@
       "on": true,
       "stamp": "nextcloud · Записи",
       "title": "Вопросы к бухгалтеру",
-      "titleBadge": null,
       "when": "18 Jul"
     },
     {
@@ -193,7 +192,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Заметка со встречи 10.08",
-      "titleBadge": null,
       "when": "10 Aug"
     },
     {
@@ -204,7 +202,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Заметки с конференции",
-      "titleBadge": null,
       "when": "15 Jul"
     },
     {
@@ -215,7 +212,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Идеи для обложки",
-      "titleBadge": null,
       "when": "13 Jul"
     },
     {
@@ -226,7 +222,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Как устроить резервные копии",
-      "titleBadge": null,
       "when": "17 Jul"
     },
     {
@@ -237,7 +232,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Книги на осень",
-      "titleBadge": null,
       "when": "20 Jul"
     },
     {
@@ -248,7 +242,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Мысли о переезде",
-      "titleBadge": null,
       "when": "11 Jul"
     },
     {
@@ -259,7 +252,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Пароли Wi-Fi у родителей",
-      "titleBadge": null,
       "when": "10 Jul"
     },
     {
@@ -270,7 +262,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "План на квартал",
-      "titleBadge": null,
       "when": "14 Jul"
     },
     {
@@ -281,7 +272,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Про сроки по сборнику",
-      "titleBadge": null,
       "when": "21 Jul"
     },
     {
@@ -292,7 +282,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Разбор третьей главы",
-      "titleBadge": null,
       "when": "19 Jul"
     },
     {
@@ -303,7 +292,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Ремонт: что осталось",
-      "titleBadge": null,
       "when": "25 Jul"
     },
     {
@@ -314,7 +302,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Список к отпуску",
-      "titleBadge": null,
       "when": "9 Jul"
     },
     {
@@ -325,7 +312,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Хлеб на закваске",
-      "titleBadge": null,
       "when": "16 Jul"
     },
     {
@@ -336,7 +322,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Что взять на дачу",
-      "titleBadge": null,
       "when": "12 Jul"
     },
     {
@@ -347,7 +332,6 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Что почитать про CRDT",
-      "titleBadge": null,
       "when": "8 Aug"
     },
     {
@@ -358,7 +342,6 @@
       "kind": "note",
       "stamp": "nextcloud · Дневник",
       "title": "Заметка со встречи 10.08",
-      "titleBadge": null,
       "when": "10 Aug"
     },
     {
@@ -369,7 +352,6 @@
       "kind": "note",
       "stamp": "nextcloud · Дневник",
       "title": "Про дорогу до дачи",
-      "titleBadge": null,
       "when": "3 Aug"
     },
     {
@@ -380,7 +362,6 @@
       "kind": "note",
       "stamp": "nextcloud · Дневник",
       "title": "Что почитать про CRDT",
-      "titleBadge": null,
       "when": "8 Aug"
     },
     {
@@ -391,7 +372,6 @@
       "kind": "note",
       "stamp": "nextcloud · Общие с семьёй",
       "title": "Рецепт бабушкиного пирога",
-      "titleBadge": null,
       "when": "19 Jul"
     },
     {
@@ -402,7 +382,6 @@
       "kind": "note",
       "stamp": "nextcloud · Общие с семьёй",
       "title": "Список на дачу",
-      "titleBadge": null,
       "when": "6 Aug"
     }
   ],

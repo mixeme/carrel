@@ -287,10 +287,6 @@ func row(r view.FindRow) w.ListRow {
 		}
 		return c
 	}
-	if r.TitleBadge != nil {
-		b := bind.Badge(*r.TitleBadge)
-		c.TitleBadge = &b
-	}
 	if r.Album {
 		// An album (s-find-1): the grid mark, how many materials it holds,
 		// the word of its kind and the day it changed, and no tick: an

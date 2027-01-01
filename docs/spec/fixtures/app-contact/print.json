@@ -585,7 +585,6 @@
       "kind": "event",
       "stamp": "nextcloud · Личный",
       "title": "Синк-ап по релизу",
-      "titleBadge": null,
       "when": "10 Aug",
       "why": "attendee · accepted"
     },
@@ -596,7 +595,6 @@
       "kind": "file",
       "stamp": "sftpgo · vps · Files",
       "title": "ковалёва-обложка-v2.pdf",
-      "titleBadge": null,
       "when": "6 Aug",
       "why": "in the file name"
     },
@@ -607,7 +605,6 @@
       "kind": "task",
       "stamp": "nextcloud · Работа",
       "title": "Согласовать обложку",
-      "titleBadge": null,
       "when": "4 Aug",
       "why": "organiser"
     }

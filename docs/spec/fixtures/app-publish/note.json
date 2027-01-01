@@ -508,7 +508,6 @@
             "kind": "event",
             "stamp": "",
             "title": "Синк-ап по релизу",
-            "titleBadge": null,
             "when": "10 Aug",
             "why": "Related to · in another collection"
           },
@@ -519,7 +518,6 @@
             "kind": "",
             "stamp": "",
             "title": "bb21-0fa8-3d66",
-            "titleBadge": null,
             "when": "",
             "why": "Not in the lists loaded for this collection"
           }

@@ -437,10 +437,6 @@ func row(r view.AgendaRow, single bool) w.TimeRow {
 		Href:   r.Href,
 		Page:   r.Page, // where the panel is not drawn (Typecase's note 227)
 	}
-	if r.TitleBadge != nil {
-		b := bind.Badge(*r.TitleBadge)
-		t.TitleBadge = &b
-	}
 	if t.Detail == "" {
 		t.Detail = none
 	}
@@ -489,10 +485,6 @@ func columnRow(r view.AgendaRow, shown []string) w.ColumnRow {
 	c := w.ColumnRow{
 		Pick: &w.TickBox{Ticked: tickOf(r.Selected), Send: w.Send{Of: formSelect, Name: selectField, Value: r.UID}},
 		Mark: w.Mark{Colour: string(r.Colour)}, Strong: r.On, On: r.On, Href: r.Href, Page: r.Page,
-	}
-	if r.TitleBadge != nil {
-		b := bind.Badge(*r.TitleBadge)
-		c.TitleBadge = &b
 	}
 	for _, id := range shown {
 		col, ok := cells[id]

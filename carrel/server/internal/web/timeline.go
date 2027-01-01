@@ -549,10 +549,11 @@ func (s *Server) timelineRows(tf timeFmt, blob sealed.Blob, snap fanout.Snapshot
 			}
 			row.Title, row.Why, at, body = text(recordTitle(it.Kind, it.Object)), text(why), when, cal.Description(it.Object)
 			if it.Kind == view.KindTask && isAlbum(it.Object) {
-				// An album stands in the timeline with the mark after its
-				// name and how many materials it holds (s-contacts-7;
-				// Typecase's note 296); its day is the day it changed.
-				row.Album, row.TitleBadge = true, albumBadge()
+				// An album stands in the timeline as the album's row
+				// (s-contacts-7; Typecase's notes 296 and 297): the word
+				// «album» in its kind, no badge after the name, and how
+				// many materials it holds; its day is the day it changed.
+				row.Album = true
 				row.Why = text(plural(len(albumOf(it.Object).Links), "material"))
 				if changed := changedAt(it.Object, tf.tz); !changed.IsZero() {
 					at = changed

@@ -511,11 +511,14 @@ type DevicesPage struct {
 }
 
 // DeviceLink — карточка выданной ссылки (s-plan-1): «Link ready until
-// 09:46», значок «local» у локального экземпляра, подсказка, Download
-// profile и Revoke (тревожная)
+// 09:46», значок «local» у локального экземпляра, код ссылки картинкой и
+// слова подписи под ним, подсказка, Download profile и Revoke (тревожная)
+// (запись Typecase 298)
 type DeviceLink struct {
 	Title   Text     `json:"title"`
 	Local   bool     `json:"local"`
+	Caption Text     `json:"caption"` // слова подписи под кодом: «Scan it with the iPhone camera: the profile downloads at once.»
+	QR      string   `json:"qr"`      // код ссылки картинкой от сервера (data:image/png;base64,…); пусто — кода нет
 	Hint    Text     `json:"hint"`
 	Actions []Action `json:"actions"`
 }

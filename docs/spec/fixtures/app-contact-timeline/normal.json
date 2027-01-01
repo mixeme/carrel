@@ -396,7 +396,6 @@
           "stamp": "nextcloud · Личный",
           "target": "details",
           "title": "Синк-ап по релизу",
-          "titleBadge": null,
           "when": "10 Aug",
           "why": "attendee · accepted"
         },
@@ -407,7 +406,6 @@
           "kind": "file",
           "stamp": "sftpgo · vps · Files",
           "title": "ковалёва-обложка-v2.pdf",
-          "titleBadge": null,
           "when": "6 Aug",
           "why": "in the file name"
         },
@@ -419,7 +417,6 @@
           "stamp": "nextcloud · Работа",
           "target": "details",
           "title": "Согласовать обложку",
-          "titleBadge": null,
           "when": "4 Aug",
           "why": "organiser"
         }
@@ -437,7 +434,6 @@
           "stamp": "radicale · vps · Проекты",
           "target": "details",
           "title": "Ревью вёрстки сборника",
-          "titleBadge": null,
           "when": "29 Jul",
           "why": "attendee"
         },
@@ -449,7 +445,6 @@
           "stamp": "nextcloud · Записи",
           "target": "details",
           "title": "Про сроки по сборнику",
-          "titleBadge": null,
           "when": "21 Jul",
           "why": "related to this person"
         }

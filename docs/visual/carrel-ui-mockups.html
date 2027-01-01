@@ -908,19 +908,29 @@ label.tc-tree__row{cursor:pointer}
 .tc-menu.is-pop[data-tc-side="end"]{left:auto;right:0}
 /* Движение (§1 «Движение», владелец 23.12.2026): лист и панель ящика въезжают, меню проявляется;
    данные не движутся; prefers-reduced-motion снимает всё. Выход слоя короче входа и играет до его
-   ухода — это работа живого слоя. */
+   ухода — это работа живого слоя (классы tc-fade-out, tc-drop-out, tc-slide-out ставит скрипт и
+   убирает слой после конца). Смена экрана помечается классом tc-fade-in на новом содержимом зоны —
+   это контракт клиента (задача Carrel 340). */
 @media (prefers-reduced-motion: no-preference){
   .tc-scrim{animation:tc-fade-in 140ms ease-out}
   .tc-sheet{animation:tc-drop-in 180ms ease-out}
   .tc-menu.is-pop{animation:tc-fade-in 140ms ease-out}
   .tc-shell__body[data-tc-rail-open] > .tc-shell__rail{animation:tc-slide-in 200ms ease-out}
   .tc-btn,.tc-row,.tc-tickrow,.tc-tree__row{transition:background-color 90ms ease,border-color 90ms ease,color 90ms ease}
+  .tc-fade-in{animation:tc-fade-in 140ms ease-out}
+  .tc-fade-out{animation:tc-fade-out 70ms ease-in forwards}
+  .tc-drop-out{animation:tc-drop-out 90ms ease-in forwards}
+  .tc-slide-out{animation:tc-slide-out 100ms ease-in forwards}
 }
 @keyframes tc-fade-in{from{opacity:0}}
 @keyframes tc-drop-in{from{opacity:0;transform:translateY(-8px)}}
 @keyframes tc-slide-in{from{opacity:0;transform:translateX(-16px)}}
+@keyframes tc-fade-out{to{opacity:0}}
+@keyframes tc-drop-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes tc-slide-out{to{opacity:0;transform:translateX(-16px)}}
 @media (prefers-reduced-motion: reduce){
   .tc-scrim,.tc-sheet,.tc-menu.is-pop,.tc-shell__body[data-tc-rail-open] > .tc-shell__rail{animation:none}
+  .tc-fade-in,.tc-fade-out,.tc-drop-out,.tc-slide-out{animation:none}
   .tc-btn,.tc-row,.tc-tickrow,.tc-tree__row{transition:none}
 }
 .tc-menu.is-pop[data-tc-side="start"]{left:0;right:auto}
@@ -1966,7 +1976,6 @@ label.tc-menu__item{position:relative;cursor:pointer}
 .tc-card__top2.tc-card__top2{margin-top:2px}
 .tc-form__col--460.tc-form__col--460{flex:1 1 460px}
 .tc-form__col--300.tc-form__col--300{flex:1 1 300px}
-.tc-card__top9.tc-card__top9{margin-top:9px}
 .tc-card__split.tc-card__split{align-items:flex-start;display:flex;flex-wrap:wrap;gap:12px}
 .tc-card__qr.tc-card__qr{border:.5px solid var(--tc-edge);border-radius:4px;flex:none;padding:8px}
 .tc-card__qr-img.tc-card__qr-img{display:block;width:104px;height:104px;image-rendering:pixelated}
@@ -5992,7 +6001,7 @@ Read  2 min ago · not changed on server</div>
         <div class="tc-list">
           <div class="tc-row tc-row--find">
             <span class="tc-mark" data-tc-colour="#8C6239"></span><span class="tc-mono tc-row__lead">12 Aug</span>
-            <span class="tc-row__title tc-row__name"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span class="tc-row__words">Казань 2026</span> <span class="tc-badge">project</span></span><span class="tc-row__excerpt tc-row__detail">12 materials</span>
+            <span class="tc-row__title tc-row__name"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span class="tc-row__words">Казань 2026</span></span><span class="tc-row__excerpt tc-row__detail">12 materials</span>
             <span class="tc-row__cell tc-row__caption">album</span><span class="tc-row__cell tc-row__source">sftpgo · vps · albums</span>
           </div>
           <div class="tc-row tc-row--find">
@@ -6069,7 +6078,7 @@ Read  2 min ago</div>
 <figcaption><b>Экран отвечает на «что у меня с этим человеком», а не «что за карточка».</b> Второй вопрос теперь у карточки свой (<a href="#card">выше</a>), и разделение это не потеря, а условие: список записей с диапазоном дат и столбцами и карточка с телефонами — разные поверхности, и та, что стояла в закрываемой панели, всё время проигрывала. Карточка справа осталась, но как контекст: закрыли — экран не изменил смысла. <b>Это и есть ответ на вопрос «зачем четыре раздела вместе».</b> Справа — что человек сообщил о себе: телефоны, адреса, день рождения. Слева — что о нём накопилось за год работы: встречи с его участием, задачи, где он организатор или участник, и файлы с его именем в имени файла (вложение записи хронология не повторяет — оно на карточке записи; решение владельца 25.10), — с трёх серверов, в одной хронологии, с полоской источника у каждой строки. Ни один отдельно взятый календарь такого не покажет, и ни один клиент, который смотрит в один сервер, тоже.
 <br><br><b>Колонка «почему совпало»</b> — обязательная, а не украшение: человек должен видеть, откуда взялась строка. «Attendee · accepted» — адрес карточки в <code>ATTENDEE</code>, «related to this person» — <code>RELATED-TO</code> на её UID, у файла — имя в имени файла. <b>Записей, где о человеке только пишут, здесь нет:</b> хронология — где он участник; где он упомянут в тексте или заголовке — это «Упоминания», отдельная функция (7.23). Движок это знает; донести признак от поиска до строки дешевле, чем что-либо ещё на этом экране.
 <br><br><b>Что уже работает:</b> опрос календарей адресами и именем с карточки, события, задачи и заметки одним ответом (они лежат в календарных коллекциях), связанные записи из разных книг. <b>Что нужно добавить:</b> вкладку «Файлы» (файлы с именем человека в имени файла, из уже загруженного, без второго опроса), признак совпадения в строке и кнопки «заметка о ней», «встреча с ней» — они создают запись с уже подставленным участником и открытой связью.
-<br><br><b>Диапазон дат стоит в полосе первым</b>, с кнопкой Show, и не помечен <code>is-2nd</code>: при открытой панели подробностей колонка уже меньше 800&nbsp;px, и спрятанный диапазон оставлял бы «Widen the range» без контрола, которым отвечают. <b>Фильтр по роду на узкой полосе не прячется под «⋯»</b>, а складывается в выпадающий выбор «All 23 ▾» с числами у вариантов (решение 30.09.2026): фильтр — главное на этом экране. Варианты — ссылки; выбор открывается без сценария. Строка альбома несёт метку (слово метки шлёт сервер; в решении 25.12 — «project») и не несёт галки выполнения: альбом собирается, а не делается (задача Carrel 345).</figcaption>
+<br><br><b>Диапазон дат стоит в полосе первым</b>, с кнопкой Show, и не помечен <code>is-2nd</code>: при открытой панели подробностей колонка уже меньше 800&nbsp;px, и спрятанный диапазон оставлял бы «Widen the range» без контрола, которым отвечают. <b>Фильтр по роду на узкой полосе не прячется под «⋯»</b>, а складывается в выпадающий выбор «All 23 ▾» с числами у вариантов (решение 30.09.2026): фильтр — главное на этом экране. Варианты — ссылки; выбор открывается без сценария. Строка альбома помечена родом — значком у имени и словом «album» в ячейке рода (в агенде — плашкой строки), — и не несёт галки выполнения: альбом собирается, а не делается (задача Carrel 345).</figcaption>
 </figure>
 
 <figure style="flex:0 1 300px">
@@ -6289,9 +6298,9 @@ Read  2 min ago</div>
             <div class="tc-row tc-row--timecols">
               <input class="tc-tickrow__tick is-off" type="checkbox" form="events-sel" name="item" value="a1" aria-label="Select"><span class="tc-mark" data-tc-colour="#8C6239"></span>
               <span class="tc-mono tc-row__lead">all day</span>
-              <span class="tc-row__title"><span class="tc-row__words">Казань 2026</span> <span class="tc-badge">project</span></span>
+              <span class="tc-row__title">Казань 2026</span>
               <span class="tc-row__excerpt tc-row__detail">—</span>
-              <span class="tc-row__cell tc-row__caption"></span>
+              <span class="tc-row__cell tc-row__caption"><span class="tc-badge">album</span></span>
               <span class="tc-row__cell tc-row__source">sftpgo · vps · albums</span>
             </div>
         </div>
@@ -6365,7 +6374,7 @@ Read  2 min ago</div>
         </div>
         <div class="tc-sec">
           <div class="tc-rubric">Related <span class="tc-badge">2</span></div>
-          <ul class="tc-sec__list"><li><span class="tc-dim--accent">Заметка со встречи 10.08</span> <span class="tc-dim">· note</span></li><li><span class="tc-dim--accent">Казань 2026</span> <span class="tc-badge">project</span> <span class="tc-dim">· album</span></li></ul>
+          <ul class="tc-sec__list"><li><span class="tc-dim--accent">Заметка со встречи 10.08</span> <span class="tc-dim">· note</span></li><li><span class="tc-dim--accent">Казань 2026</span> <span class="tc-dim">· album</span></li></ul>
         </div>
         <div class="tc-sec">
           <div class="tc-rubric">Source</div>
@@ -6380,7 +6389,7 @@ Read  2 min ago · changed on server 3 days ago</div>
 <figcaption><b>Это и есть единый вид.</b> Открыт <b>Combined calendar</b>: события пяти коллекций с трёх серверов в одной хронологии, у каждой строки — своя полоска и своя колонка источника. Отдельный раздел «всё сразу» для этого не нужен и убран. <b>Что ещё изменилось.</b> Время — моноширинным в своей колонке, как в брендбуке. Появились колонки «место», «состояние» и «источник»: именно они оправдывают ширину. Полоска коллекции — 3&nbsp;px слева, единственное цветное пятно. Недоступный <code>baikal</code> помечен в рейле «password · 401» и кнопкой <b>Retry</b> рядом с ним — голый код без слова и без действия был тупиком. Одной строкой то же самое стоит в панели опроса — поверх списка ничего не выпадает. <b>Исходный часовой пояс</b> в строке не стоит: время строки — в поясе человека, и лента читается подряд. Пояс, в котором событие заведено, назван в карточке — меткой у When, — там, где его и сверяют (S-22, данные уже лежат в <code>DTSTART</code> с <code>TZID</code>). Карточка открывается справа, список остаётся на месте: просмотр десяти событий — десять нажатий, а не двадцать переходов. Блок <b>Source</b> — это S-22: когда коллекцию читали и когда её меняли на сервере, показывается там, где данные уже есть.
 <br><br><b>Previous · Today · Next</b> стоят в полосе перед масштабом и листают его шаг — день, неделю, месяц; это ссылки, они работают и без сценария. <b>New event</b> со стрелкой: в едином виде он спрашивает, в какой календарь писать, как New contact в едином списке.<br><br><b>Day / Week / Month / Range</b> — четыре масштаба одной агенды, а не четыре разных экрана. День — та же лента, один день; его не хватало между неделей и произвольным диапазоном, и без него переключатель врал, что ближайший шаг от «сейчас» — неделя. Месяц собирает дни в сетку, Range оставляет поля дат, которые уже стоят рядом.
 <br><br><b>Календарь показывает события, и только их</b> (решение 11.10.2026): задачи и заметки живут в своих разделах, и флажков «Tasks due» и «Notes» в полосе больше нет. Виды записей смешивают только сквозные экраны — поиск, дубликаты и хронология человека. Одно дежурство в двух календарях стоит двумя строками, каждая со своим календарём, и ничем не помечено: подозрение на дубликат не висит вопросом во время работы. Если две записи мешают, путь — экран дубликатов; если пара найдена по ошибке, она никого не отвлекает. В одну строку «2 sources» их сворачивает только связывание.
-<br><br><b>Событие на несколько дней стоит строкой в каждом своём дне</b> — «Поездка в Казань», 12–14 августа, с «day 1 of 3» и дальше: неделя читается по дням, и видно, что событие одно, а не три. Счёт недели считает его одним событием.<br><br><b>Теги стоят в рейле</b> — как у задач и заметок: фильтр по <code>CATEGORIES</code>, а не только поле Categories на карточке события. Строка альбома несёт метку (слово метки шлёт сервер; в решении 25.12 — «project») и не несёт галки выполнения: альбом собирается, а не делается (задача Carrel 345).</figcaption>
+<br><br><b>Событие на несколько дней стоит строкой в каждом своём дне</b> — «Поездка в Казань», 12–14 августа, с «day 1 of 3» и дальше: неделя читается по дням, и видно, что событие одно, а не три. Счёт недели считает его одним событием.<br><br><b>Теги стоят в рейле</b> — как у задач и заметок: фильтр по <code>CATEGORIES</code>, а не только поле Categories на карточке события. Строка альбома помечена родом — значком у имени и словом «album» в ячейке рода (в агенде — плашкой строки), — и не несёт галки выполнения: альбом собирается, а не делается (задача Carrel 345).</figcaption>
 </figure>
 
 <figure>
@@ -14457,7 +14466,7 @@ Read  2 min ago</div>
         <div class="tc-list">
           <div class="tc-row tc-row--cols">
             <span class="tc-mark" data-tc-colour="#8C6239"></span>
-            <span class="tc-row__title tc-row__name tc-col--name"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span class="tc-row__words">Казань 2026</span> <span class="tc-badge">project</span></span>
+            <span class="tc-row__title tc-row__name tc-col--name"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg><span class="tc-row__words">Казань 2026</span></span>
             <span class="tc-row__excerpt tc-col--detail">12 materials</span>
             <span class="tc-row__cell tc-col--kind">album</span>
             <span class="tc-row__cell tc-col--source">sftpgo · vps · albums</span>
@@ -14469,7 +14478,7 @@ Read  2 min ago</div>
     </div>
   </div>
 </div>
-<figcaption><b>Выдача показывает все пять родов записей их собственным видом,</b> а не одной универсальной строкой: контакт — с аватаром и телефоном, событие — днём, временем и местом, задача — знаком и сроком, заметка — абзацем, файл — именем и размером. Выдача идёт через все дни, поэтому у события впереди день («10 Aug»), а время — рядом с местом; у события на весь день — «all day · ‹место›». Знак задачи здесь не кнопка: отмечают задачу в её списке или карточке, выдача не меняется под рукой. У файла нет отметки: полосы действий над отмеченным у выдачи нет, файл двигают в его папке; на месте отметки — метка коллекции, как у всех строк. Имя контакта — как в карточке (FN). <b>Полоса — одним видом во всех состояниях поиска:</b> слова в двух длинах (полные; на узкой — «13 of 14»), меню «N failed» после них, время обхода прижато вправо; у идущего — Stop справа. Сегменты по родам стоят, когда в выдаче есть строки, — и у остановленного. <b>Подзаголовок говорит о найденном, об источниках — полоса и рейл:</b> сколько спросили — «Sources 14 / 14» рейла, сколько ответили и кто нет — полоса с «1 failed»; повторять это в подзаголовке другими словами — два ответа на один вопрос. Фильтр сверху называет все роды выдачи, включая Albums. <b>Файлы участвуют в поиске</b> — по имени; содержимое документов не индексируется и не будет, потому что Carrel ничего у себя не хранит. Поиск перестаёт быть отдельной страницей с полем ввода: запрос вводится в шапке из любого места, а этот экран — только результаты. Совпадение подсвечено начертанием, а не цветом — цвет в строке зарезервирован за источником. Источник, не ответивший вовремя, помечен в рейле значком, причина — в его подсказке; в полосе опроса — красная «1 failed», её меню называет, что спросили и что ответил сервер, и даёт «Retry» этому источнику (решение 02.10 об отказах, задача 113).<br><br><b>Выдача помечена временем, и её можно собрать заново — кнопкой шапки</b>, как список раздела: «2 min ago» — когда кончился обход, нажатие ищет заново по всем четырнадцати. Своих «answered» и «Search again» у полосы нет — это было бы второе время и вторая дверь к тому же. «Retry» в меню «1 failed» спрашивает <i>одного</i> не ответившего. Человек вернулся к старому запросу через час — шапка говорит «1 h ago» раньше, чем он положится на находки.<br><br><b>Отметки в рейле — те же, что в рейле разделов:</b> ищут по отмеченным коллекциям, снятая отметка убирает коллекцию и из разделов, и выдача собирается заново по оставшимся. Число у строки — сколько нашлось в ней. «Show the source column» Appearance выдачи не касается: строки в ней разных родов и коллекций, источник стоит всегда.<br><br><b>Ни один раздел в рейле не подсвечен, и это не пропуск.</b> Выдача не раздел: она пересекает все сразу, и подсветить один значило бы соврать. Где человек находится, говорят три вещи — запрос остаётся набранным в поле шапки, пока открыта выдача; «Sources · 14 / 14» с числом находок у каждого источника; заголовок «ковал» над списком. Строки «Search» в рейле нет вовсе — <a href="#hints">почему, сказано ниже</a>. <b>Строка о файлах — для человека:</b> ищется только имя, внутрь не заглядывают, — чтобы «ничего не найдено» не прочли как «в файлах этого нет». Почему так (имена и так приходят ответом <code>PROPFIND</code>, а обход папок стоит запроса на папку) — дело сервера, не экрана. Строка альбома несёт метку (слово метки шлёт сервер; в решении 25.12 — «project») и не несёт галки выполнения: альбом собирается, а не делается (задача Carrel 345).</figcaption>
+<figcaption><b>Выдача показывает все пять родов записей их собственным видом,</b> а не одной универсальной строкой: контакт — с аватаром и телефоном, событие — днём, временем и местом, задача — знаком и сроком, заметка — абзацем, файл — именем и размером. Выдача идёт через все дни, поэтому у события впереди день («10 Aug»), а время — рядом с местом; у события на весь день — «all day · ‹место›». Знак задачи здесь не кнопка: отмечают задачу в её списке или карточке, выдача не меняется под рукой. У файла нет отметки: полосы действий над отмеченным у выдачи нет, файл двигают в его папке; на месте отметки — метка коллекции, как у всех строк. Имя контакта — как в карточке (FN). <b>Полоса — одним видом во всех состояниях поиска:</b> слова в двух длинах (полные; на узкой — «13 of 14»), меню «N failed» после них, время обхода прижато вправо; у идущего — Stop справа. Сегменты по родам стоят, когда в выдаче есть строки, — и у остановленного. <b>Подзаголовок говорит о найденном, об источниках — полоса и рейл:</b> сколько спросили — «Sources 14 / 14» рейла, сколько ответили и кто нет — полоса с «1 failed»; повторять это в подзаголовке другими словами — два ответа на один вопрос. Фильтр сверху называет все роды выдачи, включая Albums. <b>Файлы участвуют в поиске</b> — по имени; содержимое документов не индексируется и не будет, потому что Carrel ничего у себя не хранит. Поиск перестаёт быть отдельной страницей с полем ввода: запрос вводится в шапке из любого места, а этот экран — только результаты. Совпадение подсвечено начертанием, а не цветом — цвет в строке зарезервирован за источником. Источник, не ответивший вовремя, помечен в рейле значком, причина — в его подсказке; в полосе опроса — красная «1 failed», её меню называет, что спросили и что ответил сервер, и даёт «Retry» этому источнику (решение 02.10 об отказах, задача 113).<br><br><b>Выдача помечена временем, и её можно собрать заново — кнопкой шапки</b>, как список раздела: «2 min ago» — когда кончился обход, нажатие ищет заново по всем четырнадцати. Своих «answered» и «Search again» у полосы нет — это было бы второе время и вторая дверь к тому же. «Retry» в меню «1 failed» спрашивает <i>одного</i> не ответившего. Человек вернулся к старому запросу через час — шапка говорит «1 h ago» раньше, чем он положится на находки.<br><br><b>Отметки в рейле — те же, что в рейле разделов:</b> ищут по отмеченным коллекциям, снятая отметка убирает коллекцию и из разделов, и выдача собирается заново по оставшимся. Число у строки — сколько нашлось в ней. «Show the source column» Appearance выдачи не касается: строки в ней разных родов и коллекций, источник стоит всегда.<br><br><b>Ни один раздел в рейле не подсвечен, и это не пропуск.</b> Выдача не раздел: она пересекает все сразу, и подсветить один значило бы соврать. Где человек находится, говорят три вещи — запрос остаётся набранным в поле шапки, пока открыта выдача; «Sources · 14 / 14» с числом находок у каждого источника; заголовок «ковал» над списком. Строки «Search» в рейле нет вовсе — <a href="#hints">почему, сказано ниже</a>. <b>Строка о файлах — для человека:</b> ищется только имя, внутрь не заглядывают, — чтобы «ничего не найдено» не прочли как «в файлах этого нет». Почему так (имена и так приходят ответом <code>PROPFIND</code>, а обход папок стоит запроса на папку) — дело сервера, не экрана. Строка альбома помечена родом — значком у имени и словом «album» в ячейке рода (в агенде — плашкой строки), — и не несёт галки выполнения: альбом собирается, а не делается (задача Carrel 345).</figcaption>
 </figure>
 <figure>
 <div class="frame" data-frame="s-find-4" data-screen="/app/search">
@@ -21940,10 +21949,16 @@ dav: HTTP 503: the server is busy</div>
             </div>
             <div class="tc-card">
               <div class="tc-rubric">Link ready until 09:46 <span class="tc-badge is-local" title="Local instance: the link will not open from outside your network">local</span></div>
-              <span class="tc-field__hint">Opens once, for you signed in to Carrel.</span>
-              <div class="tc-line tc-line--normal tc-card__top9">
-                <button class="tc-btn" type="button"><svg viewBox="0 0 24 24"><use href="#i-download"/></svg>Download profile</button>
-                <button class="tc-btn is-danger" type="button">Revoke</button>
+              <div class="tc-card__split">
+                <div data-tc-colour="#FFFDF7" class="tc-card__qr">
+                  <img class="tc-card__qr-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGwAAABsAQMAAAC1qMWOAAAABlBMVEX//fcAAADqtqjxAAAAwUlEQVR42qWTsW1FMQwDz0F6eoO3/1h/A3qCS5EgwK8COeoE+QCJNOEfFTWticrH+/Cvdq1N4LDWnrKRc0AiUxaAZw8ev7fhtW/Ys2DxvDhryH4ibOBBWCP2xyjofGfAxJgSp2xsLASmbKIqWjJlTROwOL83UYp2zhbaNNKxVpHgt9RDtmBL6cW9TYAyzu8vTzv3V8XWZurvB2vtnLA58+xH2PuBnE4zCCCbdN2w58DZJ+P/DEktam90Tmxy6e9VfQFbsnKSXbiN/QAAAABJRU5ErkJggg==" width="104" height="104" alt="QR">
+                </div>
+                <div class="tc-stack tc-stack--normal tc-card__qr-side">
+                  <span class="tc-dim tc-dim--t11-5 tc-dim--wrap">Scan it with the iPhone camera: the profile downloads at once.</span>
+                  <span class="tc-dim tc-dim--t11-5 tc-dim--wrap">Opens once, for you signed in to Carrel.</span>
+                  <button class="tc-btn tc-btn--self-start" type="button"><svg viewBox="0 0 24 24"><use href="#i-download"/></svg>Download profile</button>
+                  <button class="tc-btn is-danger tc-btn--self-start" type="button">Revoke</button>
+                </div>
               </div>
             </div>
           </div>
@@ -21952,7 +21967,7 @@ dav: HTTP 503: the server is busy</div>
     </div>
   </div>
 </div>
-<figcaption>Опасность названа словами и стоит рядом с кнопкой, а не в конце страницы: профиль Apple — это файл с паролями, и человек должен узнать об этом до того, как перешлёт его себе в мессенджер. Время у ссылки — не украшение: ссылка одноразовая, живёт пять минут и открывается только тому, кто вошёл в Carrel на этом устройстве, — копировать её некуда, поэтому и «Copy» у неё нет. Профиль выдаётся внутри общего окна разблокировки (<a href="#reveal">ниже</a>), своего поля пароля у экрана нет. <b>Выбор — по аккаунту целиком:</b> профиль берёт аккаунт, отдельную коллекцию из него не вынуть, поэтому галочка стоит у строки аккаунта, а логин — в её заголовке.</figcaption>
+<figcaption>Опасность названа словами и стоит рядом с кнопкой, а не в конце страницы: профиль Apple — это файл с паролями, и человек должен узнать об этом до того, как перешлёт его себе в мессенджер. Время у ссылки — не украшение: ссылка одноразовая, живёт пять минут и открывается только тому, кто вошёл в Carrel на этом устройстве, — копировать её некуда, поэтому и «Copy» у неё нет. Профиль выдаётся внутри общего окна разблокировки (<a href="#reveal">ниже</a>), своего поля пароля у экрана нет. <b>Выбор — по аккаунту целиком:</b> профиль берёт аккаунт, отдельную коллекцию из него не вынуть, поэтому галочка стоит у строки аккаунта, а логин — в её заголовке. Код в карточке выданной ссылки — как на Android: камера iPhone открывает ссылку, и файл профиля скачивается сразу, без входа в Carrel на телефоне (решение владельца 30.12.2026). Слова подписи под кодом шлёт сервер — за кадром.</figcaption>
 </figure>
 
 <figure>
@@ -22100,11 +22115,11 @@ dav: HTTP 503: the server is busy</div>
                 </div>
                 <div class="tc-stack tc-stack--normal tc-card__qr-side">
                   <span class="tc-dim tc-dim--t11-5 tc-dim--wrap">Address and login are in the code.</span>
-                  <button class="tc-btn is-sm" type="button">Open in DAVx5</button>
+                  <button class="tc-btn is-sm tc-btn--self-start" type="button">Open in DAVx5</button>
+                  <div class="tc-field tc-field--w100"><label>Password</label>
+                    <span class="tc-line tc-line--normal"><input class="tc-in is-mono tc-in--fill" type="text" value="z3-brick-lamp-9f2" aria-label="Password" readonly><button class="tc-btn is-sm" type="button">Copy</button></span></div>
                 </div>
               </div>
-              <div class="tc-field tc-field--w100 tc-card__top9"><label>Password</label>
-                <span class="tc-line tc-line--normal"><input class="tc-in is-mono tc-in--fill" type="text" value="z3-brick-lamp-9f2" aria-label="Password" readonly><button class="tc-btn is-sm" type="button">Copy</button></span></div>
             </div>
             <div class="tc-card">
               <div class="tc-rubric">radicale · vps · mix</div>
@@ -22114,11 +22129,11 @@ dav: HTTP 503: the server is busy</div>
                 </div>
                 <div class="tc-stack tc-stack--normal tc-card__qr-side">
                   <span class="tc-dim tc-dim--t11-5 tc-dim--wrap">Address and login are in the code.</span>
-                  <button class="tc-btn is-sm" type="button">Open in DAVx5</button>
+                  <button class="tc-btn is-sm tc-btn--self-start" type="button">Open in DAVx5</button>
+                  <div class="tc-field tc-field--w100"><label>Password</label>
+                    <span class="tc-line tc-line--normal"><input class="tc-in is-mono tc-in--fill" type="text" value="q7-otter-fern-41c" aria-label="Password" readonly><button class="tc-btn is-sm" type="button">Copy</button></span></div>
                 </div>
               </div>
-              <div class="tc-field tc-field--w100 tc-card__top9"><label>Password</label>
-                <span class="tc-line tc-line--normal"><input class="tc-in is-mono tc-in--fill" type="text" value="q7-otter-fern-41c" aria-label="Password" readonly><button class="tc-btn is-sm" type="button">Copy</button></span></div>
             </div>
           </div>
         </div>

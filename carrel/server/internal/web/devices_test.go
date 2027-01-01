@@ -131,6 +131,33 @@ func TestProfileLinkOpensOnce(t *testing.T) {
 	}
 }
 
+// Typecase's note 298 (s-plan-1): the card of the issued link carries the
+// code of the link as a picture from the server and the caption beside it —
+// both the server's words.
+func TestProfileLinkCarriesItsCodeAndCaption(t *testing.T) {
+	f, _ := deviceFixture(t)
+	unlock(t, f)
+	got := decode[view.DevicesPage](t, f.h.do(postForm("/app/settings/devices?tab=apple&op=profile", f.sess, url.Values{})))
+	if got.Link == nil {
+		t.Fatal("no link card after Generate profile")
+	}
+	img, ok := strings.CutPrefix(got.Link.QR, "data:image/png;base64,")
+	if !ok {
+		t.Fatalf("link code = %.60q, want a PNG data URI", got.Link.QR)
+	}
+	raw, err := base64.StdEncoding.DecodeString(img)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pic, err := png.Decode(bytes.NewReader(raw))
+	if err != nil || pic.Bounds().Dx() < 100 || pic.Bounds().Dx() != pic.Bounds().Dy() {
+		t.Fatalf("link code image: %v %v", pic, err)
+	}
+	if want := frameSaid(frameCodeLine, mockupFrame(t, "s-plan-1")); len(want) != 2 || string(got.Link.Caption) != want[0] || string(got.Link.Hint) != want[1] {
+		t.Errorf("link words = %q · %q, want %q", got.Link.Caption, got.Link.Hint, want)
+	}
+}
+
 // profileLinkOf is the download address of the page's link card.
 func profileLinkOf(t *testing.T, p view.DevicesPage) string {
 	t.Helper()

@@ -192,16 +192,13 @@ type AgendaRow struct {
 	Target string `json:"target,omitempty"`
 	// Page — страница записи, когда Href ведёт в панель списка (?open=):
 	// туда строка ведёт, где панели на этой ширине нет (задача Typecase 290)
-	Page    string `json:"page,omitempty"`
-	UID     string `json:"uid"`
-	Colour  Colour `json:"colour"`
-	Stamp   Stamp  `json:"stamp"`
-	Time    Text   `json:"time"` // «10:00» или «all day»
-	Summary Text   `json:"summary"`
-	// TitleBadge — метка после имени: у альбома (s-agenda-1; запись
-	// Typecase 296), слово метки шлёт сервер; nil — метки нет
-	TitleBadge *Badge `json:"titleBadge"`
-	Location   Text   `json:"location"`
+	Page     string `json:"page,omitempty"`
+	UID      string `json:"uid"`
+	Colour   Colour `json:"colour"`
+	Stamp    Stamp  `json:"stamp"`
+	Time     Text   `json:"time"` // «10:00» или «all day»
+	Summary  Text   `json:"summary"`
+	Location Text   `json:"location"`
 	// Badges — по важности: «Due» задачи, «Cancelled» отменённого
 	// вхождения, «tentative» (тревога) и «cancelled» статуса, «linked ×2»,
 	// «4 attendees» (участники с организатором), «repeats weekly»; строка

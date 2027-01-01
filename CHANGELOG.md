@@ -18,6 +18,13 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.61 — 2027-01-01
+
+**both** — The mockup moves to Typecase `7153a12` (notes 297–299): an album's row tells its kind by its icon and the word «album», not by a badge at the name; the link card on the Apple tab of «New device» shows the same QR code as Android, with the caption and the picture the server sends; the live layer marks a changed screen itself.
+
+- The profile link's card carries `Caption` and `QR`; on Android the password field stands under «Open in DAVx5» in the code's column.
+- Not yet: the profile link still asks for a sign-in when a phone opens it — the one-time link of S-23 is the next step.
+
 ## v0.6.60 — 2027-01-01
 
 **both** — The mockup moves to Typecase `4241b91` (notes 293–296): several records can be ticked in the lists of contacts, events, tasks and notes and acted on at once; an album's row has its own «⋯», the list of albums prints on paper, and an album shows its mark in the timeline, in search and in «Related to».

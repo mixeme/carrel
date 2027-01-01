@@ -352,9 +352,10 @@ func TestAlbumRowMenuAndPaper(t *testing.T) {
 	}
 }
 
-// The album's mark in the lists of other kinds (Typecase's note 296; task
-// 345): the search, the person's timeline and the card's «Related to» carry
-// the album's row with the badge after its name and without a task's tick.
+// The album's row in the lists of other kinds (Typecase's notes 296 and
+// 297; task 345): the search, the person's timeline and the card's «Related
+// to» carry the album's row without a task's tick and without a badge after
+// its name — the wire has no titleBadge field at all (note 297).
 func TestAlbumMarkInLists(t *testing.T) {
 	app := albumFixtureApp(t, true)
 	// Search: «Друзья» found among the albums, in a group of its own.
@@ -364,7 +365,11 @@ func TestAlbumMarkInLists(t *testing.T) {
 		t.Fatal("the search asked nobody")
 	}
 	waitPoll(t, app.h, app.sess, first.Poll.TaskID, nil)
-	search := decode[view.SearchPage](t, app.h.do(get(at, app.sess)))
+	searchRec := app.h.do(get(at, app.sess))
+	search := decode[view.SearchPage](t, searchRec)
+	if strings.Contains(searchRec.Body.String(), "titleBadge") {
+		t.Errorf("the search carries a name badge (note 297): %s", searchRec.Body.String())
+	}
 	var albumRow *view.FindRow
 	for i := range search.Results {
 		if search.Results[i].Album {
@@ -374,9 +379,6 @@ func TestAlbumMarkInLists(t *testing.T) {
 	}
 	if albumRow == nil {
 		t.Fatalf("no album row in the search: %+v", search.Results)
-	}
-	if albumRow.TitleBadge == nil || string(albumRow.TitleBadge.Label) != "project" {
-		t.Errorf("album row badge = %+v, want project", albumRow.TitleBadge)
 	}
 	if albumRow.Done || albumRow.Progress != "" {
 		t.Errorf("album row carries a task's tick: %+v", albumRow)
@@ -401,7 +403,11 @@ func TestAlbumMarkInLists(t *testing.T) {
 		t.Fatal("the timeline gathered nothing")
 	}
 	waitPoll(t, app.h, app.sess, tlFirst.Poll.TaskID, nil)
-	tl := decode[view.ContactTimelinePage](t, app.h.do(get(card+"/timeline", app.sess)))
+	tlRec := app.h.do(get(card+"/timeline", app.sess))
+	tl := decode[view.ContactTimelinePage](t, tlRec)
+	if strings.Contains(tlRec.Body.String(), "titleBadge") {
+		t.Errorf("the timeline carries a name badge (note 297): %s", tlRec.Body.String())
+	}
 	found := false
 	for _, g := range tl.Groups {
 		for _, r := range g.Rows {
@@ -409,9 +415,6 @@ func TestAlbumMarkInLists(t *testing.T) {
 				continue
 			}
 			found = true
-			if r.TitleBadge == nil || string(r.TitleBadge.Label) != "project" {
-				t.Errorf("timeline album badge = %+v, want project", r.TitleBadge)
-			}
 			if string(r.Why) != "15 materials" {
 				t.Errorf("timeline album Why = %q, want 15 materials", r.Why)
 			}
@@ -435,15 +438,15 @@ func TestAlbumMarkInLists(t *testing.T) {
 		t.Fatalf("GET %s: %d %s", taskCard, rec.Code, rec.Body.String())
 	}
 	tp := decode[view.TaskPage](t, rec)
+	if strings.Contains(rec.Body.String(), "titleBadge") {
+		t.Errorf("«Related to» carries a name badge (note 297): %s", rec.Body.String())
+	}
 	found = false
 	for _, r := range tp.Related {
 		if !r.Album {
 			continue
 		}
 		found = true
-		if r.TitleBadge == nil || string(r.TitleBadge.Label) != "project" {
-			t.Errorf("related album badge = %+v, want project", r.TitleBadge)
-		}
 	}
 	if !found {
 		t.Errorf("no album in Related to: %+v", tp.Related)

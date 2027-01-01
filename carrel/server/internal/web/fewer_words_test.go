@@ -15,8 +15,11 @@ import (
 
 var (
 	frameFieldHint = regexp.MustCompile(`(?s)<span class="tc-field__hint[^"]*">(.*?)</span>`)
-	frameAside     = regexp.MustCompile(`(?s)<span class="tc-msg__aside">(.*?)</span>\s*</div>`)
-	frameModeMsg   = regexp.MustCompile(`(?s)<div class="tc-msg tc-grow tc-msg--flush-above-tight[^"]*">(.*?)</div>`)
+	// frameCodeLine is the lines beside the code of an issued link
+	// (s-plan-1; note 298): the caption and the hint.
+	frameCodeLine = regexp.MustCompile(`(?s)<span class="tc-dim tc-dim--t11-5 tc-dim--wrap">(.*?)</span>`)
+	frameAside    = regexp.MustCompile(`(?s)<span class="tc-msg__aside">(.*?)</span>\s*</div>`)
+	frameModeMsg  = regexp.MustCompile(`(?s)<div class="tc-msg tc-grow tc-msg--flush-above-tight[^"]*">(.*?)</div>`)
 	// frameText puts a space where a tag closed: «<b>two steps</b>.».
 	frameBeforeMark = regexp.MustCompile(` ([.,:;])`)
 )
@@ -71,8 +74,10 @@ func TestTheProfileSaysWhatTheFrameSays(t *testing.T) {
 	if issued.Link == nil {
 		t.Fatal("no link card after Generate profile")
 	}
-	if want := frameSaid(frameFieldHint, frame1); len(want) != 1 || issued.Link.Hint != text(want[0]) {
-		t.Errorf("s-plan-1 link hint = %q, want %q", issued.Link.Hint, want)
+	// Beside the code stand the caption and the hint (note 298): both are
+	// the server's words, cut out of the frame.
+	if want := frameSaid(frameCodeLine, frame1); len(want) != 2 || issued.Link.Caption != text(want[0]) || issued.Link.Hint != text(want[1]) {
+		t.Errorf("s-plan-1 link words = %q · %q, want %q", issued.Link.Caption, issued.Link.Hint, want)
 	}
 }
 

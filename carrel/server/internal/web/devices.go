@@ -115,7 +115,7 @@ func qrImage(text string) string {
 // unlock window (S-10.7) and every showing is journaled; outside it there
 // are dots and Show, which opens the same sheet over this page. Apple has
 // no password of its own: the profile is issued inside the window.
-func (s *Server) devicesPage(sess *session.Session, tab view.DeviceTab, notices ...view.Notice) view.DevicesPage {
+func (s *Server) devicesPage(r *http.Request, sess *session.Session, tab view.DeviceTab, notices ...view.Notice) view.DevicesPage {
 	blob := s.catalogOf(nil, sess)
 	key, live := sess.DataKey()
 	unlocked := live && sess.UnlockUntil(s.now()) != nil
@@ -252,7 +252,7 @@ func (s *Server) devicesPage(sess *session.Session, tab view.DeviceTab, notices 
 			page.Note = "Asks for your Carrel password first." // s-plan-6
 		}
 		page.Actions = append(page.Actions, gen)
-		page.Link = s.profileLink(sess, tab)
+		page.Link = s.profileLink(r, sess, tab)
 	case view.TabAndroid:
 		page.Warning = view.Notice{Role: view.NoticeInfo, Body: scanCodesNote}
 	case view.TabThunderbird:
@@ -278,7 +278,7 @@ func (s *Server) passwordRefusedOf(sess *session.Session, blob sealed.Blob, conn
 // profileLink is the card of the link last issued while it is still to be
 // followed (s-plan-1, Нс40): after a reload too, gone once it is followed,
 // revoked or out of time.
-func (s *Server) profileLink(sess *session.Session, tab view.DeviceTab) *view.DeviceLink {
+func (s *Server) profileLink(r *http.Request, sess *session.Session, tab view.DeviceTab) *view.DeviceLink {
 	token := string(sess.Draft(session.DraftProfileLink))
 	if token == "" {
 		return nil
@@ -288,12 +288,18 @@ func (s *Server) profileLink(sess *session.Session, tab view.DeviceTab) *view.De
 		sess.SetDraft(session.DraftProfileLink, nil)
 		return nil
 	}
+	// The code is the picture of the link itself, absolute so a phone
+	// camera can open it (s-plan-1; Typecase's note 298), and the caption
+	// beside it is the server's words.
+	download := s.postQuery("/app/settings/devices/profile", url.Values{"t": {token}})
 	return &view.DeviceLink{
-		Title: text("Link ready until " + s.timeFor(sess).clock(expires)),
-		Local: s.instanceLocal(),
-		Hint:  "Opens once, for you signed in to Carrel.",
+		Title:   text("Link ready until " + s.timeFor(sess).clock(expires)),
+		Local:   s.instanceLocal(),
+		Caption: profileCodeCaption,
+		QR:      qrImage(s.publicOrigin(r) + download),
+		Hint:    "Opens once, for you signed in to Carrel.",
 		Actions: []view.Action{
-			{ID: "device.profile.download", Label: "Download profile", Icon: "i-download", Href: s.postQuery("/app/settings/devices/profile", url.Values{"t": {token}}), Method: "GET", Enabled: true},
+			{ID: "device.profile.download", Label: "Download profile", Icon: "i-download", Href: download, Method: "GET", Enabled: true},
 			{ID: "device.profile.revoke", Label: "Revoke", Href: s.postQuery("/app/settings/devices", url.Values{"tab": {string(tab)}, "op": {"revoke"}}), Method: "POST", Enabled: true, Danger: true},
 		},
 	}
@@ -305,7 +311,7 @@ func (s *Server) getSettingsDevices(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	s.writePage(w, r, http.StatusOK, s.devicesPage(sess, deviceTab(r)))
+	s.writePage(w, r, http.StatusOK, s.devicesPage(r, sess, deviceTab(r)))
 }
 
 // postSettingsDevices takes op=exclude or include with account=, or
@@ -338,10 +344,10 @@ func (s *Server) postSettingsDevices(w http.ResponseWriter, r *http.Request) {
 	case "revoke":
 		_ = s.users.RevokeDeviceProfiles(sess.AccountID())
 		sess.SetDraft(session.DraftProfileLink, nil)
-		s.writePage(w, r, http.StatusOK, s.devicesPage(sess, tab, view.Notice{Role: view.NoticeInfo, Title: "Profile links revoked", Body: "No link issued before this one opens any more."}))
+		s.writePage(w, r, http.StatusOK, s.devicesPage(r, sess, tab, view.Notice{Role: view.NoticeInfo, Title: "Profile links revoked", Body: "No link issued before this one opens any more."}))
 	case "profile":
 		if sess.UnlockUntil(s.now()) == nil {
-			s.writePage(w, r, http.StatusOK, s.devicesPage(sess, tab, view.Notice{
+			s.writePage(w, r, http.StatusOK, s.devicesPage(r, sess, tab, view.Notice{
 				Role: view.NoticeAlert, Title: "Confirm your password first",
 				Body:    "The profile hands out the credentials of every included account, so it is issued only inside the unlock window.",
 				Actions: []view.Action{{ID: "settings.unlock", Label: "Confirm password", Href: s.unlockHref(unlockProfile, "/app/settings/devices?tab="+string(tab)), Method: "GET", Enabled: true}},
@@ -350,7 +356,7 @@ func (s *Server) postSettingsDevices(w http.ResponseWriter, r *http.Request) {
 		}
 		token, _, err := s.users.IssueDeviceProfile(sess.AccountID(), profileAccountIDs(s.catalogOf(r.Context(), sess)))
 		if errors.Is(err, user.ErrNothingToIssue) {
-			s.writePage(w, r, http.StatusOK, s.devicesPage(sess, tab, view.Notice{Role: view.NoticeAlert, Title: "Nothing to put in a profile", Body: "No included account has calendars or address books."}))
+			s.writePage(w, r, http.StatusOK, s.devicesPage(r, sess, tab, view.Notice{Role: view.NoticeAlert, Title: "Nothing to put in a profile", Body: "No included account has calendars or address books."}))
 			return
 		}
 		if err != nil {
@@ -360,7 +366,7 @@ func (s *Server) postSettingsDevices(w http.ResponseWriter, r *http.Request) {
 		// The card is the page's while the link lives (Нс40): a reload
 		// keeps it.
 		sess.SetDraft(session.DraftProfileLink, []byte(token))
-		s.writePage(w, r, http.StatusOK, s.devicesPage(sess, tab))
+		s.writePage(w, r, http.StatusOK, s.devicesPage(r, sess, tab))
 	default:
 		s.redirect(w, r, "/app/settings/devices?tab="+string(tab))
 	}
@@ -530,5 +536,9 @@ func newUUID() (string, error) {
 // thunderbirdNote is the message of Thunderbird's tab (s-plan-4).
 // scanCodesNote stands over the codes for DAVx5 (s-plan-2).
 const scanCodesNote = "Scan each code with the phone: DAVx5 fills in the address and the login, and asks for the password shown under the code."
+
+// profileCodeCaption stands beside the code of the issued link on the Apple
+// tab (s-plan-1; Typecase's note 298): the words are the server's.
+const profileCodeCaption = "Scan it with the iPhone camera: the profile downloads at once."
 
 const thunderbirdNote = "Paste a CalDAV URL into Thunderbird Calendar, a CardDAV URL into Address Book, with the login and the password from the account row. No import file is needed."

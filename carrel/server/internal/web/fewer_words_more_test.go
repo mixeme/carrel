@@ -83,6 +83,7 @@ func TestTheFewerWordsStandInTheirFrames(t *testing.T) {
 		{"s-dup-6", "Nothing is loaded yet. " + dupNotLoadedNote},
 		{"s-io-19", runsText(importSilent("nextcloud · Контакты did not answer", view.KindContact)) + " Try again"},
 		{"s-plan-2", scanCodesNote},
+		{"s-plan-1", profileCodeCaption},
 		{"s-files-17", fileGoneTitle + " " + fileGoneBody},
 		{"s-find-8", tooManySearches},
 		{"s-backup-1", verifiedHint},

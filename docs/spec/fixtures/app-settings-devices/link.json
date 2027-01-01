@@ -366,8 +366,10 @@
         "method": "POST"
       }
     ],
+    "caption": "Scan it with the iPhone camera: the profile downloads at once.",
     "hint": "Opens once, for you signed in to Carrel.",
     "local": true,
+    "qr": "data:image/png;base64,code",
     "title": "Link ready until 17:09"
   },
   "look": {
