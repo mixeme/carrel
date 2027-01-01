@@ -1,0 +1,2590 @@
+{
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-move",
+      "id": "notes.move",
+      "label": "Move",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Moving several records comes in the next step.",
+      "submits": true,
+      "value": "move"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-dup",
+      "id": "notes.copy",
+      "label": "Copy",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Copying several records comes in the next step.",
+      "submits": true,
+      "value": "copy"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-grid",
+      "id": "notes.album",
+      "label": "Add to album",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Adding records to an album comes in the next step.",
+      "submits": true,
+      "value": "album"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "icon": "i-export",
+      "id": "notes.export",
+      "label": "Export .md",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "submits": true,
+      "value": "export"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-link",
+      "id": "notes.publish",
+      "label": "Publish a link",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Publishing several records comes in the next step.",
+      "submits": true,
+      "value": "publish"
+    },
+    {
+      "csrf": "csrf",
+      "danger": true,
+      "enabled": true,
+      "icon": "i-trash",
+      "id": "notes.delete",
+      "label": "Delete",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "submits": true,
+      "value": "delete"
+    }
+  ],
+  "back": null,
+  "bar": {
+    "actions": [
+      {
+        "arrow": [
+          {
+            "aside": "last used",
+            "colour": "#4a6b52",
+            "enabled": true,
+            "href": "/app/notes/a-nc-home/zapisi/new",
+            "id": "record.new",
+            "label": "Записи",
+            "method": "GET",
+            "on": true
+          },
+          {
+            "colour": "#6b4e7a",
+            "enabled": true,
+            "href": "/app/notes/a-nc-home/dnevnik/new",
+            "id": "record.new",
+            "label": "Дневник",
+            "method": "GET"
+          }
+        ],
+        "enabled": true,
+        "href": "/app/notes/a-nc-home/zapisi/new",
+        "icon": "i-plus",
+        "id": "record.new",
+        "label": "New note",
+        "method": "GET",
+        "primary": true
+      },
+      {
+        "enabled": true,
+        "href": "/app/notes/import",
+        "icon": "i-import",
+        "id": "collection.import",
+        "label": "Import",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/notes/export",
+        "icon": "i-export",
+        "id": "collection.export",
+        "label": "Export",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/notes?print=1",
+        "icon": "i-print",
+        "id": "list.print",
+        "label": "Print",
+        "method": "GET"
+      }
+    ],
+    "columns": {
+      "form": {
+        "action": "/app/notes/columns?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+        "actions": [
+          {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/notes/columns?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+            "id": "columns.apply",
+            "label": "Apply",
+            "method": "POST",
+            "primary": true
+          },
+          {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/notes/columns?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+            "id": "columns.default",
+            "label": "Reset to defaults",
+            "method": "POST"
+          }
+        ],
+        "errors": [],
+        "method": "POST",
+        "sets": [
+          {
+            "legend": "",
+            "rows": [
+              {
+                "add": null,
+                "error": "",
+                "extra": null,
+                "hint": "",
+                "kind": "hidden",
+                "label": "",
+                "name": "_csrf",
+                "options": [],
+                "readOnly": false,
+                "required": false,
+                "value": "csrf"
+              }
+            ],
+            "unfold": null
+          }
+        ]
+      },
+      "icon": "i-cols",
+      "items": [
+        {
+          "aside": "always",
+          "fixed": true,
+          "id": "title",
+          "label": "Title",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "excerpt",
+          "label": "Excerpt",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "date",
+          "label": "Date",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "source",
+          "label": "Source",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "tags",
+          "label": "Tags",
+          "on": false
+        },
+        {
+          "fixed": false,
+          "id": "changed",
+          "label": "Changed",
+          "on": false
+        }
+      ],
+      "label": "Columns"
+    },
+    "compact": null,
+    "drop": {
+      "accept": [
+        ".md",
+        ".zip",
+        ".ics"
+      ],
+      "action": {
+        "csrf": "csrf",
+        "enabled": true,
+        "file": "file",
+        "href": "/app/notes/import",
+        "id": "import.drop",
+        "label": "Import",
+        "method": "POST"
+      },
+      "elsewhere": [
+        {
+          "ext": ".vcf",
+          "says": [
+            {
+              "text": "Contacts take this one"
+            }
+          ]
+        }
+      ],
+      "lead": "Drop to import",
+      "line": [
+        {
+          "mark": "mono",
+          "text": ".md"
+        },
+        {
+          "text": " files, a "
+        },
+        {
+          "mark": "mono",
+          "text": ".zip"
+        },
+        {
+          "text": " or an "
+        },
+        {
+          "mark": "mono",
+          "text": ".ics"
+        },
+        {
+          "text": " file — where it goes is asked next"
+        }
+      ],
+      "many": true,
+      "note": "The preview opens first: nothing is written until it has been read",
+      "refused": [
+        {
+          "text": "Only "
+        },
+        {
+          "mark": "mono",
+          "text": ".md"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "mark": "mono",
+          "text": ".zip"
+        },
+        {
+          "text": " or "
+        },
+        {
+          "mark": "mono",
+          "text": ".ics"
+        },
+        {
+          "text": " files are imported here"
+        }
+      ]
+    },
+    "filter": "",
+    "filterForm": {
+      "action": "/app/notes",
+      "actions": [],
+      "errors": [],
+      "method": "GET",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "task",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "t-task"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "text",
+              "label": "Filter",
+              "name": "filter",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "unfold": null
+        }
+      ]
+    },
+    "loaded": 17,
+    "range": null,
+    "segments": [
+      {
+        "enabled": true,
+        "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026sort=newest",
+        "id": "sort.newest",
+        "label": "Newest",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "enabled": true,
+        "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026sort=oldest",
+        "id": "sort.oldest",
+        "label": "Oldest",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026sort=title",
+        "id": "sort.title",
+        "label": "Title",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026sort=changed",
+        "id": "sort.changed",
+        "label": "Recently changed",
+        "method": "GET"
+      }
+    ],
+    "selected": 0,
+    "total": null
+  },
+  "details": {
+    "actions": [
+      {
+        "enabled": true,
+        "href": "/app/notes/linked/5c81-77aa-0d64/copies",
+        "id": "record.edit",
+        "label": "Edit",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64",
+        "icon": "i-expand",
+        "id": "record.open",
+        "label": "Open the note page",
+        "method": "GET"
+      }
+    ],
+    "attach": [
+      {
+        "actions": [],
+        "from": {
+          "colour": "#4a6b52",
+          "name": "Записи"
+        },
+        "href": "/app/attach/a-nc-home/zapisi/5c81-77aa-0d64/0",
+        "inline": true,
+        "name": "2026-08-10-sync-board.png",
+        "size": "412 KB",
+        "state": "ok",
+        "type": "image/png"
+      },
+      {
+        "actions": [],
+        "from": {
+          "colour": "#4a6b52",
+          "name": "Записи"
+        },
+        "href": "/app/files/a-sftp-vps/sftpgo/Documents/carrel/attachments/2026-08/%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D1%8C-%D0%B2%D1%81%D1%82%D1%80%D0%B5%D1%87%D0%B8.m4a",
+        "inline": false,
+        "name": "запись-встречи.m4a",
+        "place": "sftpgo · vps / Documents / carrel",
+        "size": "24 MB",
+        "state": "ok",
+        "type": "audio/mp4"
+      }
+    ],
+    "attendees": [],
+    "avatar": null,
+    "body": "",
+    "books": [
+      {
+        "colour": "#4a6b52",
+        "from": null,
+        "href": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64",
+        "label": "nextcloud · Записи",
+        "mono": false,
+        "value": ""
+      },
+      {
+        "colour": "#6b4e7a",
+        "from": null,
+        "href": "/app/notes/a-nc-home/dnevnik/9e31-40b7-c012",
+        "label": "nextcloud · Дневник",
+        "mono": false,
+        "value": "Text, tags differ"
+      }
+    ],
+    "close": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+    "date": "10 August 2026, 11:05",
+    "deleteNote": "",
+    "fields": [
+      {
+        "from": {
+          "colour": "#4a6b52",
+          "name": "Записи"
+        },
+        "href": "",
+        "label": "Tags",
+        "mono": false,
+        "tags": [
+          {
+            "href": "/app/notes/a-nc-home/zapisi?tag=%D0%B2%D1%81%D1%82%D1%80%D0%B5%D1%87%D0%B8",
+            "label": "встречи",
+            "on": false
+          },
+          {
+            "href": "/app/notes/a-nc-home/zapisi?tag=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7",
+            "label": "релиз",
+            "on": false
+          }
+        ],
+        "value": ""
+      }
+    ],
+    "foreign": [],
+    "foreignShow": null,
+    "late": "",
+    "linkedRecord": true,
+    "menu": [
+      {
+        "enabled": true,
+        "href": "/app/notes/linked/5c81-77aa-0d64?print=1",
+        "icon": "i-print",
+        "id": "record.print",
+        "label": "Print",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "duplicates.open",
+        "label": "Open in Duplicates",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/duplicates/decide?do=unlink",
+        "icon": "i-link",
+        "id": "duplicates.unlink",
+        "label": "Unlink",
+        "method": "POST",
+        "name": "group",
+        "separator": true,
+        "value": "g-vstrecha"
+      }
+    ],
+    "preview": null,
+    "related": [
+      {
+        "colour": "",
+        "from": {
+          "colour": "#4a6b52",
+          "name": "Записи"
+        },
+        "href": "",
+        "kind": "event",
+        "stamp": "",
+        "title": "Синк-ап по релизу",
+        "titleBadge": null,
+        "when": "10 Aug",
+        "why": "Related to · in another collection"
+      },
+      {
+        "colour": "",
+        "from": {
+          "colour": "#4a6b52",
+          "name": "Записи"
+        },
+        "href": "",
+        "kind": "task",
+        "stamp": "",
+        "title": "Дописать раздел про кэш",
+        "titleBadge": null,
+        "when": "14 Aug",
+        "why": "Related to · in another collection"
+      }
+    ],
+    "rendered": [
+      {
+        "checked": false,
+        "children": [],
+        "href": "",
+        "kind": "para",
+        "level": 0,
+        "text": "Договорились заморозить ветку в среду."
+      },
+      {
+        "checked": false,
+        "children": [],
+        "href": "",
+        "kind": "para",
+        "level": 0,
+        "text": "Письмо пользователям пишет Анна, черновик к вечеру вторника. Виктор проверяет миграцию на копии базы — если не успевает, переносим на следующий спринт."
+      },
+      {
+        "checked": false,
+        "children": [],
+        "href": "",
+        "kind": "heading",
+        "level": 2,
+        "text": "Что делаем"
+      },
+      {
+        "checked": false,
+        "children": [
+          {
+            "checked": false,
+            "children": [],
+            "href": "",
+            "kind": "task",
+            "level": 0,
+            "text": "проверить changelog"
+          },
+          {
+            "checked": true,
+            "children": [],
+            "href": "",
+            "kind": "task",
+            "level": 0,
+            "text": "попросить у Артёма скриншоты"
+          }
+        ],
+        "href": "",
+        "kind": "list",
+        "level": 0,
+        "text": ""
+      },
+      {
+        "checked": false,
+        "children": [],
+        "href": "",
+        "kind": "para",
+        "level": 0,
+        "text": "Перенос старых вложений в новую папку — Виктор посмотрит, сколько их вообще, и скажет в четверг."
+      }
+    ],
+    "source": {
+      "changed": "",
+      "colour": "",
+      "compared": "",
+      "lastRead": "",
+      "objects": null,
+      "path": "",
+      "readOnly": false,
+      "stamp": "",
+      "uid": ""
+    },
+    "subtitle": "in 2 notebooks · text from",
+    "textFrom": {
+      "colour": "#4a6b52",
+      "name": "Записи"
+    },
+    "title": "Заметка со встречи 10.08"
+  },
+  "empty": null,
+  "groups": [
+    {
+      "count": 3,
+      "rows": [
+        {
+          "badges": [
+            {
+              "label": "linked ×2",
+              "role": "linked"
+            }
+          ],
+          "changed": "10 Aug 11:05",
+          "colour": "#4a6b52",
+          "date": "10 Aug",
+          "excerpt": "Договорились заморозить ветку в среду.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F5c81-77aa-0d64\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=5c81-77aa-0d64",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=5c81-77aa-0d64",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64/delete?etag=e45",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": true,
+          "page": "/app/notes/a-nc-home/zapisi/5c81-77aa-0d64",
+          "selected": true,
+          "sources": [
+            "nextcloud · Записи",
+            "nextcloud · Дневник"
+          ],
+          "stamp": "2 sources",
+          "state": "linked",
+          "tags": [
+            {
+              "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026tag=%D0%B2%D1%81%D1%82%D1%80%D0%B5%D1%87%D0%B8\u0026task=t-task",
+              "label": "встречи",
+              "on": false,
+              "plain": true
+            },
+            {
+              "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026tag=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7\u0026task=t-task",
+              "label": "релиз",
+              "on": false,
+              "plain": true
+            }
+          ],
+          "target": "details",
+          "title": "Заметка со встречи 10.08",
+          "uid": "5c81-77aa-0d64"
+        },
+        {
+          "badges": [
+            {
+              "label": "linked ×2",
+              "role": "linked"
+            }
+          ],
+          "changed": "8 Aug 22:00",
+          "colour": "#4a6b52",
+          "date": "8 Aug",
+          "excerpt": "Кляйн, глава 5; статья Шапиро 2011; демка automerge — посмотреть, как они решают конфликт двух правок одного поля.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d92-13ef-b408\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d92-13ef-b408",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d92-13ef-b408/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d92-13ef-b408/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d92-13ef-b408/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d92-13ef-b408",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d92-13ef-b408",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d92-13ef-b408/delete?etag=e25",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d92-13ef-b408",
+          "selected": true,
+          "sources": [
+            "nextcloud · Записи",
+            "nextcloud · Дневник"
+          ],
+          "stamp": "2 sources",
+          "state": "linked",
+          "tags": [
+            {
+              "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026tag=%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8\u0026task=t-task",
+              "label": "книги",
+              "on": false,
+              "plain": true
+            }
+          ],
+          "target": "details",
+          "title": "Что почитать про CRDT",
+          "uid": "6d92-13ef-b408"
+        },
+        {
+          "badges": [],
+          "changed": "3 Aug 19:00",
+          "colour": "#6b4e7a",
+          "date": "3 Aug",
+          "excerpt": "Съезд после заправки, потом грунтовка два километра — в дождь лучше в объезд через посёлок.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fdnevnik%2F7f03-5b26-cc19\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/dnevnik/7f03-5b26-cc19",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/dnevnik/7f03-5b26-cc19/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/dnevnik/7f03-5b26-cc19/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/dnevnik/7f03-5b26-cc19/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/dnevnik/export?uid=7f03-5b26-cc19",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=dnevnik\u0026k=notes\u0026uid=7f03-5b26-cc19",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/dnevnik/7f03-5b26-cc19/delete?etag=e42",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/dnevnik/7f03-5b26-cc19",
+          "selected": true,
+          "sources": [],
+          "stamp": "nextcloud · Дневник",
+          "state": "ok",
+          "tags": [
+            {
+              "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026tag=%D0%B4%D0%B0%D1%87%D0%B0\u0026task=t-task",
+              "label": "дача",
+              "on": false,
+              "plain": true
+            }
+          ],
+          "target": "details",
+          "title": "Про дорогу до дачи",
+          "uid": "7f03-5b26-cc19"
+        }
+      ],
+      "rubric": "August 2026"
+    },
+    {
+      "count": 14,
+      "rows": [
+        {
+          "badges": [],
+          "changed": "25 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "25 Jul",
+          "excerpt": "Плитка в ванной, плинтус в коридоре, розетка на кухне.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d94-0a11-c3e1\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d94-0a11-c3e1",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d94-0a11-c3e1/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d94-0a11-c3e1/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d94-0a11-c3e1/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d94-0a11-c3e1",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d94-0a11-c3e1",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d94-0a11-c3e1/delete?etag=e27",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d94-0a11-c3e1",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Ремонт: что осталось",
+          "uid": "6d94-0a11-c3e1"
+        },
+        {
+          "badges": [],
+          "changed": "21 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "21 Jul",
+          "excerpt": "Анна просит две недели на вёрстку после сдачи текста.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d93-21b4-c517\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d93-21b4-c517",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d93-21b4-c517/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d93-21b4-c517/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d93-21b4-c517/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d93-21b4-c517",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d93-21b4-c517",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d93-21b4-c517/delete?etag=e26",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d93-21b4-c517",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Про сроки по сборнику",
+          "uid": "6d93-21b4-c517"
+        },
+        {
+          "badges": [],
+          "changed": "20 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "20 Jul",
+          "excerpt": "Три романа и одна книга про сады.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d95-0b22-c3e2\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d95-0b22-c3e2",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d95-0b22-c3e2/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d95-0b22-c3e2/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d95-0b22-c3e2/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d95-0b22-c3e2",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d95-0b22-c3e2",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d95-0b22-c3e2/delete?etag=e28",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d95-0b22-c3e2",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Книги на осень",
+          "uid": "6d95-0b22-c3e2"
+        },
+        {
+          "badges": [],
+          "changed": "19 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "19 Jul",
+          "excerpt": "Сократить вступление, перенести пример в конец.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d96-0c33-c3e3\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d96-0c33-c3e3",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d96-0c33-c3e3/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d96-0c33-c3e3/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d96-0c33-c3e3/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d96-0c33-c3e3",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d96-0c33-c3e3",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d96-0c33-c3e3/delete?etag=e29",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d96-0c33-c3e3",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Разбор третьей главы",
+          "uid": "6d96-0c33-c3e3"
+        },
+        {
+          "badges": [],
+          "changed": "18 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "18 Jul",
+          "excerpt": "Вычет за лечение, сроки декларации.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d97-0d44-c3e4\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d97-0d44-c3e4",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d97-0d44-c3e4/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d97-0d44-c3e4/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d97-0d44-c3e4/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d97-0d44-c3e4",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d97-0d44-c3e4",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d97-0d44-c3e4/delete?etag=e30",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d97-0d44-c3e4",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Вопросы к бухгалтеру",
+          "uid": "6d97-0d44-c3e4"
+        },
+        {
+          "badges": [],
+          "changed": "17 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "17 Jul",
+          "excerpt": "Раз в неделю на диск, раз в месяц — вне дома.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d98-0e55-c3e5\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d98-0e55-c3e5",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d98-0e55-c3e5/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d98-0e55-c3e5/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d98-0e55-c3e5/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d98-0e55-c3e5",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d98-0e55-c3e5",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d98-0e55-c3e5/delete?etag=e31",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d98-0e55-c3e5",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Как устроить резервные копии",
+          "uid": "6d98-0e55-c3e5"
+        },
+        {
+          "badges": [],
+          "changed": "16 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "16 Jul",
+          "excerpt": "Подкормить закваску за ночь до замеса.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d99-0f66-c3e6\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d99-0f66-c3e6",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d99-0f66-c3e6/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d99-0f66-c3e6/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d99-0f66-c3e6/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d99-0f66-c3e6",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d99-0f66-c3e6",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d99-0f66-c3e6/delete?etag=e32",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d99-0f66-c3e6",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Хлеб на закваске",
+          "uid": "6d99-0f66-c3e6"
+        },
+        {
+          "badges": [],
+          "changed": "15 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "15 Jul",
+          "excerpt": "Доклад про синхронизацию календарей — слайды прислать.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d9a-1077-c3e7\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9a-1077-c3e7",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9a-1077-c3e7/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9a-1077-c3e7/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9a-1077-c3e7/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d9a-1077-c3e7",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d9a-1077-c3e7",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9a-1077-c3e7/delete?etag=e33",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d9a-1077-c3e7",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Заметки с конференции",
+          "uid": "6d9a-1077-c3e7"
+        },
+        {
+          "badges": [],
+          "changed": "14 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "14 Jul",
+          "excerpt": "Сборник, ремонт, отпуск.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d9b-1188-c3e8\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9b-1188-c3e8",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9b-1188-c3e8/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9b-1188-c3e8/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9b-1188-c3e8/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d9b-1188-c3e8",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d9b-1188-c3e8",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9b-1188-c3e8/delete?etag=e34",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d9b-1188-c3e8",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "План на квартал",
+          "uid": "6d9b-1188-c3e8"
+        },
+        {
+          "badges": [],
+          "changed": "13 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "13 Jul",
+          "excerpt": "Шрифт без засечек, тёмно-зелёный фон.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d9c-1299-c3e9\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9c-1299-c3e9",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9c-1299-c3e9/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9c-1299-c3e9/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9c-1299-c3e9/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d9c-1299-c3e9",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d9c-1299-c3e9",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9c-1299-c3e9/delete?etag=e35",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d9c-1299-c3e9",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Идеи для обложки",
+          "uid": "6d9c-1299-c3e9"
+        },
+        {
+          "badges": [],
+          "changed": "12 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "12 Jul",
+          "excerpt": "Удлинитель, семена, перчатки.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d9d-13aa-c3ea\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9d-13aa-c3ea",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9d-13aa-c3ea/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9d-13aa-c3ea/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9d-13aa-c3ea/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d9d-13aa-c3ea",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d9d-13aa-c3ea",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9d-13aa-c3ea/delete?etag=e36",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d9d-13aa-c3ea",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Что взять на дачу",
+          "uid": "6d9d-13aa-c3ea"
+        },
+        {
+          "badges": [],
+          "changed": "11 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "11 Jul",
+          "excerpt": "Ближе к работе или ближе к парку.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d9e-14bb-c3eb\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9e-14bb-c3eb",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9e-14bb-c3eb/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9e-14bb-c3eb/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9e-14bb-c3eb/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d9e-14bb-c3eb",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d9e-14bb-c3eb",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9e-14bb-c3eb/delete?etag=e37",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d9e-14bb-c3eb",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Мысли о переезде",
+          "uid": "6d9e-14bb-c3eb"
+        },
+        {
+          "badges": [],
+          "changed": "10 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "10 Jul",
+          "excerpt": "Спросить у отца, где наклейка с роутера.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6d9f-15cc-c3ec\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9f-15cc-c3ec",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9f-15cc-c3ec/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9f-15cc-c3ec/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9f-15cc-c3ec/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6d9f-15cc-c3ec",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6d9f-15cc-c3ec",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6d9f-15cc-c3ec/delete?etag=e38",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6d9f-15cc-c3ec",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Пароли Wi-Fi у родителей",
+          "uid": "6d9f-15cc-c3ec"
+        },
+        {
+          "badges": [],
+          "changed": "9 Jul 12:00",
+          "colour": "#4a6b52",
+          "date": "9 Jul",
+          "excerpt": "Паспорта, зарядки, страховка.",
+          "href": "/app/notes?open=%2Fapp%2Fnotes%2Fa-nc-home%2Fzapisi%2F6da0-16dd-c3ed\u0026select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6da0-16dd-c3ed",
+              "icon": "i-note",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6da0-16dd-c3ed/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6da0-16dd-c3ed/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6da0-16dd-c3ed/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/export?uid=6da0-16dd-c3ed",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .md",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=zapisi\u0026k=notes\u0026uid=6da0-16dd-c3ed",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/notes/a-nc-home/zapisi/6da0-16dd-c3ed/delete?etag=e39",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete note",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "page": "/app/notes/a-nc-home/zapisi/6da0-16dd-c3ed",
+          "sources": [],
+          "stamp": "nextcloud · Записи",
+          "state": "ok",
+          "tags": [],
+          "target": "details",
+          "title": "Список к отпуску",
+          "uid": "6da0-16dd-c3ed"
+        }
+      ],
+      "rubric": "July 2026"
+    }
+  ],
+  "look": {
+    "compact": false,
+    "panel": true,
+    "source": true,
+    "theme": "auto",
+    "wide": false
+  },
+  "notices": [],
+  "poll": {
+    "actions": [
+      {
+        "csrf": "csrf",
+        "enabled": false,
+        "href": "/app/search/progress/t-task/cancel",
+        "id": "poll.stop",
+        "label": "Stop",
+        "method": "POST",
+        "reason": "The list has finished.",
+        "target": "poll"
+      },
+      {
+        "enabled": true,
+        "href": "/app/notes?again=1",
+        "id": "poll.again",
+        "label": "Refresh",
+        "method": "GET"
+      }
+    ],
+    "answeredAt": "10 August, 17:04",
+    "aside": "2 min ago",
+    "every": 700,
+    "note": "",
+    "percent": 100,
+    "poll": "/app/search/progress/t-task/poll?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19",
+    "retryAll": null,
+    "running": false,
+    "short": "2 of 2 · 17 notes",
+    "sources": [
+      {
+        "colour": "#4a6b52",
+        "count": 16,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Записи",
+        "state": "done"
+      },
+      {
+        "colour": "#6b4e7a",
+        "count": 3,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Дневник",
+        "state": "done"
+      }
+    ],
+    "stream": "/app/search/progress/t-task?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19",
+    "summary": [
+      {
+        "text": "Polled · 2 of 2 answered · 17 notes"
+      }
+    ],
+    "taskID": "t-task"
+  },
+  "print": {
+    "foot": "Carrel · notes · 17 notes · captured 2026-08-10 17:04 · 2 of 2 notebooks",
+    "heading": "Notes · Combined notebook",
+    "range": "2 notebooks · 17 notes",
+    "sources": "nextcloud · Записи, Дневник",
+    "taken": "10 August 2026, 17:04",
+    "title": "Combined notebook"
+  },
+  "rail": {
+    "about": {
+      "build": "0.0.1 · 786949a",
+      "enabled": true,
+      "href": "/about",
+      "id": "about",
+      "label": "Carrel",
+      "method": "GET"
+    },
+    "davloom": "davloom · running · 0 devices",
+    "foot": [
+      {
+        "enabled": true,
+        "href": "/app/collections/new?kind=note",
+        "icon": "i-plus",
+        "id": "collection.new",
+        "label": "New notebook",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections/new",
+        "icon": "i-server",
+        "id": "account.connect",
+        "label": "Connect account",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections?op=feed",
+        "icon": "i-link",
+        "id": "feed.subscribe",
+        "label": "Subscribe to a feed",
+        "method": "GET"
+      }
+    ],
+    "nav": [
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/contacts",
+        "icon": "i-con",
+        "id": "nav.contacts",
+        "label": "Contacts",
+        "method": "GET"
+      },
+      {
+        "count": 10,
+        "enabled": true,
+        "href": "/app/calendar",
+        "icon": "i-cal",
+        "id": "nav.calendar",
+        "label": "Events",
+        "method": "GET"
+      },
+      {
+        "count": 2,
+        "enabled": true,
+        "href": "/app/tasks",
+        "icon": "i-task",
+        "id": "nav.tasks",
+        "label": "Tasks",
+        "method": "GET"
+      },
+      {
+        "count": 19,
+        "enabled": true,
+        "href": "/app/notes",
+        "icon": "i-note",
+        "id": "nav.notes",
+        "label": "Notes",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/files",
+        "icon": "i-file",
+        "id": "nav.files",
+        "label": "Files",
+        "method": "GET"
+      },
+      {
+        "count": 0,
+        "enabled": true,
+        "href": "/app/albums",
+        "icon": "i-grid",
+        "id": "nav.albums",
+        "label": "Albums",
+        "method": "GET"
+      },
+      {
+        "count": 1,
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "nav.duplicates",
+        "label": "Duplicates",
+        "method": "GET"
+      }
+    ],
+    "note": "2 of 3 collections ticked",
+    "sections": [
+      {
+        "account": "",
+        "accountID": "",
+        "rows": [
+          {
+            "colour": "",
+            "count": 19,
+            "detail": "",
+            "feed": false,
+            "href": "/app/notes",
+            "label": "Combined notebook",
+            "on": true,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "part"
+          }
+        ],
+        "state": "ok"
+      },
+      {
+        "account": "nextcloud",
+        "accountID": "a-nc-home",
+        "rows": [
+          {
+            "colour": "#4a6b52",
+            "count": 16,
+            "detail": "",
+            "feed": false,
+            "href": "/app/notes/a-nc-home/zapisi",
+            "label": "Записи",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#6b4e7a",
+            "count": 3,
+            "detail": "",
+            "feed": false,
+            "href": "/app/notes/a-nc-home/dnevnik",
+            "label": "Дневник",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#3f6e8c",
+            "count": null,
+            "detail": "",
+            "feed": false,
+            "href": "/app/notes/a-nc-home/zapiski-obshchie",
+            "label": "Общие с семьёй",
+            "on": false,
+            "readOnly": true,
+            "state": "read-only",
+            "tick": "off"
+          }
+        ],
+        "state": "ok"
+      }
+    ],
+    "shortcuts": [],
+    "tags": [
+      {
+        "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026task=t-task",
+        "label": "all",
+        "on": true
+      },
+      {
+        "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026tag=%D0%B2%D1%81%D1%82%D1%80%D0%B5%D1%87%D0%B8\u0026task=t-task",
+        "label": "встречи",
+        "on": false
+      },
+      {
+        "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026tag=%D0%BA%D0%BD%D0%B8%D0%B3%D0%B8\u0026task=t-task",
+        "label": "книги",
+        "on": false
+      },
+      {
+        "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026tag=%D0%B4%D0%B0%D1%87%D0%B0\u0026task=t-task",
+        "label": "дача",
+        "on": false
+      },
+      {
+        "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026tag=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7\u0026task=t-task",
+        "label": "релиз",
+        "on": false
+      }
+    ],
+    "ticks": {
+      "action": "/app/sources/notes",
+      "actions": [],
+      "errors": [],
+      "method": "POST",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "_csrf",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "csrf"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "back",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "/app/notes"
+            }
+          ],
+          "unfold": null
+        }
+      ],
+      "target": "rail"
+    }
+  },
+  "readOnly": false,
+  "select": {
+    "action": "/app/notes/op",
+    "actions": [
+      {
+        "enabled": true,
+        "href": "/app/notes?select=5c81-77aa-0d64\u0026select=6d92-13ef-b408\u0026select=7f03-5b26-cc19\u0026select=6d94-0a11-c3e1\u0026select=6d93-21b4-c517\u0026select=6d95-0b22-c3e2\u0026select=6d96-0c33-c3e3\u0026select=6d97-0d44-c3e4\u0026select=6d98-0e55-c3e5\u0026select=6d99-0f66-c3e6\u0026select=6d9a-1077-c3e7\u0026select=6d9b-1188-c3e8\u0026select=6d9c-1299-c3e9\u0026select=6d9d-13aa-c3ea\u0026select=6d9e-14bb-c3eb\u0026select=6d9f-15cc-c3ec\u0026select=6da0-16dd-c3ed\u0026task=t-task",
+        "icon": "i-selectall",
+        "id": "notes.select.all",
+        "label": "Select all",
+        "method": "GET",
+        "pick": "all"
+      },
+      {
+        "enabled": true,
+        "href": "/app/notes?task=t-task",
+        "icon": "i-close",
+        "id": "notes.select.clear",
+        "label": "Clear selection",
+        "method": "GET",
+        "pick": "none"
+      }
+    ],
+    "errors": [],
+    "method": "POST",
+    "select": "/app/notes?task=t-task",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          }
+        ],
+        "unfold": null
+      }
+    ],
+    "target": "main"
+  },
+  "selectField": "item",
+  "selected": 3,
+  "subtitle": "2 of 3 notebooks · 17 notes · VJOURNAL",
+  "title": "Combined notebook",
+  "top": {
+    "lock": null,
+    "new": {
+      "arrow": [
+        {
+          "enabled": true,
+          "href": "/app/contacts/quick",
+          "icon": "i-con",
+          "id": "new.contacts",
+          "label": "Contact",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/calendar/quick",
+          "icon": "i-cal",
+          "id": "new.calendar",
+          "label": "Event",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/tasks/quick",
+          "icon": "i-task",
+          "id": "new.tasks",
+          "label": "Task",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/files/picker?for=upload",
+          "icon": "i-upload",
+          "id": "new.upload",
+          "label": "Upload file",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/compose",
+          "icon": "i-mail",
+          "id": "new.letter",
+          "label": "Letter",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        }
+      ],
+      "enabled": true,
+      "href": "/app/notes/quick",
+      "icon": "i-quill",
+      "id": "new.notes",
+      "label": "New note",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    "refresh": {
+      "action": {
+        "enabled": true,
+        "href": "/app/notes?again=1",
+        "icon": "i-refresh",
+        "id": "poll.again",
+        "label": "Refresh",
+        "method": "GET"
+      },
+      "answered": "2 min ago",
+      "running": false
+    },
+    "search": {
+      "action": "/app/search",
+      "history": [],
+      "jump": [],
+      "name": "q",
+      "query": "",
+      "whole": []
+    },
+    "signed": {
+      "instance": "carrel.example",
+      "local": true,
+      "login": "mix"
+    },
+    "unlocked": null,
+    "user": [
+      {
+        "enabled": true,
+        "href": "/app/settings/account",
+        "icon": "i-gear",
+        "id": "user.settings",
+        "label": "Settings",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/admin/",
+        "icon": "i-adm",
+        "id": "user.admin",
+        "label": "Administration",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/logout",
+        "id": "user.logout",
+        "label": "Sign out",
+        "method": "POST",
+        "separator": true
+      }
+    ],
+    "userHref": "/app/settings/account"
+  }
+}

@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"carrel.dev/carrel/server/view"
 )
@@ -61,6 +62,9 @@ func TestARepeatingTaskMarkedDoneGoesOnToItsNextTime(t *testing.T) {
 // tick in the form does the same.
 func TestTheFormOfARepeatingTaskSaysWhatDoneDoes(t *testing.T) {
 	f := calendarFixture(t, nil, "water.ics", repeatingTask("FREQ=WEEKLY;BYDAY=MO"))
+	// The set's day, not the wall clock: the hint names the next time's day
+	// without its year while that day is this year's (shortDay, C-10).
+	f.h.srv.SetClock(time.Date(2026, 1, 5, 12, 0, 0, 0, time.UTC))
 	rec := f.path("tasks") + "/water"
 	page := decode[view.TaskEditPage](t, f.h.do(get(rec+"/edit", f.sess)))
 	hint := ""
@@ -147,6 +151,9 @@ func TestARepeatingTaskSkipsADayLeftOut(t *testing.T) {
 // task that does not repeat has none.
 func TestTheTickOfARepeatingTaskRowSaysWhatDoneDoes(t *testing.T) {
 	f := calendarFixture(t, nil, "water.ics", repeatingTask("FREQ=WEEKLY;BYDAY=MO"))
+	// The set's day, not the wall clock: the tick's hint names the next
+	// time's day without its year while that day is this year's.
+	f.h.srv.SetClock(time.Date(2026, 1, 5, 12, 0, 0, 0, time.UTC))
 	f.srv.Seed(f.col+"once.ics", ics("BEGIN:VTODO\nUID:once\nDTSTAMP:20260101T000000Z\nSUMMARY:Once\nEND:VTODO"))
 	page := decode[view.TasksPage](t, f.h.do(get(f.path("tasks"), f.sess)))
 	hints, badges := map[string]string{}, map[string][]string{}

@@ -387,6 +387,9 @@ func TestFixtureAlbums(t *testing.T) {
 	app := albumFixtureApp(t, true)
 	board := app.listPath(t, "albums", "als") + "/druzya"
 	app.compare(t, "app-albums/normal.json", app.h.do(get("/app/albums", app.sess)))
+	// Its paper (print-9; Typecase's note 295): the heading, the places read
+	// and the foot that says how many are shown.
+	app.compare(t, "app-albums/print.json", app.h.do(get(onPaper("/app/albums"), app.sess)))
 	app.compare(t, "app-albums-one/normal.json", app.h.do(get(app.listPath(t, "albums", "als"), app.sess)))
 	app.compare(t, "app-album/normal.json", albumSettled(t, app, board))
 	app.compare(t, "app-album/mosaic.json", app.h.do(get(board+"?view=mosaic", app.sess)))

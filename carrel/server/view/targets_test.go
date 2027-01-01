@@ -190,12 +190,28 @@ func TestFixtureTargetsAreC5(t *testing.T) {
 			// A selection form's Target is the zone its selection address
 			// answers into (C-7.1): the fragment of a page whose view model
 			// C-5 sends to main (FilesPage, MailFolderPage), not the zone of
-			// the form's own POST.
+			// the form's own POST. The four lists of records (C-5.4: «Target
+			// — main») are the same: their selection address is the list
+			// itself, and the live layer puts the page there.
 			row, route, ok := c5Of(rows, "GET", f.Select)
 			m := modelInCell.FindStringSubmatch(row.model)
+			if m == nil {
+				// The row /app/{kind} names its view model as the row
+				// below («те же, что строкой ниже»): the cell of
+				// /app/{kind}/{account}/{col} names the four lists'
+				// pages.
+				for _, r := range rows {
+					if slices.Contains(r.routes, "/app/{kind}/{account}/{col}") {
+						m = modelInCell.FindStringSubmatch(r.model)
+						break
+					}
+				}
+			}
 			want := ""
 			if ok && m != nil {
-				want = map[string]string{"FilesPage": render.TargetMain, "MailFolderPage": render.TargetMain}[m[1]]
+				want = map[string]string{"FilesPage": render.TargetMain, "MailFolderPage": render.TargetMain,
+					"ContactsListPage": render.TargetMain, "AgendaPage": render.TargetMain,
+					"TasksPage": render.TargetMain, "NotesPage": render.TargetMain}[m[1]]
 			}
 			if !ok || want == "" {
 				t.Errorf("%s %s (form selection): GET %s is no C-5 page whose fragment answers main", screen, at, f.Select)

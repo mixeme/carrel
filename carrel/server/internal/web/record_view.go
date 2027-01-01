@@ -968,7 +968,7 @@ func (s *Server) relatedRows(c *collectionCtx, obj *model.Object) []view.Timelin
 	var rows []view.TimelineRow
 	for _, target := range cal.RelatedTo(obj) {
 		if e, ok := byUID[target]; ok && target != uid {
-			rows = append(rows, view.TimelineRow{Colour: catalogColour(c.col), Href: s.route(c.kindRecordPath(e.Kind, target)), Kind: e.Kind, When: day(e), Title: text(e.Title), Why: "Related to"})
+			rows = append(rows, view.TimelineRow{Colour: catalogColour(c.col), Href: s.route(c.kindRecordPath(e.Kind, target)), Kind: e.Kind, When: day(e), Title: text(e.Title), TitleBadge: albumMark(e.Album), Album: e.Album, Why: "Related to"})
 			continue
 		}
 		// The target is in another collection, or in none this session has
@@ -988,7 +988,7 @@ func (s *Server) relatedRows(c *collectionCtx, obj *model.Object) []view.Timelin
 		}
 		for _, target := range e.Related {
 			if target == uid {
-				rows = append(rows, view.TimelineRow{Colour: catalogColour(c.col), Href: s.route(c.kindRecordPath(e.Kind, e.UID)), Kind: e.Kind, When: day(e), Title: text(e.Title), Why: "Refers to this"})
+				rows = append(rows, view.TimelineRow{Colour: catalogColour(c.col), Href: s.route(c.kindRecordPath(e.Kind, e.UID)), Kind: e.Kind, When: day(e), Title: text(e.Title), TitleBadge: albumMark(e.Album), Album: e.Album, Why: "Refers to this"})
 				break
 			}
 		}

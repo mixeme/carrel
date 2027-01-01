@@ -21,6 +21,18 @@ const listMain = "list-main"
 // The IDs of the page's forms: the rail's (its ticks submit it).
 const formRail = "rail"
 
+// The selection of the notebook (Typecase's notes 293, 294; s-notes-37): the
+// form the rows' ticks and the bar's operations submit, the field of a row's
+// tick and the words of the bar.
+const (
+	formSelect  = "notes-sel"
+	selectAllID = "notes.select.all"
+	selectField = "item"
+	selected    = " selected"
+	more        = "More"
+	dotsIcon    = "dots"
+)
+
 // The screen's words (U-1.3) for the shell: the mark, the search, the rail;
 // and what the choice of columns sends (C-6.4 Columns).
 var (
@@ -103,6 +115,11 @@ var (
 func Screen(p *view.NotesPage) w.Shell {
 	main := []w.MainPart{head(p)}
 	main = append(main, bind.Notices(p.Notices, w.MsgSpacePage)...)
+	// The bar of the rows chosen (s-notes-37): the frame draws it with a
+	// selection alone.
+	if p.Select != nil && p.Selected > 0 {
+		main = append(main, selection(p))
+	}
 	// An empty list has no bar: nothing to filter or sort (states-21,
 	// -28), as an empty book (states-10).
 	if ticked(p.Rail) && p.Empty == nil && (len(p.Groups) > 0 || len(p.Bar.Segments) > 0) {
@@ -161,6 +178,9 @@ func Screen(p *view.NotesPage) w.Shell {
 // computer» with its file.
 func Forms(p *view.NotesPage) []w.PostForm {
 	out := bind.TopForms(p.Top)
+	if p.Select != nil {
+		out = append(out, bind.PostForm(*p.Select, formSelect))
+	}
 	for _, a := range p.Bar.Actions {
 		out = append(out, bind.MenuForms(a.Arrow)...)
 	}
@@ -277,11 +297,72 @@ func bar(b view.ListBar) w.Bar {
 	return w.Bar{Items: items, Right: &w.BarRight{Items: []w.BarPart{w.Mono{Text: strconv.Itoa(b.Loaded)}}, Secondary: true}}
 }
 
+// selection is the bar of the notes chosen (s-notes-37): how many, the
+// operations in the frame's order — each a button of the selection form, its
+// label folded where the bar is narrow and its format monospaced after
+// «Export» — and on the right Select all and Clear selection, each with a
+// link beside it for a page without a script (Typecase's note 292).
+func selection(p *view.NotesPage) w.Bar {
+	items := []w.BarPart{w.BarSep{}}
+	for _, a := range p.Actions {
+		items = append(items, selectionButton(a))
+	}
+	b := w.Bar{Items: items, Count: &w.BarCount{Text: strconv.Itoa(p.Selected) + selected}, Variant: w.BarSelection}
+	if p.Select != nil && len(p.Select.Actions) > 0 {
+		b.Right = &w.BarRight{}
+		for _, a := range p.Select.Actions {
+			c := bind.Button(a, formSelect)
+			c.Folds, c.Small, c.Title, c.ScriptOnly = true, true, string(a.Label), a.ID == selectAllID
+			b.Right.Items = append(b.Right.Items, c)
+			if a.Href != "" {
+				b.Right.Items = append(b.Right.Items, w.Button{Label: string(a.Label), Icon: bind.Icon(a.Icon), Href: a.Href,
+					Folds: true, Small: true, Title: string(a.Label), NoScript: true})
+			}
+		}
+	}
+	return b
+}
+
+// selectionButton is an operation of the bar as its frame draws it: a button
+// of the selection form sending op — no address of its own —, its format
+// after the word Export in a monospaced tail.
+func selectionButton(a view.Action) w.Button {
+	b := bind.Button(a, formSelect)
+	if a.Submits && a.Enabled {
+		b.Form, b.To = formSelect, ""
+	}
+	b.Folds, b.Title = true, string(a.Label)
+	if ext, ok := exportExt(a.Label); ok {
+		b.Label, b.Aside, b.Title = "Export", &w.Mono{Text: ext, Variant: w.Mono11}, "Export"
+	}
+	return b
+}
+
+// exportExt is the format of an Export of the bar («.md»), as the action
+// names it after the word Export.
+func exportExt(label view.Text) (string, bool) {
+	s := string(label)
+	if len(s) < len("Export ") || s[:len("Export ")] != "Export " {
+		return "", false
+	}
+	return s[len("Export "):], true
+}
+
+// tickOf is the state of a row's tick: on or off.
+func tickOf(on bool) w.Ticked {
+	if on {
+		return w.TickedOn
+	}
+	return w.TickedOff
+}
+
 // row is a note in the notebook; in one notebook (single) it has no source
 // and no column for it, and the sources of a linked note are the hint of
-// its badge (s-notes-31).
+// its badge (s-notes-31). The row carries the tick of the selection
+// (s-notes-37), the name a link then.
 func row(r view.NoteRow, single bool) w.ExcerptRow {
 	e := w.ExcerptRow{
+		Pick:    &w.TickBox{Ticked: tickOf(r.Selected), Send: w.Send{Of: formSelect, Name: selectField, Value: r.UID}},
 		Mark:    w.Mark{Colour: string(r.Colour)},
 		Title:   []w.Inline{w.Text(r.Title)},
 		Strong:  r.On,
@@ -335,7 +416,10 @@ func chosen(c *view.Columns) []string {
 // notebook's mark, a cell for each column in their order — the dash where
 // the note has nothing —, leading to the note.
 func columnRow(r view.NoteRow, shown []string) w.ColumnRow {
-	c := w.ColumnRow{Mark: w.Mark{Colour: string(r.Colour)}, Strong: r.On, On: r.On, Href: r.Href, Page: r.Page}
+	c := w.ColumnRow{
+		Pick: &w.TickBox{Ticked: tickOf(r.Selected), Send: w.Send{Of: formSelect, Name: selectField, Value: r.UID}},
+		Mark: w.Mark{Colour: string(r.Colour)}, Strong: r.On, On: r.On, Href: r.Href, Page: r.Page,
+	}
 	for _, id := range shown {
 		col, ok := cells[id]
 		if !ok {

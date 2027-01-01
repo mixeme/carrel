@@ -297,7 +297,8 @@ type relatedToCard struct{}
 
 func (relatedToCard) why(p timelinePerson, rec timelineRecord) string {
 	for _, rel := range cal.RelatedTo(rec.obj) {
-		if rel == p.uid {
+		// An album links a card by its URI: urn:uuid:<UID> (albumTarget).
+		if rel == p.uid || strings.EqualFold(rel, "urn:uuid:"+p.uid) {
 			return "related to this person"
 		}
 	}
@@ -547,6 +548,16 @@ func (s *Server) timelineRows(tf timeFmt, blob sealed.Blob, snap fanout.Snapshot
 				seen[g.ID] = place{at: pos, rank: rank}
 			}
 			row.Title, row.Why, at, body = text(recordTitle(it.Kind, it.Object)), text(why), when, cal.Description(it.Object)
+			if it.Kind == view.KindTask && isAlbum(it.Object) {
+				// An album stands in the timeline with the mark after its
+				// name and how many materials it holds (s-contacts-7;
+				// Typecase's note 296); its day is the day it changed.
+				row.Album, row.TitleBadge = true, albumBadge()
+				row.Why = text(plural(len(albumOf(it.Object).Links), "material"))
+				if changed := changedAt(it.Object, tf.tz); !changed.IsZero() {
+					at = changed
+				}
+			}
 			row.Href = s.route(o.recordPath(segmentOf(it.Kind), it.UID))
 			row.Target = render.TargetDetails // its card in the panel (s-contacts-7)
 		}

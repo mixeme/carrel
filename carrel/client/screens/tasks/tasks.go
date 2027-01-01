@@ -26,6 +26,18 @@ const (
 	formDelete = "delete"
 )
 
+// The selection of the list (Typecase's notes 293, 294; s-tasks-22): the form
+// the rows' ticks and the bar's operations submit, the field of a row's tick
+// and the words of the bar.
+const (
+	formSelect  = "tasks-sel"
+	selectAllID = "tasks.select.all"
+	selectField = "item"
+	selected    = " selected"
+	more        = "More"
+	dotsIcon    = "dots"
+)
+
 // The screen's words (U-1.3) for the shell: the mark, the search, the rail;
 // and what the choice of columns sends (C-6.4 Columns).
 var (
@@ -113,6 +125,11 @@ var (
 func Screen(p *view.TasksPage) w.Shell {
 	main := []w.MainPart{head(p)}
 	main = append(main, bind.Notices(p.Notices, w.MsgSpacePage)...)
+	// The bar of the rows chosen (s-tasks-22): the frame draws it with a
+	// selection alone.
+	if p.Select != nil && p.Selected > 0 {
+		main = append(main, selection(p))
+	}
 	// An empty list has no bar: nothing to filter or sort (states-21,
 	// -28), as an empty book (states-10).
 	if ticked(p.Rail) && p.Empty == nil && (len(p.Groups) > 0 || len(p.Bar.Segments) > 0) {
@@ -173,6 +190,9 @@ func Screen(p *view.TasksPage) w.Shell {
 // Attach «From this computer» with its file.
 func Forms(p *view.TasksPage) []w.PostForm {
 	out := bind.TopForms(p.Top)
+	if p.Select != nil {
+		out = append(out, bind.PostForm(*p.Select, formSelect))
+	}
 	for _, a := range p.Bar.Actions {
 		out = append(out, bind.MenuForms(a.Arrow)...)
 	}
@@ -304,11 +324,96 @@ func bar(b view.ListBar) (w.Bar, bool) {
 	return w.Bar{Items: items}, len(items) > 0
 }
 
+// selection is the bar of the tasks chosen (s-tasks-22): how many, Done with
+// its arrow — Mark as done and Mark as not done, both sending op —, then the
+// operations in the frame's order — each a button of the selection form, its
+// label folded where the bar is narrow and its format monospaced after
+// «Export» —, and on the right Select all and Clear selection, each with a
+// link beside it for a page without a script (Typecase's note 292).
+func selection(p *view.TasksPage) w.Bar {
+	items := []w.BarPart{w.BarSep{}}
+	for _, a := range p.Actions {
+		if len(a.Arrow) > 0 {
+			items = append(items, doneDrop(a))
+			continue
+		}
+		items = append(items, selectionButton(a))
+	}
+	b := w.Bar{Items: items, Count: &w.BarCount{Text: strconv.Itoa(p.Selected) + selected}, Variant: w.BarSelection}
+	if p.Select != nil && len(p.Select.Actions) > 0 {
+		b.Right = &w.BarRight{}
+		for _, a := range p.Select.Actions {
+			c := bind.Button(a, formSelect)
+			c.Folds, c.Small, c.Title, c.ScriptOnly = true, true, string(a.Label), a.ID == selectAllID
+			b.Right.Items = append(b.Right.Items, c)
+			if a.Href != "" {
+				b.Right.Items = append(b.Right.Items, w.Button{Label: string(a.Label), Icon: bind.Icon(a.Icon), Href: a.Href,
+					Folds: true, Small: true, Title: string(a.Label), NoScript: true})
+			}
+		}
+	}
+	return b
+}
+
+// doneDrop is Done with its arrow (s-tasks-22): the trigger a menu button of
+// the selection form, its items submit the form with op done or undone.
+func doneDrop(a view.Action) w.Drop {
+	b := bind.Button(a, "")
+	b.Href, b.Form, b.Submit = "", "", false
+	b.Folds, b.Title, b.Menu = true, string(a.Hint), true
+	items := make([]w.MenuPart, 0, len(a.Arrow))
+	for _, it := range a.Arrow {
+		m := w.MenuItem{Icon: bind.Icon(it.Icon), Label: string(it.Label)}
+		if it.Enabled {
+			m.Form, m.Name, m.Value = formSelect, it.Name, it.Value
+		} else {
+			m.Reason = string(it.Reason)
+		}
+		items = append(items, m)
+	}
+	return w.Drop{Trigger: b, Menu: w.Menu{Items: items, Pop: w.MenuUnderEnd}}
+}
+
+// selectionButton is an operation of the bar as its frame draws it: a button
+// of the selection form sending op — no address of its own —, its format
+// after the word Export in a monospaced tail.
+func selectionButton(a view.Action) w.Button {
+	b := bind.Button(a, formSelect)
+	if a.Submits && a.Enabled {
+		b.Form, b.To = formSelect, ""
+	}
+	b.Folds, b.Title = true, string(a.Label)
+	if ext, ok := exportExt(a.Label); ok {
+		b.Label, b.Aside, b.Title = "Export", &w.Mono{Text: ext, Variant: w.Mono11}, "Export"
+	}
+	return b
+}
+
+// exportExt is the format of an Export of the bar («.ics»), as the action
+// names it after the word Export.
+func exportExt(label view.Text) (string, bool) {
+	s := string(label)
+	if len(s) < len("Export ") || s[:len("Export ")] != "Export " {
+		return "", false
+	}
+	return s[len("Export "):], true
+}
+
+// tickOf is the state of a row's tick: on or off.
+func tickOf(on bool) w.Ticked {
+	if on {
+		return w.TickedOn
+	}
+	return w.TickedOff
+}
+
 // row is a task in the list; in the list of one collection (single) it has
 // no source and no column for it, and the sources of a linked task are the
-// hint of its badge (s-tasks-15).
+// hint of its badge (s-tasks-15). The row's selection tick stands at its edge
+// while the task's own tick stands by the name (s-tasks-22).
 func row(r view.TaskRow, single bool) w.DueRow {
 	d := w.DueRow{
+		Pick:     &w.TickBox{Ticked: tickOf(r.Selected), Send: w.Send{Of: formSelect, Name: selectField, Value: r.UID}},
 		Tick:     bind.Tick(r.Tick, r.Done, done),
 		Mark:     w.Mark{Colour: string(r.Colour)},
 		Title:    []w.Inline{w.Text(r.Summary)},
@@ -375,7 +480,10 @@ func chosen(c *view.Columns) []string {
 // dash where the task has nothing —, leading to the task.
 func columnRow(r view.TaskRow, shown []string) w.ColumnRow {
 	t := bind.Tick(r.Tick, r.Done, done)
-	c := w.ColumnRow{Tick: &t, Mark: w.Mark{Colour: string(r.Colour)}, Strong: r.On, On: r.On, Overdue: r.Overdue, Href: r.Href, Page: r.Page}
+	c := w.ColumnRow{
+		Tick: &t, Pick: &w.TickBox{Ticked: tickOf(r.Selected), Send: w.Send{Of: formSelect, Name: selectField, Value: r.UID}},
+		Mark: w.Mark{Colour: string(r.Colour)}, Strong: r.On, On: r.On, Overdue: r.Overdue, Href: r.Href, Page: r.Page,
+	}
 	for _, id := range shown {
 		col, ok := cells[id]
 		if !ok {

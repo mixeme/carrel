@@ -1,0 +1,1681 @@
+{
+  "actions": [
+    {
+      "arrow": [
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "icon": "i-task",
+          "id": "tasks.done.yes",
+          "label": "Mark as done",
+          "method": "POST",
+          "name": "op",
+          "plain": true,
+          "submits": true,
+          "value": "done"
+        },
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "icon": "i-taskopen",
+          "id": "tasks.done.no",
+          "label": "Mark as not done",
+          "method": "POST",
+          "name": "op",
+          "plain": true,
+          "submits": true,
+          "value": "undone"
+        }
+      ],
+      "csrf": "csrf",
+      "enabled": true,
+      "hint": "Mark as done or not done",
+      "icon": "i-task",
+      "id": "tasks.done",
+      "label": "Done",
+      "method": "POST"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-move",
+      "id": "tasks.move",
+      "label": "Move",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Moving several records comes in the next step.",
+      "submits": true,
+      "value": "move"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-dup",
+      "id": "tasks.copy",
+      "label": "Copy",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Copying several records comes in the next step.",
+      "submits": true,
+      "value": "copy"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-grid",
+      "id": "tasks.album",
+      "label": "Add to album",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Adding records to an album comes in the next step.",
+      "submits": true,
+      "value": "album"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "icon": "i-export",
+      "id": "tasks.export",
+      "label": "Export .ics",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "submits": true,
+      "value": "export"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-link",
+      "id": "tasks.publish",
+      "label": "Publish a link",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Publishing several records comes in the next step.",
+      "submits": true,
+      "value": "publish"
+    },
+    {
+      "csrf": "csrf",
+      "danger": true,
+      "enabled": true,
+      "icon": "i-trash",
+      "id": "tasks.delete",
+      "label": "Delete",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "submits": true,
+      "value": "delete"
+    }
+  ],
+  "back": null,
+  "bar": {
+    "actions": [
+      {
+        "arrow": [
+          {
+            "aside": "last used",
+            "colour": "#4a6b52",
+            "enabled": true,
+            "href": "/app/tasks/a-nc-home/dela/new",
+            "id": "record.new",
+            "label": "Дела",
+            "method": "GET",
+            "on": true
+          },
+          {
+            "colour": "#3f6e8c",
+            "enabled": true,
+            "href": "/app/tasks/a-nc-home/rabota/new",
+            "id": "record.new",
+            "label": "Работа",
+            "method": "GET"
+          }
+        ],
+        "enabled": true,
+        "href": "/app/tasks/a-nc-home/dela/new",
+        "icon": "i-plus",
+        "id": "record.new",
+        "label": "New task",
+        "method": "GET",
+        "primary": true
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks/import",
+        "icon": "i-import",
+        "id": "collection.import",
+        "label": "Import",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks/export",
+        "icon": "i-export",
+        "id": "collection.export",
+        "label": "Export",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks?print=1",
+        "icon": "i-print",
+        "id": "list.print",
+        "label": "Print",
+        "method": "GET"
+      }
+    ],
+    "columns": {
+      "form": {
+        "action": "/app/tasks/columns?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026task=t-task",
+        "actions": [
+          {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/tasks/columns?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026task=t-task",
+            "id": "columns.apply",
+            "label": "Apply",
+            "method": "POST",
+            "primary": true
+          },
+          {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/tasks/columns?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026task=t-task",
+            "id": "columns.default",
+            "label": "Reset to defaults",
+            "method": "POST"
+          }
+        ],
+        "errors": [],
+        "method": "POST",
+        "sets": [
+          {
+            "legend": "",
+            "rows": [
+              {
+                "add": null,
+                "error": "",
+                "extra": null,
+                "hint": "",
+                "kind": "hidden",
+                "label": "",
+                "name": "_csrf",
+                "options": [],
+                "readOnly": false,
+                "required": false,
+                "value": "csrf"
+              }
+            ],
+            "unfold": null
+          }
+        ]
+      },
+      "icon": "i-cols",
+      "items": [
+        {
+          "aside": "always",
+          "fixed": true,
+          "id": "title",
+          "label": "Title",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "due",
+          "label": "Due",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "complete",
+          "label": "Complete",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "source",
+          "label": "Source",
+          "on": true
+        },
+        {
+          "fixed": false,
+          "id": "tags",
+          "label": "Tags",
+          "on": false
+        },
+        {
+          "fixed": false,
+          "id": "priority",
+          "label": "Priority",
+          "on": false
+        },
+        {
+          "fixed": false,
+          "id": "status",
+          "label": "Status",
+          "on": false
+        },
+        {
+          "fixed": false,
+          "id": "changed",
+          "label": "Changed",
+          "on": false
+        },
+        {
+          "fixed": false,
+          "id": "where",
+          "label": "Where",
+          "on": false
+        },
+        {
+          "fixed": false,
+          "id": "attendees",
+          "label": "Attendees",
+          "on": false
+        }
+      ],
+      "label": "Columns"
+    },
+    "compact": null,
+    "drop": {
+      "accept": [
+        ".ics"
+      ],
+      "action": {
+        "csrf": "csrf",
+        "enabled": true,
+        "file": "file",
+        "href": "/app/tasks/import",
+        "id": "import.drop",
+        "label": "Import",
+        "method": "POST"
+      },
+      "elsewhere": [
+        {
+          "ext": ".vcf",
+          "says": [
+            {
+              "text": "Contacts take this one"
+            }
+          ]
+        },
+        {
+          "ext": ".md",
+          "says": [
+            {
+              "text": "A notebook takes this one"
+            }
+          ]
+        },
+        {
+          "ext": ".zip",
+          "says": [
+            {
+              "text": "A notebook takes this one"
+            }
+          ]
+        }
+      ],
+      "lead": "Drop to import",
+      "line": [
+        {
+          "text": "One "
+        },
+        {
+          "mark": "mono",
+          "text": ".ics"
+        },
+        {
+          "text": " file — where it goes is asked next"
+        }
+      ],
+      "many": false,
+      "note": "The preview opens first: nothing is written until it has been read",
+      "oneOnly": "One file at a time: only notes take several",
+      "refused": [
+        {
+          "text": "Only "
+        },
+        {
+          "mark": "mono",
+          "text": ".ics"
+        },
+        {
+          "text": " files are imported here"
+        }
+      ]
+    },
+    "filter": "",
+    "filterForm": {
+      "action": "/app/tasks",
+      "actions": [],
+      "errors": [],
+      "method": "GET",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "task",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "t-task"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "text",
+              "label": "Filter",
+              "name": "filter",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": ""
+            }
+          ],
+          "unfold": null
+        }
+      ]
+    },
+    "loaded": 5,
+    "range": null,
+    "segments": [
+      {
+        "enabled": true,
+        "href": "/app/tasks?show=open",
+        "id": "tasks.open",
+        "label": "Open",
+        "method": "GET",
+        "on": true,
+        "tally": "5"
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks?show=done",
+        "id": "tasks.done",
+        "label": "Done",
+        "method": "GET",
+        "tally": "2"
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks?show=all",
+        "id": "tasks.all",
+        "label": "All",
+        "method": "GET",
+        "tally": "7"
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026sort=due",
+        "id": "sort.due",
+        "label": "By due",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026sort=priority",
+        "id": "sort.priority",
+        "label": "By priority",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026sort=changed",
+        "id": "sort.changed",
+        "label": "Recently changed",
+        "method": "GET"
+      }
+    ],
+    "selected": 0,
+    "total": null
+  },
+  "details": {
+    "actions": [
+      {
+        "enabled": true,
+        "href": "/app/tasks/linked/aa11-2d09-5f84/copies",
+        "icon": "i-pencil",
+        "id": "record.edit",
+        "label": "Edit",
+        "method": "GET",
+        "target": "sheet"
+      }
+    ],
+    "attach": [
+      {
+        "actions": [],
+        "from": {
+          "colour": "#4a6b52",
+          "name": "Дела"
+        },
+        "href": "/app/attach/a-nc-home/dela/aa11-2d09-5f84/0",
+        "inline": true,
+        "name": "посадочный-казань.pdf",
+        "size": "128 KB",
+        "state": "ok",
+        "type": "application/pdf"
+      }
+    ],
+    "attendees": [],
+    "avatar": null,
+    "body": "Зарядки, переходник, распечатать посадочный.",
+    "books": [
+      {
+        "colour": "#4a6b52",
+        "from": null,
+        "href": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84",
+        "label": "nextcloud · Дела",
+        "mono": false,
+        "value": "Priority differs"
+      },
+      {
+        "colour": "#3f6e8c",
+        "from": null,
+        "href": "/app/tasks/a-nc-home/rabota/cc11-5a20-7e94",
+        "label": "nextcloud · Работа",
+        "mono": false,
+        "value": "Due differs"
+      }
+    ],
+    "close": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026task=t-task",
+    "date": "",
+    "deleteNote": "",
+    "fields": [
+      {
+        "from": null,
+        "href": "",
+        "label": "Status",
+        "mono": false,
+        "value": "Needs action"
+      },
+      {
+        "from": {
+          "colour": "#4a6b52",
+          "name": "Дела"
+        },
+        "href": "",
+        "label": "Due",
+        "mono": false,
+        "runs": [
+          {
+            "mark": "mono",
+            "text": "12 August 2026, 18:00"
+          }
+        ],
+        "value": ""
+      },
+      {
+        "from": null,
+        "href": "",
+        "label": "Complete",
+        "mono": true,
+        "value": "0%"
+      },
+      {
+        "from": {
+          "colour": "#3f6e8c",
+          "name": "Работа"
+        },
+        "href": "",
+        "label": "Priority",
+        "mono": true,
+        "value": "3"
+      },
+      {
+        "from": null,
+        "href": "",
+        "label": "Reminders",
+        "mono": false,
+        "value": "1 day before"
+      },
+      {
+        "from": null,
+        "href": "",
+        "label": "Tags",
+        "mono": false,
+        "tags": [
+          {
+            "href": "/app/tasks/a-nc-home/dela?tag=%D0%B4%D0%BE%D0%BC",
+            "label": "дом",
+            "on": false
+          }
+        ],
+        "value": ""
+      }
+    ],
+    "foreign": [],
+    "foreignShow": null,
+    "late": "",
+    "linkedRecord": true,
+    "menu": [
+      {
+        "enabled": true,
+        "href": "/app/tasks/linked/aa11-2d09-5f84?print=1",
+        "icon": "i-print",
+        "id": "record.print",
+        "label": "Print",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "duplicates.open",
+        "label": "Open in Duplicates",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/app/duplicates/decide?do=unlink",
+        "icon": "i-link",
+        "id": "duplicates.unlink",
+        "label": "Unlink",
+        "method": "POST",
+        "name": "group",
+        "separator": true,
+        "value": "g-chemodan"
+      }
+    ],
+    "preview": null,
+    "related": [
+      {
+        "colour": "",
+        "from": {
+          "colour": "#4a6b52",
+          "name": "Дела"
+        },
+        "href": "",
+        "kind": "event",
+        "stamp": "",
+        "title": "Поездка в Казань",
+        "titleBadge": null,
+        "when": "12 Aug",
+        "why": "Related to · in another collection"
+      }
+    ],
+    "rendered": [],
+    "source": {
+      "changed": "",
+      "colour": "",
+      "compared": "",
+      "lastRead": "",
+      "objects": null,
+      "path": "",
+      "readOnly": false,
+      "stamp": "",
+      "uid": ""
+    },
+    "subtitle": "in 2 lists",
+    "textFrom": null,
+    "title": "Собрать чемодан"
+  },
+  "empty": null,
+  "groups": [
+    {
+      "count": 2,
+      "overdue": true,
+      "rows": [
+        {
+          "attendees": "",
+          "badges": [],
+          "changed": "10 Aug 09:00",
+          "colour": "#4a6b52",
+          "done": false,
+          "due": "7 Aug",
+          "href": "/app/tasks?open=%2Fapp%2Ftasks%2Fa-nc-home%2Fdela%2Faa10-77bc-0e31\u0026select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31",
+              "icon": "i-task",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/export?uid=aa10-77bc-0e31",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .ics",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=dela\u0026k=tasks\u0026uid=aa10-77bc-0e31",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31/delete?etag=e14",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete task",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "overdue": true,
+          "page": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31",
+          "paperDue": "7 Aug",
+          "paperLine": "nextcloud · Дела · overdue by 3 days",
+          "percent": null,
+          "priority": "1",
+          "selected": true,
+          "sources": [],
+          "stamp": "nextcloud · Дела",
+          "state": "ok",
+          "status": "Needs action",
+          "summary": "Отправить документы в МФЦ",
+          "tags": [
+            {
+              "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026tag=%D0%B4%D0%BE%D0%BC\u0026task=t-task",
+              "label": "дом",
+              "on": false,
+              "plain": true
+            }
+          ],
+          "target": "details",
+          "tick": {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/tasks/a-nc-home/dela/aa10-77bc-0e31/tick?back=%2Fapp%2Ftasks%3Fselect%3Daa10-77bc-0e31%26select%3Dbb20-4c17-8a52%26select%3Daa11-2d09-5f84%26task%3Dt-task\u0026done=on\u0026etag=e14\u0026from=all",
+            "id": "task.done",
+            "label": "Mark done",
+            "method": "POST",
+            "target": "main"
+          },
+          "uid": "aa10-77bc-0e31",
+          "where": ""
+        },
+        {
+          "attendees": "",
+          "badges": [],
+          "changed": "10 Aug 09:00",
+          "colour": "#3f6e8c",
+          "done": false,
+          "due": "8 Aug",
+          "href": "/app/tasks?open=%2Fapp%2Ftasks%2Fa-nc-home%2Frabota%2Fbb20-4c17-8a52\u0026select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/bb20-4c17-8a52",
+              "icon": "i-task",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/bb20-4c17-8a52/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/bb20-4c17-8a52/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/bb20-4c17-8a52/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/export?uid=bb20-4c17-8a52",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .ics",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=rabota\u0026k=tasks\u0026uid=bb20-4c17-8a52",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/bb20-4c17-8a52/delete?etag=e20",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete task",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "overdue": true,
+          "page": "/app/tasks/a-nc-home/rabota/bb20-4c17-8a52",
+          "paperDue": "8 Aug",
+          "paperLine": "nextcloud · Работа · 40%",
+          "percent": 40,
+          "priority": "",
+          "selected": true,
+          "sources": [],
+          "stamp": "nextcloud · Работа",
+          "state": "ok",
+          "status": "Needs action",
+          "summary": "Ответить подрядчику по смете",
+          "tags": [
+            {
+              "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026tag=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7\u0026task=t-task",
+              "label": "релиз",
+              "on": false,
+              "plain": true
+            }
+          ],
+          "target": "details",
+          "tick": {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/tasks/a-nc-home/rabota/bb20-4c17-8a52/tick?back=%2Fapp%2Ftasks%3Fselect%3Daa10-77bc-0e31%26select%3Dbb20-4c17-8a52%26select%3Daa11-2d09-5f84%26task%3Dt-task\u0026done=on\u0026etag=e20\u0026from=all",
+            "id": "task.done",
+            "label": "Mark done",
+            "method": "POST",
+            "target": "main"
+          },
+          "uid": "bb20-4c17-8a52",
+          "where": ""
+        }
+      ],
+      "rubric": "Overdue"
+    },
+    {
+      "count": 2,
+      "overdue": false,
+      "rows": [
+        {
+          "attendees": "",
+          "badges": [
+            {
+              "label": "linked ×2",
+              "role": "linked"
+            }
+          ],
+          "changed": "10 Aug 09:00",
+          "colour": "#4a6b52",
+          "done": false,
+          "due": "12 Aug 18:00",
+          "href": "/app/tasks?open=%2Fapp%2Ftasks%2Fa-nc-home%2Fdela%2Faa11-2d09-5f84\u0026select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84",
+              "icon": "i-task",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/export?uid=aa11-2d09-5f84",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .ics",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=dela\u0026k=tasks\u0026uid=aa11-2d09-5f84",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84/delete?etag=e15",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete task",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": true,
+          "overdue": false,
+          "page": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84",
+          "paperDue": "12 Aug",
+          "paperLine": "18:00 · nextcloud · Дела, Работа",
+          "percent": null,
+          "priority": "5",
+          "selected": true,
+          "sources": [
+            "nextcloud · Дела",
+            "nextcloud · Работа"
+          ],
+          "stamp": "2 sources",
+          "state": "linked",
+          "status": "Needs action",
+          "summary": "Собрать чемодан",
+          "tags": [
+            {
+              "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026tag=%D0%B4%D0%BE%D0%BC\u0026task=t-task",
+              "label": "дом",
+              "on": false,
+              "plain": true
+            }
+          ],
+          "target": "details",
+          "tick": {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/tasks/a-nc-home/dela/aa11-2d09-5f84/done?from=all",
+            "id": "task.done",
+            "label": "Mark done",
+            "method": "POST",
+            "target": "sheet"
+          },
+          "uid": "aa11-2d09-5f84",
+          "where": ""
+        },
+        {
+          "attendees": "",
+          "badges": [],
+          "changed": "10 Aug 09:00",
+          "colour": "#3f6e8c",
+          "done": false,
+          "due": "14 Aug",
+          "href": "/app/tasks?open=%2Fapp%2Ftasks%2Fa-nc-home%2Frabota%2Fbb21-0fa8-3d66\u0026select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/bb21-0fa8-3d66",
+              "icon": "i-task",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/bb21-0fa8-3d66/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/bb21-0fa8-3d66/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/bb21-0fa8-3d66/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/export?uid=bb21-0fa8-3d66",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .ics",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=rabota\u0026k=tasks\u0026uid=bb21-0fa8-3d66",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/rabota/bb21-0fa8-3d66/delete?etag=e21",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete task",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "overdue": false,
+          "page": "/app/tasks/a-nc-home/rabota/bb21-0fa8-3d66",
+          "paperDue": "14 Aug",
+          "paperLine": "nextcloud · Работа · 70%",
+          "percent": 70,
+          "priority": "",
+          "sources": [],
+          "stamp": "nextcloud · Работа",
+          "state": "ok",
+          "status": "Needs action",
+          "summary": "Дописать раздел про кэш",
+          "tags": [
+            {
+              "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026tag=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7\u0026task=t-task",
+              "label": "релиз",
+              "on": false,
+              "plain": true
+            }
+          ],
+          "target": "details",
+          "tick": {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/tasks/a-nc-home/rabota/bb21-0fa8-3d66/tick?back=%2Fapp%2Ftasks%3Fselect%3Daa10-77bc-0e31%26select%3Dbb20-4c17-8a52%26select%3Daa11-2d09-5f84%26task%3Dt-task\u0026done=on\u0026etag=e21\u0026from=all",
+            "id": "task.done",
+            "label": "Mark done",
+            "method": "POST",
+            "target": "main"
+          },
+          "uid": "bb21-0fa8-3d66",
+          "where": ""
+        }
+      ],
+      "rubric": "This week"
+    },
+    {
+      "count": 1,
+      "overdue": false,
+      "rows": [
+        {
+          "attendees": "",
+          "badges": [],
+          "changed": "10 Aug 09:00",
+          "colour": "#4a6b52",
+          "done": true,
+          "due": "",
+          "href": "/app/tasks?open=%2Fapp%2Ftasks%2Fa-nc-home%2Fdela%2Faa12-9e44-c703\u0026select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026task=t-task",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703",
+              "icon": "i-task",
+              "id": "record.open",
+              "label": "Open",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703/edit",
+              "icon": "i-pencil",
+              "id": "record.edit",
+              "label": "Edit",
+              "method": "GET",
+              "plain": true
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703/move",
+              "icon": "i-move",
+              "id": "record.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703/move?copy=1",
+              "icon": "i-dup",
+              "id": "record.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/export?uid=aa12-9e44-c703",
+              "icon": "i-export",
+              "id": "record.export",
+              "label": "Export .ics",
+              "method": "GET"
+            },
+            {
+              "enabled": true,
+              "href": "/app/publish?a=a-nc-home\u0026c=dela\u0026k=tasks\u0026uid=aa12-9e44-c703",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "csrf": "csrf",
+              "danger": true,
+              "enabled": true,
+              "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703/delete?etag=e46",
+              "icon": "i-trash",
+              "id": "record.delete",
+              "label": "Delete task",
+              "method": "POST",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "on": false,
+          "overdue": false,
+          "page": "/app/tasks/a-nc-home/dela/aa12-9e44-c703",
+          "paperLine": "nextcloud · Дела · 100%",
+          "percent": 100,
+          "priority": "",
+          "sources": [],
+          "stamp": "nextcloud · Дела",
+          "state": "ok",
+          "status": "Needs action",
+          "summary": "Продлить страховку",
+          "tags": [],
+          "target": "details",
+          "tick": {
+            "csrf": "csrf",
+            "enabled": true,
+            "href": "/app/tasks/a-nc-home/dela/aa12-9e44-c703/tick?back=%2Fapp%2Ftasks%3Fselect%3Daa10-77bc-0e31%26select%3Dbb20-4c17-8a52%26select%3Daa11-2d09-5f84%26task%3Dt-task\u0026done=off\u0026etag=e46\u0026from=all",
+            "id": "task.done",
+            "label": "Mark not done",
+            "method": "POST",
+            "target": "main"
+          },
+          "uid": "aa12-9e44-c703",
+          "where": ""
+        }
+      ],
+      "rubric": "No due date"
+    }
+  ],
+  "look": {
+    "compact": false,
+    "panel": true,
+    "source": true,
+    "theme": "auto",
+    "wide": false
+  },
+  "notices": [],
+  "poll": {
+    "actions": [
+      {
+        "csrf": "csrf",
+        "enabled": false,
+        "href": "/app/search/progress/t-task/cancel",
+        "id": "poll.stop",
+        "label": "Stop",
+        "method": "POST",
+        "reason": "The list has finished.",
+        "target": "poll"
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks?again=1",
+        "id": "poll.again",
+        "label": "Refresh",
+        "method": "GET"
+      }
+    ],
+    "answeredAt": "10 August, 17:04",
+    "aside": "2 min ago",
+    "every": 700,
+    "note": "",
+    "percent": 100,
+    "poll": "/app/search/progress/t-task/poll?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84",
+    "retryAll": null,
+    "running": false,
+    "short": "2 of 2 · 7 tasks",
+    "sources": [
+      {
+        "colour": "#4a6b52",
+        "count": 4,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Дела",
+        "state": "done"
+      },
+      {
+        "colour": "#3f6e8c",
+        "count": 4,
+        "fromCache": false,
+        "message": "",
+        "retry": null,
+        "stamp": "nextcloud · Работа",
+        "state": "done"
+      }
+    ],
+    "stream": "/app/search/progress/t-task?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84",
+    "summary": [
+      {
+        "text": "Polled · 2 of 2 answered · 7 tasks"
+      }
+    ],
+    "taskID": "t-task"
+  },
+  "print": {
+    "foot": "Carrel · tasks · Open · 5 of 7 · captured 2026-08-10 17:04 · 2 of 2 lists",
+    "heading": "Tasks · Open · Combined list",
+    "range": "2 lists · Open · 5 tasks",
+    "sources": "nextcloud · Дела, Работа",
+    "taken": "10 August 2026, 17:04",
+    "title": "Combined list"
+  },
+  "rail": {
+    "about": {
+      "build": "0.0.1 · 786949a",
+      "enabled": true,
+      "href": "/about",
+      "id": "about",
+      "label": "Carrel",
+      "method": "GET"
+    },
+    "davloom": "davloom · running · 0 devices",
+    "foot": [
+      {
+        "enabled": true,
+        "href": "/app/collections/new?kind=task",
+        "icon": "i-plus",
+        "id": "collection.new",
+        "label": "New list",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections/new",
+        "icon": "i-server",
+        "id": "account.connect",
+        "label": "Connect account",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections?op=feed",
+        "icon": "i-link",
+        "id": "feed.subscribe",
+        "label": "Subscribe to a feed",
+        "method": "GET"
+      }
+    ],
+    "nav": [
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/contacts",
+        "icon": "i-con",
+        "id": "nav.contacts",
+        "label": "Contacts",
+        "method": "GET"
+      },
+      {
+        "count": 10,
+        "enabled": true,
+        "href": "/app/calendar",
+        "icon": "i-cal",
+        "id": "nav.calendar",
+        "label": "Events",
+        "method": "GET"
+      },
+      {
+        "count": 2,
+        "enabled": true,
+        "href": "/app/tasks",
+        "icon": "i-task",
+        "id": "nav.tasks",
+        "label": "Tasks",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/notes",
+        "icon": "i-note",
+        "id": "nav.notes",
+        "label": "Notes",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/files",
+        "icon": "i-file",
+        "id": "nav.files",
+        "label": "Files",
+        "method": "GET"
+      },
+      {
+        "count": 0,
+        "enabled": true,
+        "href": "/app/albums",
+        "icon": "i-grid",
+        "id": "nav.albums",
+        "label": "Albums",
+        "method": "GET"
+      },
+      {
+        "count": 1,
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "nav.duplicates",
+        "label": "Duplicates",
+        "method": "GET"
+      }
+    ],
+    "note": "2 of 3 collections ticked",
+    "sections": [
+      {
+        "account": "",
+        "accountID": "",
+        "rows": [
+          {
+            "colour": "",
+            "count": 8,
+            "detail": "",
+            "feed": false,
+            "href": "/app/tasks",
+            "label": "Combined list",
+            "on": true,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "part"
+          }
+        ],
+        "state": "ok"
+      },
+      {
+        "account": "nextcloud",
+        "accountID": "a-nc-home",
+        "rows": [
+          {
+            "colour": "#4a6b52",
+            "count": 4,
+            "detail": "",
+            "feed": false,
+            "href": "/app/tasks/a-nc-home/dela",
+            "label": "Дела",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          },
+          {
+            "colour": "#3f6e8c",
+            "count": 4,
+            "detail": "",
+            "feed": false,
+            "href": "/app/tasks/a-nc-home/rabota",
+            "label": "Работа",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      },
+      {
+        "account": "Subscriptions",
+        "accountID": "",
+        "feeds": true,
+        "rows": [
+          {
+            "colour": "#8c6239",
+            "count": null,
+            "detail": "",
+            "feed": true,
+            "href": "/app/tasks/f-ru-holidays/feed",
+            "label": "Праздники РФ",
+            "on": false,
+            "readOnly": true,
+            "state": "read-only",
+            "tick": "off"
+          }
+        ],
+        "state": "ok"
+      }
+    ],
+    "shortcuts": [],
+    "tags": [
+      {
+        "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026task=t-task",
+        "label": "all",
+        "on": true
+      },
+      {
+        "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026tag=%D0%B4%D0%BE%D0%BC\u0026task=t-task",
+        "label": "дом",
+        "on": false
+      },
+      {
+        "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026tag=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7\u0026task=t-task",
+        "label": "релиз",
+        "on": false
+      },
+      {
+        "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026tag=read\u0026task=t-task",
+        "label": "read",
+        "on": false
+      }
+    ],
+    "ticks": {
+      "action": "/app/sources/tasks",
+      "actions": [],
+      "errors": [],
+      "method": "POST",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "_csrf",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "csrf"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "back",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "/app/tasks"
+            }
+          ],
+          "unfold": null
+        }
+      ],
+      "target": "rail"
+    }
+  },
+  "readOnly": false,
+  "select": {
+    "action": "/app/tasks/op",
+    "actions": [
+      {
+        "enabled": true,
+        "href": "/app/tasks?select=aa10-77bc-0e31\u0026select=bb20-4c17-8a52\u0026select=aa11-2d09-5f84\u0026select=bb21-0fa8-3d66\u0026select=aa12-9e44-c703\u0026task=t-task",
+        "icon": "i-selectall",
+        "id": "tasks.select.all",
+        "label": "Select all",
+        "method": "GET",
+        "pick": "all"
+      },
+      {
+        "enabled": true,
+        "href": "/app/tasks?task=t-task",
+        "icon": "i-close",
+        "id": "tasks.select.clear",
+        "label": "Clear selection",
+        "method": "GET",
+        "pick": "none"
+      }
+    ],
+    "errors": [],
+    "method": "POST",
+    "select": "/app/tasks?task=t-task",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          }
+        ],
+        "unfold": null
+      }
+    ],
+    "target": "main"
+  },
+  "selectField": "item",
+  "selected": 3,
+  "subtitle": "2 of 3 lists · nextcloud · 7 tasks",
+  "title": "Combined list",
+  "top": {
+    "lock": null,
+    "new": {
+      "arrow": [
+        {
+          "enabled": true,
+          "href": "/app/contacts/quick",
+          "icon": "i-con",
+          "id": "new.contacts",
+          "label": "Contact",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/calendar/quick",
+          "icon": "i-cal",
+          "id": "new.calendar",
+          "label": "Event",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/tasks/quick",
+          "icon": "i-task",
+          "id": "new.tasks",
+          "label": "Task",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/files/picker?for=upload",
+          "icon": "i-upload",
+          "id": "new.upload",
+          "label": "Upload file",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/compose",
+          "icon": "i-mail",
+          "id": "new.letter",
+          "label": "Letter",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        }
+      ],
+      "enabled": true,
+      "href": "/app/notes/quick",
+      "icon": "i-quill",
+      "id": "new.notes",
+      "label": "New note",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    "refresh": {
+      "action": {
+        "enabled": true,
+        "href": "/app/tasks?again=1",
+        "icon": "i-refresh",
+        "id": "poll.again",
+        "label": "Refresh",
+        "method": "GET"
+      },
+      "answered": "2 min ago",
+      "running": false
+    },
+    "search": {
+      "action": "/app/search",
+      "history": [],
+      "jump": [],
+      "name": "q",
+      "query": "",
+      "whole": []
+    },
+    "signed": {
+      "instance": "carrel.example",
+      "local": true,
+      "login": "mix"
+    },
+    "unlocked": null,
+    "user": [
+      {
+        "enabled": true,
+        "href": "/app/settings/account",
+        "icon": "i-gear",
+        "id": "user.settings",
+        "label": "Settings",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/admin/",
+        "icon": "i-adm",
+        "id": "user.admin",
+        "label": "Administration",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/logout",
+        "id": "user.logout",
+        "label": "Sign out",
+        "method": "POST",
+        "separator": true
+      }
+    ],
+    "userHref": "/app/settings/account"
+  }
+}

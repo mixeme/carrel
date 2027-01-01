@@ -146,11 +146,26 @@ func (s *Server) albumsPage(r *http.Request, sess *session.Session, blob sealed.
 				Materials: text(plural(len(a.Links), "material")),
 				Changed:   text(string(tf.formatWhen(a.Changed, true, now))),
 				Stamp:     o.stamp(),
+				Menu:      s.albumMenu(o, a.UID, albumRecordHref(o, a.UID)),
+				PaperLine: text(albumPaperLine(a)),
 			})
 		}
 		page.Groups = append(page.Groups, g)
 	}
 	page.Print = view.Print{Title: sh.Title, Taken: tf.taken(now)}
+	// The paper of the combined list (print-9; note 296): the heading, the
+	// places it was read from, the foot saying how many albums the snapshot
+	// holds and how many are shown.
+	if only == nil && rows > 0 {
+		stamps := make([]string, 0, len(shown))
+		for _, o := range shown {
+			stamps = append(stamps, string(o.stamp()))
+		}
+		page.Print.Heading = text("Albums · " + title)
+		page.Print.Sources = text(strings.Join(stamps, " · "))
+		page.Print.Foot = printRange("Carrel", "albums", plural(rows, "album"), "captured "+string(tf.numStamp(now)),
+			fmt.Sprintf("%d of %d shown", rows, rows))
+	}
 	// C-5.10 names ?print=1 for the combined list alone: the paper of one
 	// place is not drawn, so that list carries New album and nothing else.
 	if rows > 0 {

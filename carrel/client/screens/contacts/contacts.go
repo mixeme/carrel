@@ -25,6 +25,18 @@ const (
 	formDelete = "delete"
 )
 
+// The selection of the list (Typecase's notes 293, 294; s-contacts-39): the
+// form the rows' ticks and the bar's operations submit, the field of a row's
+// tick and the words of the bar.
+const (
+	formSelect  = "contacts-sel"
+	selectAllID = "contacts.select.all"
+	selectField = "item"
+	selected    = " selected"
+	more        = "More"
+	dotsIcon    = "dots"
+)
+
 // keptHint is what the properties kept as the server sent them are, under
 // their rubric in the panel (s-contacts-1), as the card says it.
 const keptHint = "Properties Carrel does not edit are stored byte for byte and go back untouched."
@@ -76,6 +88,11 @@ const empty = "—"
 //     properties kept as the server sent them; the source; the deletion.
 func Screen(p *view.ContactsListPage) w.Shell {
 	main := append([]w.MainPart{head(p)}, bind.Notices(p.Notices, w.MsgSpacePage)...)
+	// The bar of the rows chosen (s-contacts-39): the frame draws it with a
+	// selection alone.
+	if p.Select != nil && p.Selected > 0 {
+		main = append(main, selection(p))
+	}
 	if len(p.Groups) > 0 || p.Bar.Filter != "" {
 		main = append(main, bar(p))
 	}
@@ -132,6 +149,9 @@ func Screen(p *view.ContactsListPage) w.Shell {
 // state and the items of the menus that post (Sign out).
 func Forms(p *view.ContactsListPage) []w.PostForm {
 	out := bind.TopForms(p.Top)
+	if p.Select != nil {
+		out = append(out, bind.PostForm(*p.Select, formSelect))
+	}
 	for _, a := range p.Bar.Actions {
 		out = append(out, bind.MenuForms(a.Arrow)...)
 	}
@@ -253,10 +273,63 @@ func bar(p *view.ContactsListPage) w.Bar {
 	return w.Bar{Items: items, Right: &w.BarRight{Items: right, Secondary: true}}
 }
 
+// selection is the bar of the cards chosen (s-contacts-39): how many, the
+// operations in the frame's order — each a button of the selection form, its
+// label folded where the bar is narrow and its format monospaced after
+// «Export» — and on the right Select all and Clear selection, each with a
+// link beside it for a page without a script (Typecase's note 292).
+func selection(p *view.ContactsListPage) w.Bar {
+	items := []w.BarPart{w.BarSep{}}
+	for _, a := range p.Actions {
+		items = append(items, selectionButton(a))
+	}
+	b := w.Bar{Items: items, Count: &w.BarCount{Text: strconv.Itoa(p.Selected) + selected}, Variant: w.BarSelection}
+	if p.Select != nil && len(p.Select.Actions) > 0 {
+		b.Right = &w.BarRight{}
+		for _, a := range p.Select.Actions {
+			c := bind.Button(a, formSelect)
+			c.Folds, c.Small, c.Title, c.ScriptOnly = true, true, string(a.Label), a.ID == selectAllID
+			b.Right.Items = append(b.Right.Items, c)
+			if a.Href != "" {
+				b.Right.Items = append(b.Right.Items, w.Button{Label: string(a.Label), Icon: bind.Icon(a.Icon), Href: a.Href,
+					Folds: true, Small: true, Title: string(a.Label), NoScript: true})
+			}
+		}
+	}
+	return b
+}
+
+// selectionButton is an operation of the bar as its frame draws it: a button
+// of the selection form sending op — no address of its own —, its format
+// after the word Export in a monospaced tail.
+func selectionButton(a view.Action) w.Button {
+	b := bind.Button(a, formSelect)
+	if a.Submits && a.Enabled {
+		b.Form, b.To = formSelect, ""
+	}
+	b.Folds, b.Title = true, string(a.Label)
+	if ext, ok := exportExt(a.Label); ok {
+		b.Label, b.Aside, b.Title = "Export", &w.Mono{Text: ext, Variant: w.Mono11}, "Export"
+	}
+	return b
+}
+
+// exportExt is the format of an Export of the bar («.vcf», «.ics», «.md»), as
+// the action names it after the word Export.
+func exportExt(label view.Text) (string, bool) {
+	s := string(label)
+	if len(s) < len("Export ") || s[:len("Export ")] != "Export " {
+		return "", false
+	}
+	return s[len("Export "):], true
+}
+
 // row is a card in the list; in one book (single) it has no source column —
-// the book is named in the head (states-4).
+// the book is named in the head (states-4). The row carries the tick of the
+// selection (s-contacts-39), the name a link then.
 func row(r view.ContactRow, single bool) w.FaceRow {
 	f := w.FaceRow{
+		Pick:     &w.TickBox{Ticked: *ticked(r.Selected), Send: w.Send{Of: formSelect, Name: selectField, Value: r.UID}},
 		Mark:     w.Mark{Colour: string(r.Colour)},
 		Avatar:   bind.Avatar(r.Avatar),
 		Title:    []w.Inline{w.Text(r.Name)},
@@ -277,6 +350,15 @@ func row(r view.ContactRow, single bool) w.FaceRow {
 		f.Source, f.Single = "", true
 	}
 	return f
+}
+
+// ticked is the state of a row's tick: on or off.
+func ticked(on bool) *w.Ticked {
+	t := w.TickedOff
+	if on {
+		t = w.TickedOn
+	}
+	return &t
 }
 
 // or is a cell's words, the dash when the record has none.
@@ -400,7 +482,10 @@ func chosen(c *view.Columns, single bool) []string {
 // their order — the dash where the card has nothing —, leading to the card.
 func columnRow(r view.ContactRow, shown []string) w.ColumnRow {
 	av := bind.Avatar(r.Avatar)
-	c := w.ColumnRow{Mark: w.Mark{Colour: string(r.Colour)}, Avatar: &av, Strong: r.On, On: r.On, Href: r.Href, Page: r.Page}
+	c := w.ColumnRow{
+		Pick: &w.TickBox{Ticked: *ticked(r.Selected), Send: w.Send{Of: formSelect, Name: selectField, Value: r.UID}},
+		Mark: w.Mark{Colour: string(r.Colour)}, Avatar: &av, Strong: r.On, On: r.On, Href: r.Href, Page: r.Page,
+	}
 	for _, id := range shown {
 		col, ok := cells[id]
 		if !ok {

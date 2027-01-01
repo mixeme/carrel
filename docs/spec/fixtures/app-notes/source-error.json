@@ -1,4 +1,5 @@
 {
+  "actions": [],
   "back": null,
   "bar": {
     "actions": [
@@ -513,6 +514,9 @@
     }
   },
   "readOnly": false,
+  "select": null,
+  "selectField": "",
+  "selected": 0,
   "subtitle": "nextcloud",
   "title": "Записи",
   "top": {

@@ -1104,6 +1104,15 @@ func TestFixtureCombinedContacts(t *testing.T) {
 	app.compare(t, "app-contacts/normal.json", app.h.do(get("/app/contacts?task="+page.Poll.TaskID+"&open="+url.QueryEscape(open), app.sess)))
 	// On paper (print-2): the same list, no panel.
 	app.compare(t, "app-contacts/print.json", app.h.do(get(onPaper("/app/contacts?task="+page.Poll.TaskID), app.sess)))
+	// Three cards ticked (s-contacts-39; Typecase's notes 293, 294): the bar
+	// of operations and the rows ticked — the list's address with ?select=.
+	sel := url.Values{"task": {page.Poll.TaskID}}
+	for _, uid := range firstContactIDs(page, 3) {
+		sel.Add("select", uid)
+	}
+	// Анна is open in the panel, as s-contacts-39 draws her.
+	sel.Set("open", open)
+	app.compare(t, "app-contacts/selected.json", app.h.do(get("/app/contacts?"+sel.Encode(), app.sess)))
 }
 
 // C-14.2, the partial state of the same screen: the poll has not finished.
@@ -1377,6 +1386,14 @@ func TestFixtureCombinedCalendar(t *testing.T) {
 	app.compare(t, "app-agenda-all/normal.json", app.h.do(get("/app/calendar?from=2026-08-10&task="+page.Poll.TaskID+"&open="+url.QueryEscape(open), app.sess)))
 	// The same week on paper (print-1, U-10).
 	app.compare(t, "app-agenda-all/print.json", app.h.do(get("/app/calendar?from=2026-08-10&task="+page.Poll.TaskID+"&"+render.PrintParam+"="+render.PrintValue, app.sess)))
+	// Three events ticked (s-agenda-38): the bar of operations and the rows.
+	sel := url.Values{"from": {"2026-08-10"}, "task": {page.Poll.TaskID}}
+	for _, uid := range firstAgendaIDs(page, 3) {
+		sel.Add("select", uid)
+	}
+	// «Синк-ап по релизу» is open in the panel, as s-agenda-38 draws it.
+	sel.Set("open", open)
+	app.compare(t, "app-agenda-all/selected.json", app.h.do(get("/app/calendar?"+sel.Encode(), app.sess)))
 }
 
 // C-14.2: the card of an event (s-agenda-2).
@@ -1719,6 +1736,14 @@ func TestFixtureCombinedTasks(t *testing.T) {
 	// p. 9): «Отправить документы в МФЦ».
 	one := app.listPath(t, "tasks", "dela") + "/aa10-77bc-0e31"
 	app.compare(t, "app-tasks-all/panel-one.json", app.h.do(get("/app/tasks?task="+page.Poll.TaskID+"&open="+url.QueryEscape(one), app.sess)))
+	// Three tasks ticked (s-tasks-22): the bar with Done and the rows.
+	sel := url.Values{"task": {page.Poll.TaskID}}
+	for _, uid := range firstTaskIDs(page, 3) {
+		sel.Add("select", uid)
+	}
+	// «Собрать чемодан» is open in the panel, as s-tasks-22 draws it.
+	sel.Set("open", open)
+	app.compare(t, "app-tasks-all/selected.json", app.h.do(get("/app/tasks?"+sel.Encode(), app.sess)))
 	// On paper (print-4): the filter Open once the lists are read again —
 	// «Продлить страховку», ticked, is under Done now (Р-42).
 	again := combined(t, app.h, app.sess, "/app/tasks?again=1", func(p view.TasksPage) *view.PollBar { return p.Poll })
@@ -1784,6 +1809,14 @@ func TestFixtureCombinedNotes(t *testing.T) {
 	// p. 9): «Про дорогу до дачи» in «Дневник».
 	one := app.listPath(t, "notes", "dnevnik") + "/7f03-5b26-cc19"
 	app.compare(t, "app-notes-all/panel-one.json", app.h.do(get("/app/notes?task="+page.Poll.TaskID+"&open="+url.QueryEscape(one), app.sess)))
+	// Three notes ticked (s-notes-37): the bar of operations and the rows.
+	sel := url.Values{"task": {page.Poll.TaskID}}
+	for _, uid := range firstNoteIDs(page, 3) {
+		sel.Add("select", uid)
+	}
+	// «Заметка со встречи 10.08» is open in the panel, as s-notes-37 draws it.
+	sel.Set("open", open)
+	app.compare(t, "app-notes-all/selected.json", app.h.do(get("/app/notes?"+sel.Encode(), app.sess)))
 	// On paper (print-8; Typecase's note 159): the heading, the notebooks
 	// that answered, the foot — how many notes, when, how many notebooks.
 	paperAt := onPaper("/app/notes?task=" + page.Poll.TaskID)
@@ -4411,7 +4444,7 @@ func TestFixtureLossAndPartialOfTheOtherKinds(t *testing.T) {
 			// run, under load, it took that moment and the fixture rightly
 			// said no (23.09.2026).
 			waitPoll(t, app.h, app.sess, task, func(b view.PollBar) bool {
-				held, answered := false, false
+				held, querying, answered := false, 0, false
 				for _, sp := range b.Sources {
 					switch sp.State {
 					case view.SourceWaiting:
@@ -4423,10 +4456,17 @@ func TestFixtureLossAndPartialOfTheOtherKinds(t *testing.T) {
 						// source asks the change tag before its read, and
 						// the steady point that took any querying source
 						// for a held one was taken early (24.09.2026).
+						//
+						// The stamp is the whole name of the source, not
+						// just the stand: the calendar's «radicale · vps»
+						// names two calendars, and the other one on the
+						// same stand must have answered before the point
+						// is steady (01.01.2027).
 						if !strings.HasPrefix(string(sp.Stamp), one.stamp) {
 							return false
 						}
 						held = true
+						querying++
 					case view.SourceDone:
 						// A source that answered but has not yet given
 						// its count is still arriving: its rows would
@@ -4437,7 +4477,7 @@ func TestFixtureLossAndPartialOfTheOtherKinds(t *testing.T) {
 						answered = true
 					}
 				}
-				return held && answered
+				return held && querying == 1 && answered
 			})
 			app.h.srv.SetClock(mockupNow(t).Add(mockupSince))
 			if one.segment == "tasks" {

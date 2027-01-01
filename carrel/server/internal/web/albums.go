@@ -23,6 +23,7 @@ type album struct {
 	UID    string
 	Title  string
 	Colour string
+	Tags   []string
 	Links  []albumLink
 	// Changed is when the album's record last changed, as the read said it.
 	Changed time.Time
@@ -56,12 +57,28 @@ func isAlbum(obj *model.Object) bool {
 	return strings.TrimSpace(firstValue(obj, albumColourProp)) != ""
 }
 
+// albumBadge is the mark after an album's name in the lists of other kinds
+// (s-agenda-1, s-contacts-7, s-find-1; Typecase's note 296): its word comes
+// from the server.
+func albumBadge() *view.Badge {
+	return &view.Badge{Label: "project", Role: view.BadgeNeutral}
+}
+
+// albumMark is albumBadge for a record that may be an album: nil otherwise.
+func albumMark(album bool) *view.Badge {
+	if !album {
+		return nil
+	}
+	return albumBadge()
+}
+
 // albumOf reads a task as an album: its title, its colour
 // and its links. A link that does not lead to material is not material: a
 // RELATED-TO that is not a child, and a LINK whose relation is not
 // «related».
 func albumOf(obj *model.Object) album {
-	a := album{UID: cal.UID(obj), Title: cal.Text(obj, "SUMMARY"), Colour: strings.TrimSpace(firstValue(obj, albumColourProp))}
+	a := album{UID: cal.UID(obj), Title: cal.Text(obj, "SUMMARY"), Colour: strings.TrimSpace(firstValue(obj, albumColourProp)),
+		Tags: listItems(firstValue(obj, "CATEGORIES"))}
 	for _, v := range obj.Prop("RELATED-TO") {
 		if !strings.EqualFold(paramOf(v, "RELTYPE"), "CHILD") {
 			continue
@@ -88,6 +105,12 @@ func albumOf(obj *model.Object) album {
 		a.Links = append(a.Links, albumLink{Kind: kind, Ref: ref, Label: paramOf(v, "LABEL")})
 	}
 	return a
+}
+
+// albumPaperLine is the line under an album's name on paper (print-9): its
+// kind in a word («album») and the words of its theme, its tags (C-10).
+func albumPaperLine(a album) string {
+	return strings.Join(append([]string{"album"}, a.Tags...), " · ")
 }
 
 // albumTarget says what a URI link points at, and the reference within it.

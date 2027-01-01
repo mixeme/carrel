@@ -233,6 +233,11 @@ func searchHref(q string) string {
 	return "/app/search?q=" + url.QueryEscape(q)
 }
 
+// albumKind is the segment of albums in the search (s-find-1): albums are
+// tasks with Carrel's own field, and their rows stand in a group of their
+// own, after the files.
+const albumKind = "album"
+
 // fillResults is the page over a snapshot. The segment and the filter cut
 // what has already arrived; neither asks a server again (S-15.2).
 func (s *Server) fillResults(page *view.SearchPage, sess *session.Session, blob sealed.Blob, snap fanout.Snapshot, r *http.Request) {
@@ -242,13 +247,20 @@ func (s *Server) fillResults(page *view.SearchPage, sess *session.Session, blob 
 	filter := strings.TrimSpace(r.URL.Query().Get("filter"))
 	needle := strings.ToLower(filter)
 	for _, it := range snap.Items {
+		albumRow := it.Kind == view.KindTask && isAlbum(it.Object)
 		switch {
 		case it.Letter != nil:
 			// Letters are a segment of their own: «Mail» (M-6).
 			if kind != "" && kind != mailSegment {
 				continue
 			}
-		case kind != "" && it.Kind != kind:
+		case kind == view.Kind(albumKind):
+			if !albumRow {
+				continue
+			}
+		case kind != "" && (it.Kind != kind || albumRow):
+			// Albums have a segment of their own (s-find-1): the task
+			// segment names the tasks alone.
 			continue
 		}
 		row := s.findRow(tf, blob, it)
@@ -274,6 +286,10 @@ func (s *Server) fillResults(page *view.SearchPage, sess *session.Session, blob 
 	for _, it := range snap.Items {
 		if it.Letter != nil {
 			counts[view.Kind(mailSegment)]++
+			continue
+		}
+		if it.Kind == view.KindTask && isAlbum(it.Object) {
+			counts[view.Kind(albumKind)]++
 			continue
 		}
 		counts[it.Kind]++
@@ -302,10 +318,13 @@ func (s *Server) fillResults(page *view.SearchPage, sess *session.Session, blob 
 	}{
 		{view.KindContact, "Contacts"}, {view.KindEvent, "Events"},
 		{view.KindTask, "Tasks"}, {view.KindNote, "Notes"},
-		{view.KindFile, "Files"}, {view.Kind(mailSegment), "Mail"},
+		{view.KindFile, "Files"}, {view.Kind(albumKind), "Albums"}, {view.Kind(mailSegment), "Mail"},
 	}
 	page.Bar.Segments = []view.Action{segment("", "All", len(snap.Items))}
 	for _, k := range kinds {
+		if k.kind == view.Kind(albumKind) && counts[k.kind] == 0 {
+			continue // nothing album was found: no segment of albums (s-find-1)
+		}
 		if k.kind == view.Kind(mailSegment) && !mailAsked {
 			continue // no mailbox was asked: no segment of letters (s-find-1)
 		}
@@ -421,6 +440,17 @@ func (s *Server) findRow(tf timeFmt, blob sealed.Blob, it fanout.Item) view.Find
 		// Its tick a sign, not a button (note 114 p. 2): a task is ticked
 		// in its list or on its card.
 		row.Title = text(titleOr(cal.Text(o, "SUMMARY"), "Untitled task"))
+		if isAlbum(o) {
+			// An album is no task of the lists: its row carries the mark
+			// after the name (s-find-1; Typecase's note 296), how many
+			// materials it holds and the day it changed, and no tick.
+			row.Album, row.TitleBadge = true, albumBadge()
+			row.Detail = text(plural(len(albumOf(o).Links), "material"))
+			if at := changedAt(o, tf.tz); !at.IsZero() {
+				row.When = text(tf.shortDay(at))
+			}
+			break
+		}
 		row.Done = taskDone(o)
 		if p := percentOf(o); p != nil && *p > 0 {
 			row.Progress = text(strconv.Itoa(*p) + "%")

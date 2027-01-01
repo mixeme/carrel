@@ -36,6 +36,13 @@ type FindRow struct {
 	Colour Colour `json:"colour"`
 	Stamp  Stamp  `json:"stamp"`
 	Title  Text   `json:"title"`
+	// TitleBadge — метка после имени: у альбома (s-find-1; запись Typecase
+	// 296); слово метки шлёт сервер; nil — метки нет
+	TitleBadge *Badge `json:"titleBadge"`
+	// Album — строка альбома (s-find-1): своя группа «Albums», значок
+	// grid, слово рода «album», без галки и без Done/Progress; нет — поля
+	// нет в JSON
+	Album bool `json:"album,omitempty"`
 	// Marked — Title кусками в выдаче поиска: совпавшее с запросом — strong,
 	// без учёта регистра (s-find-1: «**Ковал**ёва Анна»; Пк13); пусто —
 	// найдено не по названию

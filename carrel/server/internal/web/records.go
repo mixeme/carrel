@@ -1033,6 +1033,12 @@ func (s *Server) contactsList(r *http.Request, c *collectionCtx) view.ContactsLi
 	c.noteRead(items, partial == nil)
 	page.Bar.Loaded, page.Bar.Total = len(shown), &total
 	page.Print = view.Print{Title: page.Title, Range: printRange(plural(len(shown), "card"), filter.tag), Taken: c.tf.taken(c.tf.now)}
+	q := r.URL.Query()
+	ro, why := recordReadOnly(c)
+	sel, uids := markContacts(page.Groups, selectedUIDs(q))
+	page.Selected = sel
+	page.Actions = s.recordBarActions(view.KindContact, c.spec.segment, ro, why)
+	page.Select, page.SelectField = s.recordSelectForm(c.spec.segment, c.listPath(), c.listPath()+"/op", c.sess, q, uids, page.Selected)
 	return page
 }
 
@@ -1462,6 +1468,12 @@ func (s *Server) agenda(r *http.Request, c *collectionCtx) view.AgendaPage {
 		Foot: printRange("Carrel", "agenda", collectionLabel(c.col),
 			from.Format("2006-01-02")+" – "+to.AddDate(0, 0, -1).Format("2006-01-02"), filter.tag, "captured "+string(tf.numStamp(tf.now))),
 	}
+	q := r.URL.Query()
+	ro, why := recordReadOnly(c)
+	sel, uids := markAgenda(page.Days, selectedUIDs(q))
+	page.Selected = sel
+	page.Actions = s.recordBarActions(view.KindEvent, c.spec.segment, ro, why)
+	page.Select, page.SelectField = s.recordSelectForm(c.spec.segment, c.listPath(), c.listPath()+"/op", c.sess, q, uids, page.Selected)
 	return page
 }
 
@@ -1857,6 +1869,12 @@ func (s *Server) tasksList(r *http.Request, c *collectionCtx) view.TasksPage {
 		Title: page.Title, Range: printRange(showLabels[show], plural(page.Bar.Loaded, "task"), filter.tag),
 		Taken: c.tf.taken(c.tf.now),
 	}
+	q := r.URL.Query()
+	ro, why := recordReadOnly(c)
+	sel, uids := markTasks(page.Groups, selectedUIDs(q))
+	page.Selected = sel
+	page.Actions = s.recordBarActions(view.KindTask, c.spec.segment, ro, why)
+	page.Select, page.SelectField = s.recordSelectForm(c.spec.segment, c.listPath(), c.listPath()+"/op", c.sess, q, uids, page.Selected)
 	return page
 }
 
@@ -2101,6 +2119,12 @@ func (s *Server) notesList(r *http.Request, c *collectionCtx) view.NotesPage {
 	c.putIndex(indexOf(c.tf, view.KindNote, items))
 	c.noteRead(items, true)
 	page.Print = view.Print{Title: page.Title, Range: printRange(plural(page.Bar.Loaded, "note"), filter.tag), Taken: c.tf.taken(c.tf.now)}
+	q := r.URL.Query()
+	ro, why := recordReadOnly(c)
+	sel, uids := markNotes(page.Groups, selectedUIDs(q))
+	page.Selected = sel
+	page.Actions = s.recordBarActions(view.KindNote, c.spec.segment, ro, why)
+	page.Select, page.SelectField = s.recordSelectForm(c.spec.segment, c.listPath(), c.listPath()+"/op", c.sess, q, uids, page.Selected)
 	return page
 }
 

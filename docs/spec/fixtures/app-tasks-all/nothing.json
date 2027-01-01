@@ -1,4 +1,5 @@
 {
+  "actions": [],
   "back": null,
   "bar": {
     "actions": [],
@@ -204,6 +205,9 @@
     }
   },
   "readOnly": false,
+  "select": null,
+  "selectField": "",
+  "selected": 0,
   "subtitle": "No server connected yet",
   "title": "Tasks",
   "top": {

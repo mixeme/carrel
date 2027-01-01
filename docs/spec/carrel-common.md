@@ -430,8 +430,8 @@ C-6.2), сверяясь с этой картой; ответ, разный по
 
 | Маршрут | Метод | Доступ | Ответ | Вью-модель |
 |---|---|---|---|---|
-| `/app/{kind}` | GET | вход | страница | те же, что строкой ниже, с теми же параметрами: `?print=1`, `?open=`, `?filter=`, `?compact=`, у календаря окно и роды |
-| `/app/{kind}/{account}/{col}` | GET | вход | страница | `ContactsListPage`, `AgendaPage`, `TasksPage`, `NotesPage`; у контактов (и у `/app/contacts`): `?print=1` — тот же список для печати (U-10), `?open={адрес строки}` — с панелью этой записи (с `&foreign=1` — чужие свойства панели раскрыты), `?filter=` — фильтр без сценариев, `?compact=1` или `0` — «Compact rows», запоминается кукой и отвечает редиректом без метки (S-9.6); значений несколько — выбор последнее (форма `ListBar.Compact` шлёт скрытое `0`, отмеченная — и `1` за ним); у календаря (и у `/app/calendar`): `?view=` (`day`, `month`, `range`), `?from=`, `?to=` — окно (без `view` — неделя), `?with=` (`events`, `tasks`, `notes`) — роды на ленте, значений несколько, пустое `with` — форма `ListBar.Show` сказала (без `with` — одни события), `?filter=` — «Filter by word»: сужает показанное окно (неделю, день, месяц, диапазон) до строк со словом в названии, месте или бейджах (s-agenda-31; записка Typecase 185), `?compact=`, `?print=1` и `?open={адрес строки}` (панель записи, её строки `On`) — как у контактов; у задач (и у `/app/tasks`): `?print=1` и `?open={адрес строки}` — как у контактов (s-tasks-1); у заметок (и у `/app/notes`): `?open={адрес строки}` и `?filter=` — «Filter by word» без сценариев, по названию и тексту (s-notes-1) |
+| `/app/{kind}` | GET | вход | страница | те же, что строкой ниже, с теми же параметрами: `?print=1`, `?open=`, `?filter=`, `?compact=`, `?select=` и `?item=`, у календаря окно и роды |
+| `/app/{kind}/{account}/{col}` | GET | вход | страница | `ContactsListPage`, `AgendaPage`, `TasksPage`, `NotesPage`; у контактов (и у `/app/contacts`): `?print=1` — тот же список для печати (U-10), `?open={адрес строки}` — с панелью этой записи (с `&foreign=1` — чужие свойства панели раскрыты), `?filter=` — фильтр без сценариев, `?compact=1` или `0` — «Compact rows», запоминается кукой и отвечает редиректом без метки (S-9.6); значений несколько — выбор последнее (форма `ListBar.Compact` шлёт скрытое `0`, отмеченная — и `1` за ним); у календаря (и у `/app/calendar`): `?view=` (`day`, `month`, `range`), `?from=`, `?to=` — окно (без `view` — неделя), `?with=` (`events`, `tasks`, `notes`) — роды на ленте, значений несколько, пустое `with` — форма `ListBar.Show` сказала (без `with` — одни события), `?filter=` — «Filter by word»: сужает показанное окно (неделю, день, месяц, диапазон) до строк со словом в названии, месте или бейджах (s-agenda-31; записка Typecase 185), `?compact=`, `?print=1` и `?open={адрес строки}` (панель записи, её строки `On`) — как у контактов; у задач (и у `/app/tasks`): `?print=1` и `?open={адрес строки}` — как у контактов (s-tasks-1); у заметок (и у `/app/notes`): `?open={адрес строки}` и `?filter=` — «Filter by word» без сценариев, по названию и тексту (s-notes-1); у всех четырёх `?select={uid}` (сколько угодно) и `?item={uid}` — то же имя поля отметки формы выделения: список с выделением (s-contacts-39, s-agenda-38, s-tasks-22, s-notes-37): отмеченные строки (`Selected`), форма выделения (`Select` — адрес списка с его запросом и без выделения, `Target` — `main`), `SelectField` — «item», `Selected` — сколько отмечено, `Actions` — операции полосы в порядке кадра; пусто — `Actions` пуст; у серии с несколькими показами имя считается один раз |
 | `/app/{kind}/columns`, `/app/{kind}/{account}/{col}/columns` | POST | вход | редирект | — ; `{kind}` — `contacts`, `calendar`, `tasks`, `notes`; меню Columns (`ListBar.Columns`): `col` — отмеченные столбцы в их порядке, `col=default` — сброс; ответ — список, с которого пришли, с его запросом; снятый столбец сортировки — без `sort`, с `unsorted=` (S-9.6) |
 | `/app/{kind}/{account}/{col}/{uid}` | GET | вход | страница | `ContactPage`, `EventPage`, `TaskPage`, `NotePage` — чтение; `?print=1` — та же карточка для печати (U-10; Print в шапке — у контакта, события и задачи, у заметки — в полосе над текстом, `Doc.Bar`); у контакта `?foreign=1` — чужие свойства раскрыты («Show 3» без сценариев) |
 | `/app/{kind}/{account}/{col}/{uid}/edit` | GET, POST | вход | страница, редирект | `ContactEditPage`, `EventEditPage`, `TaskEditPage`, `NotePage` — правка (s-notes-20); у события, задачи и заметки POST с `?op=` — вложения (S-20): `attach` — файл с этого компьютера (multipart), `attachfile&file=` — файл из Files по его адресу в разделе файлов, `detach&n=` — снять; у события и задачи `?op=apart` с `day` — «Try again» вопроса перед записью серии (AskSheet, C-6); у всех `etag` показанной версии; POST правки серии, оставляющей встречи без дня, отвечает листом вопроса `AskSheet` (C-6; s-agenda-22…-24) поверх правки с набранным; `?fields=all` — свёрнутых пустых полей нет, каждое в своей рубрике («Show N empty fields» без сценариев), форма шлёт POST туда же; правка записи, которую удалили на сервере (Р-67), хранится, как отказанная, и POST ведёт на `…/conflict` |
@@ -453,6 +453,8 @@ C-6.2), сверяясь с этой картой; ответ, разный по
 | `/app/{kind}/linked/{uid}/copies` | GET | вход | лист | `CopiesSheet` связанной группы по UID любой её копии (s-contacts-35 — над объединённой книгой): тот же лист, что у адреса этой копии; UID вне группы рода — 404 |
 | `/app/tasks/{account}/{col}/{uid}/done` | GET, POST | вход | лист, редирект | `CopiesSheet` «Which copy to mark done?» (s-tasks-16). POST без `copy` у связанной задачи — лист, у прочей — отметка; форма листа без отмеченной копии (`sheet=1`) — лист снова, ничего не отмечено, ошибка у `copy` (`Form.Errors`); с `copy` (сколько угодно) — каждая названная копия отмечена, как Mark done, и редирект туда, откуда пришли (`from`: `all`, `list`, иначе карточка) |
 | `/app/tasks/{account}/{col}/{uid}/tick` | POST | вход | фрагмент, редирект | `TasksPage` — галочка строки списка (s-tasks-1, s-tasks-15; Р-42): `done=on` отмечает задачу, `done=off` снимает отметку, `etag` — версия показанной строки, `from` — `all` (объединённый список) или `list` (список коллекции); с живым слоем ответ — тот же список зоной `main`, без него — редирект туда же. Отмеченная задача стоит где стояла, зачёркнутой, до следующего чтения списка |
+| `/app/{kind}/op` | POST | вход | редирект, файл или страница | `ContactsListPage`, `AgendaPage`, `TasksPage`, `NotesPage` — операция полосы выделения сведённого списка (C-7.5): `op` — `move`, `copy`, `album`, `export`, `publish`, `delete`, у задач ещё `done` и `undone`; `item` (и `select`) — имена отмеченных, сколько угодно. `done` и `undone` ставят или снимают отметку «сделано» каждой отмеченной задаче; `delete` удаляет каждую отмеченную с прочитанной версией; `export` отдаёт файл рода (`.vcf`, `.ics`, `.md` — заметки подряд текстом Markdown; по нескольким коллекциям имя — по разделу); `move`, `copy`, `album`, `publish` ждут своего шага и ничего не пишут. Отказ записи — тот же список с уведомлением; иначе редирект (303) на корень списка |
+| `/app/{kind}/{account}/{col}/op` | POST | вход | редирект, файл или страница | `ContactsListPage`, `AgendaPage`, `TasksPage`, `NotesPage` — то же у одной коллекции; `export` — файл по имени её `exportFileName` |
 | `/app/contacts/{account}/{col}/{uid}/rewrite` | GET, POST | вход | лист (GET); страница, редирект (POST) | `RewriteSheet`; `?plan=` — план, выданный сохранением карточки (S-15.4). POST переписывает и отвечает карточкой (`ContactPage`) с итогом (s-contacts-16); с `op=leave` — редирект на карточку, ничего не переписав; без живого плана GET и POST — редирект на карточку |
 | `/app/{kind}/{account}/{col}/{uid}/delete` | POST | вход | редирект или лист | `RecordDeleteSheet` |
 | `/app/{kind}/import` | GET, POST | вход | страница | `ImportPage` — вход из сведённого вида: мастер спрашивает «Into». POST с файлом (поле `file`) — бросок на сведённый список (Им4, s-io-1): шаг 1 с взятым файлом (`Source.Taken`) и пустым «Into»; выбор «Into» — предпросмотр этого файла |
@@ -472,6 +474,8 @@ C-6.2), сверяясь с этой картой; ответ, разный по
 Сервер параметр не читает и вью-модель не меняет: его ставит ссылка Print
 (`list.print`, `record.print`, `timeline.print`), читает отрисовщик клиента.
 Сторож — `view.TestFixturePrintsAreC5`.
+
+**Выделение в списках записей** — тот же адрес списка с парами `select=` (или `item=`, имя поля формы выделения — одно на все кадры): `/app/contacts?select=c1&select=c3&select=c5`, `/app/calendar?select=e1&select=e2&select=e4`, `/app/tasks?select=t1&select=t4&select=t5`, `/app/notes?select=n2&select=n3&select=n4` (s-contacts-39, s-agenda-38, s-tasks-22, s-notes-37). Строки отмечены (`Selected`), страница несёт форму выделения (`Select`) и операции полосы (`Actions`); при пустом выделении полосы нет, а без сценариев она остаётся (`NoScript` — клиент считает по `Selected`, U-6.1). Операции постят форму выделения на `/app/{kind}/op` или `/app/{kind}/{account}/{col}/op`.
 
 **Единый вид живёт внутри раздела.** `/app/{kind}` — это первая строка рейла,
 «все отмеченные коллекции этого рода»: Combined address book, Combined calendar,
@@ -1294,6 +1298,19 @@ type ContactsListPage struct {
     Groups   []ContactGroup
     Poll     *PollBar // единый вид; nil — одна коллекция или ничего не отмечено
     Empty    *Notice  // показать нечего: почему и что сделать, с кнопкой (U-6.0); nil — строки есть
+    // Выделение списка (s-contacts-39; записки Typecase 293, 294): Select —
+    // форма выделения (POST на адрес операций списка, /app/{kind}/op или
+    // /app/{kind}/{account}/{col}/op, со скрытым _csrf; Target — main, Select —
+    // адрес списка с его запросом и без выделения); SelectField — имя поля
+    // отметки, «item»; Selected — сколько строк отмечено; Actions — операции
+    // полосы в порядке кадра: Move, Copy, Add to album, Export (.vcf/.ics/.md),
+    // Publish a link, Delete; у задач перед ними Done со стрелкой (done,
+    // undone). Операция полосы — кнопка формы выбора (Submits, Name «op»,
+    // Value — op; Plain: ответ — редирект 303 на список)
+    Select      *Form
+    SelectField string
+    Selected    int
+    Actions     []Action
 }
 type ContactGroup struct { Rubric Text; Count int; Rows []ContactRow } // Count — сколько карточек в группе
 type ContactRow struct {
@@ -1316,6 +1333,7 @@ type ContactRow struct {
     Menu      []MenuItem
     State     RecordState
     On        bool     // строка открыта в панели подробностей (is-on)
+    Selected  bool     // строка отмечена в форме выделения списка (s-contacts-39); нет — поля нет в JSON
 }
 
 type AgendaPage struct {
@@ -1341,6 +1359,11 @@ type AgendaPage struct {
     // to 8 November.», в едином виде — «in the ticked calendars», когда опрос
     // кончен; без кнопок (states-15). nil — есть что показать
     Empty    *Notice
+    // Выделение списка (s-agenda-38), как у контактов; Export выгружает .ics
+    Select      *Form
+    SelectField string
+    Selected    int
+    Actions     []Action
 }
 type AgendaDay struct { Rubric Text; Count int; Rows []AgendaRow } // Rubric — «Monday · 10 August» (C-10); Count — строк в дне, не меньше одной
 type AgendaRow struct {
@@ -1354,6 +1377,7 @@ type AgendaRow struct {
     Stamp     Stamp
     Time      Text // «10:00» или «all day» в поясе экземпляра (s-agenda-1); пояса у строки нет — исходный пояс в карточке, бейджем у When (задача 77)
     Summary   Text
+    TitleBadge *Badge // метка после имени — у альбома (s-agenda-1; запись Typecase 296); nil — метки нет
     Location  Text
     // По важности: «Cancelled» отменённого вхождения, статус
     // «tentative» или «cancelled» (тревога), «linked ×2», «4 attendees» —
@@ -1369,6 +1393,7 @@ type AgendaRow struct {
     Menu      []MenuItem
     State     RecordState
     On        bool // строка записи, открытой в панели (?open=, is-on; s-agenda-1); у серии — каждое её вхождение
+    Selected  bool // строка отмечена в форме выделения списка (s-agenda-38); нет — поля нет в JSON
 }
 
 type TasksPage struct {
@@ -1384,6 +1409,12 @@ type TasksPage struct {
     Groups []TaskGroup
     Poll  *PollBar // единый вид; nil — один список или ничего не отмечено
     Empty *Notice  // ничего не отмечено: «No lists are ticked» и «Tick every list» (rail.tick.all, U-6.0), Poll — nil; пустой список — «This list is empty.» · «Add a task, or import a file of them.» с New task и Import (states-21); nil — есть что показать
+    // Выделение списка (s-tasks-22), как у контактов; Export выгружает .ics,
+    // Done — стрелка с done и undone
+    Select      *Form
+    SelectField string
+    Selected    int
+    Actions     []Action
 }
 // Count — сколько задач в группе; Overdue — группа просроченного, её счёт
 // тревогой (is-alert, s-tasks-1)
@@ -1414,6 +1445,7 @@ type TaskRow struct {
     Menu      []MenuItem
     State     RecordState
     On        bool     // строка открыта в панели подробностей (?open=, is-on; s-tasks-1)
+    Selected  bool     // строка отмечена в форме выделения списка (s-tasks-22); нет — поля нет в JSON
 }
 
 type NotesPage struct {
@@ -1428,6 +1460,11 @@ type NotesPage struct {
     Groups []NoteGroup
     Poll   *PollBar // единый вид; nil — одна тетрадь или ничего не отмечено
     Empty  *Notice  // ничего не отмечено: «No notebooks are ticked» и «Tick every notebook» (rail.tick.all, U-6.0), Poll — nil; пустая тетрадь — «This notebook is empty.» · «Write a note, or import a file of them.» с New note и Import (states-28); nil — есть что показать
+    // Выделение списка (s-notes-37), как у контактов; Export выгружает .md
+    Select      *Form
+    SelectField string
+    Selected    int
+    Actions     []Action
 }
 // Месяц тетради по дате заметки, «August 2026»; без даты — последней
 // группой «No date»; по названию — одна группа без рубрики (s-notes-1).
@@ -1450,6 +1487,7 @@ type NoteRow struct {
     Menu      []MenuItem
     State     RecordState
     On        bool     // строка открыта в панели подробностей (?open=, is-on; s-notes-1)
+    Selected  bool     // строка отмечена в форме выделения списка (s-notes-37); нет — поля нет в JSON
 }
 ```
 
@@ -1568,6 +1606,8 @@ type TimelineRow struct {
     Kind    Kind   // C-8; значение и есть слово столбца Kind — «event», «task», «file» (s-contacts-7)
     When    Text // день списка коротко, «10 Aug» (s-contacts-7, -26; C-10)
     Title   Text
+    TitleBadge *Badge // метка после имени — у альбома (s-contacts-7; запись Typecase 296): слово метки шлёт сервер («project»); nil — метки нет
+    Album      bool   // строка альбома: слово столбца Kind — «album», значок имени — grid, галки выполнения нет; нет — поля нет в JSON
     Stamp   Stamp
     Why     Text // «attendee · accepted», «organiser · done», «attached to «…»» — колонка обязательна, за названием, в меню Columns не входит
     From    *FieldFrom // у Related связанной записи: коллекция копии, где одной стоит связь (Р-78); nil — связь у всех копий или запись одна
@@ -1972,6 +2012,8 @@ type FindRow struct {
     Colour Colour
     Stamp  Stamp
     Title  Text
+    TitleBadge *Badge // метка после имени — у альбома (s-find-1; запись Typecase 296); слово метки шлёт сервер
+    Album      bool   // строка альбома (s-find-1): своя группа «Albums», значок grid, слово рода «album», без галки и без Done/Progress; нет — поля нет в JSON
     Marked Runs // Title кусками в выдаче поиска: совпавшее с запросом — strong, без учёта регистра (s-find-1: «**Ковал**ёва Анна»); пусто — найдено не по названию
     Detail Text // контакт — почта; событие — время и место «15:00 · Zoom», «all day · ‹место›»; заметка — выдержка
     When   Text // событие — день «10 Aug», задача — срок, заметка — день
@@ -4574,15 +4616,21 @@ type AlbumGroup struct {
 }
 
 // AlbumRow — альбом в списке: метка темы, имя со значком рода, сколько в нём
-// материалов, когда обновлён и где лежит (s-album-15).
+// материалов, когда обновлён и где лежит (s-album-15). Menu — меню «⋯»
+// строки (s-album-17): то же, что у одной записи (AlbumPage.Menu), строкой
+// без колонки — кнопкой в конце ряда (s-album-15, задача Typecase 344).
+// PaperLine — вторая строка на бумаге списка (print-9): «album» и метка темы
+// словами через « · » (C-10), пусто — второй строки нет; нет — поля нет в JSON.
 type AlbumRow struct {
-    Href      string `json:"href"`
-    UID       string `json:"uid"`
-    Colour    Colour `json:"colour"`
-    Title     Text   `json:"title"`
-    Materials Text   `json:"materials"`
-    Changed   Text   `json:"changed"`
-    Stamp     Stamp  `json:"stamp"`
+    Href      string     `json:"href"`
+    UID       string     `json:"uid"`
+    Colour    Colour     `json:"colour"`
+    Title     Text       `json:"title"`
+    Materials Text       `json:"materials"`
+    Changed   Text       `json:"changed"`
+    Stamp     Stamp      `json:"stamp"`
+    Menu      []MenuItem `json:"menu"`
+    PaperLine Text       `json:"paperLine,omitempty"`
 }
 
 // AlbumPage — альбом (s-album-1, -2, -3, -20): три вида одного материала,
@@ -5050,6 +5098,24 @@ this combination» — кнопка формы расхождения (`Conflict
 меню Weights — `duplicates.weights.save` и `duplicates.weights.defaults`;
 `import.choose` Preview file — с полем файла `Action.File`;
 `collection.cancel` — Cancel четырёх листов коллекции.
+
+**Полоса выделения списков записей** (записки Typecase 293–295) — своими
+именами по разделу (`contacts`, `calendar`, `tasks`, `notes`): `{раздел}.select.all`
+«Select all» и `{раздел}.select.clear` «Clear selection» — кнопки формы
+выделения с `Pick` «all»/«none», их `Href` — список со всеми показанными
+отмеченными или без отметок (без сценариев — ссылка, U-6.1); операции полосы
+— `{раздел}.move` «Move», `{раздел}.copy` «Copy», `{раздел}.album` «Add to
+album», `{раздел}.export` «Export .vcf» / «Export .ics» / «Export .md»,
+`{раздел}.publish` «Publish a link», `{раздел}.delete` «Delete»; у задач первой
+идёт `tasks.done` «Done» со стрелкой и пунктами `tasks.done.yes` «Mark as
+done» (`op=done`) и `tasks.done.no` «Mark as not done» (`op=undone`)
+(s-tasks-22). Каждая операция — кнопка формы выделения (`Submits`, `Name`
+«op», `Value` — операция, `Plain`: ответ — редирект на список или файл
+выгрузки, C-5.4); пока продукт не делает Move, Copy, Add to album и Publish
+для нескольких записей, они выключены с причиной; в списке только для чтения
+выключены все, кроме Export (C-5.4). «⋯» строки списка альбомов (s-album-17) —
+те же имена, что у `AlbumPage.Menu` (`album.edit`, `album.arrange`,
+`album.move`, `album.copy`, `album.export`, `publish`, `album.delete`).
 
 ---
 

@@ -42,6 +42,12 @@ type AlbumRow struct {
 	Materials Text   `json:"materials"`
 	Changed   Text   `json:"changed"`
 	Stamp     Stamp  `json:"stamp"`
+	// Menu — меню «⋯» строки списка (s-album-17): то же, что у альбома
+	// (AlbumPage.Menu); у строки с меню ссылкой становится имя
+	Menu []MenuItem `json:"menu"`
+	// PaperLine — строка под именем на бумаге списка (print-9): «album ·
+	// дом» — род и метка темы словами (C-10); пусто — второй строки нет
+	PaperLine Text `json:"paperLine,omitempty"`
 }
 
 // AlbumPage — альбом (s-album-1, -2, -3, -20): три вида одного материала,

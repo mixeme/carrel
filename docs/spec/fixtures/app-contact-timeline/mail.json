@@ -413,6 +413,7 @@
           "letter": true,
           "stamp": "home · Inbox",
           "title": "Вёрстка сборника: правки и встреча в четверг",
+          "titleBadge": null,
           "when": "24 Sep",
           "why": "from"
         },
@@ -424,6 +425,7 @@
           "letter": true,
           "stamp": "home · Sent",
           "title": "Re: Вёрстка сборника",
+          "titleBadge": null,
           "when": "22 Sep",
           "why": "to"
         },
@@ -435,6 +437,7 @@
           "letter": true,
           "stamp": "home · Inbox",
           "title": "Тираж: сроки печати",
+          "titleBadge": null,
           "when": "18 Sep",
           "why": "cc"
         }
@@ -452,6 +455,7 @@
           "stamp": "nextcloud · Личный",
           "target": "details",
           "title": "Синк-ап по релизу",
+          "titleBadge": null,
           "when": "10 Aug",
           "why": "attendee · accepted"
         },
@@ -462,6 +466,7 @@
           "kind": "file",
           "stamp": "sftpgo · vps · Files",
           "title": "ковалёва-обложка-v2.pdf",
+          "titleBadge": null,
           "when": "6 Aug",
           "why": "in the file name"
         },
@@ -473,6 +478,7 @@
           "stamp": "nextcloud · Работа",
           "target": "details",
           "title": "Согласовать обложку",
+          "titleBadge": null,
           "when": "4 Aug",
           "why": "organiser"
         },
@@ -484,6 +490,7 @@
           "letter": true,
           "stamp": "home · Archive",
           "title": "Обложка: два варианта",
+          "titleBadge": null,
           "when": "3 Aug",
           "why": "from"
         },
@@ -495,6 +502,7 @@
           "letter": true,
           "stamp": "home · Sent",
           "title": "Re: Обложка: два варианта",
+          "titleBadge": null,
           "when": "1 Aug",
           "why": "to"
         }
@@ -512,6 +520,7 @@
           "stamp": "radicale · vps · Проекты",
           "target": "details",
           "title": "Ревью вёрстки сборника",
+          "titleBadge": null,
           "when": "29 Jul",
           "why": "attendee"
         },
@@ -523,6 +532,7 @@
           "stamp": "nextcloud · Записи",
           "target": "details",
           "title": "Про сроки по сборнику",
+          "titleBadge": null,
           "when": "21 Jul",
           "why": "related to this person"
         }

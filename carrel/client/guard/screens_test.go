@@ -540,21 +540,55 @@ func none(t *testing.T, what string, found []string) {
 
 // --- The real screens. ---
 
+var (
+	screensOnce  sync.Once
+	screensFrame []string
+	screensKin   []string
+	screensErr   error
+)
+
+// screensFindings are the two readings of the real screens, taken once for
+// both guard tests: the frame comparison (frameFindings) and the kinship with
+// the drafts (kinFindings). The lines of frameTodo and serverTodo belong to
+// them together: a line with no finding in either goes.
+func screensFindings(t *testing.T) (frame, kin []string) {
+	t.Helper()
+	screensOnce.Do(func() {
+		l := load(t)
+		screensFrame = frameFindings(l, screens.All)
+		d, err := guard.Drafts(module, frames(l, screens.All))
+		if err != nil {
+			screensErr = err
+			return
+		}
+		screensKin = kinFindings(l, d, screens.All)
+	})
+	if screensErr != nil {
+		t.Fatal(screensErr)
+	}
+	return screensFrame, screensKin
+}
+
 func TestScreensMatchTheirFrames(t *testing.T) {
+	frame, kin := screensFindings(t)
 	held := map[string]bool{}
-	found := heldBack(t, "Typecase", frameTodo, frameFindings(load(t), screens.All), held)
+	found := heldBack(t, "Typecase", frameTodo, frame, held)
 	found = heldBack(t, "server", serverTodo, found, held)
 	none(t, "frame", found)
-	// A hold whose frame now matches goes: closed, it is a line nobody
-	// reads that would let the next difference pass (check.py 9b).
+	// A hold whose frame and draft now match goes: closed, it is a line
+	// nobody reads that would let the next difference pass (check.py 9b).
+	// The lines of the two maps stand for both comparisons together: the
+	// kinship is marked here from the same readings, unprinted — the kinship
+	// test prints its own waits.
+	heldKeys(kin, held)
 	for fixture := range frameTodo {
-		if !held[fixture] {
-			t.Errorf("frameTodo holds %q, and its screen matches its frame: take the line out", fixture)
+		if !held["Typecase:"+fixture] {
+			t.Errorf("frameTodo holds %q, and its screen matches its frame and its draft: take the line out", fixture)
 		}
 	}
 	for fixture := range serverTodo {
-		if !held[fixture] {
-			t.Errorf("serverTodo holds %q, and its screen matches its frame: take the line out", fixture)
+		if !held["server:"+fixture] {
+			t.Errorf("serverTodo holds %q, and its screen matches its frame and its draft: take the line out", fixture)
 		}
 	}
 }
@@ -582,9 +616,10 @@ var frameTodo = map[string]string{
 	"app-note-edit/loss":  "кадр states-31 без «⋯» навигатора — задача Typecase 348",
 	"app-note-edit/new":   "кадр s-notes-30 без «⋯» навигатора — задача Typecase 348",
 	// Записка 292: полоса выделения рисует рядом с кнопкой Pick ещё и
-	// NoScript-ссылку с её адресом (решение шага), а кадры s-files-1, -2, -5
-	// и s-mailbox-1, -3, -40, -43 рисуют только кнопку. Вид данных у фикстур
-	// и кадра один, поэтому check.py этого не видит.
+	// NoScript-ссылку с её адресом (решение шага), а кадры s-files-1, -2, -5,
+	// s-mailbox-1, -3, -40, -43 и новые полосы списков записей s-contacts-39,
+	// s-agenda-38, s-tasks-22, s-notes-37 рисуют только кнопку. Вид данных у
+	// фикстур и кадра один, поэтому check.py этого не видит.
 	"app-files-folder/long":    "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
 	"app-files-folder/normal":  "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
 	"app-files-folder/refused": "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
@@ -593,6 +628,10 @@ var frameTodo = map[string]string{
 	"app-mail-folder/normal":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
 	"app-mail-folder/selected": "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
 	"app-mail-folder/system":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-contacts/selected":    "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-agenda-all/selected":  "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-tasks-all/selected":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	"app-notes-all/selected":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
 }
 
 // serverTodo are fixtures whose frame is right and the server is not yet: a
@@ -601,7 +640,37 @@ var frameTodo = map[string]string{
 // what the frame draws. A new line here says what the server still owes the
 // frame; a line whose screen matches its frame goes.
 var serverTodo = map[string]string{
-	// Пусто: альбомы шага 1 сверяются со своими кадрами целиком (31.12.2026).
+	// Кадры пина 4241b91 (записки 295, 296) рисуют альбом «Казань 2026» из
+	// папки `sftpgo · vps · albums` — второй носитель альбомов (шаг 5
+	// плана, docs/plan/server.md): папка-альбом не сделан, и мир фикстур
+	// его не держит. Агенда сервера альбомы не спрашивает вовсе — какие
+	// коллекции задач читает агенда, решения нет.
+	"app-agenda-all/normal":       "кадр s-agenda-1 рисует альбом из sftpgo · vps · albums — папка-альбом (второй носитель) не сделан; агенда альбомы не спрашивает",
+	"app-contact-timeline/normal": "кадр s-contacts-7 рисует альбом «Казань 2026» из sftpgo · vps · albums — папка-альбом (второй носитель) не сделан",
+	"app-search/normal":           "кадр s-find-1 рисует сегмент Albums и альбом «Казань 2026» из sftpgo · vps · albums — папка-альбом (второй носитель) не сделан",
+	// Кадры выделения (записки 293–296) рисуют Move, Copy, Add to album и
+	// Publish a link работающими (tc-btn без выключения), сервер выключает их
+	// с причиной «… comes in the next step.» — долг следующего шага плана.
+	"app-contacts/selected":   "кадр s-contacts-39 рисует Move, Copy, Add to album и Publish a link включёнными; массовые операции — следующий шаг, сервер выключает их с причиной",
+	"app-agenda-all/selected": "кадр s-agenda-38 рисует Move, Copy, Add to album и Publish a link включёнными; массовые операции — следующий шаг, сервер выключает их с причиной",
+	"app-tasks-all/selected":  "кадр s-tasks-22 рисует Move, Copy, Add to album и Publish a link включёнными; массовые операции — следующий шаг, сервер выключает их с причиной",
+	"app-notes-all/selected":  "кадр s-notes-37 рисует Move, Copy, Add to album и Publish a link включёнными; массовые операции — следующий шаг, сервер выключает их с причиной",
+	// Бумага списка альбомов: кадр print-9 рисует третье место — папку-альбом.
+	"app-albums/print": "кадр print-9 рисует третье место — папку-альбом sftpgo · vps · albums; второй носитель, шаг 5 плана",
+}
+
+// holdOf names the line of todo that holds the finding — its fixture key —
+// or "" when no line does. A finding names its fixture and frame in
+// brackets, or — when there is no frame to name — the fixture and a colon.
+func holdOf(f string, todo map[string]string) string {
+	hold := ""
+	for fixture := range todo {
+		if strings.Contains(f, " on "+fixture+" (") || strings.Contains(f, " on "+fixture+".json (") ||
+			strings.Contains(f, " on "+fixture+".json:") || strings.Contains(f, " on "+fixture+":") {
+			hold = fixture
+		}
+	}
+	return hold
 }
 
 // heldBack takes out of found the differences of the fixtures a hold map
@@ -611,30 +680,49 @@ func heldBack(t *testing.T, side string, todo map[string]string, found []string,
 	t.Helper()
 	var out []string
 	for _, f := range found {
-		hold := ""
-		for fixture := range todo {
-			// A finding names its fixture and frame in brackets, or — when
-			// there is no frame to name — the fixture and a colon.
-			if strings.Contains(f, " on "+fixture+" (") || strings.Contains(f, " on "+fixture+".json (") ||
-				strings.Contains(f, " on "+fixture+".json:") || strings.Contains(f, " on "+fixture+":") {
-				hold = fixture
-			}
-		}
+		hold := holdOf(f, todo)
 		if hold == "" {
 			out = append(out, f)
 			continue
 		}
 		if held != nil {
-			held[hold] = true
+			// One fixture may stand in both maps: its frame's difference
+			// and the difference of its draft are not the same debt, so
+			// the mark names the side too.
+			held[side+":"+hold] = true
 		}
 		t.Logf("waits for %s (%s): %s", side, todo[hold], f)
 	}
 	return out
 }
 
+// heldKeys marks in held the lines of the other comparison's findings — the
+// kinship's, for the frame comparison — in the order the kinship test holds
+// them (the server's line first, the frame's after), without printing them:
+// that comparison prints its own waits.
+func heldKeys(found []string, held map[string]bool) {
+	for _, f := range found {
+		if hold := holdOf(f, serverTodo); hold != "" {
+			held["server:"+hold] = true
+			continue
+		}
+		if hold := holdOf(f, frameTodo); hold != "" {
+			held["Typecase:"+hold] = true
+		}
+	}
+}
+
 func TestScreensAreKinOfTheirDrafts(t *testing.T) {
-	l := load(t)
-	none(t, "kinship", kinFindings(l, drafts(t, l, screens.All), screens.All))
+	_, kin := screensFindings(t)
+	// The kinship is held by the server's line first: a fixture that stands
+	// in both maps has its frame's difference held for Typecase (the frame
+	// lacks the NoScript link beside Pick, note 292), and the difference of
+	// its draft — the screen against what the frame draws — for the server
+	// (s-contacts-39 and the three beside it: the frame draws the actions on,
+	// the server keeps them off).
+	found := heldBack(t, "server", serverTodo, kin, nil)
+	found = heldBack(t, "Typecase", frameTodo, found, nil)
+	none(t, "kinship", found)
 }
 
 func TestAddressesBuiltOrWaiting(t *testing.T) {

@@ -277,6 +277,8 @@ func registerKindRoutes(s *Server, kind string) {
 	s.handle("GET /app/"+kind+"/linked/{uid}/copies", kindLinkedCopiesHandler(kind))
 	s.handle("POST /app/"+kind+"/{account}/{col}/{uid}/move", kindMovePostHandler(kind))
 	s.handle("POST /app/"+kind+"/{account}/{col}/{uid}/delete", kindDeleteHandler(kind))
+	s.handle("POST /app/"+kind+"/op", kindCombinedOpHandler(kind))
+	s.handle("POST /app/"+kind+"/{account}/{col}/op", kindCollectionOpHandler(kind))
 	s.handle("GET /app/"+kind+"/import", kindImportEntryHandler(kind))
 	s.handle("POST /app/"+kind+"/import", kindImportEntryPostHandler(kind))
 	s.handle("GET /app/"+kind+"/export", kindExportEntryHandler(kind))
@@ -294,6 +296,22 @@ func registerKindRoutes(s *Server, kind string) {
 func relatedSuggestHandler(kind string) handler {
 	return func(s *Server, w http.ResponseWriter, r *http.Request) {
 		s.getRelatedSuggest(w, r, kind)
+	}
+}
+
+// kindCombinedOpHandler is POST /app/{kind}/op: an operation of the combined
+// list's selection bar over the records of its ticked collections (C-5.4).
+func kindCombinedOpHandler(kind string) handler {
+	return func(s *Server, w http.ResponseWriter, r *http.Request) {
+		s.postRecordOp(w, r, kind, true)
+	}
+}
+
+// kindCollectionOpHandler is POST /app/{kind}/{account}/{col}/op: an
+// operation of one collection list's selection bar (C-5.4).
+func kindCollectionOpHandler(kind string) handler {
+	return func(s *Server, w http.ResponseWriter, r *http.Request) {
+		s.postRecordOp(w, r, kind, false)
 	}
 }
 

@@ -482,6 +482,7 @@
       "stamp": "nextcloud · Контакты",
       "subtitle": "+79163304127",
       "title": "Пётр Смирнов",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -501,6 +502,7 @@
       ],
       "stamp": "nextcloud · Личный",
       "title": "Смета подрядчика: обсуждение",
+      "titleBadge": null,
       "when": "12 Aug"
     },
     {
@@ -520,6 +522,7 @@
       ],
       "stamp": "nextcloud · Дела",
       "title": "Смета на второй этап — согласовать",
+      "titleBadge": null,
       "when": "30 Sep"
     },
     {
@@ -539,6 +542,7 @@
       ],
       "stamp": "nextcloud · Записи",
       "title": "Смета на ремонт офиса",
+      "titleBadge": null,
       "when": "10 Aug"
     },
     {
@@ -565,6 +569,7 @@
       "size": "1.1 MB",
       "stamp": "sftpgo · vps · Files",
       "title": "2026-09-24 Смета по второму этапу — смета-2.xlsx",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -588,6 +593,7 @@
       "size": "1.2 MB",
       "stamp": "sftpgo · vps · Files",
       "title": "смета-подрядчик.pdf",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -611,6 +617,7 @@
       "size": "4.2 MB",
       "stamp": "sftpgo · vps · Files",
       "title": "смета-подрядчик.pdf",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -634,6 +641,7 @@
       "size": "1.2 MB",
       "stamp": "sftpgo · vps · Files",
       "title": "смета.pdf",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -646,6 +654,7 @@
       "letter": true,
       "stamp": "home · Inbox",
       "title": "Вёрстка сборника: правки и встреча в четверг",
+      "titleBadge": null,
       "when": "24 Sep"
     },
     {
@@ -667,6 +676,7 @@
       ],
       "stamp": "home · Inbox",
       "title": "Смета по второму этапу",
+      "titleBadge": null,
       "when": "24 Sep"
     },
     {
@@ -691,6 +701,7 @@
       ],
       "stamp": "home · Sent",
       "title": "Re: Смета подрядчика",
+      "titleBadge": null,
       "when": "12 Aug"
     },
     {
@@ -712,6 +723,7 @@
       ],
       "stamp": "office · Inbox",
       "title": "Смета на ремонт офиса — сводная",
+      "titleBadge": null,
       "when": "3 Jul"
     }
   ],

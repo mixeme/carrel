@@ -198,8 +198,11 @@ func TestSearchAcrossTickedSources(t *testing.T) {
 	if page.Bar.Total == nil || *page.Bar.Total != 7 || len(page.Bar.Segments) != 6 {
 		t.Errorf("bar = %+v", page.Bar)
 	}
-	// s-find-1 writes the kinds without counts.
-	sameSegments(t, "search", page.Bar.Segments, "s-find-1", 0)
+	// s-find-1 writes the kinds without counts, and an Albums segment where
+	// an album was found: its own world holds a folder album (sftpgo · vps ·
+	// albums, the second carrier — plan step 5). This set holds no album, so
+	// the bar is the one s-find-10 draws: the six kinds, counted nowhere.
+	sameSegments(t, "search", page.Bar.Segments, "s-find-10", 0)
 	if h := page.Top.Search.History; len(h) != 1 || h[0].Query != "Ada" || h[0].Outcome != "7 found" || h[0].Href != "/app/search?q=Ada" || h[0].When == "" {
 		t.Errorf("history = %+v", h)
 	}

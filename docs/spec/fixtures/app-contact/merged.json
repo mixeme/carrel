@@ -451,6 +451,7 @@
       "kind": "task",
       "stamp": "nextcloud · Дела",
       "title": "Звонок по каталогу библиотеки",
+      "titleBadge": null,
       "when": "",
       "why": "related to this person"
     },
@@ -461,6 +462,7 @@
       "kind": "note",
       "stamp": "nextcloud · Записи",
       "title": "Встреча в библиотеке 12.08",
+      "titleBadge": null,
       "when": "12 Aug",
       "why": "related to this person"
     }

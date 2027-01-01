@@ -249,6 +249,10 @@ func TestMeaningRules(t *testing.T) {
 		// it leads to the record, its tick posts as a task's row's.
 		"a row of chosen columns that leads":         {w.List{Rows: []w.ListRow{w.ColumnRow{Href: "/t", Tick: &w.Tick{Label: "Done", Send: w.Send{Form: "post"}}}}}, nil},
 		"a row of chosen columns that leads nowhere": {w.List{Rows: []w.ListRow{w.ColumnRow{}}}, []string{"(ColumnRow): no Href"}},
+		// The row's «⋯» (ColumnRow.More, s-album-15): Typecase's rows draw it
+		// as a bare button — the row has no place for its menu, which stands
+		// as a fragment beside the screen (s-album-17).
+		"a row of columns with its More": {w.List{Rows: []w.ListRow{w.ColumnRow{Href: "/a", More: &w.Button{Icon: "dots"}}}}, nil},
 		// Typecase's tasks 60, 63, 67, 68 (the bump to 29413d6).
 		"tags that go and tags that are words": {w.RailSec{Tags: []w.Tag{{Label: "работа", Href: "/t"}, {Label: "all"}}}, nil},
 		"a closed menu's button opens it":      {w.Acts{Items: []w.ActsPart{w.Drop{Trigger: w.Button{Icon: "dots"}, Menu: w.Menu{Items: []w.MenuPart{w.MenuItem{Label: "Move", Href: "/m"}}}}}}, nil},

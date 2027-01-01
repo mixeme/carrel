@@ -485,6 +485,12 @@ func (s *Server) combinedPage(r *http.Request, sess *session.Session, blob seale
 		}
 		page.Print = header(counted(len(shown), "card"))
 		paper(&page.Print, "Contacts · "+string(st.shell.Title), "contacts", plural(len(kept), "card"), filter.tag)
+		q := r.URL.Query()
+		ro, why := combinedReadOnly(blob, spec)
+		sel, uids := markContacts(page.Groups, selectedUIDs(q))
+		page.Selected = sel
+		page.Actions = s.recordBarActions(spec.kind, spec.segment, ro, why)
+		page.Select, page.SelectField = s.recordSelectForm(spec.segment, base, base+"/op", sess, q, uids, page.Selected)
 		return page, nil
 	case view.KindEvent:
 		page := view.AgendaPage{Shell: st.shell, Poll: st.poll}
@@ -544,6 +550,12 @@ func (s *Server) combinedPage(r *http.Request, sess *session.Session, blob seale
 				"captured " + string(tf.numStamp(st.snap.Finished)),
 				fmt.Sprintf("%d of %s", answered, plural(len(st.snap.Sources), "source"))}, " · "))
 		}
+		q := r.URL.Query()
+		ro, why := combinedReadOnly(blob, spec)
+		sel, uids := markAgenda(page.Days, selectedUIDs(q))
+		page.Selected = sel
+		page.Actions = s.recordBarActions(spec.kind, spec.segment, ro, why)
+		page.Select, page.SelectField = s.recordSelectForm(spec.segment, base, base+"/op", sess, q, uids, page.Selected)
 		return page, nil
 	case view.KindTask:
 		page := view.TasksPage{Shell: st.shell, Poll: st.poll}
@@ -580,6 +592,12 @@ func (s *Server) combinedPage(r *http.Request, sess *session.Session, blob seale
 		// rubrics, how many of all.
 		paper(&page.Print, "Tasks · "+showLabels[show]+" · "+string(st.shell.Title), "tasks", showLabels[show],
 			fmt.Sprintf("%d of %d", page.Bar.Loaded, open+done), filter.tag)
+		q := r.URL.Query()
+		ro, why := combinedReadOnly(blob, spec)
+		sel, uids := markTasks(page.Groups, selectedUIDs(q))
+		page.Selected = sel
+		page.Actions = s.recordBarActions(spec.kind, spec.segment, ro, why)
+		page.Select, page.SelectField = s.recordSelectForm(spec.segment, base, base+"/op", sess, q, uids, page.Selected)
 		return page, nil
 	default:
 		page := view.NotesPage{Shell: st.shell, Poll: st.poll}
@@ -611,6 +629,12 @@ func (s *Server) combinedPage(r *http.Request, sess *session.Session, blob seale
 		// On paper (print-8; Typecase's note 159): the view as it is — its
 		// filter, order and columns —, how many notes of it.
 		paper(&page.Print, "Notes · "+string(st.shell.Title), "notes", plural(page.Bar.Loaded, "note"), filter.tag)
+		q := r.URL.Query()
+		ro, why := combinedReadOnly(blob, spec)
+		sel, uids := markNotes(page.Groups, selectedUIDs(q))
+		page.Selected = sel
+		page.Actions = s.recordBarActions(spec.kind, spec.segment, ro, why)
+		page.Select, page.SelectField = s.recordSelectForm(spec.segment, base, base+"/op", sess, q, uids, page.Selected)
 		return page, nil
 	}
 }

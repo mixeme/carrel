@@ -28,6 +28,18 @@ const (
 	formDelete = "delete"
 )
 
+// The selection of the agenda (Typecase's notes 293, 294; s-agenda-38): the
+// form the rows' ticks and the bar's operations submit, the field of a row's
+// tick and the words of the bar.
+const (
+	formSelect  = "events-sel"
+	selectAllID = "calendar.select.all"
+	selectField = "item"
+	selected    = " selected"
+	more        = "More"
+	dotsIcon    = "dots"
+)
+
 // The screen's words (U-1.3) for the shell: the mark, the search, the rail;
 // and what the choice of columns sends (C-6.4 Columns).
 var (
@@ -110,6 +122,11 @@ const (
 func Screen(p *view.AgendaPage) w.Shell {
 	main := []w.MainPart{head(p)}
 	main = append(main, bind.Notices(p.Notices, w.MsgSpacePage)...)
+	// The bar of the rows chosen (s-agenda-38): the frame draws it with a
+	// selection alone.
+	if p.Select != nil && p.Selected > 0 {
+		main = append(main, selection(p))
+	}
 	if ticked(p.Rail) {
 		main = append(main, bar(p))
 	}
@@ -166,6 +183,9 @@ func Screen(p *view.AgendaPage) w.Shell {
 // computer» with its file.
 func Forms(p *view.AgendaPage) []w.PostForm {
 	out := bind.TopForms(p.Top)
+	if p.Select != nil {
+		out = append(out, bind.PostForm(*p.Select, formSelect))
+	}
 	for _, a := range p.Bar.Actions {
 		out = append(out, bind.MenuForms(a.Arrow)...)
 	}
@@ -342,10 +362,71 @@ func dates(f view.Form) w.Range {
 	return rng
 }
 
+// selection is the bar of the events chosen (s-agenda-38): how many, the
+// operations in the frame's order — each a button of the selection form, its
+// label folded where the bar is narrow and its format monospaced after
+// «Export» — and on the right Select all and Clear selection, each with a
+// link beside it for a page without a script (Typecase's note 292).
+func selection(p *view.AgendaPage) w.Bar {
+	items := []w.BarPart{w.BarSep{}}
+	for _, a := range p.Actions {
+		items = append(items, selectionButton(a))
+	}
+	b := w.Bar{Items: items, Count: &w.BarCount{Text: strconv.Itoa(p.Selected) + selected}, Variant: w.BarSelection}
+	if p.Select != nil && len(p.Select.Actions) > 0 {
+		b.Right = &w.BarRight{}
+		for _, a := range p.Select.Actions {
+			c := bind.Button(a, formSelect)
+			c.Folds, c.Small, c.Title, c.ScriptOnly = true, true, string(a.Label), a.ID == selectAllID
+			b.Right.Items = append(b.Right.Items, c)
+			if a.Href != "" {
+				b.Right.Items = append(b.Right.Items, w.Button{Label: string(a.Label), Icon: bind.Icon(a.Icon), Href: a.Href,
+					Folds: true, Small: true, Title: string(a.Label), NoScript: true})
+			}
+		}
+	}
+	return b
+}
+
+// selectionButton is an operation of the bar as its frame draws it: a button
+// of the selection form sending op — no address of its own —, its format
+// after the word Export in a monospaced tail.
+func selectionButton(a view.Action) w.Button {
+	b := bind.Button(a, formSelect)
+	if a.Submits && a.Enabled {
+		b.Form, b.To = formSelect, ""
+	}
+	b.Folds, b.Title = true, string(a.Label)
+	if ext, ok := exportExt(a.Label); ok {
+		b.Label, b.Aside, b.Title = "Export", &w.Mono{Text: ext, Variant: w.Mono11}, "Export"
+	}
+	return b
+}
+
+// exportExt is the format of an Export of the bar («.ics»), as the action
+// names it after the word Export.
+func exportExt(label view.Text) (string, bool) {
+	s := string(label)
+	if len(s) < len("Export ") || s[:len("Export ")] != "Export " {
+		return "", false
+	}
+	return s[len("Export "):], true
+}
+
+// tickOf is the state of a row's tick: on or off.
+func tickOf(on bool) w.Ticked {
+	if on {
+		return w.TickedOn
+	}
+	return w.TickedOff
+}
+
 // row is a record of the agenda; in one calendar (single) it has no source
-// and no column for it (s-agenda-17).
+// and no column for it (s-agenda-17). The row carries the tick of the
+// selection (s-agenda-38), the name a link then.
 func row(r view.AgendaRow, single bool) w.TimeRow {
 	t := w.TimeRow{
+		Pick:   &w.TickBox{Ticked: tickOf(r.Selected), Send: w.Send{Of: formSelect, Name: selectField, Value: r.UID}},
 		Mark:   w.Mark{Colour: string(r.Colour)},
 		Time:   string(r.Time),
 		Title:  []w.Inline{w.Text(r.Summary)},
@@ -355,6 +436,10 @@ func row(r view.AgendaRow, single bool) w.TimeRow {
 		On:     r.On,
 		Href:   r.Href,
 		Page:   r.Page, // where the panel is not drawn (Typecase's note 227)
+	}
+	if r.TitleBadge != nil {
+		b := bind.Badge(*r.TitleBadge)
+		t.TitleBadge = &b
 	}
 	if t.Detail == "" {
 		t.Detail = none
@@ -401,7 +486,14 @@ func chosen(c *view.Columns, single bool) []string {
 // the event has nothing but for the badges, whose cell is empty then
 // (Typecase's note 63) —, leading to the event.
 func columnRow(r view.AgendaRow, shown []string) w.ColumnRow {
-	c := w.ColumnRow{Mark: w.Mark{Colour: string(r.Colour)}, Strong: r.On, On: r.On, Href: r.Href, Page: r.Page}
+	c := w.ColumnRow{
+		Pick: &w.TickBox{Ticked: tickOf(r.Selected), Send: w.Send{Of: formSelect, Name: selectField, Value: r.UID}},
+		Mark: w.Mark{Colour: string(r.Colour)}, Strong: r.On, On: r.On, Href: r.Href, Page: r.Page,
+	}
+	if r.TitleBadge != nil {
+		b := bind.Badge(*r.TitleBadge)
+		c.TitleBadge = &b
+	}
 	for _, id := range shown {
 		col, ok := cells[id]
 		if !ok {

@@ -45,6 +45,9 @@ const (
 	none        = "—"
 	sep         = " · "
 	mailRubric  = "Mail"
+	albumRubric = "Albums"
+	albumWord   = "album"
+	albumIcon   = "grid"
 )
 
 // kinds are the groups of the result in its order (S-14.1), each with its
@@ -96,7 +99,7 @@ func Screen(p *view.SearchPage) w.Shell {
 	for _, k := range kinds {
 		var rows []w.ListRow
 		for _, r := range p.Results {
-			if r.Kind == k.kind && !r.Letter {
+			if r.Kind == k.kind && !r.Letter && !r.Album {
 				rows = append(rows, row(r))
 			}
 		}
@@ -106,6 +109,18 @@ func Screen(p *view.SearchPage) w.Shell {
 		main = append(main,
 			w.ListGroup{Title: w.Rubric{Text: k.rubric, Form: w.RubricInline}, Count: &w.Num{Value: len(rows)}},
 			w.List{Rows: rows})
+	}
+	// Albums stand in a group of their own after the files (s-find-1).
+	var albums []w.ListRow
+	for _, r := range p.Results {
+		if r.Album {
+			albums = append(albums, row(r))
+		}
+	}
+	if len(albums) > 0 {
+		main = append(main,
+			w.ListGroup{Title: w.Rubric{Text: albumRubric, Form: w.RubricInline}, Count: &w.Num{Value: len(albums)}},
+			w.List{Rows: albums})
 	}
 	// The letters of the mailboxes last, in a group of their own
 	// (s-mailbox-14): in the results they are usually the most, and before
@@ -168,12 +183,9 @@ func head(p *view.SearchPage) w.Head {
 // makes the bar one the frame folds (s-mailbox-14). The screen has the
 // segment's words — the view model's label — and tells it so.
 func folded(segments []view.Action) bool {
-	for _, a := range segments {
-		if string(a.Label) == mailRubric {
-			return true
-		}
-	}
-	return false
+	// Seven kinds — All and six of them, with mail or with albums (s-find-1,
+	// s-mailbox-14) — are one the frame folds into a SegFold.
+	return len(segments) > 6
 }
 
 // noQuery is the page without a query (s-find-6): «Search» and what it would
@@ -272,6 +284,23 @@ func row(r view.FindRow) w.ListRow {
 			{Column: w.ColumnName, Parts: title, Icon: "mail"},
 			{Column: w.ColumnDetail, Parts: []w.Inline{w.Text(string(r.Detail))}},
 			{Column: w.ColumnSource, Text: string(r.Stamp)},
+		}
+		return c
+	}
+	if r.TitleBadge != nil {
+		b := bind.Badge(*r.TitleBadge)
+		c.TitleBadge = &b
+	}
+	if r.Album {
+		// An album (s-find-1): the grid mark, how many materials it holds,
+		// the word of its kind and the day it changed, and no tick: an
+		// album is put together, not done.
+		c.Cells = []w.ColumnCell{
+			{Column: w.ColumnName, Parts: title, Icon: albumIcon},
+			{Column: w.ColumnDetail, Parts: []w.Inline{w.Text(or(r.Detail))}},
+			{Column: w.ColumnKind, Text: albumWord},
+			{Column: w.ColumnSource, Text: string(r.Stamp)},
+			{Column: w.ColumnDate, Text: or(r.When)},
 		}
 		return c
 	}

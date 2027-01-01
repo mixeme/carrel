@@ -1,0 +1,664 @@
+{
+  "actions": [
+    {
+      "enabled": true,
+      "href": "/app/albums/new",
+      "icon": "i-plus",
+      "id": "album.new",
+      "label": "New album",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums?print=1",
+      "icon": "i-print",
+      "id": "list.print",
+      "label": "Print",
+      "method": "GET"
+    }
+  ],
+  "back": null,
+  "details": null,
+  "empty": null,
+  "groups": [
+    {
+      "count": 3,
+      "rows": [
+        {
+          "changed": "9 August, 15:00",
+          "colour": "#3f6e8c",
+          "href": "/app/albums/a-nc/als/druzya",
+          "materials": "15 materials",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/druzya/arrange",
+              "icon": "i-drag",
+              "id": "album.arrange",
+              "label": "Arrange",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/druzya/move",
+              "icon": "i-move",
+              "id": "album.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/druzya/copy",
+              "icon": "i-dup",
+              "id": "album.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "aside": ".ics",
+              "enabled": false,
+              "icon": "i-export",
+              "id": "album.export",
+              "label": "Export",
+              "method": "GET",
+              "reason": "Exporting an album comes in the next step."
+            },
+            {
+              "enabled": false,
+              "href": "/app/publish?a=a-nc\u0026c=als\u0026k=albums\u0026uid=druzya",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "reason": "Publishing an album comes in the next step.",
+              "target": "sheet"
+            },
+            {
+              "danger": true,
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/druzya/delete",
+              "icon": "i-trash",
+              "id": "album.delete",
+              "label": "Delete album",
+              "method": "GET",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "paperLine": "album",
+          "stamp": "nextcloud · Альбомы",
+          "title": "Друзья",
+          "uid": "druzya"
+        },
+        {
+          "changed": "8 August, 13:00",
+          "colour": "#a05a2c",
+          "href": "/app/albums/a-nc/als/empty",
+          "materials": "0 materials",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/empty/arrange",
+              "icon": "i-drag",
+              "id": "album.arrange",
+              "label": "Arrange",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/empty/move",
+              "icon": "i-move",
+              "id": "album.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/empty/copy",
+              "icon": "i-dup",
+              "id": "album.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "aside": ".ics",
+              "enabled": false,
+              "icon": "i-export",
+              "id": "album.export",
+              "label": "Export",
+              "method": "GET",
+              "reason": "Exporting an album comes in the next step."
+            },
+            {
+              "enabled": false,
+              "href": "/app/publish?a=a-nc\u0026c=als\u0026k=albums\u0026uid=empty",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "reason": "Publishing an album comes in the next step.",
+              "target": "sheet"
+            },
+            {
+              "danger": true,
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/empty/delete",
+              "icon": "i-trash",
+              "id": "album.delete",
+              "label": "Delete album",
+              "method": "GET",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "paperLine": "album",
+          "stamp": "nextcloud · Альбомы",
+          "title": "Пустой",
+          "uid": "empty"
+        },
+        {
+          "changed": "6 August, 15:00",
+          "colour": "#8c6239",
+          "href": "/app/albums/a-nc/als/poezdki",
+          "materials": "1 material",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/poezdki/arrange",
+              "icon": "i-drag",
+              "id": "album.arrange",
+              "label": "Arrange",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/poezdki/move",
+              "icon": "i-move",
+              "id": "album.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/poezdki/copy",
+              "icon": "i-dup",
+              "id": "album.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "aside": ".ics",
+              "enabled": false,
+              "icon": "i-export",
+              "id": "album.export",
+              "label": "Export",
+              "method": "GET",
+              "reason": "Exporting an album comes in the next step."
+            },
+            {
+              "enabled": false,
+              "href": "/app/publish?a=a-nc\u0026c=als\u0026k=albums\u0026uid=poezdki",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "reason": "Publishing an album comes in the next step.",
+              "target": "sheet"
+            },
+            {
+              "danger": true,
+              "enabled": true,
+              "href": "/app/albums/a-nc/als/poezdki/delete",
+              "icon": "i-trash",
+              "id": "album.delete",
+              "label": "Delete album",
+              "method": "GET",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "paperLine": "album",
+          "stamp": "nextcloud · Альбомы",
+          "title": "Поездки",
+          "uid": "poezdki"
+        }
+      ],
+      "rubric": "nextcloud · Альбомы"
+    },
+    {
+      "count": 1,
+      "rows": [
+        {
+          "changed": "7 August, 12:00",
+          "colour": "#4a6b52",
+          "href": "/app/albums/a-rad/albumy/komandirovka",
+          "materials": "1 material",
+          "menu": [
+            {
+              "enabled": true,
+              "href": "/app/albums/a-rad/albumy/komandirovka/arrange",
+              "icon": "i-drag",
+              "id": "album.arrange",
+              "label": "Arrange",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/albums/a-rad/albumy/komandirovka/move",
+              "icon": "i-move",
+              "id": "album.move",
+              "label": "Move",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "enabled": true,
+              "href": "/app/albums/a-rad/albumy/komandirovka/copy",
+              "icon": "i-dup",
+              "id": "album.copy",
+              "label": "Copy",
+              "method": "GET",
+              "target": "sheet"
+            },
+            {
+              "aside": ".ics",
+              "enabled": false,
+              "icon": "i-export",
+              "id": "album.export",
+              "label": "Export",
+              "method": "GET",
+              "reason": "Exporting an album comes in the next step."
+            },
+            {
+              "enabled": false,
+              "href": "/app/publish?a=a-rad\u0026c=albumy\u0026k=albums\u0026uid=komandirovka",
+              "icon": "i-link",
+              "id": "publish",
+              "label": "Publish a link",
+              "method": "GET",
+              "reason": "Publishing an album comes in the next step.",
+              "target": "sheet"
+            },
+            {
+              "danger": true,
+              "enabled": true,
+              "href": "/app/albums/a-rad/albumy/komandirovka/delete",
+              "icon": "i-trash",
+              "id": "album.delete",
+              "label": "Delete album",
+              "method": "GET",
+              "separator": true,
+              "target": "sheet"
+            }
+          ],
+          "paperLine": "album",
+          "stamp": "radicale · vps · Альбомы",
+          "title": "Сканы к сборнику",
+          "uid": "komandirovka"
+        }
+      ],
+      "rubric": "radicale · vps · Альбомы"
+    }
+  ],
+  "look": {
+    "compact": false,
+    "panel": true,
+    "source": true,
+    "theme": "auto",
+    "wide": false
+  },
+  "notices": [],
+  "print": {
+    "foot": "Carrel · albums · 4 albums · captured 2026-08-10 17:04 · 4 of 4 shown",
+    "heading": "Albums · Combined album",
+    "paper": true,
+    "range": "",
+    "sources": "nextcloud · Альбомы · radicale · vps · Альбомы",
+    "taken": "10 August 2026, 17:04",
+    "title": "Combined album"
+  },
+  "rail": {
+    "about": {
+      "build": "0.0.1 · 786949a",
+      "enabled": true,
+      "href": "/about",
+      "id": "about",
+      "label": "Carrel",
+      "method": "GET"
+    },
+    "davloom": "davloom · running · 0 devices",
+    "foot": [
+      {
+        "enabled": true,
+        "href": "/app/albums/new",
+        "icon": "i-plus",
+        "id": "album.new",
+        "label": "New album",
+        "method": "GET",
+        "target": "sheet"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections/new",
+        "icon": "i-server",
+        "id": "account.connect",
+        "label": "Connect account",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/app/settings/connections?op=feed",
+        "icon": "i-link",
+        "id": "feed.subscribe",
+        "label": "Subscribe to a feed",
+        "method": "GET"
+      }
+    ],
+    "nav": [
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/contacts",
+        "icon": "i-con",
+        "id": "nav.contacts",
+        "label": "Contacts",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/calendar",
+        "icon": "i-cal",
+        "id": "nav.calendar",
+        "label": "Events",
+        "method": "GET"
+      },
+      {
+        "count": 1,
+        "enabled": true,
+        "href": "/app/tasks",
+        "icon": "i-task",
+        "id": "nav.tasks",
+        "label": "Tasks",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/notes",
+        "icon": "i-note",
+        "id": "nav.notes",
+        "label": "Notes",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/files",
+        "icon": "i-file",
+        "id": "nav.files",
+        "label": "Files",
+        "method": "GET"
+      },
+      {
+        "count": null,
+        "enabled": true,
+        "href": "/app/mail",
+        "icon": "i-mail",
+        "id": "nav.mail",
+        "label": "Mail",
+        "method": "GET"
+      },
+      {
+        "count": 4,
+        "enabled": true,
+        "href": "/app/albums",
+        "icon": "i-grid",
+        "id": "nav.albums",
+        "label": "Albums",
+        "method": "GET",
+        "on": true
+      },
+      {
+        "count": 0,
+        "enabled": true,
+        "href": "/app/duplicates",
+        "icon": "i-dup",
+        "id": "nav.duplicates",
+        "label": "Duplicates",
+        "method": "GET"
+      }
+    ],
+    "note": "2 of 2 collections ticked",
+    "sections": [
+      {
+        "account": "",
+        "accountID": "",
+        "rows": [
+          {
+            "colour": "",
+            "count": 4,
+            "detail": "",
+            "feed": false,
+            "href": "/app/albums",
+            "label": "Combined album",
+            "on": true,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      },
+      {
+        "account": "nextcloud",
+        "accountID": "a-nc",
+        "rows": [
+          {
+            "colour": "#4a6b52",
+            "count": 3,
+            "detail": "",
+            "feed": false,
+            "href": "/app/albums/a-nc/als",
+            "label": "Альбомы",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      },
+      {
+        "account": "radicale · vps",
+        "accountID": "a-rad",
+        "rows": [
+          {
+            "colour": "#6b4e7a",
+            "count": 1,
+            "detail": "",
+            "feed": false,
+            "href": "/app/albums/a-rad/albumy",
+            "label": "Альбомы",
+            "on": false,
+            "readOnly": false,
+            "state": "ok",
+            "tick": "on"
+          }
+        ],
+        "state": "ok"
+      }
+    ],
+    "shortcuts": [],
+    "tags": [],
+    "ticks": {
+      "action": "/app/sources/albums",
+      "actions": [],
+      "errors": [],
+      "method": "POST",
+      "sets": [
+        {
+          "legend": "",
+          "rows": [
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "_csrf",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "csrf"
+            },
+            {
+              "add": null,
+              "error": "",
+              "extra": null,
+              "hint": "",
+              "kind": "hidden",
+              "label": "",
+              "name": "back",
+              "options": [],
+              "readOnly": false,
+              "required": false,
+              "value": "/app/albums"
+            }
+          ],
+          "unfold": null
+        }
+      ],
+      "target": "rail"
+    }
+  },
+  "subtitle": "2 accounts · 2 collections · 4 albums",
+  "title": "Combined album",
+  "top": {
+    "lock": null,
+    "new": {
+      "arrow": [
+        {
+          "enabled": true,
+          "href": "/app/contacts/quick",
+          "icon": "i-con",
+          "id": "new.contacts",
+          "label": "Contact",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/calendar/quick",
+          "icon": "i-cal",
+          "id": "new.calendar",
+          "label": "Event",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/tasks/quick",
+          "icon": "i-task",
+          "id": "new.tasks",
+          "label": "Task",
+          "method": "GET",
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/files/picker?for=upload",
+          "icon": "i-upload",
+          "id": "new.upload",
+          "label": "Upload file",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        },
+        {
+          "enabled": true,
+          "href": "/app/mail/compose",
+          "icon": "i-mail",
+          "id": "new.letter",
+          "label": "Letter",
+          "method": "GET",
+          "separator": true,
+          "target": "sheet"
+        }
+      ],
+      "enabled": true,
+      "href": "/app/notes/quick",
+      "icon": "i-quill",
+      "id": "new.notes",
+      "label": "New note",
+      "method": "GET",
+      "primary": true,
+      "target": "sheet"
+    },
+    "refresh": {
+      "action": {
+        "enabled": false,
+        "id": "",
+        "label": "",
+        "method": ""
+      },
+      "answered": "",
+      "running": false
+    },
+    "search": {
+      "action": "/app/search",
+      "history": [],
+      "jump": [],
+      "name": "q",
+      "query": "",
+      "whole": []
+    },
+    "signed": {
+      "instance": "carrel.example",
+      "local": true,
+      "login": "mix"
+    },
+    "unlocked": null,
+    "user": [
+      {
+        "enabled": true,
+        "href": "/app/settings/account",
+        "icon": "i-gear",
+        "id": "user.settings",
+        "label": "Settings",
+        "method": "GET"
+      },
+      {
+        "enabled": true,
+        "href": "/admin/",
+        "icon": "i-adm",
+        "id": "user.admin",
+        "label": "Administration",
+        "method": "GET"
+      },
+      {
+        "csrf": "csrf",
+        "enabled": true,
+        "href": "/logout",
+        "id": "user.logout",
+        "label": "Sign out",
+        "method": "POST",
+        "separator": true
+      }
+    ],
+    "userHref": "/app/settings/account"
+  }
+}

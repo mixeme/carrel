@@ -510,6 +510,20 @@ Typecase (`frame2go -self`) — в 0.8.0; выбор столбцов — в 0.9
   удаление внизу панели (s-contacts-8). Строка в панели — `ContactRow.On`;
   без сценариев панель приходит с `?open=` и закрывается ссылкой
   `Details.Close` (C-6.4).
+- **Выделение.** Строка списка несёт отметку выбора (`FaceRow.Pick`,
+  `ContactRow.Selected` — отмечена, s-contacts-39); с отметкой название строки
+  становится ссылкой. Форма выделения `contacts-sel`: `Select.Form` — POST
+  `Action` на `/app/contacts/op` (или `/app/contacts/{account}/{col}/op`) со
+  скрытым токеном, `Select.Select` — адрес списка с его запросом и без
+  выделения, `Target` — `main`, `SelectField` — поле отметки «item». Полоса
+  выделения — `Bar` в варианте `BarSelection` со счётом «N selected»
+  (`Selected`): операции `Actions` в порядке кадра — Move, Copy, Add to
+  album, Export .vcf (подпись и моно-расширение), Publish a link, Delete;
+  выключенные — с причиной в подсказке; справа — Select all и Clear selection
+  (`Select.Actions`, кнопки `Pick` «all»/«none» и рядом NoScript-ссылка с их
+  адресом). Без сценариев полоса стоит всегда, счёт по `Selected`; с живым
+  слоем флажок спрашивает `Select.Select` и ответ несёт полосу (адрес —
+  `/app/contacts?select=c1&select=c3&select=c5`, C-5.4).
 - **Особое.** Сведённый вид добавляет `tc-runbar` — пока опрос идёт или
   источник не ответил (C-6.4), «Loading more…» — пока опрос идёт, — и
   подпись источника в каждой строке. Свёрнутый дубликат — одна строка с
@@ -696,6 +710,17 @@ Typecase (`frame2go -self`) — в 0.8.0; выбор столбцов — в 0.9
   Reminders и Repeats, категории (`Tags`), Description (`Body`), Attendees,
   Attachments, Related, Source; Edit, Attach, «⋯» (s-agenda-4), удаление
   внизу и строка серии под ним (`DeleteNote`).
+- **Выделение.** Строка события — `TimeRow.Pick` (`AgendaRow.Selected`),
+  у серии отметка на каждом её показе; форма выделения `events-sel` — POST
+  `Select.Form.Action` на `/app/calendar/op` (или
+  `/app/calendar/{account}/{col}/op`), `Select.Select` — адрес списка без
+  выделения, `Target` — `main`, `SelectField` — «item». Полоса
+  `BarSelection`: счёт «N selected» (`Selected`, серия считается один раз),
+  операции `Actions` (Move, Copy, Add to album, Export .ics, Publish a link,
+  Delete; выключенные — с причиной), справа Select all и Clear selection
+  (`Select.Actions`, `Pick` и рядом NoScript-ссылка; без сценариев полоса
+  стоит всегда). Адрес — `/app/calendar?select=e1&select=e2&select=e4`
+  (C-5.4, s-agenda-38).
 - **Особое.** **Агенда — список, а не сетка.** Day, Week и Month — это окна
   одного и того же списка, а не вид календаря месяцем: ни клеток, ни
   перетаскивания — это решение, а не упущение. Время набрано моноширинным и выровнено в колонку —
@@ -769,6 +794,17 @@ Typecase (`frame2go -self`) — в 0.8.0; выбор столбцов — в 0.9
   просмотр (s-tasks-1): поля с Complete, теги (`Tags`), Description
   (`Body`), Related, Attachments; Edit, Attach, «⋯» (s-tasks-4), удаление
   внизу.
+- **Выделение.** У строки — отметка выбора `DueRow.Pick` с краю и галка
+  дела `DueRow.Tick` у названия (s-tasks-22, `TaskRow.Selected` — отмечена);
+  форма выделения `tasks-sel` — POST `Select.Form.Action` на `/app/tasks/op`
+  (или `/app/tasks/{account}/{col}/op`), `Select.Select` — адрес списка без
+  выделения, `Target` — `main`, `SelectField` — «item». Полоса
+  `BarSelection` со счётом «N selected» (`Selected`): первой `tasks.done`
+  «Done» со стрелкой (Mark as done — `op=done`, Mark as not done —
+  `op=undone`), затем Move, Copy, Add to album, Export .ics, Publish a link,
+  Delete; справа Select all и Clear selection (`Select.Actions`, `Pick` и
+  рядом NoScript-ссылка; без сценариев полоса стоит всегда). Адрес —
+  `/app/tasks?select=t1&select=t4&select=t5` (C-5.4).
 - **Особое.** Отметка — правка трёх свойств, а не пересборка объекта: всё
   остальное в задаче остаётся ровно таким, каким было. Просроченное помечено
   словом, а не только цветом.
@@ -837,6 +873,16 @@ Typecase (`frame2go -self`) — в 0.8.0; выбор столбцов — в 0.9
   нажимается: случайное нажатие ничего не меняет. Edit открывает правку на
   странице заметки. `Enter` и двойное нажатие строки открывают страницу
   заметки — забота клиента.
+- **Выделение.** Строка заметки несёт отметку выбора `ExcerptRow.Pick`
+  (`NoteRow.Selected` — отмечена, s-notes-37), название — ссылка. Форма
+  выделения `notes-sel` — POST `Select.Form.Action` на `/app/notes/op` (или
+  `/app/notes/{account}/{col}/op`), `Select.Select` — адрес списка без
+  выделения, `Target` — `main`, `SelectField` — «item». Полоса
+  `BarSelection`: счёт «N selected» (`Selected`), операции `Actions` (Move,
+  Copy, Add to album, Export .md, Publish a link, Delete; выключенные — с
+  причиной), справа Select all и Clear selection (`Select.Actions`, `Pick` и
+  рядом NoScript-ссылка; без сценариев полоса стоит всегда). Адрес —
+  `/app/notes?select=n2&select=n3&select=n4` (C-5.4).
 - **Особое.** Отрывок — две строки, дальше многоточие. Сортировка — новые
   сверху.
 
@@ -1739,7 +1785,13 @@ Typecase 346, кадр первого запуска `-16` перерисовы�
   `ColumnValue`, `ColumnDate`, `ColumnSource`; `ListGroup` с рубрикой и
   числом; `Head` в варианте `HeadSnug`; пустое — `Empty` в колонке 580.
 - Контролы. Строка ведёт на страницу альбома; галка места отправляет форму
-  рейла; New album открывает лист.
+  рейла; New album открывает лист. Строка списка несёт `More` — кнопку «⋯» в
+  конце строки (`ColumnRow.More`): ссылкой становится имя, а меню кнопки — меню
+  одной записи (s-album-17; записка Typecase 295).
+- Бумага (`?print=1`; кадр `print-9`). Заголовок «Albums · ‹название›», строка
+  источников — штампы показанных мест, рубрика места, строки с подписью под
+  именем (`PaperLine`: «album · ‹теги темы›»), подвал «Carrel · albums ·
+  N albums · captured ‹время› · ‹показано› of ‹всего› shown».
 - Особые состояния. Первый запуск (`Empty`): шапка без действий, рейл держит
   только строку «Combined album»; место, которое не ответило, — строкой рейла
   в тревоге, когда оно известно по прежнему чтению.

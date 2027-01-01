@@ -45,6 +45,13 @@ const filter = "Filter by word"
 // (M-6; s-mailbox-21): a letter is no kind of records (C-2.1).
 const letterWord = "letter"
 
+// albumIcon and albumWord are the album's mark beside its name and the word
+// of its kind in the Kind column (s-contacts-7).
+const (
+	albumIcon = "grid"
+	albumWord = "album"
+)
+
 // timelineIcons are the marks beside a row's name, by what the row is: the
 // kind's icon for a record, the envelope for a letter (s-mailbox-21).
 var timelineIcons = map[view.Kind]w.Icon{
@@ -87,6 +94,10 @@ func chosen(c *view.Columns) []string {
 // (ColumnDetail) always right after the title, leading to the record.
 func columnRow(r view.TimelineRow, shown []string) w.ColumnRow {
 	c := w.ColumnRow{Mark: w.Mark{Colour: string(r.Colour)}, Href: r.Href}
+	if r.TitleBadge != nil {
+		b := bind.Badge(*r.TitleBadge)
+		c.TitleBadge = &b
+	}
 	detail := w.ColumnCell{Column: w.ColumnDetail, Parts: []w.Inline{w.Text(r.Why)}}
 	for _, id := range shown {
 		col, ok := cells[id]
@@ -117,6 +128,9 @@ func columnRow(r view.TimelineRow, shown []string) w.ColumnRow {
 func timelineWhat(r view.TimelineRow) string {
 	if r.Letter {
 		return letterWord
+	}
+	if r.Album {
+		return albumWord
 	}
 	return string(r.Kind)
 }
@@ -200,15 +214,24 @@ func Screen(p *view.ContactTimelinePage) w.Shell {
 			if r.Letter {
 				icon = letterIcon
 			}
+			var badge *w.Badge
+			if r.TitleBadge != nil {
+				b := bind.Badge(*r.TitleBadge)
+				badge = &b
+			}
+			if r.Album {
+				icon = albumIcon // the album's mark beside its name (s-contacts-7)
+			}
 			rows = append(rows, w.FindRow{
-				Mark:   w.Mark{Colour: string(r.Colour)},
-				Date:   string(r.When),
-				Icon:   icon,
-				Title:  []w.Inline{w.Text(r.Title)},
-				Detail: []w.Inline{w.Text(r.Why)},
-				What:   what,
-				Source: string(r.Stamp),
-				Href:   r.Href,
+				Mark:       w.Mark{Colour: string(r.Colour)},
+				Date:       string(r.When),
+				Icon:       icon,
+				Title:      []w.Inline{w.Text(r.Title)},
+				TitleBadge: badge,
+				Detail:     []w.Inline{w.Text(r.Why)},
+				What:       what,
+				Source:     string(r.Stamp),
+				Href:       r.Href,
 			})
 		}
 		main = append(main,

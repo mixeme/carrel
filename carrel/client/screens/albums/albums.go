@@ -79,9 +79,17 @@ func List(p *view.AlbumsPage) w.Shell {
 	for _, g := range p.Groups {
 		rows := make([]w.ListRow, 0, len(g.Rows))
 		for _, r := range g.Rows {
+			// The row's own «⋯» (s-album-15; Typecase's task 344): the menu
+			// of the album (r.Menu, s-album-17), a button at the row's end —
+			// the name becomes the link then, as with a selection tick.
+			var dots *w.Button
+			if len(r.Menu) > 0 {
+				dots = &w.Button{Icon: "dots", Small: true, Variant: w.ButtonPadX3, Title: "More"}
+			}
 			rows = append(rows, w.ColumnRow{
 				Mark: w.Mark{Colour: string(r.Colour)},
 				Href: r.Href,
+				More: dots,
 				Cells: []w.ColumnCell{
 					{Column: w.ColumnName, Text: string(r.Title), Icon: "grid"},
 					{Column: w.ColumnValue, Text: string(r.Materials)},

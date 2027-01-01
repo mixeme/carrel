@@ -436,6 +436,8 @@ STATE_FRAME = {
     "app-contact-edit/no-photo": "s-contacts-4",
     # Состояния списка контактов и правки с потерей — свои кадры главы
     # состояний (Typecase 515beec, задача 66), части маршрутов по data-part.
+    # Полоса выделения (записки 293–296): три отмеченных контакта.
+    "app-contacts/selected": "s-contacts-39",
     "app-contacts/empty": "states-7",
     "app-contacts/partial": "states-8",
     "app-contacts/unavailable": "states-9",
@@ -448,6 +450,8 @@ STATE_FRAME = {
     "app-agenda-all/partial": "states-13",
     "app-agenda-all/empty": "states-14",
     "app-agenda/empty": "states-15",
+    # Полоса выделения (записки 293–296): три отмеченных события.
+    "app-agenda-all/selected": "s-agenda-38",
     # Календарь со словом — всё найденное по дням (Typecase 674ac19,
     # записка 122 п. 15).
     "app-agenda/filtered": "s-agenda-31",
@@ -494,6 +498,9 @@ STATE_FRAME = {
     # объединённых видов.
     "app-tasks-all/panel-one": "s-tasks-20",
     "app-notes-all/panel-one": "s-notes-33",
+    # Полоса выделения (записки 293–296): три отмеченных задачи и заметки.
+    "app-tasks-all/selected": "s-tasks-22",
+    "app-notes-all/selected": "s-notes-37",
     "app-tasks-all/empty": "states-18",
     "app-tasks/source-error": "states-22",
     "app-task-edit/loss": "states-24",
@@ -590,6 +597,9 @@ STATE_FRAME = {
     "app-files-folder/print": "print-6",
     "app-agenda/print": "print-7",
     "app-notes-all/print": "print-8",  # записка Typecase 159
+    # Список альбомов на бумаге (записки 293–296): заголовок «Albums · …»,
+    # источники и подвал «N of N shown».
+    "app-albums/print": "print-9",
     # Состояния поиска (записка Typecase 114): идёт, ничего не найдено, без
     # запроса, ничего не отмечено, слишком много обходов, не ответил никто,
     # остановлен.

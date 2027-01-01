@@ -539,6 +539,7 @@
       "stamp": "nextcloud · Архив",
       "subtitle": "+7 912 445-10-88",
       "title": "Анна Ковалёва",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -567,6 +568,7 @@
       "stamp": "nextcloud · Контакты",
       "subtitle": "+7 912 445-10-88",
       "title": "Анна Ковалёва",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -595,6 +597,7 @@
       "stamp": "radicale · vps · Команда",
       "subtitle": "+7 912 445-10-88",
       "title": "Анна Ковалёва",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -621,6 +624,7 @@
       ],
       "stamp": "radicale · vps · Команда",
       "title": "Пётр Ковалёв",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -643,6 +647,7 @@
       ],
       "stamp": "nextcloud · Личный",
       "title": "Звонок с Ковалёвой",
+      "titleBadge": null,
       "when": "10 Aug"
     },
     {
@@ -666,6 +671,7 @@
       "progress": "40%",
       "stamp": "nextcloud · Работа",
       "title": "Ответить Ковалёвой по смете",
+      "titleBadge": null,
       "when": "12 Aug"
     },
     {
@@ -688,6 +694,7 @@
       ],
       "stamp": "nextcloud · Записи",
       "title": "Звонок с Ковалёвой — тезисы",
+      "titleBadge": null,
       "when": "10 Aug"
     },
     {
@@ -714,6 +721,7 @@
       "size": "240 KB",
       "stamp": "sftpgo · vps · Files",
       "title": "договор-ковалёва.pdf",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -737,6 +745,7 @@
       "size": "6 KB",
       "stamp": "sftpgo · vps · Files",
       "title": "Ковалёва — правки по обложке.md",
+      "titleBadge": null,
       "when": ""
     },
     {
@@ -760,6 +769,7 @@
       "size": "1.6 MB",
       "stamp": "sftpgo · vps · Files",
       "title": "ковалёва-обложка-v2.pdf",
+      "titleBadge": null,
       "when": ""
     }
   ],

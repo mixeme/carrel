@@ -111,6 +111,15 @@ type ContactsListPage struct {
 	Groups   []ContactGroup `json:"groups"`
 	Poll     *PollBar       `json:"poll"`  // единый вид; nil — одна коллекция или ничего не отмечено
 	Empty    *Notice        `json:"empty"` // показать нечего: почему и что сделать, с кнопкой; nil — строки есть
+	// Select — форма выделения списка (s-contacts-39): POST на адрес
+	// операций списка со скрытым _csrf; Target — main, а Select — адрес
+	// списка с его запросом и без выделения (записка Typecase 292);
+	// SelectField — имя поля отметки, «item»; Selected — сколько строк
+	// отмечено; Actions — операции полосы выделения в порядке кадра
+	Select      *Form    `json:"select"`
+	SelectField string   `json:"selectField"`
+	Selected    int      `json:"selected"`
+	Actions     []Action `json:"actions"`
 }
 type ContactGroup struct {
 	Rubric Text         `json:"rubric"`
@@ -144,6 +153,8 @@ type ContactRow struct {
 	Menu     []MenuItem  `json:"menu"`
 	State    RecordState `json:"state"`
 	On       bool        `json:"on"` // строка открыта в панели подробностей (is-on)
+	// Selected — строка отмечена в форме выделения списка (s-contacts-39)
+	Selected bool `json:"selected,omitempty"`
 }
 
 type AgendaPage struct {
@@ -157,6 +168,12 @@ type AgendaPage struct {
 	Days     []AgendaDay `json:"days"`
 	Poll     *PollBar    `json:"poll"`  // единый вид; nil — один календарь или ничего не отмечено
 	Empty    *Notice     `json:"empty"` // ничего не отмечено: почему и кнопка «Tick every calendar» (U-6.0); nil — есть что показать
+	// Select, SelectField, Selected и Actions — выделение списка
+	// (s-agenda-38), как у контактов
+	Select      *Form    `json:"select"`
+	SelectField string   `json:"selectField"`
+	Selected    int      `json:"selected"`
+	Actions     []Action `json:"actions"`
 }
 type AgendaDay struct {
 	Rubric Text        `json:"rubric"` // «Monday · 10 August» (C-10)
@@ -175,13 +192,16 @@ type AgendaRow struct {
 	Target string `json:"target,omitempty"`
 	// Page — страница записи, когда Href ведёт в панель списка (?open=):
 	// туда строка ведёт, где панели на этой ширине нет (задача Typecase 290)
-	Page     string `json:"page,omitempty"`
-	UID      string `json:"uid"`
-	Colour   Colour `json:"colour"`
-	Stamp    Stamp  `json:"stamp"`
-	Time     Text   `json:"time"` // «10:00» или «all day»
-	Summary  Text   `json:"summary"`
-	Location Text   `json:"location"`
+	Page    string `json:"page,omitempty"`
+	UID     string `json:"uid"`
+	Colour  Colour `json:"colour"`
+	Stamp   Stamp  `json:"stamp"`
+	Time    Text   `json:"time"` // «10:00» или «all day»
+	Summary Text   `json:"summary"`
+	// TitleBadge — метка после имени: у альбома (s-agenda-1; запись
+	// Typecase 296), слово метки шлёт сервер; nil — метки нет
+	TitleBadge *Badge `json:"titleBadge"`
+	Location   Text   `json:"location"`
 	// Badges — по важности: «Due» задачи, «Cancelled» отменённого
 	// вхождения, «tentative» (тревога) и «cancelled» статуса, «linked ×2»,
 	// «4 attendees» (участники с организатором), «repeats weekly»; строка
@@ -197,6 +217,8 @@ type AgendaRow struct {
 	Menu    []MenuItem  `json:"menu"`
 	State   RecordState `json:"state"`
 	On      bool        `json:"on"` // строка открыта в панели подробностей (is-on, s-agenda-1)
+	// Selected — строка отмечена в форме выделения списка (s-agenda-38)
+	Selected bool `json:"selected,omitempty"`
 }
 
 type TasksPage struct {
@@ -211,6 +233,12 @@ type TasksPage struct {
 	Groups   []TaskGroup `json:"groups"`
 	Poll     *PollBar    `json:"poll"`  // единый вид; nil — один список или ничего не отмечено
 	Empty    *Notice     `json:"empty"` // ничего не отмечено: почему и кнопка «Tick every list» (U-6.0); пустой список — «This list is empty.» (states-21); nil — есть что показать
+	// Select, SelectField, Selected и Actions — выделение списка
+	// (s-tasks-22), как у контактов
+	Select      *Form    `json:"select"`
+	SelectField string   `json:"selectField"`
+	Selected    int      `json:"selected"`
+	Actions     []Action `json:"actions"`
 }
 type TaskGroup struct {
 	Rubric Text `json:"rubric"`
@@ -265,6 +293,8 @@ type TaskRow struct {
 	Menu    []MenuItem  `json:"menu"`
 	State   RecordState `json:"state"`
 	On      bool        `json:"on"` // строка открыта в панели подробностей (is-on, s-tasks-1)
+	// Selected — строка отмечена в форме выделения списка (s-tasks-22)
+	Selected bool `json:"selected,omitempty"`
 }
 
 type NotesPage struct {
@@ -279,6 +309,12 @@ type NotesPage struct {
 	Groups   []NoteGroup `json:"groups"`
 	Poll     *PollBar    `json:"poll"`  // единый вид; nil — одна тетрадь или ничего не отмечено
 	Empty    *Notice     `json:"empty"` // ничего не отмечено: почему и кнопка «Tick every notebook» (U-6.0); пустая тетрадь — «This notebook is empty.» (states-28); nil — есть что показать
+	// Select, SelectField, Selected и Actions — выделение списка
+	// (s-notes-37), как у контактов
+	Select      *Form    `json:"select"`
+	SelectField string   `json:"selectField"`
+	Selected    int      `json:"selected"`
+	Actions     []Action `json:"actions"`
 }
 
 // NoteGroup — месяц тетради, «August 2026», по дате заметки; без даты —
@@ -312,4 +348,6 @@ type NoteRow struct {
 	Menu    []MenuItem  `json:"menu"`
 	State   RecordState `json:"state"`
 	On      bool        `json:"on"` // строка открыта в панели подробностей (is-on, s-notes-1)
+	// Selected — строка отмечена в форме выделения списка (s-notes-37)
+	Selected bool `json:"selected,omitempty"`
 }

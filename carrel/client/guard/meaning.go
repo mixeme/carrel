@@ -265,6 +265,14 @@ var contract = map[string]rule{
 		if c.scripted && editBar(c) {
 			return editBarButton(c)
 		}
+		// The «⋯» of a row of columns (ColumnRow.More, s-album-15) is a bare
+		// button in Typecase's own rows (internal/refs/rows.go): the row has
+		// no place for a menu of its own, and the row's menu stands as a
+		// fragment beside the screen (s-album-17, internal/refs/overlays.go).
+		// Held as the edit bar's More is (editBarButton).
+		if strings.HasSuffix(c.path, "(ColumnRow).More(Button)") {
+			return ""
+		}
 		if c.v.FieldByName("State").Int() == buttonDisabled || c.opens || c.scripted || picksFile(c) || c.flag("ScriptOnly") || c.flag("Removes") {
 			return ""
 		}

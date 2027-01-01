@@ -30,6 +30,37 @@ func Paper(p *view.AlbumPage) w.Page {
 	return bind.Paper(p.Print, rows)
 }
 
+// The words of the list on paper (print-9): the heads of the three columns.
+const (
+	colName      = "Name"
+	colMaterials = "Materials"
+	colChanged   = "Changed"
+)
+
+// PaperList draws the list of albums on paper (?print=1; print-9): the
+// heading and what it was printed from, the heads of the columns, each place
+// by its rubric, its albums — the name with the kind and the theme's words
+// under it, how many materials and when it changed — and the foot, which
+// says how many albums are shown of how many.
+func PaperList(p *view.AlbumsPage) w.Page {
+	rows := []w.PagePart{w.PrintRow{Columns: true, Head: true, Items: []w.PrintRowPart{
+		w.PrintCell{Name: colName}, w.PrintNum{Text: colMaterials}, w.PrintNum{Text: colChanged},
+	}}}
+	for _, g := range p.Groups {
+		if g.Rubric != "" {
+			rows = append(rows, w.PrintRubric{Text: string(g.Rubric)})
+		}
+		for _, r := range g.Rows {
+			rows = append(rows, w.PrintRow{Columns: true, Items: []w.PrintRowPart{
+				w.PrintCell{Name: string(r.Title), Detail: string(r.PaperLine)},
+				w.PrintNum{Text: string(r.Materials)},
+				w.PrintNum{Text: string(r.Changed)},
+			}})
+		}
+	}
+	return bind.Paper(p.Print, rows)
+}
+
 // paperTick is the box before a task's name on paper: open, done, or none
 // for any other material.
 func paperTick(r view.AlbumItem) w.PrintTick {

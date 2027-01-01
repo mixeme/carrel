@@ -131,8 +131,14 @@ type TimelineRow struct {
 	Kind   Kind   `json:"kind"`
 	When   Text   `json:"when"`
 	Title  Text   `json:"title"`
-	Stamp  Stamp  `json:"stamp"`
-	Why    Text   `json:"why"` // «attendee · accepted», «organiser», «related to this person», «in the file name» — колонка обязательна
+	// TitleBadge — метка после имени: у альбома (s-contacts-7; запись
+	// Typecase 296); слово метки шлёт сервер; nil — метки нет
+	TitleBadge *Badge `json:"titleBadge"`
+	// Album — строка альбома (s-contacts-7): слово столбца Kind — «album»,
+	// значок имени — grid, галки выполнения нет; нет — поля нет в JSON
+	Album bool  `json:"album,omitempty"`
+	Stamp Stamp `json:"stamp"`
+	Why   Text  `json:"why"` // «attendee · accepted», «organiser», «related to this person», «in the file name» — колонка обязательна
 	// From — у Related связанной записи: коллекция копии, где одной стоит
 	// связь (Р-78); nil — связь у всех копий или запись одна
 	From *FieldFrom `json:"from"`

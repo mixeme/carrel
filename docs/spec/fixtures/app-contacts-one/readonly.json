@@ -1,4 +1,84 @@
 {
+  "actions": [
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-move",
+      "id": "contacts.move",
+      "label": "Move",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Moving several records comes in the next step.",
+      "submits": true,
+      "value": "move"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-dup",
+      "id": "contacts.copy",
+      "label": "Copy",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Copying several records comes in the next step.",
+      "submits": true,
+      "value": "copy"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-grid",
+      "id": "contacts.album",
+      "label": "Add to album",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Adding records to an album comes in the next step.",
+      "submits": true,
+      "value": "album"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": true,
+      "icon": "i-export",
+      "id": "contacts.export",
+      "label": "Export .vcf",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "submits": true,
+      "value": "export"
+    },
+    {
+      "csrf": "csrf",
+      "enabled": false,
+      "icon": "i-link",
+      "id": "contacts.publish",
+      "label": "Publish a link",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "Publishing several records comes in the next step.",
+      "submits": true,
+      "value": "publish"
+    },
+    {
+      "csrf": "csrf",
+      "danger": true,
+      "enabled": false,
+      "icon": "i-trash",
+      "id": "contacts.delete",
+      "label": "Delete",
+      "method": "POST",
+      "name": "op",
+      "plain": true,
+      "reason": "This collection is read-only.",
+      "submits": true,
+      "value": "delete"
+    }
+  ],
   "back": null,
   "bar": {
     "actions": [
@@ -617,6 +697,37 @@
     }
   },
   "readOnly": true,
+  "select": {
+    "action": "/app/contacts/a-rad-vps/komanda/op",
+    "actions": [],
+    "errors": [],
+    "method": "POST",
+    "select": "/app/contacts/a-rad-vps/komanda",
+    "sets": [
+      {
+        "legend": "",
+        "rows": [
+          {
+            "add": null,
+            "error": "",
+            "extra": null,
+            "hint": "",
+            "kind": "hidden",
+            "label": "",
+            "name": "_csrf",
+            "options": [],
+            "readOnly": false,
+            "required": false,
+            "value": "csrf"
+          }
+        ],
+        "unfold": null
+      }
+    ],
+    "target": "main"
+  },
+  "selectField": "item",
+  "selected": 0,
   "subtitle": "radicale · vps · 2 cards · the server granted no write access",
   "title": "Команда",
   "top": {

@@ -18,6 +18,14 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.60 — 2027-01-01
+
+**both** — The mockup moves to Typecase `4241b91` (notes 293–296): several records can be ticked in the lists of contacts, events, tasks and notes and acted on at once; an album's row has its own «⋯», the list of albums prints on paper, and an album shows its mark in the timeline, in search and in «Related to».
+
+- The selection bar comes with the first tick, as in files and mail: it counts the records and its buttons take their states from the server. Tasks get Done with an arrow (Mark as done, Mark as not done); Export downloads `.vcf`, `.ics` or `.md`; Delete removes the ticked records.
+- Move, Copy, Add to album and Publish a link stand off with their reason for now — they come in the next step.
+- The guard's kinship check now honours the same holds as its frame check.
+
 ## v0.6.59 — 2026-12-31
 
 **both** — With a script the selection bar comes with the first tick and goes with the last one: a tick asks the server for the selection address, and the answer brings the bar with its count, its size and the states of its buttons (Typecase's notes 291 and 292, pin `1b3445d`). Files and mail.
