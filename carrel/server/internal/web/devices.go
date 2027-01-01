@@ -2,7 +2,9 @@ package web
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/xml"
 	"errors"
@@ -10,6 +12,8 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
+	"time"
 
 	"rsc.io/qr"
 
@@ -354,18 +358,13 @@ func (s *Server) postSettingsDevices(w http.ResponseWriter, r *http.Request) {
 			}))
 			return
 		}
-		token, _, err := s.users.IssueDeviceProfile(sess.AccountID(), profileAccountIDs(s.catalogOf(r.Context(), sess)))
-		if errors.Is(err, user.ErrNothingToIssue) {
+		if _, err := s.issueProfileLink(r.Context(), sess); errors.Is(err, user.ErrNothingToIssue) {
 			s.writePage(w, r, http.StatusOK, s.devicesPage(r, sess, tab, view.Notice{Role: view.NoticeAlert, Title: "Nothing to put in a profile", Body: "No included account has calendars or address books."}))
 			return
-		}
-		if err != nil {
+		} else if err != nil {
 			http.Error(w, "could not issue the link", http.StatusInternalServerError)
 			return
 		}
-		// The card is the page's while the link lives (Нс40): a reload
-		// keeps it.
-		sess.SetDraft(session.DraftProfileLink, []byte(token))
 		s.writePage(w, r, http.StatusOK, s.devicesPage(r, sess, tab))
 	default:
 		s.redirect(w, r, "/app/settings/devices?tab="+string(tab))
@@ -399,21 +398,151 @@ func profileParts(blob sealed.Blob, accountID string) (cal, card bool) {
 	return cal, card
 }
 
-// getSettingsDevicesProfile follows the link: once, by the person it was
-// issued to, signed in. The profile is built here, from this session's blob,
-// for the connections the link names that are still there and still
-// included; a link to nothing is the same 404 as a dead one.
-func (s *Server) getSettingsDevicesProfile(w http.ResponseWriter, r *http.Request) {
-	sess, ok := s.requireLogin(w, r)
+// profileLinkEntry is one issued device-profile link: the session that
+// issued it and when the link stops working. The token itself is not kept.
+type profileLinkEntry struct {
+	sessionID string
+	expires   time.Time
+}
+
+// profileLinkRegistry is the server's memory of device-profile links (S-23),
+// keyed by the token's hash so a link can be followed without a session: the
+// profile is built then from the blob of the session that issued it. The raw
+// token is never stored here.
+type profileLinkRegistry struct {
+	mu     sync.Mutex
+	byHash map[[sha256.Size]byte]profileLinkEntry
+}
+
+// profileTokenHash is the registry's key of a token: its SHA-256.
+func profileTokenHash(token string) ([sha256.Size]byte, bool) {
+	if token == "" {
+		return [sha256.Size]byte{}, false
+	}
+	return sha256.Sum256([]byte(token)), true
+}
+
+// rememberProfileLink records that sessionID issued token for a link until
+// expires, and drops the entries whose time is past.
+func (s *Server) rememberProfileLink(token, sessionID string, expires time.Time) {
+	hash, ok := profileTokenHash(token)
 	if !ok {
 		return
 	}
+	now := time.Now()
+	s.profileLinks.mu.Lock()
+	defer s.profileLinks.mu.Unlock()
+	if s.profileLinks.byHash == nil {
+		s.profileLinks.byHash = make(map[[sha256.Size]byte]profileLinkEntry)
+	}
+	for h, e := range s.profileLinks.byHash {
+		if !now.Before(e.expires) {
+			delete(s.profileLinks.byHash, h)
+		}
+	}
+	s.profileLinks.byHash[hash] = profileLinkEntry{sessionID: sessionID, expires: expires}
+}
+
+// forgetProfileLink drops the registry entry of token, if any: the link is
+// used or dead.
+func (s *Server) forgetProfileLink(token string) {
+	hash, ok := profileTokenHash(token)
+	if !ok {
+		return
+	}
+	s.profileLinks.mu.Lock()
+	delete(s.profileLinks.byHash, hash)
+	s.profileLinks.mu.Unlock()
+}
+
+// profileLinkIssuer finds the session that issued token, while the link is
+// within its time; entries past their time are dropped here too.
+func (s *Server) profileLinkIssuer(token string) (string, bool) {
+	hash, ok := profileTokenHash(token)
+	if !ok {
+		return "", false
+	}
+	now := time.Now()
+	s.profileLinks.mu.Lock()
+	defer s.profileLinks.mu.Unlock()
+	for h, e := range s.profileLinks.byHash {
+		if !now.Before(e.expires) {
+			delete(s.profileLinks.byHash, h)
+		}
+	}
+	e, ok := s.profileLinks.byHash[hash]
+	return e.sessionID, ok
+}
+
+// issueProfileLink issues the one-time link for sess — the caller has checked
+// the unlock window — and records the session that issued it, so the link can
+// be followed without a session (S-23). The raw token goes to the session's
+// draft and never into the registry.
+func (s *Server) issueProfileLink(ctx context.Context, sess *session.Session) (string, error) {
+	token, expires, err := s.users.IssueDeviceProfile(sess.AccountID(), profileAccountIDs(s.catalogOf(ctx, sess)))
+	if err != nil {
+		return "", err
+	}
+	// The card is the page's while the link lives (Нс40): a reload keeps it.
+	sess.SetDraft(session.DraftProfileLink, []byte(token))
+	s.rememberProfileLink(token, sess.ID(), expires)
+	return token, nil
+}
+
+// takeProfileLink follows a link with no session: the registry names the
+// session that issued it, and the link dies with that session (the plan's
+// assumption, not the owner's decision). The token is taken for the issuing
+// account's own blob. Any failure is the same false.
+func (s *Server) takeProfileLink(token string) (*session.Session, []string, bool) {
+	sid, ok := s.profileLinkIssuer(token)
+	if !ok {
+		return nil, nil, false
+	}
+	sess, live := s.sessions.Get(sid)
+	if !live {
+		s.forgetProfileLink(token)
+		return nil, nil, false
+	}
+	accounts, ok := s.users.TakeDeviceProfile(sess.AccountID(), token)
+	s.forgetProfileLink(token)
+	if !ok {
+		return nil, nil, false
+	}
+	return sess, accounts, true
+}
+
+// getSettingsDevicesProfile follows the link: once. Without a session the
+// registry names the session that issued the link; the link lives only while
+// that session does, and the profile is built here from its blob, for the
+// connections the link names that are still there and still included. With a
+// session it is the person signed in, as before. Every refusal — unknown,
+// used, revoked, expired, the issuing session ended, nothing to put in a
+// profile — is one answer: tokenNotFound (rest-1, 404, same headers, same
+// delay), which says nothing of the case.
+func (s *Server) getSettingsDevicesProfile(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Referrer-Policy", referrerPolicyNoReferrer)
-	accounts, ok := s.users.TakeDeviceProfile(sess.AccountID(), r.URL.Query().Get("t"))
-	if !ok {
-		s.notFound(w, r)
-		return
+	token := r.URL.Query().Get("t")
+	var (
+		sess     *session.Session
+		accounts []string
+		ok       bool
+	)
+	if viewer, live := s.sessionFrom(r); live {
+		accounts, ok = s.users.TakeDeviceProfile(viewer.AccountID(), token)
+		if !ok {
+			s.tokenNotFound(w, r, start)
+			return
+		}
+		s.forgetProfileLink(token)
+		sess = viewer
+	} else {
+		sess, accounts, ok = s.takeProfileLink(token)
+		if !ok {
+			s.tokenNotFound(w, r, start)
+			return
+		}
 	}
 	blob := s.catalogOf(r.Context(), sess)
 	var parts []profileAccount
@@ -428,7 +557,7 @@ func (s *Server) getSettingsDevicesProfile(w http.ResponseWriter, r *http.Reques
 		}
 	}
 	if len(parts) == 0 {
-		s.notFound(w, r)
+		s.tokenNotFound(w, r, start)
 		return
 	}
 	body, err := appleProfile(parts)

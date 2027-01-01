@@ -282,6 +282,10 @@ type Server struct {
 	// running handler's context (review 15.12.2026, finding 51).
 	stopped chan struct{}
 	stopOne sync.Once
+	// profileLinks is the server's memory of device-profile links issued by
+	// this process (S-23): hash of the token -> the session that issued it.
+	// The raw token is never kept.
+	profileLinks profileLinkRegistry
 }
 
 // now is the instant this answer calls "now".

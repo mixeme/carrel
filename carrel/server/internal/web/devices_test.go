@@ -3,15 +3,20 @@ package web_test
 import (
 	"bytes"
 	"encoding/base64"
+	"encoding/json"
 	"image/png"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/emersion/go-webdav/caldav"
 	"github.com/emersion/go-webdav/carddav"
 
+	"carrel.dev/carrel/server/internal/conf"
 	"carrel.dev/carrel/server/internal/davtest"
 	"carrel.dev/carrel/server/view"
 )
@@ -346,5 +351,178 @@ func TestDevicePasswordsOnThePage(t *testing.T) {
 	}
 	if got := auditCount(f.h, "connection.password.reveal") - before; got != len(p.Accounts) {
 		t.Errorf("showings journaled: %d, accounts shown: %d", got, len(p.Accounts))
+	}
+}
+
+// issueProfileLink opens the Apple tab's link inside the unlock window and
+// returns its download address.
+func issueProfileLink(t *testing.T, f davFixture) string {
+	t.Helper()
+	got := decode[view.DevicesPage](t, f.h.do(postForm("/app/settings/devices?tab=apple&op=profile", f.sess, url.Values{})))
+	return profileLinkOf(t, got)
+}
+
+// deadLink holds a refusal to the one page of a dead secret link (rest-1):
+// 404, «This link does not work», one door to sign in.
+func deadLink(t testing.TB, rec *httptest.ResponseRecorder) {
+	t.Helper()
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("status %d, want 404: %s", rec.Code, rec.Body.String())
+	}
+	var page view.DeadLinkPage
+	if err := json.Unmarshal(rec.Body.Bytes(), &page); err != nil {
+		t.Fatalf("not the dead-link page: %v: %s", err, rec.Body.String())
+	}
+	if page.Title != "This link does not work" || page.SignIn.Label != "Sign in" || page.SignIn.Href != "/login" {
+		t.Errorf("dead-link page = %+v", page)
+	}
+}
+
+// S-23 (owner's decision 30.12.2026): the link follows without a session —
+// the phone's camera opens it and the profile downloads at once, for the
+// connections the link names, with the headers of a download that is never
+// kept. It opens once: the second follow is the dead link.
+func TestProfileLinkOpensWithoutSession(t *testing.T) {
+	f, otherID := deviceFixture(t)
+	unlock(t, f)
+	link := issueProfileLink(t, f)
+
+	rec := f.h.do(get(link, nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("profile without a session: %d %s", rec.Code, rec.Body.String())
+	}
+	for name, want := range map[string]string{
+		"Cache-Control":       "no-store",
+		"Referrer-Policy":     "no-referrer",
+		"Content-Type":        "application/x-apple-aspen-config",
+		"Content-Disposition": "attachment; filename=\"carrel.mobileconfig\"",
+		"Pragma":              "no-cache",
+	} {
+		if got := rec.Header().Get(name); got != want {
+			t.Errorf("%s = %q, want %q", name, got, want)
+		}
+	}
+	body := rec.Body.String()
+	for _, want := range []string{"com.apple.caldav.account", "com.apple.carddav.account",
+		"<string>alice</string>", "<string>s3cret&amp;&lt;pass&gt;</string>", "<string>bob</string>", "<string>other</string>"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("profile lacks %q", want)
+		}
+	}
+	if j := journaled(f, "device.profile.download"); len(j) != 1 || !strings.Contains(j[0], f.id) || !strings.Contains(j[0], otherID) {
+		t.Errorf("download journal = %v", j)
+	}
+	deadLink(t, f.h.do(get(link, nil)))
+	if p := devicesPage(t, f, "apple"); p.Link != nil {
+		t.Errorf("a followed link keeps its card: %+v", p.Link)
+	}
+}
+
+// Another account's session gets the dead-link page and does not burn the
+// owner's link: the phone without a session still downloads it.
+func TestProfileLinkStrangerLeavesItToTheOwner(t *testing.T) {
+	f, _ := deviceFixture(t)
+	unlock(t, f)
+	link := issueProfileLink(t, f)
+	adminID := f.h.st.Snapshot().Users[0].ID
+	f.h.invite(adminID, "mallory", "password456")
+	mallory := f.h.login("mallory", "password456")
+	deadLink(t, f.h.do(get(link, mallory)))
+	if rec := f.h.do(get(link, nil)); rec.Code != http.StatusOK {
+		t.Errorf("the owner's link after a stranger: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// The link dies with the session that issued it (the plan's assumption, not
+// the owner's decision): no download is journaled, and a new session of the
+// same account does not bring the link back to a phone without one.
+func TestProfileLinkDiesWithItsSession(t *testing.T) {
+	f, _ := deviceFixture(t)
+	unlock(t, f)
+	link := issueProfileLink(t, f)
+	before := len(journaled(f, "device.profile.download"))
+	f.h.mgr.End(f.sess.ID())
+	deadLink(t, f.h.do(get(link, nil)))
+	if after := len(journaled(f, "device.profile.download")); after != before {
+		t.Errorf("a dead session's link was journaled as a download: %v", journaled(f, "device.profile.download"))
+	}
+	_ = f.h.login("owner", "password123")
+	deadLink(t, f.h.do(get(link, nil)))
+}
+
+// S-23: every refusal — no token, a token that never was, revoked, used,
+// expired, the issuing session ended, the profile empty — is one answer:
+// the dead-link page (rest-1), 404, the same headers, the same body and the
+// same delay. Nothing in it says which case it was.
+func TestProfileLinkRefusalsAreOneAnswer(t *testing.T) {
+	f, otherID := deviceFixture(t)
+	unlock(t, f)
+	never := "/app/settings/devices/profile?t=" + strings.Repeat("A", 43)
+	start := time.Now()
+	base := f.h.do(get(never, nil))
+	if d := time.Since(start); d < 150*time.Millisecond {
+		t.Errorf("an unknown token answered in %v, want the constant delay", d)
+	}
+	deadLink(t, base)
+	body, header := base.Body.String(), base.Header().Clone()
+	refused := func(name, link string) {
+		t.Helper()
+		start := time.Now()
+		rec := f.h.do(get(link, nil))
+		if d := time.Since(start); d < 150*time.Millisecond {
+			t.Errorf("%s answered in %v, want the constant delay", name, d)
+		}
+		deadLink(t, rec)
+		if rec.Body.String() != body {
+			t.Errorf("%s: body differs from an unknown token", name)
+		}
+		if !reflect.DeepEqual(rec.Header(), header) {
+			t.Errorf("%s: headers %v differ from an unknown token %v", name, rec.Header(), header)
+		}
+	}
+	refused("no token", "/app/settings/devices/profile")
+	refused("garbage token", "/app/settings/devices/profile?t=not-a-token")
+
+	// Revoked before it was followed.
+	revoked := issueProfileLink(t, f)
+	if rec := f.h.do(postForm("/app/settings/devices?op=revoke", f.sess, url.Values{})); rec.Code != http.StatusOK {
+		t.Fatalf("revoke: %d %s", rec.Code, rec.Body.String())
+	}
+	refused("revoked", revoked)
+
+	// Used once already: the second follow is the dead link.
+	used := issueProfileLink(t, f)
+	if rec := f.h.do(get(used, nil)); rec.Code != http.StatusOK {
+		t.Fatalf("first follow: %d %s", rec.Code, rec.Body.String())
+	}
+	refused("used", used)
+
+	// Past conf.DeviceProfileLinkTTL.
+	at := time.Now()
+	f.h.users.SetClock(at)
+	expired := issueProfileLink(t, f)
+	f.h.users.SetClock(at.Add(conf.DeviceProfileLinkTTL + time.Second))
+	refused("expired", expired)
+	f.h.users.SetClock(time.Now())
+
+	// The links below are issued while the session is still live.
+	empty := issueProfileLink(t, f)
+	ended := issueProfileLink(t, f)
+
+	// Both accounts left out after the link was issued: no profile to build.
+	for _, id := range []string{f.id, otherID} {
+		if rec := f.h.do(postForm("/app/settings/devices?op=exclude&account="+id, f.sess, url.Values{})); rec.Code != http.StatusSeeOther {
+			t.Fatalf("exclude %s: %d %s", id, rec.Code, rec.Body.String())
+		}
+	}
+	refused("profile empty", empty)
+
+	// The issuing session ended: the link died with it, and following it
+	// journals nothing as a download.
+	f.h.mgr.End(f.sess.ID())
+	before := len(journaled(f, "device.profile.download"))
+	refused("session ended", ended)
+	if got := len(journaled(f, "device.profile.download")); got != before {
+		t.Errorf("a dead session's link was journaled as a download")
 	}
 }

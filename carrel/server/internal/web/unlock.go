@@ -149,11 +149,8 @@ func (s *Server) postSettingsUnlock(w http.ResponseWriter, r *http.Request) {
 	}
 	switch what {
 	case unlockProfile:
-		token, _, err := s.users.IssueDeviceProfile(sess.AccountID(), profileAccountIDs(s.catalogOf(r.Context(), sess)))
-		if err == nil {
-			// The card is the page's while the link lives (Нс40).
-			sess.SetDraft(session.DraftProfileLink, []byte(token))
-		}
+		// The card is the page's while the link lives (Нс40).
+		_, _ = s.issueProfileLink(r.Context(), sess)
 	case unlockDavloom:
 		if held, ok := heldDevice(sess); ok {
 			key, _ := sess.DataKey()
