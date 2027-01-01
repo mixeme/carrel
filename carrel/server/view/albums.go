@@ -112,6 +112,15 @@ type AlbumDate struct {
 	Bar    ListBar          `json:"bar"`
 	Range  Range            `json:"range"`
 	Groups []AlbumDateGroup `json:"groups"`
+	// Select — форма выделения списка (s-album-10): POST на адрес удаления
+	// ссылок альбома со скрытым _csrf; Target — main, а Select — адрес
+	// страницы с её запросом и без выделения (им спрашивает живой слой смены
+	// отметки, записка Typecase 292). selectField — имя поля отметки, «item»;
+	// Selected — сколько строк отмечено; nil — выделения в адресе нет и вид
+	// как s-album-3 (в JSON — null). Операции полосы выделения — Bar.Actions
+	Select      *Form  `json:"select"`
+	SelectField string `json:"selectField,omitempty"`
+	Selected    int    `json:"selected,omitempty"`
 }
 
 // AlbumDateGroup — месяц и его материалы.
@@ -133,6 +142,13 @@ type AlbumItem struct {
 	Detail Text   `json:"detail"`
 	Stamp  Stamp  `json:"stamp"`
 	Done   bool   `json:"done"`
+	// Selected — строка отмечена в выделении вида By date (s-album-10);
+	// пусто вне выделенного состояния
+	Selected bool `json:"selected,omitempty"`
+	// Value — значение ссылки материала, что уходит полем отметки формы
+	// выделения (record:<uid>, card:<uid>, letter:<mid>, file:<адрес>), как у
+	// листа добавления; пусто — вне выделенного состояния
+	Value string `json:"value,omitempty"`
 }
 
 // AlbumMaterial — материал в лице своего рода (Board, Mosaic): у карточки

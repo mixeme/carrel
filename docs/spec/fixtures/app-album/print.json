@@ -85,7 +85,17 @@
   "colour": "#3f6e8c",
   "date": {
     "bar": {
-      "actions": [],
+      "actions": [
+        {
+          "csrf": "csrf",
+          "enabled": true,
+          "id": "album.remove",
+          "label": "Remove from album",
+          "method": "POST",
+          "plain": true,
+          "submits": true
+        }
+      ],
       "columns": {
         "form": {
           "action": "/app/albums/a-nc/als/druzya/columns?print=1",
@@ -523,7 +533,8 @@
       "from": "10 August 2025",
       "presets": [],
       "to": "10 November 2026"
-    }
+    },
+    "select": null
   },
   "details": null,
   "empty": null,

@@ -394,6 +394,12 @@ func TestFixtureAlbums(t *testing.T) {
 	app.compare(t, "app-album/normal.json", albumSettled(t, app, board))
 	app.compare(t, "app-album/mosaic.json", app.h.do(get(board+"?view=mosaic", app.sess)))
 	app.compare(t, "app-album/date.json", app.h.do(get(board+"?view=date", app.sess)))
+	// One material ticked in the list by date (s-album-10, Typecase's note 301):
+	// the selection bar and the rows' ticks — the page's address with ?select=.
+	// The task lies in the August group: the frame's list draws three rows,
+	// and the shape check wants a group no shorter than that.
+	sel := url.Values{"view": {"date"}, "select": {"record:t1"}}
+	app.compare(t, "app-album/selected.json", app.h.do(get(board+"?"+sel.Encode(), app.sess)))
 	app.compare(t, "app-album/print.json", app.h.do(get(board+"?print=1", app.sess)))
 	app.compare(t, "app-album/empty.json", app.h.do(get(app.listPath(t, "albums", "als")+"/empty", app.sess)))
 	app.compare(t, "app-albums-new/normal.json", app.h.do(get("/app/albums/new", app.sess)))

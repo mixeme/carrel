@@ -1822,24 +1822,37 @@ Typecase 346, кадр первого запуска `-16` перерисовы�
 - Узкий экран. Лист занимает ширину экрана.
 
 **Страница альбома** — `/app/albums/{account}/{col}/{uid}` (`AlbumPage`;
-кадры `s-album-1`, `-2`, `-3`, `-20`, на бумаге `-14`).
+кадры `s-album-1`, `-2`, `-3`, `-20`, на бумаге `-14`; выделение в By
+date — фрагмент `s-album-10`).
 
 - Кадр → вью-модель. Шапка: `Shell.Title` — имя альбома, `Subtitle` («album ·
   15 materials»), третья строка — метка коллекции и её имя (`Colour`,
   `Place`); `Actions` — Add со стрелкой, Edit, Print; `Menu` — Arrange, Move,
   Copy, Export .ics, Publish a link, Delete album. Под шапкой — переключатель
   видов (`View`) и полоса хода (`Poll`). Тело: `Board` — карточки родов;
-  `Mosaic` — плитки; `Date` — полоса как у хронологии и строки по месяцам.
+  `Mosaic` — плитки; `Date` — полоса как у хронологии и строки по месяцам;
+  в выделении — полоса выделения и отметки строк (`Date.Select`,
+  `Date.Selected`, `Date.SelectField`, `AlbumItem.Selected`, `Value`).
 - Виджеты. `Board`/`BoardCard` с `Faces` и лицами рода (`FaceChip`,
   `FaceEvent`, `FaceCheck`, `FaceText`, `FaceThumbs`/`FaceThumb`,
   `FaceLetter`); `Mosaic`/`MosaicTile`; строки By date — `FindRow`, полоса
   — `Bar` в варианте `BarWide` с фильтром, диапазоном, `SegFold` родов и
-  Columns. На бумаге — `PrintRubric` и `PrintRow` с галочкой задачи.
+  Columns; в выделении (s-album-10) — `Bar` в варианте `BarSelection` со
+  счётом, «Remove from album» (`Date.Bar.Actions`) и справа Select all и
+  Clear selection, строки — `FindRow` с `Ticked`, `Send` и `On` (название
+  текстом, строка не ссылка; в колонках — `ColumnRow` с `Pick`). На бумаге —
+  `PrintRubric` и `PrintRow` с галочкой задачи.
 - Контролы. Виды — ссылки `?view=`; «Show all» карточки рода ведёт к By date с
   этим родом; строка By date ведёт к материалу в его коллекции; Print —
-  `?print=1`.
+  `?print=1`. В выделении отметка строки — поле `Date.SelectField` формы
+  `Date.Select`, шаг которой отправляет «Remove from album» на её адрес;
+  Select all и Clear selection — кнопки `Pick` этой формы (Select all — только
+  со сценарием).
 - Особые состояния. Пустой альбом (`Empty`) — Add со стрелкой в пустом; Add,
-  Edit и пункты меню выключены с причиной, пока нет их листов.
+  Edit и пункты меню выключены с причиной, пока нет их листов. Выделение
+  доступно только со сценарием: без него отметки в адресе не заводятся и
+  полоса выделения не рисуется — вид остаётся `s-album-3`; без сценария
+  отметка-кнопка ничего не отправляет.
 - Узкий экран. Полоса By date складывается, как у хронологии; навигатор — под
   «⋯».
 

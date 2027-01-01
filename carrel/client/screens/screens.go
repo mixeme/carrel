@@ -546,7 +546,7 @@ var All = []Screen{
 	},
 	{
 		Model:  func() any { return new(view.AlbumPage) },
-		Frames: []string{"s-album-1", "s-album-2", "s-album-3", "s-album-20", "s-album-14"},
+		Frames: []string{"s-album-1", "s-album-2", "s-album-3", "s-album-10", "s-album-20", "s-album-14"},
 		Draw: func(model any) Root {
 			p := model.(*view.AlbumPage)
 			if p.Print.Paper {

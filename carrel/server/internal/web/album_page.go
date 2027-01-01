@@ -935,6 +935,12 @@ func (s *Server) albumDate(r *http.Request, tf timeFmt, sess *session.Session, m
 		date.Bar.Segments = append(date.Bar.Segments, view.Action{ID: id, Label: text(sh.label), Tally: text(strconv.Itoa(n)),
 			Href: s.route(href), Method: "GET", Enabled: true, On: sh.value == kind})
 	}
+	// The selection of the list by date (s-album-10): the address with
+	// ?select= (or ?item=) names the ticked materials by their link values;
+	// every row then says its value and the ticked ones are marked. Nothing
+	// the list shows is ticked — the plain list by date (s-album-3).
+	chosen := albumSelected(r.URL.Query())
+	selected := 0
 	for _, m := range shown {
 		rubric := timelineUndated
 		if !m.at.IsZero() {
@@ -944,9 +950,30 @@ func (s *Server) albumDate(r *http.Request, tf timeFmt, sess *session.Session, m
 			date.Groups = append(date.Groups, view.AlbumDateGroup{Rubric: text(rubric)})
 		}
 		g := &date.Groups[len(date.Groups)-1]
-		g.Rows = append(g.Rows, s.matItem(tf, m))
+		it := s.matItem(tf, m)
+		if len(chosen) > 0 {
+			v := albumLinkValue(matAlbumLink(m))
+			it.Value = v
+			if chosen[v] {
+				it.Selected, selected = true, selected+1
+			}
+		}
+		g.Rows = append(g.Rows, it)
 		g.Count = len(g.Rows)
 	}
+	if selected > 0 {
+		date.Selected = selected
+		date.Select, date.SelectField = s.albumSelectForm(sess, pagePath, pagePath+"/remove", r.URL.Query(), selected)
+	} else {
+		for i := range date.Groups {
+			for j := range date.Groups[i].Rows {
+				date.Groups[i].Rows[j].Value = ""
+			}
+		}
+	}
+	// The operation of the selection bar (s-album-10) stands in the model of
+	// the list like the operations of the record lists (Bar.Actions).
+	date.Bar.Actions = []view.Action{albumRemoveAction()}
 	total := len(mats)
 	date.Bar.Loaded, date.Bar.Total = len(shown), &total
 	// Columns (s-album-3): Title, Date, Kind, Source; what a material is

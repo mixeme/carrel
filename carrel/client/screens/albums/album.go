@@ -2,10 +2,20 @@ package albums
 
 import (
 	"slices"
+	"strconv"
 
 	"carrel.dev/carrel/client/bind"
 	"carrel.dev/carrel/server/view"
 	w "github.com/mixeme/typecase/widget"
+)
+
+// The selection of the list by date (Typecase's notes 292, 293; s-album-10):
+// the form its ticks belong to, the button that ticks them all and the word
+// after the count.
+const (
+	formSelect  = "album-sel"
+	selectAllID = "album.select.all"
+	selected    = " selected"
 )
 
 // Album draws one album (s-album-1, -2, -3, -20) from its view model.
@@ -18,6 +28,9 @@ import (
 //     and «⋯» with the album's menu (Arrange, Move, Copy, Export .ics,
 //     Publish a link, a rule, Delete album).
 //   - The notices under the head.
+//   - The selection bar while materials are chosen in the list by date
+//     (s-album-10): how many, Remove from album, Select all and Clear
+//     selection.
 //   - The bar: Board · Mosaic · By date (View); by date it is the wide bar
 //     of the timeline — Filter by word narrowing list-main, the range of
 //     dates, the folds of kinds, Columns with its menu of a form, «⋯» and
@@ -30,6 +43,11 @@ import (
 func Album(p *view.AlbumPage) w.Shell {
 	main := []w.MainPart{albumHead(p)}
 	main = append(main, bind.Notices(p.Notices, w.MsgSpacePage)...)
+	// The bar of the materials chosen (s-album-10): the frame draws it with
+	// a selection alone.
+	if p.Date != nil && p.Date.Select != nil && p.Date.Selected > 0 {
+		main = append(main, albumSelection(p))
+	}
 	if b, ok := albumBar(p); ok {
 		main = append(main, b)
 	}
@@ -65,9 +83,13 @@ func Poll(p *view.AlbumPage) (w.Runbar, bool) {
 
 // AlbumForms are the album's forms: the top bar's, the arrows of its
 // actions, its menu's, the rail's ticks, the rail foot's posting actions,
-// the poll's retries, the notices' and the empty state's.
+// the poll's retries, the notices' and the empty state's, and the form the
+// ticks and the buttons of the selection send (s-album-10).
 func AlbumForms(p *view.AlbumPage) []w.PostForm {
 	out := bind.TopForms(p.Top)
+	if p.Date != nil && p.Date.Select != nil {
+		out = append(out, bind.PostForm(*p.Date.Select, formSelect))
+	}
 	for _, a := range p.Actions {
 		out = append(out, bind.MenuForms(a.Arrow)...)
 	}
@@ -331,9 +353,14 @@ func chosen(c *view.Columns) []string {
 
 // columnRow is a material in the columns a person chose: the mark, a cell
 // for each column in their order, what it is busy with (ColumnDetail)
-// always right after the title, leading to the material.
-func columnRow(r view.AlbumItem, shown []string) w.ColumnRow {
+// always right after the title, leading to the material; selecting, it
+// carries the tick of the list by date (s-album-10).
+func columnRow(r view.AlbumItem, shown []string, d *view.AlbumDate) w.ColumnRow {
 	c := w.ColumnRow{Mark: w.Mark{Colour: string(r.Colour)}, Href: r.Href}
+	if d.Select != nil {
+		c.Pick = &w.TickBox{Ticked: tickOf(r.Selected), Send: w.Send{Of: formSelect, Name: d.SelectField, Value: r.Value}}
+		c.On = r.Selected
+	}
 	detail := w.ColumnCell{Column: w.ColumnDetail, Parts: []w.Inline{w.Text(r.Detail)}}
 	what := string(r.Kind)
 	if r.Letter {
@@ -363,6 +390,46 @@ func columnRow(r view.AlbumItem, shown []string) w.ColumnRow {
 	return c
 }
 
+// albumSelection is the bar of the materials chosen in the list by date
+// (s-album-10): how many, the operations of its bar in the frame's order —
+// each a button of the selection form —, and on the right Select all and
+// Clear selection.
+func albumSelection(p *view.AlbumPage) w.Bar {
+	items := []w.BarPart{w.BarSep{}}
+	for _, a := range p.Date.Bar.Actions {
+		items = append(items, albumSelectionButton(a))
+	}
+	b := w.Bar{Items: items, Count: &w.BarCount{Text: strconv.Itoa(p.Date.Selected) + selected}, Variant: w.BarSelection}
+	if p.Date.Select != nil && len(p.Date.Select.Actions) > 0 {
+		b.Right = &w.BarRight{}
+		for _, a := range p.Date.Select.Actions {
+			c := bind.Button(a, formSelect)
+			c.Small, c.Title, c.ScriptOnly = true, string(a.Label), a.ID == selectAllID
+			b.Right.Items = append(b.Right.Items, c)
+		}
+	}
+	return b
+}
+
+// albumSelectionButton is an operation of the selection bar as its frame
+// draws it: a button of the selection form sending it — no address of its
+// own —, its label not folded.
+func albumSelectionButton(a view.Action) w.Button {
+	b := bind.Button(a, formSelect)
+	if a.Submits && a.Enabled {
+		b.Form, b.To = formSelect, ""
+	}
+	return b
+}
+
+// tickOf is the state of a row's tick: on or off.
+func tickOf(on bool) w.Ticked {
+	if on {
+		return w.TickedOn
+	}
+	return w.TickedOff
+}
+
 // or is a cell's words, the dash for an empty one.
 func or(s string) string {
 	if s == "" {
@@ -374,7 +441,9 @@ func or(s string) string {
 // albumDate is the by-date view: the months with their count and rows of
 // FindRow — the mark of the collection, the day, the name with the kind's
 // icon, what it is busy with, its kind in a word and where it lies; in the
-// columns a person chose, a cell for each.
+// columns a person chose, a cell for each. Selecting (Select), a row carries
+// the tick that sends its value with the selection form, its title words
+// and the row itself not a link (s-album-10).
 func albumDate(d *view.AlbumDate) []w.MainPart {
 	var out []w.MainPart
 	shown := chosen(d.Bar.Columns)
@@ -382,14 +451,14 @@ func albumDate(d *view.AlbumDate) []w.MainPart {
 		rows := make([]w.ListRow, 0, len(g.Rows))
 		for _, r := range g.Rows {
 			if shown != nil {
-				rows = append(rows, columnRow(r, shown))
+				rows = append(rows, columnRow(r, shown, d))
 				continue
 			}
 			what := string(r.Kind)
 			if r.Letter {
 				what = letterWord
 			}
-			rows = append(rows, w.FindRow{
+			row := w.FindRow{
 				Mark:   w.Mark{Colour: string(r.Colour)},
 				Date:   string(r.When),
 				Icon:   albumKindIcon(r),
@@ -398,7 +467,13 @@ func albumDate(d *view.AlbumDate) []w.MainPart {
 				What:   what,
 				Source: string(r.Stamp),
 				Href:   r.Href,
-			})
+			}
+			if d.Select != nil {
+				row.Ticked = w.TickOf(tickOf(r.Selected))
+				row.Send = w.Send{Of: formSelect, Name: d.SelectField, Value: r.Value}
+				row.On = r.Selected
+			}
+			rows = append(rows, row)
 		}
 		if g.Rubric != "" {
 			out = append(out, w.ListGroup{Title: w.Rubric{Text: string(g.Rubric), Form: w.RubricInline}, Count: &w.Num{Value: g.Count}})

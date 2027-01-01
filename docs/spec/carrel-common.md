@@ -648,7 +648,7 @@ C-11. Поля до, между и после файлов разбираютс�
 |---|---|---|---|---|
 | `/app/albums` | GET | вход | страница | `AlbumsPage` — сводный список альбомов отмеченных мест (галки рейла — `POST /app/sources/albums`); `?print=1` — на бумаге |
 | `/app/albums/{account}/{col}` | GET | вход | страница | `AlbumsPage` — альбомы одного места |
-| `/app/albums/{account}/{col}/{uid}` | GET | вход | страница | `AlbumPage` — альбом: `?view=board` (по умолчанию), `?view=mosaic`, `?view=date`; `?print=1` — By date на бумаге |
+| `/app/albums/{account}/{col}/{uid}` | GET | вход | страница | `AlbumPage` — альбом: `?view=board` (по умолчанию), `?view=mosaic`, `?view=date`; `?select=` или `?item=` — отмеченные материалы вида By date (значений несколько; ответ на запрос выделения — `main` фрагментом, C-7.1; s-album-10); `?print=1` — By date на бумаге |
 | `/app/albums/new` | GET, POST | вход | лист (GET); редирект, лист (POST) | `AlbumNewSheet` — «New album»: `?in=list` — коллекция задач, `?in=folder` — папка WebDAV, `?on=` — подключение; POST — создать и перейти к альбому, отказ — тот же лист |
 | `/app/albums/{account}/{col}/{uid}/edit` | GET, POST | вход | лист (GET); редирект, лист (POST) | `AlbumEditSheet` — имя и цвет метки |
 | `/app/albums/{account}/{col}/{uid}/move` | GET, POST | вход | лист (GET); редирект, лист (POST) | `AlbumPlaceSheet` — «Write into»: коллекции альбома, поле `to` |
@@ -657,6 +657,7 @@ C-11. Поля до, между и после файлов разбираютс�
 | `/app/albums/{account}/{col}/{uid}/add` | GET, POST | вход | лист (GET); редирект (POST) | `AlbumAddSheet` — материалы всех родов: `?q=` — слово, `?c=` — источник; POST — отмеченные (`add`) входят в альбом |
 | `/app/albums/{account}/{col}/{uid}/arrange` | GET, POST | вход | лист (GET); редирект (POST) | `AlbumArrangeSheet` — порядок материалов: POST несёт `m` в порядке строк |
 | `/app/albums/{account}/{col}/{uid}/columns` | POST | вход | редирект | — ; меню Columns вида By date альбома (s-album-3), как у хронологии (S-9.6) |
+| `/app/albums/{account}/{col}/{uid}/remove` | POST | вход | редирект, страница | `AlbumPage` — отказ записи: страница альбома с сообщением; «Remove from album» вида By date (s-album-10): поле `item` (или `select`) — значения отмеченных ссылок (`record:<uid>`, `card:<uid>`, `letter:<Message-ID без угловых скобок>`, `file:<адрес без хвостового слэша>`, как у листа добавления); ссылки уходят из задачи альбома, материалы остаются в своих коллекциях, порядок оставшихся не меняется; пустой или неизвестный набор не роняет лист, а не удаляется и ведёт на страницу альбома; отказ записи — та же страница с сообщением |
 | `/app/{kind}/{account}/{col}/{uid}/albums` | GET, POST | вход | лист (GET); редирект (POST) | `RecordAlbumsSheet` — «Add to albums» с карточки материала: альбомы отметками (`albums`) |
 
 ---
@@ -4696,11 +4697,23 @@ type AlbumMosaicTile struct {
 }
 
 // AlbumDate — вид By date (s-album-3): та же полоса, что у хронологии
-// человека, и строки по месяцам.
+// человека, и строки по месяцам. В выделении (s-album-10) Bar.Actions несёт
+// операции полосы выделения (album.remove — «Remove from album»), Select —
+// форму выделения, Selected — счёт отмеченных.
 type AlbumDate struct {
     Bar    ListBar          `json:"bar"`
     Range  Range            `json:"range"`
     Groups []AlbumDateGroup `json:"groups"`
+    // Select — форма выделения By date (s-album-10): POST на адрес
+    // удаления ссылок альбома (`…/remove`) со скрытым _csrf; Target — main,
+    // а Select — адрес страницы с её запросом и без выделения (им живой слой
+    // спрашивает выделение заново, записка Typecase 292). nil — в адресе нет
+    // ?select= и вид как s-album-3 (в JSON — null)
+    Select *Form `json:"select"`
+    // SelectField — имя поля отметки строки, «item»; пусто — вне выделения
+    SelectField string `json:"selectField,omitempty"`
+    // Selected — сколько строк отмечено; пусто — вне выделения
+    Selected int `json:"selected,omitempty"`
 }
 
 // AlbumDateGroup — месяц и его материалы.
@@ -4722,6 +4735,13 @@ type AlbumItem struct {
     Detail Text   `json:"detail"`
     Stamp  Stamp  `json:"stamp"`
     Done   bool   `json:"done"`
+    // Selected — строка отмечена в выделении By date (s-album-10); пусто
+    // вне выделенного состояния
+    Selected bool `json:"selected,omitempty"`
+    // Value — значение ссылки материала, что уходит полем отметки формы
+    // выделения, как у листа добавления (record:<uid>, card:<uid>,
+    // letter:<mid>, file:<адрес>); пусто — вне выделенного состояния
+    Value string `json:"value,omitempty"`
 }
 
 // AlbumMaterial — материал в лице своего рода (Board, Mosaic): у карточки

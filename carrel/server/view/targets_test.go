@@ -211,7 +211,7 @@ func TestFixtureTargetsAreC5(t *testing.T) {
 			if ok && m != nil {
 				want = map[string]string{"FilesPage": render.TargetMain, "MailFolderPage": render.TargetMain,
 					"ContactsListPage": render.TargetMain, "AgendaPage": render.TargetMain,
-					"TasksPage": render.TargetMain, "NotesPage": render.TargetMain}[m[1]]
+					"TasksPage": render.TargetMain, "NotesPage": render.TargetMain, "AlbumPage": render.TargetMain}[m[1]]
 			}
 			if !ok || want == "" {
 				t.Errorf("%s %s (form selection): GET %s is no C-5 page whose fragment answers main", screen, at, f.Select)

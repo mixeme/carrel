@@ -80,6 +80,7 @@ func (s *Server) registerRoutes() {
 	s.handle("POST /app/albums/{account}/{col}/{uid}/add", (*Server).postAlbumAdd)
 	s.handle("GET /app/albums/{account}/{col}/{uid}/arrange", (*Server).getAlbumArrange)
 	s.handle("POST /app/albums/{account}/{col}/{uid}/arrange", (*Server).postAlbumArrange)
+	s.handle("POST /app/albums/{account}/{col}/{uid}/remove", (*Server).postAlbumRemove)
 	s.handle("GET /app/publish", (*Server).getPublish)
 	s.handle("POST /app/publish", (*Server).postPublish)
 	s.handle("GET /app/mail/compose", (*Server).getMailCompose)

@@ -824,6 +824,9 @@ STATE_FRAME = {
     "app-album/normal": "s-album-1",
     "app-album/mosaic": "s-album-2",
     "app-album/date": "s-album-3",
+    # Выделение в списке по дате (s-album-10, фрагмент): полоса выделения и
+    # отметки строк, Remove from album, Select all и Clear selection.
+    "app-album/selected": "s-album-10",
     "app-album/empty": "s-album-20",
     "app-album/print": "s-album-14",
     "app-albums-new/nowhere": "s-album-22",
