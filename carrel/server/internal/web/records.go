@@ -1436,8 +1436,13 @@ func (s *Server) agenda(r *http.Request, c *collectionCtx) view.AgendaPage {
 	// The calendar shows events and nothing else (Typecase Р-56, note 45):
 	// tasks and notes live in their own sections.
 	shown := kindedAll(s.foldLinked(s.catalogOf(c.ctx, c.sess), view.KindEvent, filter.keep(view.KindEvent, items)), view.KindEvent)
+	// The albums that lie in this collection stand among the week's events
+	// (Typecase's note 296): an album is no event, it is shown as the album's
+	// row.
+	only := c.origin()
+	albums, albumItems := s.agendaAlbums(r.Context(), c.sess, tf, s.catalogOf(c.ctx, c.sess), from, to, false, &only, filter)
 	var more []unreadable
-	page.Days, page.Bar.Loaded, more = s.agendaDays(tf, shown, from, to, c.spec.segment, false, filter.rowTags)
+	page.Days, page.Bar.Loaded, more = s.agendaDays(tf, shown, albums, from, to, c.spec.segment, false, filter.rowTags)
 	events := eventsIn(page.Days)
 	page.Subtitle = agendaSubtitle(tf, connLabel(c.conn), from, to, &events)
 	if sift != "" {
@@ -1451,7 +1456,7 @@ func (s *Server) agenda(r *http.Request, c *collectionCtx) view.AgendaPage {
 			page.Empty = siftedEmpty(kind, sift)
 		}
 	}
-	page.Details = s.openInAgenda(r, c.sess, c.listPath(), shown, page.Days)
+	page.Details = s.openInAgenda(r, c.sess, c.listPath(), append(slices.Clone(shown), albumItems...), page.Days)
 	page.Notices = appendUnreadable(page.Notices, append(unreadableOf(bad), more...))
 	c.read = items
 	page.Rail.Tags = filter.rail(view.KindEvent, items)
@@ -1544,7 +1549,7 @@ func kindedAll(items []listed, k view.Kind) []kinded {
 	return out
 }
 
-func (s *Server) agendaDays(tf timeFmt, items []kinded, from, to time.Time, segment string, mark bool, tags func([]string) []view.Tag) ([]view.AgendaDay, int, []unreadable) {
+func (s *Server) agendaDays(tf timeFmt, items []kinded, albums []occurrence, from, to time.Time, segment string, mark bool, tags func([]string) []view.Tag) ([]view.AgendaDay, int, []unreadable) {
 	tz := tf.tz
 	var occs []occurrence
 	var bad []unreadable
@@ -1632,9 +1637,16 @@ func (s *Server) agendaDays(tf timeFmt, items []kinded, from, to time.Time, segm
 		}
 	}
 
+	// The albums of the window stand after the events of their day
+	// (s-agenda-1, Tuesday: the events of the morning and the evening, the
+	// album last), each a whole day of its own.
+	occs = append(occs, albums...)
 	sort.SliceStable(occs, func(i, j int) bool {
 		if di, dj := tf.dayKey(occs[i].at), tf.dayKey(occs[j].at); di != dj {
 			return di < dj
+		}
+		if occs[i].album != occs[j].album {
+			return !occs[i].album
 		}
 		if occs[i].allDay != occs[j].allDay {
 			return occs[i].allDay
@@ -1664,7 +1676,7 @@ func (s *Server) agendaDays(tf timeFmt, items []kinded, from, to time.Time, segm
 		}
 	}
 	for _, o := range occs {
-		if !o.row.Continues {
+		if !o.album && !o.row.Continues {
 			events++
 		}
 	}
@@ -1672,10 +1684,13 @@ func (s *Server) agendaDays(tf timeFmt, items []kinded, from, to time.Time, segm
 }
 
 // occurrence is one time an event stands in an agenda: when, whether all
-// day, the order of its sources, and its row.
+// day, the order of its sources, and its row. album marks the row of an
+// album: it is no event — the count of events leaves it out and it stands
+// after the day's events.
 type occurrence struct {
 	at     time.Time
 	allDay bool
+	album  bool
 	order  string
 	row    view.AgendaRow
 }

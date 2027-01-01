@@ -613,22 +613,23 @@ var frameTodo = map[string]string{
 	// NoScript-ссылку с её адресом (решение шага), а кадры s-files-1, -2, -5,
 	// s-mailbox-1, -3, -40, -43 и новые полосы списков записей s-contacts-39,
 	// s-agenda-38, s-tasks-22, s-notes-37 рисуют только кнопку. Вид данных у
-	// фикстур и кадра один, поэтому check.py этого не видит.
-	"app-files-folder/long":    "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-files-folder/normal":  "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-files-folder/refused": "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-files-folder/tiles":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-mail-folder/menu":     "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-mail-folder/normal":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-mail-folder/selected": "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-mail-folder/system":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-contacts/selected":    "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-agenda-all/selected":  "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-tasks-all/selected":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
-	"app-notes-all/selected":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	// фикстур и кадра один, поэтому check.py этого не видит. Кадры этого не
+	// рисуют — задача Typecase 352.
+	"app-files-folder/long":    "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-files-folder/normal":  "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-files-folder/refused": "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-files-folder/tiles":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-mail-folder/menu":     "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-mail-folder/normal":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-mail-folder/selected": "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-mail-folder/system":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-contacts/selected":    "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-agenda-all/selected":  "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-tasks-all/selected":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
+	"app-notes-all/selected":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — задача Typecase 352",
 	// Альбомы, шаг 2 (записка 300): кадр s-album-9 один и нарисован с двумя
 	// отметками; состояния листа без отметок у кадра нет вовсе.
-	"app-album-add/normal": "кадра листа Add to album без отметок нет вовсе: s-album-9 нарисован с двумя отметками",
+	"app-album-add/normal": "кадра листа Add to album без отметок нет вовсе: s-album-9 нарисован с двумя отметками — задача Typecase 351",
 }
 
 // serverTodo are fixtures whose frame is right and the server is not yet: a
@@ -640,18 +641,20 @@ var serverTodo = map[string]string{
 	// Кадры пина 4241b91 (записки 295, 296) рисуют альбом «Казань 2026» из
 	// папки `sftpgo · vps · albums` — второй носитель альбомов (шаг 5
 	// плана, docs/plan/server.md): папка-альбом не сделан, и мир фикстур
-	// его не держит. Агенда сервера альбомы не спрашивает вовсе — какие
-	// коллекции задач читает агенда, решения нет.
-	"app-agenda-all/normal":       "кадр s-agenda-1 рисует альбом из sftpgo · vps · albums — папка-альбом (второй носитель) не сделан; агенда альбомы не спрашивает",
+	// его не держит. Строка альбома в агенде сделана (записка 296): агенда
+	// и сводная агенда читают альбомы коллекций задач (albumSpots), но в
+	// мире фикстур альбомов нет, а кадр рисует альбом папки-альбома.
+	"app-agenda-all/normal":       "кадр s-agenda-1 рисует альбом «Казань 2026» из sftpgo · vps · albums — папка-альбом (второй носитель, шаг 5) не сделан, и мир фикстур альбомов не держит; агенда альбомы коллекций задач выдаёт",
 	"app-contact-timeline/normal": "кадр s-contacts-7 рисует альбом «Казань 2026» из sftpgo · vps · albums — папка-альбом (второй носитель) не сделан",
 	"app-search/normal":           "кадр s-find-1 рисует сегмент Albums и альбом «Казань 2026» из sftpgo · vps · albums — папка-альбом (второй носитель) не сделан",
 	// Кадры выделения (записки 293–296) рисуют Move, Copy, Add to album и
 	// Publish a link работающими (tc-btn без выключения), сервер выключает их
-	// с причиной «… comes in the next step.» — долг следующего шага плана.
-	"app-contacts/selected":   "кадр s-contacts-39 рисует Move, Copy, Add to album и Publish a link включёнными; массовые операции — следующий шаг, сервер выключает их с причиной",
-	"app-agenda-all/selected": "кадр s-agenda-38 рисует Move, Copy, Add to album и Publish a link включёнными; массовые операции — следующий шаг, сервер выключает их с причиной",
-	"app-tasks-all/selected":  "кадр s-tasks-22 рисует Move, Copy, Add to album и Publish a link включёнными; массовые операции — следующий шаг, сервер выключает их с причиной",
-	"app-notes-all/selected":  "кадр s-notes-37 рисует Move, Copy, Add to album и Publish a link включёнными; массовые операции — следующий шаг, сервер выключает их с причиной",
+	// с причиной «… comes in the next step.»: листов для нескольких записей в
+	// кадрах нет — задача Typecase 351.
+	"app-contacts/selected":   "кадр s-contacts-39 рисует Move, Copy, Add to album и Publish a link включёнными; листов массовых операций в кадрах нет — задача Typecase 351, сервер выключает их с причиной",
+	"app-agenda-all/selected": "кадр s-agenda-38 рисует Move, Copy, Add to album и Publish a link включёнными; листов массовых операций в кадрах нет — задача Typecase 351, сервер выключает их с причиной",
+	"app-tasks-all/selected":  "кадр s-tasks-22 рисует Move, Copy, Add to album и Publish a link включёнными; листов массовых операций в кадрах нет — задача Typecase 351, сервер выключает их с причиной",
+	"app-notes-all/selected":  "кадр s-notes-37 рисует Move, Copy, Add to album и Publish a link включёнными; листов массовых операций в кадрах нет — задача Typecase 351, сервер выключает их с причиной",
 	// Бумага списка альбомов: кадр print-9 рисует третье место — папку-альбом.
 	"app-albums/print": "кадр print-9 рисует третье место — папку-альбом sftpgo · vps · albums; второй носитель, шаг 5 плана",
 }

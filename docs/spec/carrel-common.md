@@ -1367,7 +1367,7 @@ type AgendaPage struct {
 }
 type AgendaDay struct { Rubric Text; Count int; Rows []AgendaRow } // Rubric — «Monday · 10 August» (C-10); Count — строк в дне, не меньше одной
 type AgendaRow struct {
-    Kind      Kind // event: календарь показывает только события (решение владельца 11.10.2026, Typecase Р-56); задачи и заметки — в своих разделах
+    Kind      Kind // event — событие; task — строка альбома (записка Typecase 296): календарь показывает события и альбомы, задачи и заметки — в своих разделах (решение владельца 11.10.2026, Typecase Р-56)
     Href      string
     Continues bool // строка не первого из дней события на несколько дней в этом списке («day 2 of 3», записка Typecase 182): рисуется так же, в счёт событий не идёт
     Target    string // details: строка открывает запись в панели — фрагмент по адресу записи (C-5.4, C-7.2); пусто — строки без адреса
@@ -1375,13 +1375,13 @@ type AgendaRow struct {
     UID       string
     Colour    Colour
     Stamp     Stamp
-    Time      Text // «10:00» или «all day» в поясе экземпляра (s-agenda-1); пояса у строки нет — исходный пояс в карточке, бейджем у When (задача 77)
+    Time      Text // «10:00» или «all day» в поясе экземпляра (s-agenda-1); пояса у строки нет — исходный пояс в карточке, бейджем у When (задача 77); у строки альбома всегда «all day» — её день DTSTART, иначе день последнего изменения (LAST-MODIFIED, иначе DTSTAMP)
     Summary   Text
     Location  Text
     // По важности: «Cancelled» отменённого вхождения, статус
     // «tentative» или «cancelled» (тревога), «linked ×2», «4 attendees» —
     // участники вместе с организатором, «repeats weekly» («repeats every 2
-    // weeks», «repeats»); строка кадра рисует все — те, что умещаются целыми, рядом (s-agenda-1, записка Typecase 63)
+    // weeks», «repeats»); строка кадра рисует все — те, что умещаются целыми, рядом (s-agenda-1, записка Typecase 63); у строки альбома — «album» (записка Typecase 296)
     Badges    []Badge
     Sources   []Stamp
     // Столбцы, которые добавляет меню Columns агенды (s-agenda-18):

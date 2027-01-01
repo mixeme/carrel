@@ -348,7 +348,11 @@ func (s *Server) recordOpFailed(c *collectionCtx, obj *model.Object, err error) 
 }
 
 // recordOpTargets finds the chosen records: in the one collection, or in
-// every ticked collection of the kind, in the order the items came.
+// every ticked collection of the kind, in the order the items came. A row of
+// an album in the agenda is a task's record (agendaAlbums): the operations of
+// a calendar's bar look for the rest of the chosen records among the albums
+// of the collections that hold tasks, so a ticked album is found the same way
+// its own list finds it.
 func (s *Server) recordOpTargets(ctx context.Context, sess *session.Session, blob sealed.Blob, spec kindSpec, single *collectionCtx, items []string) []recordOpTarget {
 	var out []recordOpTarget
 	seen := map[string]bool{}
@@ -362,26 +366,92 @@ func (s *Server) recordOpTargets(ctx context.Context, sess *session.Session, blo
 				out = append(out, recordOpTarget{c: single, obj: obj})
 			}
 		}
+	} else {
+		cols := ticked(blob, spec.kind)
+		for _, uid := range items {
+			if uid == "" || seen[uid] {
+				continue
+			}
+			for _, col := range cols {
+				if col.Gone {
+					continue
+				}
+				c, ok := s.collectionOf(ctx, sess, spec, col.AccountID, col.Path)
+				if !ok {
+					continue
+				}
+				if obj, err := c.find(ctx, uid); err == nil {
+					seen[uid] = true
+					out = append(out, recordOpTarget{c: c, obj: obj})
+					break
+				}
+			}
+		}
+	}
+	if spec.kind != view.KindEvent {
 		return out
 	}
-	cols := ticked(blob, spec.kind)
+	var only *origin
+	if single != nil {
+		o := single.origin()
+		only = &o
+	}
+	taken := map[string]bool{}
+	for _, t := range out {
+		taken[cal.UID(t.obj)] = true
+	}
+	return append(out, s.albumOpTargets(ctx, sess, blob, only, items, taken)...)
+}
+
+// albumOpTargets finds chosen albums among the places albums lie in
+// (albumPlaces), reading each place as the albums section does: calQuery of
+// its tasks, kept by the session (S-4.2). only narrows the search to one
+// collection — a calendar's own list holds the albums it shows. taken are the
+// UIDs the earlier searches have found, so a record is acted on once, and
+// the targets come in the order the items came.
+func (s *Server) albumOpTargets(ctx context.Context, sess *session.Session, blob sealed.Blob, only *origin, items []string, taken map[string]bool) []recordOpTarget {
+	want := map[string]bool{}
 	for _, uid := range items {
-		if uid == "" || seen[uid] {
+		if uid != "" && !taken[uid] {
+			want[uid] = true
+		}
+	}
+	if len(want) == 0 {
+		return nil
+	}
+	spec := recordKinds["tasks"]
+	byUID := map[string]recordOpTarget{}
+	for _, o := range albumPlaces(blob) {
+		if only != nil && (o.conn.ID != only.conn.ID || o.col.Path != only.col.Path) {
 			continue
 		}
-		for _, col := range cols {
-			if col.Gone {
+		if len(byUID) == len(want) {
+			break
+		}
+		c, err := s.newCollectionCtx(sess, spec, o.conn, o.col)
+		if err != nil {
+			continue
+		}
+		objs, _, err := c.calQuery(ctx, spec.component, nil, nil)
+		if err != nil {
+			continue
+		}
+		for _, obj := range objs {
+			if !isAlbum(obj) {
 				continue
 			}
-			c, ok := s.collectionOf(ctx, sess, spec, col.AccountID, col.Path)
-			if !ok {
+			uid := cal.UID(obj)
+			if !want[uid] || byUID[uid].obj != nil {
 				continue
 			}
-			if obj, err := c.find(ctx, uid); err == nil {
-				seen[uid] = true
-				out = append(out, recordOpTarget{c: c, obj: obj})
-				break
-			}
+			byUID[uid] = recordOpTarget{c: c, obj: obj}
+		}
+	}
+	var out []recordOpTarget
+	for _, uid := range items {
+		if t, ok := byUID[uid]; ok && !taken[uid] {
+			taken[uid] = true
+			out = append(out, t)
 		}
 	}
 	return out

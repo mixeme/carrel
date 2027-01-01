@@ -18,6 +18,10 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.64 — 2027-01-01
+
+**server** — An album shows in the agenda and in the combined agenda, as the frame draws it (note 296): its own row, all day, with the mark «album», read from the collections that hold tasks — on a fresh session too. A ticked album in the agenda's selection bar can be exported as `.ics` and deleted; «Mark as done» does not touch it.
+
 ## v0.6.63 — 2027-01-01
 
 **both** — The mockup moves to Typecase `ba96eb2` (note 300): the tree of sources in «Add to album» shows every collection and every mailbox folder whatever the search finds — the frame now draws what the server sends —, and the sheet's fixtures live in the sheet's own world: the album of the frame with its fifteen materials and exactly five finds outside it.

@@ -1176,7 +1176,7 @@ func (s *Server) publicCollection(r *http.Request, c *collectionCtx, link user.O
 		}
 		_ = s.users.NoteLinkMissing(link.ID, len(bad), "iCalendar")
 		objs = visitorRecords(objs, link.Target)
-		page.Days, _, _ = s.agendaDays(tf, kindedAll(c.listed(objs), view.KindEvent), from, to, c.spec.segment, false, nil)
+		page.Days, _, _ = s.agendaDays(tf, kindedAll(c.listed(objs), view.KindEvent), nil, from, to, c.spec.segment, false, nil)
 		// The days in one phrase (Пс5; s-publish-6, -24); a word narrows what
 		// they show, and the line says how many are left (s-publish-39;
 		// Typecase's note 185).

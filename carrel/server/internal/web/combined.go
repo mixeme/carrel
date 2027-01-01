@@ -315,7 +315,7 @@ func (s *Server) seenRows(r *http.Request, tf timeFmt, blob sealed.Blob, spec ki
 		return len(rows)
 	}
 	_, from, to := agendaWindow(tf, r.URL.Query())
-	days, _, _ := s.agendaDays(tf, kindedAll(rows, view.KindEvent), from, to, spec.segment, true, nil)
+	days, _, _ := s.agendaDays(tf, kindedAll(rows, view.KindEvent), nil, from, to, spec.segment, true, nil)
 	return eventsIn(days)
 }
 
@@ -498,7 +498,15 @@ func (s *Server) combinedPage(r *http.Request, sess *session.Session, blob seale
 		page.Subtitle = agendaSubtitle(tf, combinedSubtitle(page.Rail, spec, nil), from, to, nil)
 		var bad []unreadable
 		rows := kindedAll(shown, view.KindEvent)
-		page.Days, page.Bar.Loaded, bad = s.agendaDays(tf, rows, from, to, spec.segment, true, filter.rowTags)
+		// The albums lie in the collections of tasks the session knows them
+		// in (albumSpots) — no poll asks them, and nothing ticked shows
+		// nothing (states-14).
+		var albums []occurrence
+		var albumItems []kinded
+		if st.task != nil {
+			albums, albumItems = s.agendaAlbums(r.Context(), sess, tf, blob, from, to, true, nil, filter)
+		}
+		page.Days, page.Bar.Loaded, bad = s.agendaDays(tf, rows, albums, from, to, spec.segment, true, filter.rowTags)
 		if st.snap != nil && !st.snap.Running {
 			// The poll is over: the line counts the events of the window
 			// (s-agenda-1; states-13 — while it runs there is no count).
@@ -517,7 +525,7 @@ func (s *Server) combinedPage(r *http.Request, sess *session.Session, blob seale
 				page.Subtitle = siftedSubtitle(tf, combinedSubtitle(page.Rail, spec, nil), from, to, page.Bar.Loaded, events)
 			}
 		}
-		page.Details = s.openInAgenda(r, sess, base, rows, page.Days)
+		page.Details = s.openInAgenda(r, sess, base, append(slices.Clone(rows), albumItems...), page.Days)
 		page.Bar.Range = s.agendaRange(tf, base, filter.tag, kind, from, to, r.URL.Query())
 		page.Bar.Segments = []view.Action{}
 		page.Bar.Compact = s.compactForm(r, spec.segment, base)
