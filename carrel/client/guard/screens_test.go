@@ -602,11 +602,6 @@ var frameTodo = map[string]string{
 	// screen's own tick at that place lacks is-off while the frame draws it,
 	// so the hold stays until the frame and the screen agree.
 	"app-search/mail": "Typecase's task 319: s-mailbox-14 writes the off tick's classes in the other order",
-	// Навигатор складывается под «⋯» (записка 290), а три кадра рисуют его
-	// без «⋯».
-	"app-contact/outcome": "кадр s-contacts-16 без «⋯» навигатора — задача Typecase 348",
-	"app-note-edit/loss":  "кадр states-31 без «⋯» навигатора — задача Typecase 348",
-	"app-note-edit/new":   "кадр s-notes-30 без «⋯» навигатора — задача Typecase 348",
 	// Записка 292: полоса выделения рисует рядом с кнопкой Pick ещё и
 	// NoScript-ссылку с её адресом (решение шага), а кадры s-files-1, -2, -5,
 	// s-mailbox-1, -3, -40, -43 и новые полосы списков записей s-contacts-39,
