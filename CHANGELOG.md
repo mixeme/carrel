@@ -18,6 +18,10 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.71 — 2027-01-01
+
+**both** — Nothing changes in what the product does. The line that tells a deployment which Typecase to build with (`docs/plan/client.md`, read by `scripts/linux-ship.sh`) stayed at `1b3445d` since 0.6.56 while the gates ran on later pins; it names `ad117d4` again, the pin of 0.6.70. The test of a long letter without links keeps its guard against the quadratic `linkify` with a budget of a second instead of 100 ms: under a full run the linear one took 0.20 s.
+
 ## v0.6.70 — 2027-01-01
 
 **both** — The mockup moves to Typecase `ad117d4` (note 304): the navigator's «⋯» is drawn in the three frames that lacked it — `s-contacts-16`, `states-31`, `s-notes-30` — as the screens print it. The product's own screens did not change.

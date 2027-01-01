@@ -491,8 +491,11 @@ func TestLinkifyOfALongTextWithoutLinks(t *testing.T) {
 
 	started := time.Now()
 	blocks := linkify(text)
-	if d := time.Since(started); d > 100*time.Millisecond {
-		t.Errorf("linkify of %d bytes took %s, want under 100 ms", len(text), d)
+	// A second, not 100 ms: the budget guards against the quadratic version
+	// (over a minute), it does not measure the machine — under a full run
+	// the linear one took 0.20 s (01.01.2027).
+	if d := time.Since(started); d > time.Second {
+		t.Errorf("linkify of %d bytes took %s, want under 1 s", len(text), d)
 	}
 	if len(blocks) != 1 || blocks[0].Kind != view.BlockPara {
 		t.Errorf("a text without links is one paragraph, got %d blocks", len(blocks))
