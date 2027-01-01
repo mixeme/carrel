@@ -18,6 +18,13 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.63 — 2027-01-01
+
+**both** — The mockup moves to Typecase `ba96eb2` (note 300): the tree of sources in «Add to album» shows every collection and every mailbox folder whatever the search finds — the frame now draws what the server sends —, and the sheet's fixtures live in the sheet's own world: the album of the frame with its fifteen materials and exactly five finds outside it.
+
+- A ticked row of the sheet stands out, as the frame draws it.
+- Without a word the file sources are walked folder by folder, so a file in a subfolder is found too.
+
 ## v0.6.62 — 2027-01-01
 
 **server** — The link to a device profile opens without signing in: a phone that scans the code downloads the profile at once (S-23, the owner's decision of 30.12.2026). The link is used once and lives only while the session that issued it does; every refusal — unknown, used, revoked, expired, the session ended — is the same dead-link page.

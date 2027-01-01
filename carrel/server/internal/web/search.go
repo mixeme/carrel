@@ -1443,7 +1443,8 @@ func (c *collectionSource) item(k view.Kind, uid string, o *model.Object) fanout
 // findFiles walks the folders of a file collection, one PROPFIND a folder,
 // and keeps the files whose name holds the query (S-15.2). No body is read.
 // The walk stops at CARREL_FILES_MAX_ENTRIES entries and says so. Without a
-// query it lists the top folder only.
+// query it keeps every file of the storage, folders and all: the Add to album
+// sheet lists files of the whole storage (s-album-9, note 300).
 func (c *collectionSource) findFiles(ctx context.Context, q fanout.Query) ([]fanout.Item, error) {
 	needle := strings.ToLower(q.Text)
 	var items []fanout.Item
@@ -1462,9 +1463,7 @@ func (c *collectionSource) findFiles(ctx context.Context, q fanout.Query) ([]fan
 				return items, fmt.Errorf("%w: stopped after %d entries", fanout.ErrIncomplete, c.maxEntries)
 			}
 			if e.Dir {
-				if needle != "" {
-					queue = append(queue, e.Path)
-				}
+				queue = append(queue, e.Path)
 				continue
 			}
 			if needle == "" || strings.Contains(strings.ToLower(e.Name), needle) {

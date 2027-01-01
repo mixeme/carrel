@@ -604,12 +604,6 @@ var frameTodo = map[string]string{
 	"app-search/mail": "Typecase's task 319: s-mailbox-14 writes the off tick's classes in the other order",
 	// Альбомы, шаг 1: кадра списка одного места нет вовсе.
 	"app-albums-one/normal": "кадр списка одного места — задача Typecase 346",
-	// Альбомы, шаг 2: s-album-9 is drawn for another album (2b41-9c07-6e5d)
-	// with five rows found; in the fixture set the album «Друзья» has two,
-	// every other material of the world already lying in it. Whose set is
-	// better — Typecase's task 350.
-	"app-album-add/normal": "кадр s-album-9 рисует пять найденных строк, у «Друзья» их две — задача Typecase 350",
-	"app-album-add/picked": "кадр s-album-9 рисует пять найденных строк, у «Друзья» их две — задача Typecase 350",
 	// Навигатор складывается под «⋯» (записка 290), а три кадра рисуют его
 	// без «⋯».
 	"app-contact/outcome": "кадр s-contacts-16 без «⋯» навигатора — задача Typecase 348",
@@ -632,6 +626,9 @@ var frameTodo = map[string]string{
 	"app-agenda-all/selected":  "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
 	"app-tasks-all/selected":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
 	"app-notes-all/selected":   "кадр полосы выделения без NoScript-ссылки рядом с Pick — записка 292",
+	// Альбомы, шаг 2 (записка 300): кадр s-album-9 один и нарисован с двумя
+	// отметками; состояния листа без отметок у кадра нет вовсе.
+	"app-album-add/normal": "кадра листа Add to album без отметок нет вовсе: s-album-9 нарисован с двумя отметками",
 }
 
 // serverTodo are fixtures whose frame is right and the server is not yet: a

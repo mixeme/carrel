@@ -97,8 +97,13 @@ func TestFixtureAlbumSheets(t *testing.T) {
 	app.compare(t, "app-album-move/normal.json", app.h.do(get(board+"/move", app.sess)))
 	app.compare(t, "app-album-copy/normal.json", app.h.do(get(board+"/copy", app.sess)))
 	app.compare(t, "app-album-delete/normal.json", app.h.do(get(board+"/delete", app.sess)))
-	app.compare(t, "app-album-add/normal.json", app.h.do(get(board+"/add", app.sess)))
-	app.compare(t, "app-album-add/picked.json", app.h.do(get(board+"/add?add=record:t3&add=record:t4", app.sess)))
+	// The Add to album sheet has a world of its own (note 300, s-album-9):
+	// the album «Друзья» and the five materials outside it of the frame's
+	// catalog.
+	add := albumAddSheetApp(t)
+	addBoard := albumSheetsBoard(t, add)
+	add.compare(t, "app-album-add/normal.json", add.h.do(get(addBoard+"/add", add.sess)))
+	add.compare(t, "app-album-add/picked.json", add.h.do(get(addBoard+"/add?add=record:dokumenty&add=record:remont", add.sess)))
 	app.compare(t, "app-album-arrange/normal.json", app.h.do(get(board+"/arrange", app.sess)))
 }
 
@@ -648,7 +653,7 @@ func TestAlbumAddSheetAndAdd(t *testing.T) {
 	// nothing writes nothing; an add of one puts it in the album.
 	emptyBoard := app.listPath(t, "albums", "als") + "/empty"
 	esheet := decode[view.AlbumAddSheet](t, h.do(get(emptyBoard+"/add", sess)))
-	if len(esheet.Groups) != 1 || esheet.Groups[0].Count != 13 {
+	if len(esheet.Groups) != 1 || esheet.Groups[0].Count != 16 {
 		t.Fatalf("empty album add rows = %+v", esheet.Groups)
 	}
 	hasT3 := false

@@ -48,6 +48,8 @@ func Add(p *view.AlbumAddSheet) w.Sheet {
 			}
 			list.Rows = append(list.Rows, w.FindRow{
 				Ticked: tick,
+				// A ticked row stands out, as the frame draws it (s-album-9).
+				On:     r.Ticked,
 				Send:   w.Send{Name: addField, Value: r.Value},
 				Mark:   w.Mark{Colour: string(r.Item.Colour)},
 				Date:   string(r.Item.When),

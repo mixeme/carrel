@@ -252,7 +252,11 @@ Export (`.vcf`/`.ics`/`.md`) и Delete. **Открытый вопрос:** ст�
 **Держания guard (01.01.2027):** `frameTodo` — полоса выделения рисует рядом
 с Pick NoScript-ссылку (записка 292), новые кадры `s-contacts-39`,
 `s-agenda-38`, `s-tasks-22`, `s-notes-37` рисуют только кнопку;
-`serverTodo` — `app-agenda-all/normal`, `app-contact-timeline/normal`,
+`serverTodo` — `app-album-add/normal`, `app-album-add/picked` — мир фикстур
+листа переведён на мир записки 300 (отдельный мир, находок пять), но экран
+ещё не сошёлся: отмеченные строки без `is-on` (`carrel/client/screens/albums/
+add.go`), а кадр `s-album-9` один и нарисован с двумя отметками; `app-agenda-all/normal`,
+`app-contact-timeline/normal`,
 `app-search/normal` ждут папку-альбом («Казань 2026» из `sftpgo · vps ·
 albums`, второй носитель, шаг 5); `app-contacts/selected`,
 `app-agenda-all/selected`, `app-tasks-all/selected`, `app-notes-all/selected` —
@@ -1034,8 +1038,12 @@ go-message `v0.18.2` (решение владельца 26.11.2026, [architectur
            `arrange`, `move`, `copy`, `delete`, `add` — сервер, фикстуры,
            клиент. «Remove from album» отложено до множественного выбора в
            списках (задача Typecase 342): в пине `1b3445d` у строки нет
-           полосы выделения. Набор источников в дереве листа `add` и число
-           найденных строк в кадре `s-album-9` — задача Typecase 350.
+           полосы выделения. Набор источников и число найденных строк кадра
+           `s-album-9` — записка 300 (задача Typecase 350 закрыта `99587aa`,
+           пин `ba96eb2`): кадр перерисован под набор продукта, фикстуры
+           `app-album-add/*` переведены на отдельный мир листа
+           (`album_add_fixture_test.go`), дерево сервера не менялось; поиск
+           файлов листа обходит папки и без слова (`search.go`, `findFiles`).
         4. Материал: пункт «Add to album» в меню, лист «Add to albums»,
            «More to add».
         5. Второй носитель: папка WebDAV, файл `.ics` на альбом.

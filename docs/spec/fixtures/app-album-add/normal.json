@@ -75,37 +75,82 @@
   },
   "groups": [
     {
-      "count": 2,
+      "count": 5,
       "rows": [
         {
           "item": {
             "colour": "#4a6b52",
-            "detail": "not done",
+            "detail": "11:00 · Тверская 12 · 1 attendee",
             "done": false,
-            "href": "/app/tasks/a-nc/dela/t3",
-            "kind": "task",
+            "href": "/app/calendar/a-nc/lichnyj/vstrecha",
+            "kind": "event",
             "letter": false,
-            "stamp": "nextcloud · Дела",
-            "title": "Позвонить в типографию",
-            "when": "5 Aug"
+            "stamp": "nextcloud · Личный",
+            "title": "Встреча в издательстве",
+            "when": "26 Sep"
           },
           "ticked": false,
-          "value": "record:t3"
+          "value": "record:vstrecha"
+        },
+        {
+          "item": {
+            "colour": "#a05a2c",
+            "detail": "from Книжная ярмарка",
+            "done": false,
+            "href": "/app/mail/home/inbox/3",
+            "kind": "",
+            "letter": true,
+            "stamp": "home · Inbox",
+            "title": "Сентябрьская рассылка: сорок новинок осени",
+            "when": "23 Sep"
+          },
+          "ticked": false,
+          "value": "letter:letter3@example.org"
         },
         {
           "item": {
             "colour": "#4a6b52",
-            "detail": "done",
-            "done": true,
-            "href": "/app/tasks/a-nc/dela/t4",
-            "kind": "task",
+            "detail": "18:00 · МЦС, Мытищи 13 · 1 attendee",
+            "done": false,
+            "href": "/app/calendar/a-nc/lichnyj/dokumenty",
+            "kind": "event",
             "letter": false,
-            "stamp": "nextcloud · Дела",
-            "title": "Проверить вёрстку",
-            "when": "3 Aug"
+            "stamp": "nextcloud · Личный",
+            "title": "Забрать документы",
+            "when": "11 Aug"
           },
           "ticked": false,
-          "value": "record:t4"
+          "value": "record:dokumenty"
+        },
+        {
+          "item": {
+            "colour": "#4a6b52",
+            "detail": "Что доделать после переезда.",
+            "done": false,
+            "href": "/app/notes/a-nc/zapisi/remont",
+            "kind": "note",
+            "letter": false,
+            "stamp": "nextcloud · Записи",
+            "title": "Ремонт: что осталось",
+            "when": "9 Aug"
+          },
+          "ticked": false,
+          "value": "record:remont"
+        },
+        {
+          "item": {
+            "colour": "#4a6b52",
+            "detail": "1.2 MB · 2026-07",
+            "done": false,
+            "href": "/app/files/a-files/files/2026-07/%D1%81%D0%BC%D0%B5%D1%82%D0%B0.pdf",
+            "kind": "file",
+            "letter": false,
+            "stamp": "sftpgo · vps · Files",
+            "title": "смета.pdf",
+            "when": "8 Jul"
+          },
+          "ticked": false,
+          "value": "file:/alice/files/2026-07/смета.pdf"
         }
       ],
       "rubric": "Found"
@@ -167,12 +212,21 @@
       "on": false
     },
     {
-      "colour": "#6b4e7a",
+      "colour": "#4a6b52",
       "depth": 1,
       "head": false,
       "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-nc%3Azapisi",
       "icon": "",
       "label": "Записи",
+      "on": false
+    },
+    {
+      "colour": "#3f6e8c",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-nc%3Arabochee",
+      "icon": "",
+      "label": "Рабочее",
       "on": false
     },
     {
@@ -194,6 +248,15 @@
       "on": false
     },
     {
+      "colour": "#a05a2c",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-nc%3Aarhiv",
+      "icon": "",
+      "label": "Архив",
+      "on": false
+    },
+    {
       "colour": "",
       "depth": 0,
       "head": true,
@@ -206,9 +269,18 @@
       "colour": "#6b4e7a",
       "depth": 1,
       "head": false,
-      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-rad%3Aalbumy",
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-rad%3Aproekty",
       "icon": "",
-      "label": "Альбомы",
+      "label": "Проекты",
+      "on": false
+    },
+    {
+      "colour": "#8c6239",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-rad%3Adezhurstva",
+      "icon": "",
+      "label": "Дежурства",
       "on": false
     },
     {
@@ -230,12 +302,30 @@
       "on": false
     },
     {
-      "colour": "#a05a2c",
+      "colour": "#4a6b52",
       "depth": 1,
       "head": false,
       "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-files%3Afiles",
       "icon": "",
       "label": "Files",
+      "on": false
+    },
+    {
+      "colour": "",
+      "depth": 0,
+      "head": true,
+      "href": "",
+      "icon": "i-server",
+      "label": "baikal",
+      "on": false
+    },
+    {
+      "colour": "#9a9280",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=col%3Aa-baikal%3Aobshchij",
+      "icon": "",
+      "label": "Общий",
       "on": false
     },
     {
@@ -254,6 +344,24 @@
       "href": "/app/albums/a-nc/als/druzya/add?c=mail%3Am-home%3AINBOX",
       "icon": "",
       "label": "Inbox",
+      "on": false
+    },
+    {
+      "colour": "#a05a2c",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=mail%3Am-home%3ASent",
+      "icon": "",
+      "label": "Sent",
+      "on": false
+    },
+    {
+      "colour": "#a05a2c",
+      "depth": 1,
+      "head": false,
+      "href": "/app/albums/a-nc/als/druzya/add?c=mail%3Am-home%3AArchive",
+      "icon": "",
+      "label": "Archive",
       "on": false
     }
   ],
