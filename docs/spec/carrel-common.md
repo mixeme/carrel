@@ -647,7 +647,7 @@ C-11. Поля до, между и после файлов разбираютс�
 | Маршрут | Метод | Доступ | Ответ | Вью-модель |
 |---|---|---|---|---|
 | `/app/albums` | GET | вход | страница | `AlbumsPage` — сводный список альбомов отмеченных мест (галки рейла — `POST /app/sources/albums`); `?print=1` — на бумаге |
-| `/app/albums/{account}/{col}` | GET | вход | страница | `AlbumsPage` — альбомы одного места |
+| `/app/albums/{account}/{col}` | GET | вход | страница | `AlbumsPage` — альбомы одного места; `?print=1` — на бумаге (s-album-28) |
 | `/app/albums/{account}/{col}/{uid}` | GET | вход | страница | `AlbumPage` — альбом: `?view=board` (по умолчанию), `?view=mosaic`, `?view=date`; `?select=` или `?item=` — отмеченные материалы вида By date (значений несколько; ответ на запрос выделения — `main` фрагментом, C-7.1; s-album-10); `?print=1` — By date на бумаге |
 | `/app/albums/new` | GET, POST | вход | лист (GET); редирект, лист (POST) | `AlbumNewSheet` — «New album»: `?in=list` — коллекция задач, `?in=folder` — папка WebDAV, `?on=` — подключение; POST — создать и перейти к альбому, отказ — тот же лист |
 | `/app/albums/{account}/{col}/{uid}/edit` | GET, POST | вход | лист (GET); редирект, лист (POST) | `AlbumEditSheet` — имя и цвет метки |
@@ -4604,9 +4604,13 @@ type AlbumsPage struct {
     // Subtitle — «2 accounts · 2 collections · 12 albums»; с папками —
     // «3 accounts · 2 collections · 1 folder · 13 albums» (s-album-26)
     Subtitle Text `json:"subtitle"`
-    // Actions — New album (основная) и Print (s-album-15); при первом запуске
-    // шапка без них, а кнопка стоит в Empty (s-album-16)
+    // Actions — New album (основная) и Print (s-album-15, s-album-28); при
+    // первом запуске шапка без них, а кнопка стоит в Empty (s-album-16)
     Actions []Action `json:"actions"`
+    // Menu — «⋯» коллекции у списка одного места (s-album-28): операции её
+    // самой — Rename and colour, Move и Copy to another server, Delete on the
+    // server… (s-agenda-34); у сводного списка и при первом запуске пусто
+    Menu []MenuItem `json:"menu"`
     // Groups — альбомы по местам, где они лежат: рубрика «подключение ·
     // коллекция», счёт и строки
     Groups []AlbumGroup `json:"groups"`

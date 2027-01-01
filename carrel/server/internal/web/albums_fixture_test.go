@@ -673,8 +673,8 @@ func TestAlbumsListStates(t *testing.T) {
 		t.Errorf("rail foot New album = %+v", foot)
 	}
 
-	// One place: its own albums, its own head; C-5.10 names no paper for it
-	// and no other button than New album.
+	// One place: its own albums, its own head — New album, Print of that
+	// place and the collection's «⋯» (s-album-28, note 302).
 	one := decode[view.AlbumsPage](t, h.do(get(app.listPath(t, "albums", "als"), sess)))
 	if one.Title != "Альбомы" || one.Subtitle != "nextcloud · Альбомы · 3 albums" {
 		t.Errorf("one place head = %q, %q", one.Title, one.Subtitle)
@@ -682,7 +682,7 @@ func TestAlbumsListStates(t *testing.T) {
 	if len(one.Groups) != 1 || one.Groups[0].Rubric != "nextcloud · Альбомы" || one.Groups[0].Count != 3 {
 		t.Errorf("one place groups = %+v", one.Groups)
 	}
-	if len(one.Actions) != 1 || actionByID(one.Actions, "album.new") == nil || actionByID(one.Actions, "list.print") != nil {
+	if len(one.Actions) != 2 || actionByID(one.Actions, "album.new") == nil || actionByID(one.Actions, "list.print") == nil {
 		t.Errorf("one place actions = %+v", one.Actions)
 	}
 	if _, row := railRow(t, one.Rail, "Альбомы"); !row.On {
@@ -1177,4 +1177,71 @@ func boardTitles(p view.AlbumPage) []string {
 		}
 	}
 	return out
+}
+
+// The head of one place (s-album-28, note 302): New album, Print of that
+// place and the collection's «⋯» — Rename and colour, Move and Copy to
+// another server, Delete on the server…, each sheet leading back to the
+// place's list. The paper of one place is the same paper as the combined
+// list's, its own albums alone.
+func TestAlbumPlaceHeadIsTheFrame(t *testing.T) {
+	app := albumFixtureApp(t, true)
+	place := app.listPath(t, "albums", "als")
+	page := decode[view.AlbumsPage](t, app.h.do(get(place, app.sess)))
+	if len(page.Actions) != 2 {
+		t.Fatalf("one place actions = %+v", page.Actions)
+	}
+	if a := actionByID(page.Actions, "album.new"); a == nil || !a.Primary || a.Icon != "i-plus" {
+		t.Errorf("New album = %+v", a)
+	}
+	if pr := actionByID(page.Actions, "list.print"); pr == nil || pr.Href != place+"?print=1" || pr.Icon != "i-print" || pr.Method != "GET" || !pr.Enabled {
+		t.Errorf("Print = %+v", pr)
+	}
+	var ids []string
+	for _, m := range page.Menu {
+		ids = append(ids, m.ID)
+	}
+	if want := []string{"collection.rename", "collection.move", "collection.copy", "collection.delete"}; !slices.Equal(ids, want) {
+		t.Fatalf("collection menu = %v, want %v", ids, want)
+	}
+	account, col, _ := strings.Cut(strings.TrimPrefix(place, "/app/albums/"), "/")
+	col, _ = url.PathUnescape(col)
+	wantPath := map[string]string{
+		"collection.rename": "/app/collections/rename",
+		"collection.move":   "/app/collections/move",
+		"collection.copy":   "/app/collections/move",
+		"collection.delete": "/app/collections/delete",
+	}
+	wantIcon := map[string]string{
+		"collection.rename": "i-pencil",
+		"collection.move":   "i-move",
+		"collection.copy":   "i-dup",
+		"collection.delete": "i-trash",
+	}
+	for _, m := range page.Menu {
+		u, err := url.Parse(m.Href)
+		if err != nil || u.Path != wantPath[m.ID] || m.Method != "GET" || !m.Enabled || m.Icon != wantIcon[m.ID] {
+			t.Errorf("menu item %s = %+v (%v)", m.ID, m.Action, err)
+			continue
+		}
+		q := u.Query()
+		if q.Get("a") != account || q.Get("c") != col || q.Get("back") != place {
+			t.Errorf("menu item %s query = %v, want a=%s c=%s back=%s", m.ID, q, account, col, place)
+		}
+	}
+	last := page.Menu[len(page.Menu)-1]
+	if !last.Separator || !last.Danger || last.Label != "Delete on the server…" {
+		t.Errorf("Delete on the server… = %+v", last)
+	}
+	if page.Menu[0].Label != "Rename and colour" || page.Menu[1].Label != "Move to another server" || page.Menu[2].Label != "Copy to another server" {
+		t.Errorf("collection menu labels = %q, %q, %q", page.Menu[0].Label, page.Menu[1].Label, page.Menu[2].Label)
+	}
+	if page.Print.Heading != "Albums · Альбомы" || page.Print.Sources != "nextcloud · Альбомы" ||
+		!strings.Contains(string(page.Print.Foot), "Carrel · albums · 3 albums") || !strings.Contains(string(page.Print.Foot), "3 of 3 shown") {
+		t.Errorf("one place paper = %+v", page.Print)
+	}
+	paper := decode[view.AlbumsPage](t, app.h.do(get(place+"?print=1", app.sess)))
+	if !paper.Print.Paper || paper.Print.Heading != "Albums · Альбомы" || len(paper.Groups) != 1 {
+		t.Errorf("one place on paper = %+v", paper.Print)
+	}
 }

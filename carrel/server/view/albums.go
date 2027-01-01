@@ -14,9 +14,14 @@ type AlbumsPage struct {
 	// Subtitle — «2 accounts · 2 collections · 12 albums»; с папками —
 	// «3 accounts · 2 collections · 1 folder · 13 albums» (s-album-26)
 	Subtitle Text `json:"subtitle"`
-	// Actions — New album (основная) и Print (s-album-15); при первом запуске
-	// шапка без них, а кнопка стоит в Empty (s-album-16)
+	// Actions — New album (основная) и Print; у списка одного места Print
+	// есть (s-album-28, записка 302), у сводного — тоже (s-album-15); при
+	// первом запуске шапка без них, а кнопка стоит в Empty (s-album-16)
 	Actions []Action `json:"actions"`
+	// Menu — «⋯» коллекции у списка одного места (s-album-28): операции её
+	// самой — Rename and colour, Move и Copy to another server, Delete on the
+	// server… (s-agenda-34); у сводного списка и при первом запуске пусто
+	Menu []MenuItem `json:"menu"`
 	// Groups — альбомы по местам, где они лежат: рубрика «подключение ·
 	// коллекция», счёт и строки
 	Groups []AlbumGroup `json:"groups"`

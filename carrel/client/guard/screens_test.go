@@ -602,8 +602,6 @@ var frameTodo = map[string]string{
 	// screen's own tick at that place lacks is-off while the frame draws it,
 	// so the hold stays until the frame and the screen agree.
 	"app-search/mail": "Typecase's task 319: s-mailbox-14 writes the off tick's classes in the other order",
-	// Альбомы, шаг 1: кадра списка одного места нет вовсе.
-	"app-albums-one/normal": "кадр списка одного места — задача Typecase 346",
 	// Навигатор складывается под «⋯» (записка 290), а три кадра рисуют его
 	// без «⋯».
 	"app-contact/outcome": "кадр s-contacts-16 без «⋯» навигатора — задача Typecase 348",

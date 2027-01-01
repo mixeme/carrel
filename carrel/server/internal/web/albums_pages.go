@@ -153,10 +153,11 @@ func (s *Server) albumsPage(r *http.Request, sess *session.Session, blob sealed.
 		page.Groups = append(page.Groups, g)
 	}
 	page.Print = view.Print{Title: sh.Title, Taken: tf.taken(now)}
-	// The paper of the combined list (print-9; note 296): the heading, the
+	// The paper of the list (print-9; notes 296, 302): the heading, the
 	// places it was read from, the foot saying how many albums the snapshot
-	// holds and how many are shown.
-	if only == nil && rows > 0 {
+	// holds and how many are shown. One place's list is the same paper, its
+	// own albums alone.
+	if rows > 0 {
 		stamps := make([]string, 0, len(shown))
 		for _, o := range shown {
 			stamps = append(stamps, string(o.stamp()))
@@ -166,14 +167,15 @@ func (s *Server) albumsPage(r *http.Request, sess *session.Session, blob sealed.
 		page.Print.Foot = printRange("Carrel", "albums", plural(rows, "album"), "captured "+string(tf.numStamp(now)),
 			fmt.Sprintf("%d of %d shown", rows, rows))
 	}
-	// C-5.10 names ?print=1 for the combined list alone: the paper of one
-	// place is not drawn, so that list carries New album and nothing else.
+	// A list with albums carries New album and Print, and one place's list
+	// the collection's «⋯» too (s-album-28, note 302).
 	if rows > 0 {
 		page.Actions = []view.Action{
 			{ID: "album.new", Label: "New album", Icon: "i-plus", Href: s.route("/app/albums/new"), Method: "GET", Primary: true, Enabled: true},
+			s.printAction(base),
 		}
-		if only == nil {
-			page.Actions = append(page.Actions, s.printAction(base))
+		if only != nil {
+			page.Menu = s.albumPlaceMenu(blob, *only, base)
 		}
 	} else if len(rd.down) == 0 {
 		// First run: no album anywhere yet (s-album-16). The head has no
@@ -189,6 +191,27 @@ func (s *Server) albumsPage(r *http.Request, sess *session.Session, blob sealed.
 	// The paper of the list is the page itself: ?print=1 is answered by the
 	// same model, with Print.Paper saying it (U-10).
 	return page
+}
+
+// albumPlaceMenu is the «⋯» of one place's list (s-album-28, note 302): the
+// collection's own operations as the row in Connections has them
+// (collectionRowMenu) — Rename and colour, Move and Copy to another server,
+// and under a line Delete on the server… Every sheet leads back to the
+// place's list; the export and the link belong to the record lists and are
+// not here (note 273).
+func (s *Server) albumPlaceMenu(blob sealed.Blob, o origin, back string) []view.MenuItem {
+	col := o.col
+	if col.Gone || len(col.Kinds) == 0 {
+		return nil
+	}
+	rename := view.Action{ID: "collection.rename", Label: "Rename and colour", Icon: "i-pencil",
+		Href: s.postQuery("/app/collections/rename", url.Values{"a": {o.conn.ID}, "c": {col.Path}, "back": {back}}), Method: "GET", Enabled: true}
+	menu := []view.MenuItem{{Action: rename}}
+	menu = append(menu, s.collectionMoveItems(blob, o.conn, col, back)...)
+	if item, ok := s.collectionDeleteItem(o.conn, col, back); ok {
+		menu = append(menu, item)
+	}
+	return menu
 }
 
 // albumsRailWith is the rail of the albums section: the nav with the open

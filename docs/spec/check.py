@@ -354,8 +354,6 @@ SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contac
           "app-album-edit", "app-album-move", "app-album-copy", "app-album-delete", "app-album-add", "app-album-arrange"}
 
 FRAME_TODO = {
-    # Альбомы, шаг 1: кадра списка одного места нет вовсе.
-    "app-albums-one:": "кадр списка одного места — задача Typecase 346",
     # Первый запуск: рейл держит только «Combined album 0» (решение владельца
     # 31.12.2026), а кадр s-album-16 рисует два места с 0.
     "app-albums/empty:": "рейл первого запуска — задача Typecase 347",
@@ -366,6 +364,8 @@ FRAME_TODO = {
 # сервере — строка уходит. Ключ — как у FRAME_TODO: «каталог: что
 # расходится», без состояния; держит проверки 8 и 9.
 SERVER_TODO = {
+    # Пусто: шапку списка одного места (Print и «⋯» коллекции, записка 302)
+    # check.py не сверяет — её держит guard клиента.
 }
 
 # Состояние, которое рисует свой кадр маршрута — часть (data-part), а не

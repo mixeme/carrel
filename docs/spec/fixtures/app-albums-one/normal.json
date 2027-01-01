@@ -9,6 +9,14 @@
       "method": "GET",
       "primary": true,
       "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/albums/a-nc/als?print=1",
+      "icon": "i-print",
+      "id": "list.print",
+      "label": "Print",
+      "method": "GET"
     }
   ],
   "back": null,
@@ -236,9 +244,52 @@
     "theme": "auto",
     "wide": false
   },
+  "menu": [
+    {
+      "enabled": true,
+      "href": "/app/collections/rename?a=a-nc\u0026back=%2Fapp%2Falbums%2Fa-nc%2Fals\u0026c=als",
+      "icon": "i-pencil",
+      "id": "collection.rename",
+      "label": "Rename and colour",
+      "method": "GET",
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/collections/move?a=a-nc\u0026back=%2Fapp%2Falbums%2Fa-nc%2Fals\u0026c=als",
+      "icon": "i-move",
+      "id": "collection.move",
+      "label": "Move to another server",
+      "method": "GET",
+      "target": "sheet"
+    },
+    {
+      "enabled": true,
+      "href": "/app/collections/move?a=a-nc\u0026back=%2Fapp%2Falbums%2Fa-nc%2Fals\u0026c=als\u0026copy=1",
+      "icon": "i-dup",
+      "id": "collection.copy",
+      "label": "Copy to another server",
+      "method": "GET",
+      "target": "sheet"
+    },
+    {
+      "danger": true,
+      "enabled": true,
+      "href": "/app/collections/delete?a=a-nc\u0026back=%2Fapp%2Falbums%2Fa-nc%2Fals\u0026c=als",
+      "icon": "i-trash",
+      "id": "collection.delete",
+      "label": "Delete on the server…",
+      "method": "GET",
+      "separator": true,
+      "target": "sheet"
+    }
+  ],
   "notices": [],
   "print": {
+    "foot": "Carrel · albums · 3 albums · captured 2026-08-10 17:04 · 3 of 3 shown",
+    "heading": "Albums · Альбомы",
     "range": "",
+    "sources": "nextcloud · Альбомы",
     "taken": "10 August 2026, 17:04",
     "title": "Альбомы"
   },

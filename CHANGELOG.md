@@ -18,6 +18,10 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.68 — 2027-01-01
+
+**both** — The mockup moves to Typecase `8840784` (note 302): the list of one place's albums has its own frame (`s-album-28`) — the head of the place carries New album, Print and the collection's «⋯» (Rename and colour, Move and Copy to another server, Delete on the server…), and the place prints on the same paper as the combined list, with its own albums alone.
+
 ## v0.6.67 — 2027-01-01
 
 **client** — The tiles of a folder carry the selection tick, as the rows of its table do (frame `s-files-5`): a ticked tile goes with the bulk actions of the selection bar.

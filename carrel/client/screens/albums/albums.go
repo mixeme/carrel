@@ -65,8 +65,9 @@ const (
 //     where albums lie, the combined one first — with their ticks, the
 //     foot with New album, Connect account and Subscribe to a feed.
 //   - The head, snug over the list: the title, what is open and how many
-//     albums (Subtitle), New album and Print (of the third rank). At the
-//     first run the head has no actions (s-album-16).
+//     albums (Subtitle), New album and Print (of the third rank) and, on
+//     one place's list, «⋯» with the collection's menu (s-album-28). At
+//     the first run the head has no actions (s-album-16).
 //   - The notices under the head.
 //   - The groups of the collection, each with its count, and the albums as
 //     rows with columns: the mark of the theme, the name with the kind's
@@ -117,6 +118,7 @@ func ListForms(p *view.AlbumsPage) []w.PostForm {
 	for _, a := range p.Actions {
 		out = append(out, bind.MenuForms(a.Arrow)...)
 	}
+	out = append(out, bind.MenuForms(p.Menu)...)
 	if f := bind.RailForm(p.Rail, formRail); f != nil {
 		out = append(out, *f)
 	}
@@ -136,8 +138,9 @@ func railParts(r view.Rail) []w.RailPart {
 	return append(parts, bind.Foot(r, rail))
 }
 
-// listHead is the list's head: the title, what is open, and its actions
-// (New album, Print).
+// listHead is the list's head: the title, what is open, its actions (New
+// album, Print of the third rank) and, on one place's list, «⋯» with the
+// collection's menu (s-album-28, note 302).
 func listHead(p *view.AlbumsPage) w.Head {
 	h := w.Head{Pad: w.HeadSnug, Title: &w.HeadTitle{Text: string(p.Title)}}
 	if p.Subtitle != "" {
@@ -150,6 +153,12 @@ func listHead(p *view.AlbumsPage) w.Head {
 			b.Tertiary = true
 		}
 		acts = append(acts, b)
+	}
+	if len(p.Menu) > 0 {
+		acts = append(acts, w.Drop{
+			Trigger: w.Button{Icon: "dots", Title: "More", Variant: w.ButtonPadX3},
+			Menu:    w.Menu{Items: bind.MenuItems(p.Menu, rail.ReadOnly), Width: w.MenuWidth212, Pop: w.MenuUnderEnd},
+		})
 	}
 	if len(acts) > 0 {
 		h.Acts = &w.Acts{Items: acts}

@@ -77,6 +77,7 @@
     "theme": "auto",
     "wide": false
   },
+  "menu": [],
   "notices": [],
   "print": {
     "range": "",

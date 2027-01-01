@@ -638,3 +638,56 @@ func TestAlbumFormsCoverRailMenuAndNotices(t *testing.T) {
 		t.Errorf("the notice's form is missing: %+v", forms)
 	}
 }
+
+// The head of one place (s-album-28, note 302): New album, Print of the third
+// rank and the collection's «⋯» — Rename and colour, Move and Copy to another
+// server, and under a line Delete on the server… in the danger's colour. A
+// menu item that posts brings its form to the page's end.
+func TestListHeadDrawsPrintAndCollectionMenu(t *testing.T) {
+	p := &view.AlbumsPage{
+		Shell:    view.Shell{Title: "Альбомы"},
+		Subtitle: "nextcloud · Альбомы · 3 albums",
+		Actions: []view.Action{
+			{ID: "album.new", Label: "New album", Icon: "i-plus", Method: "GET", Href: "/app/albums/new", Primary: true, Enabled: true},
+			{ID: "list.print", Label: "Print", Icon: "i-print", Method: "GET", Href: "/app/albums/a-nc/als?print=1", Enabled: true},
+		},
+		Menu: []view.MenuItem{
+			{Action: view.Action{ID: "collection.rename", Label: "Rename and colour", Icon: "i-pencil", Method: "GET", Href: "/app/collections/rename?c=als", Enabled: true}},
+			{Action: view.Action{ID: "collection.move", Label: "Move to another server", Icon: "i-move", Method: "GET", Href: "/app/collections/move?copying=false", Enabled: true}},
+			{Action: view.Action{ID: "collection.copy", Label: "Copy to another server", Icon: "i-dup", Method: "GET", Href: "/app/collections/move?copying=true", Enabled: true}},
+			{Action: view.Action{ID: "collection.delete", Label: "Delete on the server…", Icon: "i-trash", Method: "GET", Href: "/app/collections/delete?c=als", Danger: true, Enabled: true}, Separator: true},
+		},
+	}
+	html := albums.List(p).Render()
+	for _, want := range []string{
+		"tc-head tc-head--snug",
+		"Альбомы",
+		"nextcloud · Альбомы · 3 albums",
+		"tc-acts",
+		"New album",
+		"tc-btn is-3rd",
+		"Print",
+		"tc-drop",
+		`title="More"`,
+		"tc-btn--padx3",
+		"tc-menu is-pop is-right tc-menu--w212",
+		"Rename and colour",
+		"Move to another server",
+		"Copy to another server",
+		"tc-menu__sep",
+		"tc-menu__item--danger",
+		"Delete on the server…",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("the list head has no %q:\n%s", want, html)
+		}
+	}
+	p.Menu = append(p.Menu, view.MenuItem{Action: view.Action{ID: "collection.post", Label: "Rename", Method: "POST", Href: "/app/collections/rename", Enabled: true, CSRF: "csrf"}})
+	byID := map[string]string{}
+	for _, f := range albums.ListForms(p) {
+		byID[f.ID] = f.Action
+	}
+	if byID["collection.post"] != "/app/collections/rename" {
+		t.Errorf("the menu item's form is missing: %+v", albums.ListForms(p))
+	}
+}

@@ -528,7 +528,7 @@ var All = []Screen{
 		Model: func() any { return new(view.AlbumsPage) },
 		// s-album-26, the list with a folder on WebDAV as a place, comes
 		// with the second carrier.
-		Frames: []string{"s-album-15", "s-album-16", "print-9"},
+		Frames: []string{"s-album-15", "s-album-16", "s-album-28", "print-9"},
 		Draw: func(model any) Root {
 			p := model.(*view.AlbumsPage)
 			if p.Print.Paper {
