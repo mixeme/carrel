@@ -354,9 +354,6 @@ SHEETS = {"app-settings-mailboxes-disconnect", "app-search-suggest", "app-contac
           "app-album-edit", "app-album-move", "app-album-copy", "app-album-delete", "app-album-add", "app-album-arrange"}
 
 FRAME_TODO = {
-    # Первый запуск: рейл держит только «Combined album 0» (решение владельца
-    # 31.12.2026), а кадр s-album-16 рисует два места с 0.
-    "app-albums/empty:": "рейл первого запуска — задача Typecase 347",
 }
 
 # Расхождения, где кадр прав, а сервер ещё нет (макет первичен): каждое —
