@@ -42,3 +42,25 @@ func TestUploadOfAReadOnlyFolderIsAPlainDisabledButton(t *testing.T) {
 		t.Errorf("a disabled trigger opened as a summary:\n%s", html)
 	}
 }
+
+// s-files-5: a tile is a tick of the folder's selection form, as a row of the
+// table is: the checkbox goes with a bulk action, and a ticked tile stands
+// selected.
+func TestATileIsATickOfTheSelectionForm(t *testing.T) {
+	page := &view.FilesPage{
+		View:        view.FileTiles,
+		SelectField: "item",
+		Rows: []view.FileRow{
+			{Name: "whiteboard.jpg", Selected: true},
+			{Name: "архив", IsDir: true},
+		},
+	}
+	html := folder.Screen(page).Render()
+	want := `<input class="tc-tile__box" type="checkbox" form="files-sel" name="item" value="whiteboard.jpg" aria-label="Pick whiteboard.jpg" checked>`
+	if !strings.Contains(html, want) {
+		t.Errorf("the ticked tile is not a tick of the selection form:\n%s", html)
+	}
+	if !strings.Contains(html, `value="архив"`) {
+		t.Errorf("the folder tile sends nothing:\n%s", html)
+	}
+}

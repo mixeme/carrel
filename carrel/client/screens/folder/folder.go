@@ -172,7 +172,7 @@ func Screen(p *view.FilesPage) w.Shell {
 		main = append(main, w.Empty{Parts: emptyParts(*p.Empty)})
 	case p.Unread:
 	case p.View == view.FileTiles:
-		main = append(main, bar(p.Bar), tiles(p.Rows))
+		main = append(main, bar(p.Bar), tiles(p))
 	default:
 		main = append(main, bar(p.Bar), table(p))
 	}
@@ -706,10 +706,11 @@ func menuAction(items []view.MenuItem, id string) (view.Action, bool) {
 // tiles are the rows as tiles: a picture's thumbnail where there is one, a
 // folder large without a card, the icon of its kind on a card where not; the
 // name; the size with the
-// picture's size or why it has no thumbnail, or what a folder holds.
-func tiles(rows []view.FileRow) w.Grid {
+// picture's size or why it has no thumbnail, or what a folder holds; and the
+// tick of the selection form a row of the table carries (s-files-5).
+func tiles(p *view.FilesPage) w.Grid {
 	g := w.Grid{}
-	for _, r := range rows {
+	for _, r := range p.Rows {
 		th := w.Thumb{Icon: bind.Icon(r.Icon), Src: r.Thumb, Alt: string(r.Name)}
 		switch {
 		case r.IsDir:
@@ -726,7 +727,8 @@ func tiles(rows []view.FileRow) w.Grid {
 		case r.Note != "":
 			meta += sep + string(r.Note)
 		}
-		g.Tiles = append(g.Tiles, w.Tile{Thumb: th, Name: string(r.Name), Meta: meta, Selected: r.Selected, Href: opens(r)})
+		g.Tiles = append(g.Tiles, w.Tile{Thumb: th, Name: string(r.Name), Meta: meta, Selected: r.Selected, Href: opens(r),
+			Send: w.Send{Of: formSelect, Name: p.SelectField, Value: string(r.Name)}})
 	}
 	return g
 }

@@ -18,6 +18,10 @@ those two modules up to `v0.4.56` and `v0.11.85`; both files are closed and
 kept as an archive. This file tells consumers what to do, not what the authors
 did.
 
+## v0.6.67 — 2027-01-01
+
+**client** — The tiles of a folder carry the selection tick, as the rows of its table do (frame `s-files-5`): a ticked tile goes with the bulk actions of the selection bar.
+
 ## v0.6.66 — 2027-01-01
 
 **both** — The mockup moves to Typecase `40c656f` (note 301): `davloom` is gone from the menu of connections in the «New album» sheet — it is a proxy mode, not a place to keep an album —, and a disabled item of a menu is dimmed, as a disabled button is. The product's own screens did not change.
